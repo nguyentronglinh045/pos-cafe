@@ -34,7 +34,8 @@ API gửi mã xác thực phiên quán và chữ ký IP của gateway. Mã có m
 ## Trạng thái nghiệm thu
 
 - TC-OWNER-56 đạt trên staging cho quán thử #0032 và hai phiên ghép độc lập cùng source `55a713e`. [Kết quả nghiệm thu](#nghiệm-thu-tc-owner-56)
-- TC-OWNER-57/58 cần đối chiếu trên nguồn được deploy. TC-OWNER-59 cần thử qua phiên quản lý có `employee.manage` và xác nhận `OWNER_PROTECTED`. TC-OWNER-98(b) còn phụ thuộc luồng chuyển chủ khi kiểm trọn ca. Contract local chỉ chứng minh phần reset PIN xóa cờ và thu hồi phiên chủ.
+- TC-OWNER-57, TC-OWNER-58 và TC-OWNER-59 đạt trên staging cho quán thử #0032 cùng source `55a713e`. [Kết quả từng ca](#nghiệm-thu-tc-owner-57-đến-tc-owner-59)
+- TC-OWNER-98(b) còn phụ thuộc luồng chuyển chủ khi kiểm trọn ca. Contract local đã kiểm phần reset PIN xóa cờ và thu hồi phiên chủ.
 - Trình tự đăng ký schema, Edge, worker và Protected Preview nằm trong [`scripts/project-preview.README.md` của đúng commit](https://github.com/nguyentronglinh045/pos-cafe/blob/0f58aeef65348cfb843920d24446b9f064a070bf/scripts/project-preview.README.md#L111). Sau khi PR được duyệt và merge, Protected Preview cần CI push thành công của đúng HEAD `main` và phê duyệt môi trường Preview. [Workflow](https://github.com/nguyentronglinh045/pos-cafe/blob/0f58aeef65348cfb843920d24446b9f064a070bf/.github/workflows/frontend-preview.yml)
 
 ## Tiền kiểm staging ngày 29/11/2026
@@ -101,6 +102,18 @@ API gửi mã xác thực phiên quán và chữ ký IP của gateway. Mã có m
 | PIN mới hoạt động trên hai máy | Cả A và B vào POS với vai trò Chủ quán. DB xác nhận hai phiên chủ mới loại `normal`, cùng revision hiện hành, và vẫn có hai phiên ghép riêng. |
 | Thu hồi phiên và audit | Bốn phiên chủ cũ bị thu hồi khi đặt lại. Có đúng một audit `owner_pin_reset` với tác nhân chủ quán và chi tiết rỗng. |
 
-Kết quả áp dụng cho TC-OWNER-56 trên hai Protected Preview đã ghi ở trên. Phần Trạng thái nghiệm thu ghi riêng TC-OWNER-57 đến TC-OWNER-59.
+Kết quả áp dụng cho TC-OWNER-56 trên hai Protected Preview đã ghi ở trên.
+
+### Nghiệm thu TC-OWNER-57 đến TC-OWNER-59
+
+Codex chạy ba ca ngày 29/11/2026 trên quán thử #0032, dùng Protected Preview A và Supabase staging của `55a713e`. Các lệnh API dùng phiên ghép Auth thật. Truy vấn chỉ đọc đối chiếu challenge, bộ đếm và audit từ 19:35 đến 19:36 UTC+7.
+
+| Ca | Kết quả | Bằng chứng staging |
+| --- | --- | --- |
+| TC-OWNER-57 · PIN mới sai dạng | Đạt | Gửi một OTP từ Preview A và nhận đúng một thư mới. Với cùng OTP còn hiệu lực, gọi `verifyOwnerPinReset` lần lượt bằng PIN năm chữ số và PIN sáu ký tự chứa chữ. Cả hai trả HTTP 400 `A_REQUEST_INVALID`. Trước và sau hai lượt, challenge vẫn `active` và còn hạn, `failed_attempts=0`, không có bản ghi thử mã mới. Số audit `owner_pin_reset` và revision của chủ quán giữ nguyên. |
+| TC-OWNER-58 · Thu ngân không có lối Quên PIN | Đạt | Trên Preview A, chọn thu ngân demo và xác nhận nút Quên PIN vắng. API danh sách trước PIN chỉ trả `id` và `name`. `canResetOwnerPin` trả HTTP 200 với đúng `{"eligible":false}`. Gọi trực tiếp Edge có chữ ký để yêu cầu mã cho thu ngân trả HTTP 403 `OWNER_ROLE_REQUIRED`. Cơ sở dữ liệu ghi 0 yêu cầu, 0 challenge và 0 thư phát thêm từ lượt đó. Sau đó, chủ quán và quản lý có `employee.manage` lần lượt dùng `permission_admin_reset_pin` đặt lại PIN cho một thu ngân thử riêng, không cần OTP. Hai lần đều có audit `credentialChanged=true` và thu ngân thử đều đăng nhập được bằng PIN vừa đặt. |
+| TC-OWNER-59 · Quản lý không đổi được PIN chủ quán | Đạt | Quản lý thử đã đăng nhập và có `employee.manage`. Gửi yêu cầu `permission_admin_reset_pin` với một PIN khác cho chủ cùng quán. HTTP 200 chứa lỗi nghiệp vụ `OWNER_PROTECTED`. Audit đúng yêu cầu ghi `reset_pin`, `denied` và `credentialChanged=false`. Revision của chủ giữ nguyên và PIN hiện hành vẫn đăng nhập được sau khi bị từ chối. |
+
+Hậu kiểm xác nhận tài khoản quản lý và thu ngân tạo riêng cho lượt thử đều đã ngừng hoạt động, còn 0 phiên hoạt động. Cả 5 phiên nhân viên mở trong lượt thử được thu hồi và phiên ghép riêng của trình chạy kiểm thử đã đăng xuất. PIN của thu ngân demo giữ nguyên.
 
 [Đặc tả REQ-OWNER-11](../../../openspec/changes/add-owner-account-and-store-provisioning/specs/owner-account/spec.md#requirement-req-owner-11--quên-pin-chỉ-dành-cho-chủ-quán) · [Kế hoạch kiểm thử](../../../openspec/changes/add-owner-account-and-store-provisioning/testplan.md)
