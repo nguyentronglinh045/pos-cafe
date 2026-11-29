@@ -51,6 +51,7 @@ test('unknown/missing/duplicated CLI options and subset baseline acceptance fail
 
 test('audit matrix covers owner creation, recovery and existing states on all 3 viewports', () => {
   const matrix = selectMatrix(config);
+  assert.deepEqual(matrix.targets.map(target => target.name), config.states.map(state => state.name));
   assert.deepEqual(matrix.targets.map(target => target.name), [
     'landing', 'store-pairing', 'owner-create-form', 'owner-create-receipt',
     'passcode', 'forgot-owner-pin-passcode', 'forgot-owner-pin-dialog', 'forgot-owner-pin-otp',

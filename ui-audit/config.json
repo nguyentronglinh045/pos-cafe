@@ -104,8 +104,8 @@
       ]
     },
     {
-      "name": "floor-login",
-      "skip": true,
+      "name": "floor",
+      "describe": "so do ban sau khi dang nhap (trang thai goc cua POS)",
       "extends": "passcode",
       "steps": [
         {
@@ -126,14 +126,11 @@
         },
         {
           "waitFor": "@floor-view"
+        },
+        {
+          "wait": 4500
         }
       ]
-    },
-    {
-      "name": "floor",
-      "describe": "so do ban sau khi dang nhap (trang thai goc cua POS)",
-      "extends": "floor-login",
-      "steps": [{ "wait": 4500 }]
     },
     {
       "name": "order-drawer",
@@ -212,8 +209,12 @@
     {
       "name": "settings",
       "describe": "drawer cai dat cua hang",
-      "extends": "floor-login",
+      "extends": "passcode",
       "steps": [
+        { "click": "@employee-30000000-0000-4000-8000-000000000011" },
+        { "clickAll": ["@pin-1", "@pin-2", "@pin-3", "@pin-4", "@pin-5", "@pin-6"] },
+        { "click": "@unlock-button" },
+        { "waitFor": "@floor-view" },
         {
           "click": "@nav-settings"
         },
