@@ -119,6 +119,7 @@ const handler = makeOwnerHandler({
   forgotStoreKey: Deno.env.get("POS_CAFE_FORGOT_STORE_KEY_ENABLED") === "1",
   rotation: rotationConfig(),
   pinReset: Deno.env.get("POS_CAFE_FORGOT_OWNER_PIN_ENABLED") === "1" ? { identifyStore: identifyPairedStore } : undefined,
+  transfer: Deno.env.get("POS_CAFE_OWNER_TRANSFER_ENABLED") === "1" ? { identifyStore: identifyPairedStore } : undefined,
   schedule(work) {
     edgeRuntime?.waitUntil(work().catch(() => undefined));
   },

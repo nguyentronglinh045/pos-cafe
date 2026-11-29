@@ -36,6 +36,7 @@ export function PasscodeScreen() {
     queryKey: ["owner-pin-recovery-eligibility", pairedStoreId, selectedEmployeeId],
     queryFn: () => forgotOwnerPin?.canResetPin(selectedEmployeeId) ?? Promise.resolve(false),
     enabled: canCheckRecovery,
+    staleTime: 0,
     retry: false,
   });
   const offerOwnerPinRecovery = pairedStoreId && canCheckRecovery

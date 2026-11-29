@@ -211,3 +211,30 @@ test("owner PIN OTP requires a paired-store bearer and omits employee credential
   assert.deepEqual(accepted.data, { ok: true, receipt: { challengeRef: "fixture", serverNow: 1, resendNotBefore: 2 } });
   assert.equal(forwarded, 1);
 });
+
+test("ownership transfer OTP requires employee authority and forwards a signed, private Preview request", async () => {
+  const input = { action: "requestOwnershipTransferOtp", email: "synthetic@invalid.test", requestId: "fixture" };
+  const headers = { "x-vercel-forwarded-for": "192.0.2.20", authorization: "Bearer test.claim.signature",
+    "x-pos-employee-token": "e".repeat(43) };
+  let calls = 0;
+  const handler = ownerOtpGateway({ env, clock, async fetchImpl(_url, init) {
+    calls++;
+    assert.equal(init.headers.authorization, headers.authorization);
+    assert.equal(init.headers["x-pos-employee-token"], headers["x-pos-employee-token"]);
+    assert.deepEqual(JSON.parse(init.body), input);
+    const digest = createHash("sha256").update(init.body).digest("hex");
+    assert.equal(init.headers["x-pos-cafe-signature"], createHmac("sha256", key)
+      .update(`pos-cafe-otp-v1\n${clock()}\n192.0.2.20\n${digest}`).digest("hex"));
+    return Response.json({ ok: true, receipt: { challengeRef: "fixture", serverNow: 1, resendNotBefore: 2,
+      emailDisplay: "synthetic@invalid.test" } }, { status: 202 });
+  } });
+  const denied = response();
+  await handler({ method: "POST", body: input, headers: { ...headers, "x-pos-employee-token": undefined } }, denied);
+  assert.deepEqual(denied.data, { ok: false, code: "EMPLOYEE_SESSION_REQUIRED" });
+  assert.equal(denied.statusCode, 401);
+  const accepted = response();
+  await handler({ method: "POST", body: input, headers }, accepted);
+  assert.equal(accepted.statusCode, 202);
+  assert.deepEqual(accepted.data, { ok: true, receipt: { challengeRef: "fixture", serverNow: 1, resendNotBefore: 2 } });
+  assert.equal(calls, 1);
+});
