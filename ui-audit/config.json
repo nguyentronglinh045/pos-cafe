@@ -74,6 +74,36 @@
       ]
     },
     {
+      "name": "forgot-owner-pin-passcode",
+      "describe": "man hinh PIN khi chon chu quan co the khoi phuc",
+      "route": "/?forgot-owner-pin-mock=1",
+      "extends": "passcode",
+      "steps": [
+        { "click": "@employee-30000000-0000-4000-8000-000000000011" },
+        { "waitFor": "@forgot-owner-pin" }
+      ]
+    },
+    {
+      "name": "forgot-owner-pin-dialog",
+      "describe": "hop thoai gui ma khoi phuc PIN chu quan",
+      "route": "/?forgot-owner-pin-mock=1",
+      "extends": "forgot-owner-pin-passcode",
+      "steps": [
+        { "click": "@forgot-owner-pin" },
+        { "waitFor": "@forgot-owner-pin-dialog" }
+      ]
+    },
+    {
+      "name": "forgot-owner-pin-otp",
+      "describe": "nhap ma va PIN moi cho chu quan",
+      "route": "/?forgot-owner-pin-mock=1",
+      "extends": "forgot-owner-pin-dialog",
+      "steps": [
+        { "click": "@forgot-owner-pin-send" },
+        { "waitFor": "@forgot-owner-pin-otp" }
+      ]
+    },
+    {
       "name": "floor",
       "describe": "so do ban sau khi dang nhap (trang thai goc cua POS)",
       "extends": "passcode",

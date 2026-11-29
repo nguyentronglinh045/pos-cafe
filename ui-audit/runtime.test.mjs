@@ -53,12 +53,13 @@ test('audit matrix covers owner creation, recovery and existing states on all 3 
   const matrix = selectMatrix(config);
   assert.deepEqual(matrix.targets.map(target => target.name), [
     'landing', 'store-pairing', 'owner-create-form', 'owner-create-receipt',
-    'passcode', 'floor', 'order-drawer', 'order-cart',
+    'passcode', 'forgot-owner-pin-passcode', 'forgot-owner-pin-dialog', 'forgot-owner-pin-otp',
+    'floor', 'order-drawer', 'order-cart',
     'menu-editor', 'report', 'employees', 'settings', 'forgot-store-key-pairing', 'forgot-store-key-settings',
     'store-key-rotation', 'store-key-rotation-otp', 'store-key-rotation-result', 'clear-demo-dialog', 'payment',
     'receipt-preview', 'compatibility-update-gate', 'create-store-preview-notice', 'required-pin-change',
   ]);
-  assert.equal(matrix.targets.length, 23);
+  assert.equal(matrix.targets.length, 26);
   assert.equal(matrix.viewports.length, 3);
   assert.deepEqual(matrix.viewports.map(vp => [vp.width, vp.height]), [[1024, 768], [1440, 900], [844, 390]]);
   const floor = matrix.targets.find(target => target.name === 'floor');

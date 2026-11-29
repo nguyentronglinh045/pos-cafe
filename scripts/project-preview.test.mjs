@@ -341,9 +341,9 @@ test('functional build accepts only the complete pinned public group and isolate
   const inherited={VERCEL_ENV:'preview',PATH:'/usr/bin',HOME:'/private',TZ:'UTC',...functionalGroup,
     VERCEL_TOKEN:'SYNTHETIC_PRIVATE',GITHUB_TOKEN:'SYNTHETIC_PRIVATE',NODE_OPTIONS:'--import=private',
     VITE_DATA_MODE:'mock',VITE_SUPABASE_URL:'https://old.invalid',VITE_SUPABASE_ANON_KEY:'old-private',
-    VITE_OWNER_PROVISIONING:'0',VITE_FORGOT_STORE_KEY:'0',VITE_OWNER_RECOVERY:'1',VITE_EXTRA:'old-private',POS_CAFE_OTP_INGRESS_KEY:'private',NPM_TOKEN:'private'};
+    VITE_OWNER_PROVISIONING:'0',VITE_FORGOT_STORE_KEY:'0',VITE_FORGOT_OWNER_PIN:'0',VITE_OWNER_RECOVERY:'1',VITE_EXTRA:'old-private',POS_CAFE_OTP_INGRESS_KEY:'private',NPM_TOKEN:'private'};
   const wanted={PATH:'/usr/bin',HOME:'/private',TZ:'UTC',VITE_DATA_MODE:'supabase',VITE_SUPABASE_URL:supabaseUrl,
-    VITE_SUPABASE_ANON_KEY:publishableKey,VITE_OWNER_PROVISIONING:'1',VITE_FORGOT_STORE_KEY:'1'};
+    VITE_SUPABASE_ANON_KEY:publishableKey,VITE_OWNER_PROVISIONING:'1',VITE_FORGOT_STORE_KEY:'1',VITE_FORGOT_OWNER_PIN:'1'};
   assert.deepEqual(previewBuildEnvironment(inherited),wanted);
   assert.equal(buildPreview(inherited,(_command,_args,options)=>{assert.deepEqual(options.env,wanted);return {status:0};}),true);
   for(const mutate of [e=>{delete e.POS_PREVIEW_DATA_MODE;},e=>{delete e.POS_PREVIEW_SUPABASE_URL;},
@@ -357,7 +357,7 @@ test('functional build accepts only the complete pinned public group and isolate
     assert.throws(()=>buildPreview(changed,()=>{calls++;return {status:0};}),error=>error.code==='FRONTEND_PREVIEW_CONFIG'&&error.message===error.code);
     assert.equal(calls,0);
   }
-  assert.deepEqual(previewBuildEnvironment({VERCEL_ENV:'preview',VITE_OWNER_PROVISIONING:'1',VITE_FORGOT_STORE_KEY:'1',POS_CAFE_OTP_INGRESS_KEY:'private'}),
+  assert.deepEqual(previewBuildEnvironment({VERCEL_ENV:'preview',VITE_OWNER_PROVISIONING:'1',VITE_FORGOT_STORE_KEY:'1',VITE_FORGOT_OWNER_PIN:'1',POS_CAFE_OTP_INGRESS_KEY:'private'}),
     {VITE_DATA_MODE:'mock',VITE_SUPABASE_URL:'',VITE_SUPABASE_ANON_KEY:''});
 });
 
@@ -487,6 +487,7 @@ test('Store Key rotation requires the exact Preview opt-in and leaves normal and
     VERCEL_GIT_COMMIT_REF:'main',VERCEL_GIT_COMMIT_SHA:sha,POS_PUBLIC_DEMO_SHA:sha,POS_PUBLIC_DEMO_CLIENT_KEY:publishableKey,
     ...publicConfig,VITE_OWNER_RECOVERY:'1'});
   assert.equal(productionBuild.VITE_OWNER_RECOVERY,undefined);
+  assert.equal(productionBuild.VITE_FORGOT_OWNER_PIN,undefined);
 
   const validRows=[...functionalRows(),rotationFlag];
   for(const options of [{dataMode:'supabase',envRows:validRows},

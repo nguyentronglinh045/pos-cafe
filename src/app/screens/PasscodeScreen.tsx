@@ -1,4 +1,5 @@
 import { Button } from "@mui/material";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useActiveEmployeesQuery, useStoreSessionQuery, useUnpairStoreMutation, useVerifyEmployeeMutation } from "@/features/session";
@@ -6,6 +7,8 @@ import { useAppStore } from "../useAppStore";
 import { toToastError } from "../appErrors";
 import clsx from "clsx";
 import { isAppError } from "@/core/appError";
+import { usePorts } from "@/features/shared/portsContext";
+import { ForgotOwnerPinDialog } from "../components/ForgotOwnerPinDialog";
 export function PasscodeScreen() {
   const setScreen = useAppStore((state) => state.setScreen);
   const setCurrentEmployee = useAppStore((state) => state.setCurrentEmployee);
@@ -13,28 +16,40 @@ export function PasscodeScreen() {
   const sessionNotice = useAppStore((state) => state.sessionNotice);
   const setSessionNotice = useAppStore((state) => state.setSessionNotice);
   const storeSessionQuery = useStoreSessionQuery();
+  const storeSession = storeSessionQuery.data?.session;
+  const pairedStoreId = storeSession?.status === "suspended" ? undefined : storeSession?.storeId;
+  const { forgotOwnerPin } = usePorts();
   const employeesQuery = useActiveEmployeesQuery();
   const visibleEmployees = employeesQuery.data ?? [];
   const verifyMutation = useVerifyEmployeeMutation();
   const unpairMutation = useUnpairStoreMutation();
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>("");
   const [pin, setPin] = useState("");
+  const [recoveryTarget, setRecoveryTarget] = useState<{ storeId: string; employeeId: string } | null>(null);
   const [pinError, setPinError] = useState("");
   const [shaking, setShaking] = useState(false);
   const loginGeneration = useRef(0);
   useEffect(() => () => { loginGeneration.current += 1; }, []);
-
+  const selectedEmployeeIsVisible = visibleEmployees.some(employee => employee.id === selectedEmployeeId);
+  const canCheckRecovery = !!forgotOwnerPin && !!pairedStoreId && selectedEmployeeIsVisible;
+  const ownerPinEligibility = useQuery({
+    queryKey: ["owner-pin-recovery-eligibility", pairedStoreId, selectedEmployeeId],
+    queryFn: () => forgotOwnerPin?.canResetPin(selectedEmployeeId) ?? Promise.resolve(false),
+    enabled: canCheckRecovery,
+    retry: false,
+  });
+  const offerOwnerPinRecovery = pairedStoreId && canCheckRecovery
+    && !ownerPinEligibility.isFetching && ownerPinEligibility.data === true;
 
   const now = new Date();
   const dateStr = now.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
   const timeStr = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
   useEffect(() => {
-    const selectedEmployeeIsVisible = visibleEmployees.some((employee) => employee.id === selectedEmployeeId);
-    if ((!selectedEmployeeId || !selectedEmployeeIsVisible) && visibleEmployees.length) {
+    if (!selectedEmployeeIsVisible && visibleEmployees.length) {
       setSelectedEmployeeId(visibleEmployees[0].id);
     }
-  }, [selectedEmployeeId, visibleEmployees]);
+  }, [selectedEmployeeIsVisible, visibleEmployees]);
 
   const verifyPin = () => {
     if (verifyMutation.isPending || !navigator.onLine || !/^[0-9]{6}$/.test(pin)) return;
@@ -73,6 +88,7 @@ export function PasscodeScreen() {
 
   const unpair = () => {
     loginGeneration.current += 1;
+    setRecoveryTarget(null);
     unpairMutation.mutate(undefined, {
       onSuccess: () => {
         setCurrentEmployee(null);
@@ -200,9 +216,24 @@ export function PasscodeScreen() {
                 {verifyMutation.isPending ? "..." : "Mở khoá"}
               </Button>
             </div>
+            {offerOwnerPinRecovery && (
+              <Button type="button" disabled={verifyMutation.isPending || unpairMutation.isPending}
+                onClick={() => { setPin(""); setPinError(""); setRecoveryTarget({ storeId: pairedStoreId, employeeId: selectedEmployeeId }); }}
+                className="!mx-auto !min-h-11 !shrink-0" data-testid="forgot-owner-pin">
+                Quên mã PIN
+              </Button>
+            )}
           </div>
         </section>
       </div>
+      {recoveryTarget && forgotOwnerPin && recoveryTarget.storeId === pairedStoreId
+        && recoveryTarget.employeeId === selectedEmployeeId && selectedEmployeeIsVisible && (
+        <ForgotOwnerPinDialog key={`${recoveryTarget.storeId}:${recoveryTarget.employeeId}`}
+          requestOtp={requestId => forgotOwnerPin.requestOtp(recoveryTarget.employeeId, requestId)}
+          resetPin={input => forgotOwnerPin.resetPin(recoveryTarget.employeeId, input)}
+          onClose={() => setRecoveryTarget(null)}
+          onReset={() => { setPin(""); setPinError(""); setRecoveryTarget(null); }} />
+      )}
     </main>
   );
 }

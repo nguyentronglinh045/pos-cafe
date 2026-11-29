@@ -19,6 +19,20 @@ const service = createClient(url, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
+const boundedFetch: typeof fetch = (input, init) =>
+  fetch(input, { ...init, signal: AbortSignal.timeout(12_000), redirect: "error" });
+
+async function identifyPairedStore(jwt: string) {
+  const key = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!key) return null;
+  const verifier = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: boundedFetch },
+  });
+  const result = await verifier.auth.getUser(jwt);
+  return result.error ? null : result.data.user?.id ?? null;
+}
+
 function rotationConfig(): Parameters<typeof makeOwnerHandler>[0]["rotation"] {
   const configured = Deno.env.get("POS_CAFE_STORE_ROTATION_ACCESS_TOKEN_TTL_SECONDS");
   if (configured === undefined) return undefined;
@@ -26,20 +40,11 @@ function rotationConfig(): Parameters<typeof makeOwnerHandler>[0]["rotation"] {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   if (!anonKey || !/^[1-9]\d*$/.test(configured) || !Number.isSafeInteger(accessTokenTtlSeconds)
     || accessTokenTtlSeconds > 2147483647) throw new Error("Invalid store rotation configuration");
-  const boundedFetch: typeof fetch = (input, init) =>
-    fetch(input, { ...init, signal: AbortSignal.timeout(12_000), redirect: "error" });
   const storeSessionRpc = "permission_get_store_session";
   const storeSessionRpcUrl = new URL(`${url.replace(/\/$/, "")}/rest/v1/rpc/${storeSessionRpc}`).href;
   return {
     accessTokenTtlSeconds,
-    async identifyStore(jwt) {
-      const verifier = createClient(url, anonKey, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-        global: { fetch: boundedFetch },
-      });
-      const result = await verifier.auth.getUser(jwt);
-      return result.error ? null : result.data.user?.id ?? null;
-    },
+    identifyStore: identifyPairedStore,
     auth: {
       async changePassword(storeId, password) {
         let sent = false;
@@ -113,6 +118,7 @@ const handler = makeOwnerHandler({
   clock: Date.now,
   forgotStoreKey: Deno.env.get("POS_CAFE_FORGOT_STORE_KEY_ENABLED") === "1",
   rotation: rotationConfig(),
+  pinReset: Deno.env.get("POS_CAFE_FORGOT_OWNER_PIN_ENABLED") === "1" ? { identifyStore: identifyPairedStore } : undefined,
   schedule(work) {
     edgeRuntime?.waitUntil(work().catch(() => undefined));
   },

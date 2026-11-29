@@ -62,7 +62,9 @@ and both `next` and `prev` null. Hidden or partial lists are refused.
 The build child receives only the validated public Vite values and a small OS
 environment allowlist; GitHub and Vercel credentials are excluded.
 The build sets `VITE_OWNER_PROVISIONING=1` for the validated `supabase` mode.
-Only the Supabase-backed Protected Preview build also sets `VITE_FORGOT_STORE_KEY=1`.
+The Supabase-backed Protected Preview build also sets `VITE_FORGOT_STORE_KEY=1`
+and `VITE_FORGOT_OWNER_PIN=1`. The PIN recovery button still depends on a positive
+eligibility response from the Edge function.
 Only its opt-in rotation build sets `VITE_OWNER_RECOVERY=1`.
 For the forgotten-key rollout, use this sequence on the pinned staging project:
 
@@ -105,6 +107,16 @@ sending and unknown mail counts, and roll back the Preview. An already claimed
 SMTP send can still complete. Retain the schema and inspect unresolved mail
 before any further recovery work. Keep the flag off until the deployed client
 and Edge bundle both use receipt confirmation.
+
+For an approved owner PIN recovery rollout, finish the SQL steps above and
+apply `owner-forgot-pin.sql`. Check the service-only RPC grants, then deploy the
+reviewed Edge bundle with `POS_CAFE_FORGOT_OWNER_PIN_ENABLED` unset. Probe the
+existing owner endpoints and signed worker before setting that flag to `1` and
+deploying the Protected Preview. Verify delivery to a designated test inbox,
+login with the new PIN, rejection of the old PIN, and session revocation on a
+second paired POS. For rollback, pause new traffic and inspect the PIN recovery
+queue before switching off the Edge flag. The PIN recovery worker also uses this
+flag, so resolve or account for queued and in-flight mail before disabling it.
 
 The Vercel function `/api/owner-otp` also needs the following Preview-only
 runtime variables for the signed OTP request:

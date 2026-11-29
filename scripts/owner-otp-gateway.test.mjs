@@ -184,3 +184,30 @@ test("rotation OTP forwards both credentials and never emits the registered emai
   assert.equal(pending.statusCode, 200);
   assert.deepEqual(pending.data, { status: "pending" });
 });
+
+test("owner PIN OTP requires a paired-store bearer and omits employee credentials and email", async () => {
+  const pinReset = { action: "requestOwnerPinResetOtp", employeeId: "synthetic-id", requestId: "synthetic-request" };
+  const headers = { "x-vercel-forwarded-for": "192.0.2.20", authorization: "Bearer test.claim.signature",
+    "x-pos-employee-token": "e".repeat(43) };
+  let forwarded = 0;
+  const handler = ownerOtpGateway({ env, clock, async fetchImpl(_url, init) {
+    forwarded += 1;
+    assert.equal(init.headers.authorization, headers.authorization);
+    assert.equal(init.headers["x-pos-employee-token"], undefined);
+    assert.deepEqual(JSON.parse(init.body), pinReset);
+    const digest = createHash("sha256").update(init.body).digest("hex");
+    assert.equal(init.headers["x-pos-cafe-signature"], createHmac("sha256", key)
+      .update(`pos-cafe-otp-v1\n${clock()}\n192.0.2.20\n${digest}`).digest("hex"));
+    return Response.json({ ok: true, receipt: { challengeRef: "fixture", serverNow: 1, resendNotBefore: 2,
+      emailDisplay: "synthetic@invalid.test" } }, { status: 202 });
+  } });
+  const denied = response();
+  await handler({ method: "POST", body: pinReset, headers: { ...headers, authorization: undefined } }, denied);
+  assert.deepEqual(denied.data, { ok: false, code: "AUTH_REQUIRED" });
+  assert.equal(denied.statusCode, 401);
+  const accepted = response();
+  await handler({ method: "POST", body: pinReset, headers }, accepted);
+  assert.equal(accepted.statusCode, 202);
+  assert.deepEqual(accepted.data, { ok: true, receipt: { challengeRef: "fixture", serverNow: 1, resendNotBefore: 2 } });
+  assert.equal(forwarded, 1);
+});

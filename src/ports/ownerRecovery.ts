@@ -31,3 +31,20 @@ export type ForgotStoreKeyResult = ForgotStoreKeyAccepted | { kind: "invalid_ema
 export interface IForgotStoreKeyPort {
   request(email: string): Promise<ForgotStoreKeyResult>;
 }
+
+export type PinResetError = { kind: "error"; code: string };
+type PinResetUncertain = { kind: "uncertain" };
+export type PinResetOtpResult = {
+  kind: "receipt";
+  challengeRef: string;
+  serverNow: number;
+  resendNotBefore: number;
+} | PinResetError | PinResetUncertain;
+export type PinResetResult = { kind: "reset" } | PinResetError | PinResetUncertain;
+export type PinResetInput = { challengeRef: string; attemptId: string; code: string; newPin: string };
+
+export interface IForgotOwnerPinPort {
+  canResetPin(employeeId: string): Promise<boolean>;
+  requestOtp(employeeId: string, requestId: string): Promise<PinResetOtpResult>;
+  resetPin(employeeId: string, input: PinResetInput): Promise<PinResetResult>;
+}
