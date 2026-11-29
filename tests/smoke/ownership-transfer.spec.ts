@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 import { loginAsAdmin } from "./helpers";
 
 test("ownership transfer keeps its proof through a focus change and returns to the paired PIN screen", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop" && info.project.name !== "phone-landscape", "transfer layout is also covered by UI Audit");
+  const viewport = page.viewportSize();
+  if (info.project.name === "portrait" && viewport) {
+    await page.setViewportSize({ width: viewport.height, height: viewport.width });
+  }
   await page.goto("/?ownership-transfer-mock=1");
   await loginAsAdmin(page);
   await page.getByTestId("nav-settings").click();
