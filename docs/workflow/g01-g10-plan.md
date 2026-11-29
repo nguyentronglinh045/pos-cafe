@@ -5,6 +5,8 @@ Cập nhật **29/11/2026** với [PR #61 Quên PIN chủ quán và nghiệm thu
 <a id="next"></a>
 TC-OWNER-56 đạt trên staging với quán thử #0032 và hai phiên ghép cùng source `55a713e`. [Nghiệm thu Quên PIN chủ quán](tasks/t08-quen-pin-chu-quan-2026-11-29.md#nghiệm-thu-tc-owner-56).
 
+TC-OWNER-57 đến TC-OWNER-59 cũng đạt trên staging cùng source. TC-OWNER-98(b) chưa chạy vì staging thiếu luồng Chuyển quyền T09, từ xác minh email chủ hiện tại tới giao dịch gắn quán và buộc đổi PIN cho người nhận. [Kết quả từng ca](tasks/t08-quen-pin-chu-quan-2026-11-29.md#nghiệm-thu-tc-owner-57-đến-tc-owner-59) · [Tiền kiểm TC-OWNER-98(b)](tasks/t08-quen-pin-chu-quan-2026-11-29.md#tiền-kiểm-tc-owner-98b)
+
 Linh chốt mục 12.9 của T08 theo phạm vi đã kiểm ngày 27/11/2026. Phạm vi gồm UI A/B trên Protected Preview và các nhánh đã kiểm cô lập. Các phần thiếu bằng chứng cùng quyết định bỏ qua TC-OWNER-114 đã được ghi nhận. [Quyết định nghiệm thu 12.9](tasks/g01-g10-t08-session-review-2026-11-24.md#chot-129-pham-vi-da-kiem-20261127).
 
 TC-OWNER-55(a) đạt trên Auth thật và hook strict cô lập với bản sửa header Edge `9c9822c`. Worker xác nhận probe sau khi mất phản hồi Auth và hoàn tất qua RPC mô phỏng. PR #53 đã merge bản sửa vào `main@b2394e0` sau CI bắt buộc và nhánh đã merge đã được xóa. POS light CI sau merge đạt 18/18 bước ở lượt đầu. Đến 27/11 bản sửa chưa được phát hành. Gói Edge `55a713e` triển khai staging ngày 29/11 đã chứa bản sửa này. Kết quả TC-OWNER-55(a) ở mốc thử cô lập kể trên. [Biên bản merge và CI](tasks/g01-g10-t08-session-review-2026-11-24.md#pr-53-sua-header-edge-20261127) · [Biên nhận Edge](tasks/t08-quen-pin-chu-quan-2026-11-29.md#merge-và-phát-hành-staging-ngày-29112026).
