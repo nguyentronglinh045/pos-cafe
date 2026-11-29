@@ -35,7 +35,7 @@ API gửi mã xác thực phiên quán và chữ ký IP của gateway. Mã có m
 
 - TC-OWNER-56 đạt trên staging cho quán thử #0032 và hai phiên ghép độc lập cùng source `55a713e`. [Kết quả nghiệm thu](#nghiệm-thu-tc-owner-56)
 - TC-OWNER-57, TC-OWNER-58 và TC-OWNER-59 đạt trên staging cho quán thử #0032 cùng source `55a713e`. [Kết quả từng ca](#nghiệm-thu-tc-owner-57-đến-tc-owner-59)
-- TC-OWNER-98(b) chưa chạy trên staging do thiếu tiền điều kiện chuyển quyền T09. [Kết quả tiền kiểm](#tiền-kiểm-tc-owner-98b)
+- TC-OWNER-98(b) đạt trên staging. B dùng Quên PIN qua email mới và vào POS bằng PIN mới. Phiên buộc đổi PIN trên máy A bị thu hồi. [Kết quả nghiệm thu](#cập-nhật-staging-cho-tc-owner-98b)
 - Trình tự đăng ký schema, Edge, worker và Protected Preview nằm trong [`scripts/project-preview.README.md` của đúng commit](https://github.com/nguyentronglinh045/pos-cafe/blob/0f58aeef65348cfb843920d24446b9f064a070bf/scripts/project-preview.README.md#L111). Sau khi PR được duyệt và merge, Protected Preview cần CI push thành công của đúng HEAD `main` và phê duyệt môi trường Preview. [Workflow](https://github.com/nguyentronglinh045/pos-cafe/blob/0f58aeef65348cfb843920d24446b9f064a070bf/.github/workflows/frontend-preview.yml)
 
 ## Tiền kiểm staging ngày 29/11/2026
@@ -118,10 +118,22 @@ Hậu kiểm xác nhận tài khoản quản lý và thu ngân tạo riêng cho 
 
 ### Tiền kiểm TC-OWNER-98(b)
 
-**Chưa chạy trên staging ngày 29/11/2026.** Trên Protected Preview B của `55a713e`, tài khoản chủ của quán thử #0032 mở được Cài đặt chung. Giao diện chưa có mục Chuyển quyền. Truy vấn chỉ đọc xác nhận RPC nhận diện Quên PIN hiện diện, bảng `private.owner_action_proofs` chưa có, không tìm thấy hàm chuyển quyền theo tên trong schema `public` hoặc `private`, và nhật ký staging chưa ghi lần `ownership_transferred` nào.
+Ở lượt tiền kiểm trước khi phát hành T09 ngày 29/11/2026, tài khoản chủ quán thử #0032 mở được Cài đặt chung trên Protected Preview B của `55a713e`. Giao diện khi đó chưa có mục Chuyển quyền. Truy vấn chỉ đọc xác nhận RPC nhận diện Quên PIN hiện diện, bảng `private.owner_action_proofs` chưa có, không tìm thấy hàm chuyển quyền theo tên trong schema `public` hoặc `private`, và nhật ký staging chưa ghi lần `ownership_transferred` nào.
 
-Bước đầu tiên còn thiếu là mở luồng Chuyển quyền từ Cài đặt và xác minh email của chủ hiện tại A để cấp chứng thực theo phiên. Các bước tiếp theo cần xác minh email mới của người nhận B và hoàn tất `transferOwnership`. Giao dịch này phải gắn quán với email mới, hạ quyền A, nâng B lên `owner`, bật cờ buộc đổi PIN cho B và thu hồi phiên của cả hai. [Xác minh email ở bước 14.3](../../../openspec/changes/add-owner-account-and-store-provisioning/tasks.md#14-đổi-email-chủ) · [Các bước chuyển quyền ở mục 15](../../../openspec/changes/add-owner-account-and-store-provisioning/tasks.md#15-chuyển-quyền-sở-hữu-cửa-hàng)
+Điều kiện để chạy ca là có luồng Chuyển quyền từ Cài đặt, xác minh email của chủ hiện tại A để cấp chứng thực theo phiên, rồi xác minh email mới của B và hoàn tất `transferOwnership`. Giao dịch phải gắn quán với email mới, hạ quyền A, nâng B lên `owner`, bật cờ buộc đổi PIN cho B và thu hồi phiên của cả hai. [Xác minh email ở bước 14.3](../../../openspec/changes/add-owner-account-and-store-provisioning/tasks.md#14-đổi-email-chủ) · [Các bước chuyển quyền ở mục 15](../../../openspec/changes/add-owner-account-and-store-provisioning/tasks.md#15-chuyển-quyền-sở-hữu-cửa-hàng)
 
 Sau lần chuyển quyền thật, ca mới kiểm được A đăng nhập bằng PIN của B, chỉ nhận phiên buộc đổi PIN và không thể thực hiện thao tác cần xác minh email chủ. B phải nhận OTP qua email mới, đặt lại PIN và vào POS trực tiếp. Phiên hạn chế do A mở phải bị thu hồi. Contract local với dữ liệu tổng hợp đã kiểm việc reset xóa cờ buộc đổi PIN và thu hồi phiên chủ. TC-OWNER-56 đã kiểm Quên PIN qua email của chủ hiện tại trên staging. Hai kết quả này chưa kiểm được trạng thái sau chuyển quyền.
 
 [Đặc tả REQ-OWNER-11](../../../openspec/changes/add-owner-account-and-store-provisioning/specs/owner-account/spec.md#requirement-req-owner-11--quên-pin-chỉ-dành-cho-chủ-quán) · [Kế hoạch kiểm thử](../../../openspec/changes/add-owner-account-and-store-provisioning/testplan.md)
+
+### Cập nhật staging cho TC-OWNER-98(b)
+
+Ngày 29/11/2026, `main@a2049f5` đạt CI 18/18 và được phát hành lên hai Protected Preview Supabase. SQL và Edge Chuyển quyền đã triển khai. Hai Preview ghép độc lập vào cùng quán thử #0041. A đăng nhập chủ. B đăng nhập thu ngân bằng tài khoản thử đã tạo trong quán, trước khi chuyển quyền.
+
+A xác minh bằng OTP qua hộp thư đã đăng ký. Linh nhập OTP của B và xác nhận chuyển quyền trên máy A. Hai máy về màn chọn nhân viên và vẫn ghép quán #0041. PostgreSQL ghi một lần chuyển quyền, hai thư thông báo `submitted` và thu hồi hai phiên `normal` cũ. A có vai trò `cashier`. B có vai trò `owner`, quán trỏ đúng hộp thư mới của B và cờ buộc đổi PIN đang bật.
+
+Máy A đăng nhập bằng PIN cũ của tài khoản B và dừng ở màn **Đổi PIN tạm**. Phiên `required_pin_change` bị chặn vào POS và Cài đặt. Phép kiểm quyền chuyển chủ trong PostgreSQL trả `PIN_CHANGE_REQUIRED`. Phiên này được giữ mở trên máy A. Trên máy B, tài khoản B có nút **Quên mã PIN**. OTP khôi phục có đúng địa chỉ B theo hash và trạng thái SMTP `submitted`.
+
+**Kết quả ngày 29/11/2026: Đạt.** Linh nhập OTP và đặt PIN thử mới trên máy B. PostgreSQL xác nhận OTP chuyển sang `used`, nhật ký ghi `owner_pin_reset`, cờ `pin_change_required` của B thành `false`, và thời điểm thu hồi phiên hạn chế của máy A khớp với sự kiện đặt lại PIN. Phép kiểm quyền với phiên cũ trả `EMPLOYEE_SESSION_REQUIRED`.
+
+Ở lần quan sát đầu sau khi đặt lại PIN, máy A vẫn hiển thị màn **Đổi PIN tạm** ở tab nền. Khi đưa tab lên trước, máy A đã về màn chọn nhân viên và báo phiên hết hiệu lực. Máy A từ chối PIN cũ của B và vẫn ghép quán #0041. Trên máy B, Codex kiểm lại PIN mới vào thẳng POS, mở được Cài đặt và PostgreSQL xác nhận một phiên chủ `normal` đang hoạt động. [PR #62 · Chuyển quyền sở hữu](https://github.com/nguyentronglinh045/pos-cafe/pull/62)
