@@ -1,12 +1,15 @@
 import clsx from "clsx";
-import { AlertTriangle, Database, KeyRound, ReceiptText, Save, ShieldAlert, Store, Trash2 } from "lucide-react";
+import { AlertTriangle, Database, KeyRound, ReceiptText, Save, ShieldAlert, Store, Trash2, UsersRound } from "lucide-react";
 import { Button, TextField } from "@mui/material";
+import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { usePermission, usePermissionSession } from "@/features/shared/permissionSession";
 import { usePorts } from "@/features/shared/portsContext";
 import { useStoreSessionQuery } from "@/features/session";
+import { sessionQueryKeys } from "@/features/session/useSessionFlow";
+import type { StoreSessionBootstrap } from "@/features/session/sessionFlow";
 import { useStoreSettingsQuery, useUpdateSettingsMutation } from "@/features/admin";
 import { useAppStore } from "../../useAppStore";
 import { toToastError } from "../../appErrors";
@@ -16,8 +19,9 @@ import { PortalPopup } from "../../components/PortalPopup";
 import { ForgotStoreKeyDialog } from "../../components/ForgotStoreKeyDialog";
 import { ClearDemoDialog } from "./ClearDemoDialog";
 import { StoreKeyRotationPanel, useRotationOtpRequest, useRotationResult, type RotationOtpReceipt } from "./StoreKeyRotationPanel";
+import { OwnershipTransferPanel } from "./OwnershipTransferPanel";
 
-type SettingsSection = "info" | "bill" | "demo" | "rotation";
+type SettingsSection = "info" | "bill" | "demo" | "rotation" | "transfer";
 interface SettingsForm {
   displayName: string;
   address: string;
@@ -32,6 +36,8 @@ const SECTIONS: Array<{ key: SettingsSection; label: string; desc: string; detai
 ];
 const ROTATION_SECTION = { key: "rotation" as const, label: "Đổi Store Key", desc: "Tạo key mới khi nghi bị lộ",
   detail: "Chỉ chủ quán có thể đổi Store Key.", icon: <KeyRound size={18} /> };
+const TRANSFER_SECTION = { key: "transfer" as const, label: "Chuyển quyền sở hữu", desc: "Bàn giao quán cho chủ mới",
+  detail: "Xác minh email hiện tại và email của người nhận.", icon: <UsersRound size={18} /> };
 
 function rotationOwnerStore(state: ReturnType<typeof usePermissionSession.getState>) {
   const snapshot = state.bundle?.snapshot;
@@ -49,7 +55,8 @@ export function GeneralSettingsDrawer() {
     state.status === "verified" && state.bundle?.snapshot.role === "owner" ? state.bundle.snapshot.storeId : null);
   const ownerStore = usePermissionSession(rotationOwnerStore);
   const ownerGeneration = usePermissionSession(state => state.generation);
-  const { ownerRecovery, forgotStoreKey } = usePorts();
+  const { ownerRecovery, forgotStoreKey, ownershipTransfer, permission } = usePorts();
+  const queryClient = useQueryClient();
   const settingsQuery = useStoreSettingsQuery();
   const sessionQuery = useStoreSessionQuery();
   const pairedStore = sessionQuery.data?.status === "paired" ? sessionQuery.data.session : null;
@@ -151,11 +158,38 @@ export function GeneralSettingsDrawer() {
 
   const canRotate = !!ownerRecovery && !!pairedStore && pairedStore.storeId === verifiedOwnerStore
     && pairedStore.status !== "suspended";
-  const sections = canRotate ? [...SECTIONS, ROTATION_SECTION] : SECTIONS;
+  const transferScope = ownershipTransfer && pairedStore && pairedStore.storeId === ownerStore
+    && pairedStore.status !== "suspended" ? `${ownerGeneration}:${pairedStore.storeId}` : null;
+  const canTransfer = !!transferScope && pairedStore?.storeId === verifiedOwnerStore;
+  // The same owner can switch to their mail inbox during verification. Retain
+  // the in-memory flow, with its controls hidden until authority is verified.
+  const keepTransfer = !!transferScope && section === "transfer";
+  const sections = [...SECTIONS, ...(canRotate ? [ROTATION_SECTION] : []),
+    ...(canTransfer || keepTransfer ? [TRANSFER_SECTION] : [])];
   const activeSection = sections.find((s) => s.key === section) ?? SECTIONS[0];
   const visibleSection = activeSection.key;
 
-  if (!allowed) {
+  function endTransferSession(completed: boolean) {
+    const app = useAppStore.getState();
+    const authority = usePermissionSession.getState();
+    const cachedPairing = queryClient.getQueryData<StoreSessionBootstrap>(sessionQueryKeys.storeSession);
+    if (cachedPairing?.status !== "paired" || cachedPairing.session.storeId !== pairedStore?.storeId) return;
+    const successNotice = "Đã chuyển quyền. Vui lòng đăng nhập lại.";
+    if (authority.generation !== ownerGeneration) {
+      if (completed && authority.generation === ownerGeneration + 1 && !app.currentEmployee
+        && !authority.session && !authority.requiredPinSession) app.setSessionNotice(successNotice);
+      return;
+    }
+    void permission.session.revokeSession().catch(() => undefined);
+    app.setCurrentEmployee(null);
+    app.closeDrawer();
+    app.setScreen("passcode");
+    app.setSessionNotice(completed ? successNotice
+      : "Phiên nhân viên không còn hợp lệ. Vui lòng đăng nhập lại.");
+    void queryClient.invalidateQueries({ queryKey: ["owner-pin-recovery-eligibility", pairedStore?.storeId] });
+  }
+
+  if (!allowed && !keepTransfer) {
     return (
       <PortalDrawer testId="settings-drawer" onOutsideClick={closeDrawer}>
         <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-pos-line bg-white/95 px-[18px] py-3 max-[980px]:min-h-[50px] max-[980px]:gap-x-2.5 max-[980px]:gap-y-2 max-[980px]:px-2.5 max-[980px]:py-2">
@@ -184,7 +218,7 @@ export function GeneralSettingsDrawer() {
             variant="contained"
             startIcon={<Save size={15} />}
             data-testid="save-settings-button"
-            disabled={!seeded || !dirty || updateSettingsMutation.isPending}
+            disabled={!allowed || !seeded || !dirty || updateSettingsMutation.isPending}
             onClick={handleSave}
           >
             {updateSettingsMutation.isPending ? "Đang lưu..." : "Lưu cài đặt"}
@@ -193,7 +227,7 @@ export function GeneralSettingsDrawer() {
       </header>
 
       <div className="min-h-0 overflow-hidden bg-pos-bg">
-        {settingsQuery.isError ? (
+        {settingsQuery.isError && !keepTransfer ? (
           <div className="flex flex-col items-center justify-center gap-3 px-5 py-10 text-center text-pos-muted" data-testid="settings-error-state">
             <AlertTriangle size={32} color="#b45309" />
             <strong>Không tải được cài đặt</strong>
@@ -219,6 +253,7 @@ export function GeneralSettingsDrawer() {
                         : "border-transparent bg-transparent",
                     )}
                     data-testid={`settings-section-${s.key}`}
+                    disabled={!allowed}
                     onClick={() => selectSection(s.key)}
                   >
                     <span
@@ -255,6 +290,14 @@ export function GeneralSettingsDrawer() {
               {visibleSection === "rotation" && ownerRecovery && canRotate ? (
                 <StoreKeyRotationPanel key={otpScope} port={ownerRecovery} storeName={rotationStoreName ?? ""}
                   pendingOtp={currentReceipt} setPendingOtp={updatePendingOtp} otpRequest={otpRequest} rotationResult={rotationResult} />
+              ) : visibleSection === "transfer" && ownershipTransfer && keepTransfer ? (
+                <>
+                  {!canTransfer && <p role="status">Đang kiểm tra lại quyền chủ quán.</p>}
+                  <div hidden={!canTransfer}>
+                    <OwnershipTransferPanel key={transferScope} port={ownershipTransfer}
+                      onTransferred={() => endTransferSession(true)} onSessionExpired={() => endTransferSession(false)} />
+                  </div>
+                </>
               ) : visibleSection === "info" ? (
                 <div className="grid content-start gap-5 rounded-pos border border-pos-line bg-pos-surface p-5 max-[980px]:p-3">
                   <TextField

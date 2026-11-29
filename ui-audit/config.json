@@ -209,8 +209,12 @@
     {
       "name": "settings",
       "describe": "drawer cai dat cua hang",
-      "extends": "floor",
+      "extends": "passcode",
       "steps": [
+        { "click": "@employee-30000000-0000-4000-8000-000000000011" },
+        { "clickAll": ["@pin-1", "@pin-2", "@pin-3", "@pin-4", "@pin-5", "@pin-6"] },
+        { "click": "@unlock-button" },
+        { "waitFor": "@floor-view" },
         {
           "click": "@nav-settings"
         },
@@ -269,6 +273,51 @@
         { "fill": "@rotation-otp-input", "value": "540218" },
         { "click": "@rotation-confirm" },
         { "waitFor": "@store-key-rotation-success" }
+      ]
+    },
+    {
+      "name": "ownership-transfer-warning",
+      "describe": "canh bao truoc khi xac minh chu hien tai",
+      "route": "/?ownership-transfer-mock=1",
+      "extends": "settings",
+      "steps": [
+        { "click": "@settings-section-transfer" },
+        { "waitFor": "@ownership-transfer-start" }
+      ]
+    },
+    {
+      "name": "ownership-transfer-owner-otp",
+      "describe": "ma xac minh cua chu hien tai",
+      "route": "/?ownership-transfer-mock=1",
+      "extends": "ownership-transfer-warning",
+      "steps": [
+        { "click": "@ownership-transfer-start" },
+        { "fill": "@ownership-transfer-owner-email", "value": "owner@example.test" },
+        { "click": "@ownership-transfer-send-owner" },
+        { "waitFor": "@ownership-transfer-owner-code" }
+      ]
+    },
+    {
+      "name": "ownership-transfer-recipient",
+      "describe": "chon nguoi nhan va email cua chu moi",
+      "route": "/?ownership-transfer-mock=1",
+      "extends": "ownership-transfer-owner-otp",
+      "steps": [
+        { "fill": "@ownership-transfer-owner-code", "value": "540218" },
+        { "click": "@ownership-transfer-verify-owner" },
+        { "waitFor": "@ownership-transfer-recipient" }
+      ]
+    },
+    {
+      "name": "ownership-transfer-recipient-otp",
+      "describe": "ma xac minh truoc khi chuyen so huu",
+      "route": "/?ownership-transfer-mock=1",
+      "extends": "ownership-transfer-recipient",
+      "steps": [
+        { "selectOption": "@ownership-transfer-recipient", "label": "Người nhận thử" },
+        { "fill": "@ownership-transfer-recipient-email", "value": "receiver@example.test" },
+        { "click": "@ownership-transfer-send-recipient" },
+        { "waitFor": "@ownership-transfer-recipient-code" }
       ]
     },
     {

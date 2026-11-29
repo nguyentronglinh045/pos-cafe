@@ -118,6 +118,21 @@ second paired POS. For rollback, pause new traffic and inspect the PIN recovery
 queue before switching off the Edge flag. The PIN recovery worker also uses this
 flag, so resolve or account for queued and in-flight mail before disabling it.
 
+For an approved ownership transfer rollout, take the staging backup and apply
+`owner-ownership-transfer.sql` after owner PIN recovery and the Store Key mail
+fences above. Verify that the new read, issue, verify and worker RPCs can only
+be called by `service_role`. Deploy the reviewed Edge bundle with
+`POS_CAFE_OWNER_TRANSFER_ENABLED` unset and probe the existing endpoints and
+signed worker. Set the flag to `1` before opening the corresponding Supabase
+Protected Preview for acceptance. The public demo does not enable this flow.
+
+Use a dedicated test shop, two owner inboxes and two independently paired
+devices for TC-OWNER-98(b). Confirm both transfer OTPs and the new account
+binding, keep the restricted session opened by A and verify that B's PIN reset
+revokes it. During rollback, pause new traffic and account for queued and
+in-flight transfer mail. Disabling the flag stops the transfer mail lane and
+leaves completed transfers in place.
+
 The Vercel function `/api/owner-otp` also needs the following Preview-only
 runtime variables for the signed OTP request:
 

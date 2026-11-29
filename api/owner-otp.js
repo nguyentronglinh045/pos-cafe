@@ -20,6 +20,7 @@ const issueErrors = new Set([
   "CREATE_INTENT_ID_REUSED", "A_SEND_UNAVAILABLE",
   "AUTH_REQUIRED", "EMPLOYEE_SESSION_REQUIRED", "OWNER_ROLE_REQUIRED", "PIN_CHANGE_REQUIRED",
   "STORE_SUSPENDED", "STORE_NAME_MISMATCH",
+  "OWNER_PROOF_REQUIRED", "TRANSFER_EMPLOYEE_INVALID", "TRANSFER_TARGET_INVALID",
 ]);
 
 export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = Date.now } = {}) {
@@ -36,12 +37,15 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
       return response.status(400).json({ ok: false, code: "A_REQUEST_INVALID" });
     }
     if (!input || typeof input !== "object" || Array.isArray(input) ||
-      !["requestCreateStoreOtp", "requestRotateStoreKeyOtp", "requestOwnerPinResetOtp", "forgotStoreKey", "confirmForgotStoreKeyReceipt"].includes(input.action)) {
+      !["requestCreateStoreOtp", "requestRotateStoreKeyOtp", "requestOwnerPinResetOtp", "requestOwnershipTransferOtp",
+        "forgotStoreKey", "confirmForgotStoreKeyReceipt"].includes(input.action)) {
       return response.status(400).json({ ok: false, code: "A_REQUEST_INVALID" });
     }
     const rotation = input.action === "requestRotateStoreKeyOtp";
     const pinReset = input.action === "requestOwnerPinResetOtp";
-    const hasStoreAuth = rotation || pinReset;
+    const transfer = input.action === "requestOwnershipTransferOtp";
+    const hasEmployeeAuth = rotation || transfer;
+    const hasStoreAuth = hasEmployeeAuth || pinReset;
     const forgot = input.action === "forgotStoreKey";
     const confirmForgot = input.action === "confirmForgotStoreKeyReceipt";
     if (forgot && input.receiptProtocol !== 1) {
@@ -56,7 +60,7 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
       || !/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/i.test(authorization))) {
       return response.status(401).json({ ok: false, code: "AUTH_REQUIRED" });
     }
-    if (rotation && (typeof employeeToken !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(employeeToken))) {
+    if (hasEmployeeAuth && (typeof employeeToken !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(employeeToken))) {
       return response.status(401).json({ ok: false, code: "EMPLOYEE_SESSION_REQUIRED" });
     }
     const inputJson = JSON.stringify(input);
@@ -68,7 +72,7 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
     const demoKey = publicDemoClientKey(env);
     const key = Buffer.from((demoKey ? env.POS_PUBLIC_DEMO_OTP_INGRESS_KEY : env.POS_CAFE_OTP_INGRESS_KEY) ?? "", "base64");
     const apiKey = demoKey ?? env.POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY ?? "";
-    if (((forgot || confirmForgot || pinReset) && demoKey) || (!demoKey && (env.VERCEL !== "1" || env.VERCEL_ENV !== "preview" || env.VERCEL_TARGET_ENV !== "preview"
+    if (((forgot || confirmForgot || pinReset || transfer) && demoKey) || (!demoKey && (env.VERCEL !== "1" || env.VERCEL_ENV !== "preview" || env.VERCEL_TARGET_ENV !== "preview"
       || env.POS_PREVIEW_DATA_MODE !== "supabase"
       || env.POS_PREVIEW_SUPABASE_URL !== stagingUrl || env.POS_CAFE_OWNER_SUPABASE_PROJECT_REF !== stagingProject
       || !publishableKey.test(apiKey) || apiKey !== env.POS_PREVIEW_SUPABASE_PUBLISHABLE_KEY))
@@ -86,7 +90,7 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
           "content-type": "application/json", apikey: apiKey,
           "x-pos-cafe-ip": ip, "x-pos-cafe-time": now, "x-pos-cafe-signature": signature,
           ...(hasStoreAuth ? { authorization } : {}),
-          ...(rotation ? { "x-pos-employee-token": employeeToken } : {}),
+          ...(hasEmployeeAuth ? { "x-pos-employee-token": employeeToken } : {}),
         },
       });
       const result = await reply.json();
