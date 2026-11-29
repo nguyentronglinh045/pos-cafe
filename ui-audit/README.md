@@ -83,7 +83,7 @@ Config tích hợp permission bao phủ 18 state: landing, store-pairing, owner-
 passcode, floor, order-drawer, order-cart, menu-editor, report, employees, settings,
 clear-demo-dialog, payment và receipt-preview. State con kế thừa steps của cha bằng
 `extends`; `@ten` là `[data-testid="ten"]`. Hỗ trợ `click`, `clickAll`, `fill` +
-`value`, `press`, `waitFor` + `state`, `wait` và `timeout` riêng từng bước.
+`value`, `selectOption` + `label`, `press`, `waitFor` + `state`, `wait` và `timeout` riêng từng bước.
 
 Giữ ba viewport lịch sử: tablet 1024×768, desktop 1440×900, mobile ngang 844×390;
 tổng **54 cặp**, gồm ba state compatibility-update-gate, create-store-preview-notice và required-pin-change. Đây là kiểm thử vận hành audit trên app mock hiện có. Không phải

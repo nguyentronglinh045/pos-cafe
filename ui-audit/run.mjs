@@ -57,6 +57,8 @@ async function runSteps(page, steps) {
         await page.locator(sel(step.click)).first().click({ timeout: step.timeout || 15000 });
       } else if (step.fill) {
         await page.locator(sel(step.fill)).first().fill(String(step.value ?? ''), { timeout: step.timeout || 15000 });
+      } else if (step.selectOption) {
+        await page.locator(sel(step.selectOption)).first().selectOption({ label: step.label }, { timeout: step.timeout || 15000 });
       } else if (step.press) {
         await page.keyboard.press(step.press);
       } else if (step.waitFor) {

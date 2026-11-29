@@ -104,8 +104,8 @@
       ]
     },
     {
-      "name": "floor",
-      "describe": "so do ban sau khi dang nhap (trang thai goc cua POS)",
+      "name": "floor-login",
+      "skip": true,
       "extends": "passcode",
       "steps": [
         {
@@ -126,11 +126,14 @@
         },
         {
           "waitFor": "@floor-view"
-        },
-        {
-          "wait": 4500
         }
       ]
+    },
+    {
+      "name": "floor",
+      "describe": "so do ban sau khi dang nhap (trang thai goc cua POS)",
+      "extends": "floor-login",
+      "steps": [{ "wait": 4500 }]
     },
     {
       "name": "order-drawer",
@@ -209,7 +212,7 @@
     {
       "name": "settings",
       "describe": "drawer cai dat cua hang",
-      "extends": "floor",
+      "extends": "floor-login",
       "steps": [
         {
           "click": "@nav-settings"
@@ -310,9 +313,7 @@
       "route": "/?ownership-transfer-mock=1",
       "extends": "ownership-transfer-recipient",
       "steps": [
-        { "click": "@ownership-transfer-recipient" },
-        { "press": "ArrowDown" },
-        { "press": "Enter" },
+        { "selectOption": "@ownership-transfer-recipient", "label": "Người nhận thử" },
         { "fill": "@ownership-transfer-recipient-email", "value": "receiver@example.test" },
         { "click": "@ownership-transfer-send-recipient" },
         { "waitFor": "@ownership-transfer-recipient-code" }
