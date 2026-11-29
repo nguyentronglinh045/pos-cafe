@@ -2,8 +2,8 @@ import { createMockPermissionRuntime, createMockPermissionState } from "@/adapte
 import { checkMockOwnerPin, mockOwnerOtpPort, pairMockOwnerStore } from "@/adapters/mock/ownerOtpPort";
 import { createSupabaseBrowserClient, createSupabasePorts } from "@/adapters/supabase";
 import { createOwnerProvisioningPort } from "@/adapters/supabase/ownerProvisioningPort";
-import { createForgotStoreKeyPort, createOwnerRecoveryPort } from "@/adapters/supabase/ownerRecoveryPort";
-import { ownerRecoveryFixture } from "@/adapters/mock/ownerRecoveryFixture";
+import { createForgotOwnerPinPort, createForgotStoreKeyPort, createOwnerRecoveryPort } from "@/adapters/supabase/ownerRecoveryPort";
+import { forgotOwnerPinFixture, ownerRecoveryFixture } from "@/adapters/mock/ownerRecoveryFixture";
 import type { AppPorts } from "@/ports";
 import { usePermissionSession } from "@/features/shared/permissionSession";
 
@@ -18,6 +18,8 @@ export type RuntimePortEnv = {
   ownerProvisioning?: boolean;
   ownerRecovery?: boolean;
   forgotStoreKey?: boolean;
+  forgotOwnerPin?: boolean;
+  forgotOwnerPinMock?: boolean;
   ownerRecoveryMock?: boolean;
 };
 
@@ -52,6 +54,7 @@ export const createAppPorts = (env: RuntimePortEnv = {}): AppPorts => {
       ...(env.ownerProvisioning ? { storeProvisioning: createOwnerProvisioningPort(connection) } : {}),
       ...(env.ownerRecovery ? { ownerRecovery: createOwnerRecoveryPort({ ...connection, client }) } : {}),
       ...(env.forgotStoreKey ? { forgotStoreKey: createForgotStoreKeyPort() } : {}),
+      ...(env.forgotOwnerPin ? { forgotOwnerPin: createForgotOwnerPinPort({ ...connection, client }) } : {}),
     };
   }
 
@@ -77,6 +80,7 @@ export const createAppPorts = (env: RuntimePortEnv = {}): AppPorts => {
     write: runtime.write,
     auth: recovery?.auth ?? runtime.auth,
     ...(recovery ? { ownerRecovery: recovery.port, forgotStoreKey: { request: async () => ({ kind: "accepted" as const }) } } : {}),
+    ...(env.mode === "mock" && env.forgotOwnerPinMock ? { forgotOwnerPin: forgotOwnerPinFixture(state) } : {}),
     ...(env.mode === "mock" && env.ownerCreateMock ? { storeProvisioning: mockOwnerOtpPort } : {}),
     seed: runtime.seed,
     print: runtime.legacyPrint,
@@ -100,6 +104,8 @@ export const createAppPortsFromViteEnv = (): AppPorts => {
     ownerProvisioning: import.meta.env.VITE_OWNER_PROVISIONING === "1",
     ownerRecovery: import.meta.env.VITE_OWNER_RECOVERY === "1",
     forgotStoreKey: import.meta.env.VITE_FORGOT_STORE_KEY === "1",
+    forgotOwnerPin: import.meta.env.VITE_FORGOT_OWNER_PIN === "1",
+    forgotOwnerPinMock: import.meta.env.DEV && params.get("forgot-owner-pin-mock") === "1",
     ownerRecoveryMock: import.meta.env.DEV && params.get("owner-recovery-mock") === "1",
   }));
 };

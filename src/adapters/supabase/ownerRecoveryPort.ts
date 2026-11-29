@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { IForgotStoreKeyPort, IOwnerRecoveryPort, RotationError, RotationStatus } from "@/ports/ownerRecovery";
+import type { IForgotOwnerPinPort, IForgotStoreKeyPort, IOwnerRecoveryPort, RotationError, RotationStatus } from "@/ports/ownerRecovery";
 import { employeeCredential } from "./employeeCredential";
 
 const errors: readonly RotationError[] = [
@@ -107,6 +107,68 @@ export function createOwnerRecoveryPort({ client, url, publicKey, fetchImpl = fe
         if ((status === 200 || status === 202) && rotation) return { kind: "status", status: rotation };
         if (!errors.some((entry) => entry === body.code)) return { kind: "uncertain" };
         return denied(body, "CREATE_VERIFY_UNAVAILABLE");
+      } catch {
+        return { kind: "uncertain" };
+      }
+    },
+  };
+}
+
+export function createForgotOwnerPinPort({ client, url, publicKey, fetchImpl = fetch }: {
+  client: SupabaseClient; url: string; publicKey: string; fetchImpl?: typeof fetch;
+}): IForgotOwnerPinPort {
+  const endpoint = new URL("/functions/v1/owner-provisioning", url);
+  async function invoke(action: "canResetOwnerPin" | "requestOwnerPinResetOtp" | "verifyOwnerPinReset", input: object) {
+    const { data, error } = await client.auth.getSession();
+    const jwt = data.session?.access_token;
+    if (error || !jwt) return { body: { code: "AUTH_REQUIRED" }, status: 401 };
+    const issue = action === "requestOwnerPinResetOtp";
+    const response = await fetchImpl(issue ? "/api/owner-otp" : endpoint, {
+      method: "POST", cache: "no-store", redirect: "error",
+      headers: { "content-type": "application/json", authorization: `Bearer ${jwt}`,
+        ...(!issue ? { apikey: publicKey } : {}) },
+      body: JSON.stringify({ action, ...input }),
+      signal: AbortSignal.timeout(issue ? 18_000 : 20_000),
+    });
+    return { body: fields(await response.json()), status: response.status };
+  }
+
+  function errorOrUncertain(body: Record<string, unknown>, status: number) {
+    if (status >= 400 && status < 500 && typeof body.code === "string"
+      && (errors.some(code => code === body.code) || body.code === "PIN_REUSE_NOT_ALLOWED")) {
+      return { kind: "error" as const, code: body.code };
+    }
+    return { kind: "uncertain" as const };
+  }
+
+  return {
+    async canResetPin(employeeId) {
+      try {
+        const { body, status } = await invoke("canResetOwnerPin", { employeeId });
+        return status === 200 && body.eligible === true;
+      } catch {
+        return false;
+      }
+    },
+    async requestOtp(employeeId, requestId) {
+      try {
+        const { body, status } = await invoke("requestOwnerPinResetOtp", { employeeId, requestId });
+        const receipt = fields(body.receipt);
+        if (status === 202 && body.ok === true && typeof receipt.challengeRef === "string" && uuid.test(receipt.challengeRef)
+          && typeof receipt.serverNow === "number" && Number.isSafeInteger(receipt.serverNow)
+          && typeof receipt.resendNotBefore === "number" && Number.isSafeInteger(receipt.resendNotBefore)) {
+          return { kind: "receipt", challengeRef: receipt.challengeRef, serverNow: receipt.serverNow,
+            resendNotBefore: receipt.resendNotBefore };
+        }
+        return errorOrUncertain(body, status);
+      } catch {
+        return { kind: "uncertain" };
+      }
+    },
+    async resetPin(employeeId, input) {
+      try {
+        const { body, status } = await invoke("verifyOwnerPinReset", { employeeId, ...input });
+        return status === 200 && body.ok === true ? { kind: "reset" } : errorOrUncertain(body, status);
       } catch {
         return { kind: "uncertain" };
       }

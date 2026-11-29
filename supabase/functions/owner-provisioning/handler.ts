@@ -16,6 +16,7 @@ export type OwnerDependencies = {
   workerKey: CryptoKey;
   clock(): number;
   forgotStoreKey?: boolean;
+  pinReset?: { identifyStore(jwt: string): Promise<string | null> };
   rotation?: {
     auth: RotationAuth;
     accessTokenTtlSeconds: number;
@@ -39,7 +40,7 @@ const errors = new Set([
   "A_OTP_ATTEMPTS_EXCEEDED", "A_ATTEMPT_ID_REUSED", "CREATE_INTENT_CONFLICT",
   "OWNER_STORE_LIMIT_REACHED", "CONFIRM_REJECTED",
   "AUTH_REQUIRED", "EMPLOYEE_SESSION_REQUIRED", "OWNER_ROLE_REQUIRED", "PIN_CHANGE_REQUIRED",
-  "STORE_SUSPENDED", "STORE_NAME_MISMATCH",
+  "STORE_SUSPENDED", "STORE_NAME_MISMATCH", "PIN_REUSE_NOT_ALLOWED",
 ]);
 
 const cors = {
@@ -232,8 +233,8 @@ async function provision(deps: OwnerDependencies, operationId: string, leaseToke
   return { status: committed.status === "created" ? "created" : "unknown" };
 }
 
-async function processMail(deps: OwnerDependencies, kind: "otp" | "rotation_otp" | "store_key" | "rotation_key") {
-  const isOtp = kind === "otp" || kind === "rotation_otp";
+async function processMail(deps: OwnerDependencies, kind: "otp" | "rotation_otp" | "pin_reset_otp" | "store_key" | "rotation_key") {
+  const isOtp = kind === "otp" || kind === "rotation_otp" || kind === "pin_reset_otp";
   const key = isOtp ? deps.otpEncryptionKey : deps.storeEncryptionKey;
   if (!key) return;
   const claim = record(await deps.rpc(`owner_claim_${kind}_mail`));
@@ -247,10 +248,10 @@ async function processMail(deps: OwnerDependencies, kind: "otp" | "rotation_otp"
     if (isOtp) {
       const otp = await decrypt(key, claim.otpEncrypted, claim.otpEncryptionVersion,
         kind === "otp" ? JSON.stringify(["otp-mail", claim.challengeId, claim.email])
-          : JSON.stringify(["rotation-otp-mail", claim.challengeId, claim.storeId]));
+          : JSON.stringify([kind === "rotation_otp" ? "rotation-otp-mail" : "pin-reset-otp-mail", claim.challengeId, claim.storeId]));
       if (!otpPattern.test(otp)) throw new Error("Invalid OTP envelope");
       subject = "POS Cafe - Ma xac nhan";
-      const purpose = kind === "otp" ? "tạo quán" : "đổi Store Key";
+      const purpose = kind === "otp" ? "tạo quán" : kind === "rotation_otp" ? "đổi Store Key" : "đặt lại PIN chủ quán";
       body = `Mã xác nhận ${purpose} của bạn là ${otp}. Mã có hiệu lực trong 10 phút kể từ lúc phát.`;
     } else if (kind === "store_key") {
       if (!validStoreNo(claim.storeNo) || typeof claim.operationId !== "string") throw new Error("Invalid store mail");
@@ -428,6 +429,57 @@ async function handleRotation(deps: OwnerDependencies, request: Request, raw: st
     ? response({ status: result.status }) : dbError(result, "CREATE_VERIFY_UNAVAILABLE");
 }
 
+async function handlePinReset(deps: OwnerDependencies, request: Request, raw: string, input: Fields) {
+  const issue = input.action === "requestOwnerPinResetOtp";
+  const unavailable = issue ? "A_SEND_UNAVAILABLE" : "CREATE_VERIFY_UNAVAILABLE";
+  if (!deps.pinReset) return error(unavailable);
+  const jwt = request.headers.get("authorization")?.match(/^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/i)?.[1];
+  if (!jwt || jwt.length > 4096) return error("AUTH_REQUIRED");
+  if (typeof input.employeeId !== "string" || !uuid.test(input.employeeId)) return error("A_REQUEST_INVALID");
+  const storeId = await deps.pinReset.identifyStore(jwt);
+  if (!storeId || !uuid.test(storeId)) return error("AUTH_REQUIRED");
+  const employeeId = input.employeeId.toLowerCase();
+  const common = { p_store: storeId, p_employee: employeeId };
+  if (input.action === "canResetOwnerPin") {
+    if (Object.keys(input).some(key => key !== "action" && key !== "employeeId")) return error("A_REQUEST_INVALID");
+    return response({ eligible: await deps.rpc("owner_can_reset_pin", common) === true });
+  }
+  const digest = (challenge: string, otp: string) => hmac(deps.hmacKey,
+    JSON.stringify(["owner-pin-reset-otp", challenge, storeId, employeeId, otp]));
+  if (issue) {
+    if (typeof input.requestId !== "string" || !uuid7.test(input.requestId)
+      || Object.keys(input).some(key => !["action", "employeeId", "requestId"].includes(key))) return error("A_REQUEST_INVALID");
+    const ip = await verifyIngress(request, raw, deps);
+    if (!ip) return error("A_SEND_UNAVAILABLE");
+    const challenge = crypto.randomUUID();
+    const otp = newOtp();
+    const result = record(await deps.rpc("owner_request_pin_reset_otp", {
+      ...common, p_request_id: input.requestId, p_source_ip: ip, p_challenge_id: challenge,
+      p_otp_digest: "\\x" + await digest(challenge, otp),
+      p_otp_encrypted: "\\x" + await encrypt(deps.otpEncryptionKey, otp,
+        JSON.stringify(["pin-reset-otp-mail", challenge, storeId])),
+    }));
+    if (typeof result.challengeRef !== "string" || typeof result.serverNow !== "number"
+      || typeof result.resendNotBefore !== "number") return dbError(result, unavailable);
+    if (result.dispatchNew === true) deps.schedule?.(() => processMail(deps, "pin_reset_otp"));
+    return response({ ok: true, receipt: { challengeRef: result.challengeRef, serverNow: result.serverNow,
+      resendNotBefore: result.resendNotBefore } }, 202);
+  }
+  if (typeof input.attemptId !== "string" || !uuid7.test(input.attemptId)
+    || typeof input.challengeRef !== "string" || !uuid.test(input.challengeRef)
+    || typeof input.newPin !== "string" || !otpPattern.test(input.newPin)
+    || Object.keys(input).some(key => !["action", "employeeId", "attemptId", "challengeRef", "code", "newPin"].includes(key))) {
+    return error("A_REQUEST_INVALID");
+  }
+  if (typeof input.code !== "string" || !otpPattern.test(input.code)) return error("A_OTP_FORMAT_INVALID");
+  const challenge = input.challengeRef.toLowerCase();
+  const result = record(await deps.rpc("owner_verify_pin_reset_otp", {
+    ...common, p_attempt_id: input.attemptId, p_challenge_id: challenge, p_new_pin: input.newPin,
+    p_otp_digest: "\\x" + await digest(challenge, input.code),
+  }));
+  return result.ok === true ? response({ ok: true }) : dbError(result, unavailable);
+}
+
 export function makeOwnerHandler(deps: OwnerDependencies) {
   return async (request: Request): Promise<Response> => {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -466,6 +518,10 @@ export function makeOwnerHandler(deps: OwnerDependencies) {
             rotationWork(deps).catch(() => console.warn("owner_provisioning.store_key_rotation_worker_unavailable")));
         }
         if (deps.forgotStoreKey && deps.storeEncryptionKey) work.push(processForgotKeyWork(deps, deps.storeEncryptionKey));
+        if (deps.pinReset) {
+          await deps.rpc("owner_sweep_pin_reset_otp");
+          work.push(processMail(deps, "pin_reset_otp"));
+        }
         await Promise.allSettled(work);
         if (deps.rotation || deps.forgotStoreKey) await reportRotationAlert(deps);
         const seed = await deps.rpc("owner_next_initial_seed");
@@ -493,6 +549,9 @@ export function makeOwnerHandler(deps: OwnerDependencies) {
         return accepted;
       }
 
+      if (input.action === "canResetOwnerPin" || input.action === "requestOwnerPinResetOtp" || input.action === "verifyOwnerPinReset") {
+        return await handlePinReset(deps, request, raw, input);
+      }
       if (input.action === "requestRotateStoreKeyOtp" || input.action === "verifyAndRotateStoreKey") {
         return await handleRotation(deps, request, raw, input);
       }
@@ -559,7 +618,8 @@ export function makeOwnerHandler(deps: OwnerDependencies) {
         ? response({ status: result.status }, result.status === "accepted" ? 202 : 200)
         : dbError(result, "CREATE_VERIFY_UNAVAILABLE");
     } catch {
-      return error(input.action === "requestCreateStoreOtp" || input.action === "requestRotateStoreKeyOtp" || prepareForgot || confirmForgot
+      return error(input.action === "requestCreateStoreOtp" || input.action === "requestRotateStoreKeyOtp"
+        || input.action === "requestOwnerPinResetOtp" || prepareForgot || confirmForgot
         ? "A_SEND_UNAVAILABLE" : "CREATE_VERIFY_UNAVAILABLE");
     }
   };

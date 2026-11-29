@@ -1,6 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppError, type AppErrorCode } from "@/core/appError";
+import { PortsContext } from "@/features/shared/portsContext";
+import { createAppPorts } from "./runtimePorts";
 import { PasscodeScreen } from "./screens/PasscodeScreen";
 
 const state = vi.hoisted(() => ({ code: "INVALID_PIN" as AppErrorCode }));
@@ -22,7 +25,11 @@ describe("passcode error contexts", () => {
     ["AUTH_REQUIRED", "Phiên cửa hàng không còn hợp lệ. Vui lòng ghép quán lại."],
   ] as const)("shows the exact %s message without backend detail", (code, message) => {
     state.code = code;
-    render(<PasscodeScreen />);
+    render(
+      <PortsContext.Provider value={createAppPorts({ mode: "mock" })}>
+        <QueryClientProvider client={new QueryClient()}><PasscodeScreen /></QueryClientProvider>
+      </PortsContext.Provider>,
+    );
     fireEvent.click(screen.getByTestId("employee-owner-1"));
     for (const digit of "123456") fireEvent.click(screen.getByTestId(`pin-${digit}`));
     fireEvent.click(screen.getByTestId("unlock-button"));

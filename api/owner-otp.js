@@ -36,10 +36,12 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
       return response.status(400).json({ ok: false, code: "A_REQUEST_INVALID" });
     }
     if (!input || typeof input !== "object" || Array.isArray(input) ||
-      !["requestCreateStoreOtp", "requestRotateStoreKeyOtp", "forgotStoreKey", "confirmForgotStoreKeyReceipt"].includes(input.action)) {
+      !["requestCreateStoreOtp", "requestRotateStoreKeyOtp", "requestOwnerPinResetOtp", "forgotStoreKey", "confirmForgotStoreKeyReceipt"].includes(input.action)) {
       return response.status(400).json({ ok: false, code: "A_REQUEST_INVALID" });
     }
     const rotation = input.action === "requestRotateStoreKeyOtp";
+    const pinReset = input.action === "requestOwnerPinResetOtp";
+    const hasStoreAuth = rotation || pinReset;
     const forgot = input.action === "forgotStoreKey";
     const confirmForgot = input.action === "confirmForgotStoreKeyReceipt";
     if (forgot && input.receiptProtocol !== 1) {
@@ -50,7 +52,7 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
     }
     const authorization = request.headers.authorization;
     const employeeToken = request.headers["x-pos-employee-token"];
-    if (rotation && (typeof authorization !== "string" || authorization.length > 4103
+    if (hasStoreAuth && (typeof authorization !== "string" || authorization.length > 4103
       || !/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/i.test(authorization))) {
       return response.status(401).json({ ok: false, code: "AUTH_REQUIRED" });
     }
@@ -66,7 +68,7 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
     const demoKey = publicDemoClientKey(env);
     const key = Buffer.from((demoKey ? env.POS_PUBLIC_DEMO_OTP_INGRESS_KEY : env.POS_CAFE_OTP_INGRESS_KEY) ?? "", "base64");
     const apiKey = demoKey ?? env.POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY ?? "";
-    if (((forgot || confirmForgot) && demoKey) || (!demoKey && (env.VERCEL !== "1" || env.VERCEL_ENV !== "preview" || env.VERCEL_TARGET_ENV !== "preview"
+    if (((forgot || confirmForgot || pinReset) && demoKey) || (!demoKey && (env.VERCEL !== "1" || env.VERCEL_ENV !== "preview" || env.VERCEL_TARGET_ENV !== "preview"
       || env.POS_PREVIEW_DATA_MODE !== "supabase"
       || env.POS_PREVIEW_SUPABASE_URL !== stagingUrl || env.POS_CAFE_OWNER_SUPABASE_PROJECT_REF !== stagingProject
       || !publishableKey.test(apiKey) || apiKey !== env.POS_PREVIEW_SUPABASE_PUBLISHABLE_KEY))
@@ -83,7 +85,8 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
         headers: {
           "content-type": "application/json", apikey: apiKey,
           "x-pos-cafe-ip": ip, "x-pos-cafe-time": now, "x-pos-cafe-signature": signature,
-          ...(rotation ? { authorization, "x-pos-employee-token": employeeToken } : {}),
+          ...(hasStoreAuth ? { authorization } : {}),
+          ...(rotation ? { "x-pos-employee-token": employeeToken } : {}),
         },
       });
       const result = await reply.json();
@@ -106,14 +109,14 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
       }
       if (reply.status === 202 && result?.ok === true) {
         const receipt = result.receipt;
-        if (typeof receipt?.challengeRef === "string" && (rotation || typeof receipt.emailDisplay === "string")
+        if (typeof receipt?.challengeRef === "string" && (hasStoreAuth || typeof receipt.emailDisplay === "string")
           && typeof receipt.serverNow === "number" && typeof receipt.resendNotBefore === "number") {
           const { challengeRef, emailDisplay, serverNow, resendNotBefore } = receipt;
           return response.status(202).json({ ok: true, receipt: { challengeRef, serverNow, resendNotBefore,
-            ...(!rotation ? { emailDisplay } : {}) } });
+            ...(!hasStoreAuth ? { emailDisplay } : {}) } });
         }
       }
-      const allowedErrors = rotation ? [400, 401, 403, 409, 503] : [400, 409, 503];
+      const allowedErrors = hasStoreAuth ? [400, 401, 403, 409, 503] : [400, 409, 503];
       if (result?.ok === false && issueErrors.has(result.code) && allowedErrors.includes(reply.status)) {
         return response.status(reply.status).json({ ok: false, code: result.code,
           ...(typeof result.serverNow === "number" ? { serverNow: result.serverNow } : {}) });
