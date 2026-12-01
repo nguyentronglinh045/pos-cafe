@@ -140,7 +140,7 @@ Mỗi bước xác nhận email đã đăng ký SHALL chỉ có một mã email 
 
 Thời gian chờ 10 phút giữa hai lần gửi và giới hạn theo email (3 lần mỗi 15 phút, 10 lần mỗi ngày theo giờ Việt Nam) SHALL tính **riêng cho từng loại thao tác**. Giới hạn theo địa chỉ mạng (10 lần mỗi giờ) và trần toàn dự án (400 lần gửi mỗi ngày theo giờ Việt Nam) SHALL tính chung cho mọi loại, vì hai giới hạn này bảo vệ sức chứa gửi thư của cả dự án chứ không nhằm vào một thao tác (quyết định 39). Thời gian chờ tính theo email và loại thao tác, không theo quán. Trong 10 phút kể từ lần phát, hệ thống MUST NOT gửi thêm thư cho cùng email và cùng loại thao tác, kể cả khi mã đã dùng hoặc đã bị hủy. Ngoại lệ: mã reset dữ liệu không có thời gian chờ và không có giới hạn theo email (quyết định 43); gửi mã mới thì mã trước bị hủy, và giới hạn theo địa chỉ mạng cùng trần toàn dự án vẫn áp dụng. Lượt đã chấp nhận phát vẫn tính khi gửi thư lỗi. Vì đã có thời gian chờ 10 phút, giới hạn 3 lần mỗi 15 phút trên thực tế không chạm tới; vẫn giữ làm lớp phòng vệ. Phản hồi của các lời gọi này MUST NOT chứa email chủ.
 
-Khi quán đổi chủ hoặc chủ đổi email, các mã và bước xác nhận còn dở của quán và của email cũ MUST bị hủy.
+Khi quán đổi chủ, mã và bước xác nhận còn dở của quán đó MUST bị hủy. Khi chủ đổi email, mã và bước xác nhận còn dở gắn với chủ qua các quán của mình MUST bị hủy, cùng mã tạo quán chưa dùng phát cho email cũ. Mã thuộc tác vụ của một quán khác chủ giữ điều kiện ban đầu của nó, kể cả khi OTP được gửi tới địa chỉ trùng email cũ của chủ vừa đổi.
 
 #### Scenario: Hai loại thao tác không chờ lẫn nhau
 
@@ -235,16 +235,29 @@ Nhân viên MUST NOT có lối quên PIN qua email. Nhân viên quên PIN SHALL 
 
 ### Requirement: REQ-OWNER-12 — Đổi email chủ
 
-Trong mục Cài đặt, chủ quán SHALL đổi email theo thứ tự: (1) nhập email đã đăng ký; (2) nhập mã gửi về email đó; (3) nhập email mới; (4) nhập mã gửi về email mới. Bước 3 và 4 MUST NOT làm được nếu chưa xong bước 2, và kết quả bước 2 chỉ có hiệu lực 10 phút, cho đúng phiên đăng nhập đó.
+Trong mục Cài đặt, chủ quán SHALL đổi email theo thứ tự: (1) nhập email đã đăng ký; (2) nhập mã gửi về email đó; (3) nhập email mới; (4) nhập mã gửi về email mới. Bước 3 và 4 MUST NOT làm được nếu chưa xong bước 2.
 
 Phản hồi ở bước 1 SHALL giống nhau dù email nhập vào có đúng hay không, và chỉ khi đúng mới có thư. Email mới trùng email đang dùng SHALL bị từ chối ngay. Email mới đã đứng tên chủ khác, hoặc đang có yêu cầu tạo quán chưa xong, chỉ bị từ chối **sau** khi mã của email mới đúng, để không ai dùng màn này dò email nào đã có quán.
 
 Việc đổi SHALL có hiệu lực với tất cả các quán đứng tên email đó. Sau khi đổi, hệ thống SHALL gửi thư báo về email cũ.
 
+Chỉ phiên nhân viên `normal` của chủ tại quán đang hoạt động được bắt đầu và hoàn tất. Hạn 10 phút của xác nhận email hiện tại áp dụng tại bước phát mã email mới. Khi đã phát, mã email mới có hạn 10 phút riêng, vẫn gắn với đúng phiên, quán và xác nhận chưa dùng, chưa hủy, chưa bị thay theo REQ-OWNER-07. Xác nhận của Chuyển quyền có mục đích riêng và không dùng được cho Đổi email.
+
+Thay đổi giữ danh tính chủ, vai trò, PIN, Store Key và phiên thiết bị/nhân viên của các quán. Phiên còn hợp lệ gửi lại đúng lần xác minh đã thành công theo REQ-OWNER-04 sẽ nhận lại xác nhận cũ. Giao dịch đóng quyền giao và nhận lại Store Key gắn với lần tạo của mọi quán bị ảnh hưởng, áp dụng hàng rào thư chứa key theo quyết định 59–60 và hủy các mã cùng xác nhận còn dở theo REQ-OWNER-07. Nếu lời gọi giao key đã qua điểm quyết định giao trước giao dịch đổi email thì áp dụng quy tắc giao key của REQ-STORE-04.
+
+Sau khi đổi, các lượt Quên PIN và Quên Store Key mới dùng email hiện hành của chủ cho mọi quán đó. Các quán của chủ khác giữ nguyên liên kết, mã và quyền nhận key của mình.
+
 #### Scenario: Đổi email thành công
 
 - **WHEN** chủ nhập đúng mã của email đã đăng ký rồi đúng mã của email mới
 - **THEN** các quán chuyển sang email mới, và email cũ nhận thư báo
+
+#### Scenario: Chủ đang tạo thêm quán B
+
+- **WHEN** chủ xác nhận đổi email và B vẫn ở `accepted` với quyền ghi còn hạn theo đồng hồ DB
+- **THEN** hệ thống tạm hoãn, giữ khả năng thử lại cùng lần xác nhận khi mã còn hạn
+- **WHEN** đến hạn quyền ghi hoặc B đã ở `unknown`
+- **THEN** lượt tạo B giữ nguyên suất và trạng thái để đối soát. Đổi email có thể tiếp tục ngay khi các điều kiện khác còn đạt, kể cả khi chưa có worker cập nhật trạng thái của B. Nếu B đã tạo xong trước khi đổi, B thuộc tập quán phải cập nhật và ghi audit.
 
 #### Scenario: Gõ sai email mới
 
@@ -260,6 +273,12 @@ Việc đổi SHALL có hiệu lực với tất cả các quán đứng tên em
 
 - **WHEN** một người biết PIN chủ yêu cầu gửi mã tới email mới mà chưa qua bước 2
 - **THEN** hệ thống từ chối với `OWNER_PROOF_REQUIRED` và không gửi thư
+
+#### Scenario: Tra biên nhận đổi email khi mở lại POS
+
+- **WHEN** chủ mở lại Cài đặt tại quán đã xác nhận, trên cùng hồ sơ trình duyệt và trong 24 giờ kể từ khi máy chủ cấp tham chiếu ở bước phát OTP mới
+- **THEN** hệ thống SHALL tự tra đúng lượt bằng phiên chủ hiện hành. Giao dịch đã ghi trả thời điểm và tổng số quán đã đổi tại thời điểm đó. Còn khả năng ghi hoặc chưa kết nối được thì báo chưa xác định. Chỉ kết luận chưa đổi khi đã hết quyền ghi và đã đồng bộ với giao dịch cuối.
+- **AND** POS chỉ lưu tham chiếu ngẫu nhiên cho lượt đã bấm xác nhận. Không trả địa chỉ, OTP, dữ liệu nhận diện người dùng hoặc danh sách quán. Đọc không phát mã, gửi thư, ghi audit hay khóa form. Mất tham chiếu hoặc hết hạn không chứng minh giao dịch thất bại.
 
 ### Requirement: REQ-OWNER-13 — Chuyển quyền sở hữu quán
 
@@ -327,6 +346,8 @@ Mục đích thường gặp là bỏ dữ liệu demo đã chọn lúc tạo qu
 ### Requirement: REQ-OWNER-15 — Nhật ký thao tác quản trị
 
 Hệ thống SHALL ghi nhật ký các thao tác: tạo quán, cấp lại Store Key, đổi trạng thái quán, đặt lại PIN chủ, đổi email, chuyển quyền, reset dữ liệu. Mỗi bản ghi SHALL gắn với một quán, kèm thời điểm và loại thao tác. Nhật ký MUST NOT chứa Store Key, phần bí mật, mã xác nhận hay PIN ở bất kỳ dạng nào.
+
+Mỗi lần Đổi email hoàn tất SHALL ghi một dòng `owner_email_changed` cho từng quán bị ảnh hưởng, cùng giao dịch đổi email. Gửi lại đúng lần xác minh đã ghi thành công MUST NOT tạo thêm dòng.
 
 #### Scenario: Nhật ký đi theo quán
 

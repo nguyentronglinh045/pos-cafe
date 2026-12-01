@@ -1,6 +1,7 @@
 # Chỉ mục công việc
 
 - [T09 — Chuyển quyền sở hữu cửa hàng](t09-chuyen-quyen-so-huu-2026-11-29.md)
+- [T09 — Đổi email chủ quán](t09-doi-email-chu-2026-12-01.md)
 - [T08 — Quên PIN chủ quán, PR #61 và nghiệm thu TC-OWNER-56 trên staging ngày 29/11/2026](t08-quen-pin-chu-quan-2026-11-29.md#nghiệm-thu-tc-owner-56)
 - [TC-OWNER-112 — Kiểm nút gỡ ghép trên staging, 25/11/2026](tc-owner-112-staging-2026-11-25.md)
 - [T08 — Đối chiếu hiệu lực phiên sau khi cấp lại Store Key, 24/11/2026](g01-g10-t08-session-review-2026-11-24.md)

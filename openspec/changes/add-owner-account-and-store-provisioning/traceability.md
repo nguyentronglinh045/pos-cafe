@@ -15,7 +15,7 @@ Cập nhật ngày 26/11/2026. Ma trận nối yêu cầu với use case và ti�
 | REQ-OWNER-09 — Quên Store Key | UC-OWNER-08, 09 | TC-OWNER-49, 50, 51, 87, 100, 114. [Phạm vi kiểm local](../../../docs/workflow/tasks/g01-g10-t08-session-review-2026-11-24.md#kiem-quen-store-key-20261126). [TC-OWNER-49 đạt trên staging](../../../docs/workflow/tasks/g01-g10-t08-session-review-2026-11-24.md#tc-owner-49-hai-quan-staging-20261126) |
 | REQ-OWNER-10 — Cấp lại Store Key | UC-OWNER-08, 09 | TC-OWNER-52, 53, 54, 55, 87, 113, 114, 115 |
 | REQ-OWNER-11 — Quên PIN chỉ dành cho chủ quán | UC-OWNER-10 | TC-OWNER-56, 57, 58, 59, 86, 97 |
-| REQ-OWNER-12 — Đổi email chủ | UC-OWNER-11 | TC-OWNER-60, 61, 62, 63, 64, 88, 99 |
+| REQ-OWNER-12 — Đổi email chủ | UC-OWNER-11 | TC-OWNER-60 (gồm biên nhận 24 giờ), 61…64, 77, 83, 85(b), 86, 87(g/h), 88, 96(a), 97, 99, 110(e), 114. [Các nhánh giao thoa của UC-OWNER-11](testplan.md#uc-owner-11-giao-thoa) |
 | REQ-OWNER-13 — Chuyển quyền sở hữu quán | UC-OWNER-12 | TC-OWNER-65, 66, 67, 68, 69, 84, 88, 89, 90, 97, 98, 99 |
 | REQ-OWNER-14 — Reset dữ liệu quán | UC-OWNER-13 | TC-OWNER-70, 71, 72, 73, 74, 102 |
 | REQ-OWNER-15 — Nhật ký thao tác quản trị | UC-OWNER-11, 12, 13 | TC-OWNER-60, 65, 79 |
@@ -23,7 +23,7 @@ Cập nhật ngày 26/11/2026. Ma trận nối yêu cầu với use case và ti�
 | REQ-STORE-01 — Tạo cửa hàng ở phía server | UC-OWNER-02, 06 | TC-OWNER-02, 27, 47, 103, 104 |
 | REQ-STORE-02 — Tài khoản kỹ thuật không gửi thư, không bị chiếm | UC-OWNER-02, 06 | TC-OWNER-02, 40, 41, 104 |
 | REQ-STORE-03 — Giữ an toàn khi chưa rõ kết quả tạo quán | UC-OWNER-03, 06 | TC-OWNER-08, 29, 30, 42, 46, 47, 48, 105, 110 |
-| REQ-STORE-04 — Giao Store Key cho chủ | UC-OWNER-02, 03, 04, 06 | TC-OWNER-02, 05, 10, 26, 36, 38, 44, 82, 101, 104, 106, 109, 110 |
+| REQ-STORE-04 — Giao Store Key cho chủ | UC-OWNER-02, 03, 04, 06, 11 | TC-OWNER-02, 05, 10, 26, 36, 38, 44, 64, 82, 101, 104, 106, 109, 110 |
 | REQ-STORE-05 — Bảo mật Store Key | UC-OWNER-02 | TC-OWNER-43, 110 |
 | REQ-STORE-06 — Dữ liệu mẫu tùy chọn, giao dịch và điều kiện mở POS | UC-OWNER-02, 07 | TC-OWNER-03, 09 |
 | REQ-SESSION-01 — Ba tầng danh tính tách bạch | UC-OWNER-02, 14 | TC-OWNER-91, 104, 112 |
