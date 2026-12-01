@@ -1,9 +1,10 @@
 # Báo cáo kiểm thử giao diện tạo quán tuần 8
 
-**Thành viên phụ trách:** Trần Thị Lâm — 24TX610006  
+**Thành viên phụ trách:** Trần Thị Lâm (24TX610006)
 
-**Phạm vi:** Owner Create trên mock, OTP, trạng thái chưa rõ, Store Key, ghép thiết bị và responsive UI  
-**Trạng thái:** Có kết quả kiểm tra bổ sung và patch CSS thử nghiệm; **chưa phải lượt Lâm tự chạy, chưa tạo Pull Request, chưa phải kết quả kiểm thử trên nhánh Lâm**.
+**Phạm vi:** Owner Create trên mock, OTP, trạng thái chưa rõ, Store Key, ghép thiết bị và responsive UI.
+
+**Trạng thái:** Hồ sơ ghi kết quả kiểm tra bổ sung trên bản mock, có hỗ trợ AI. Lượt kiểm trong hồ sơ chưa được xác nhận là lượt Lâm tự chạy hoặc kết quả trên nhánh riêng của Lâm.
 
 ## 1. Tóm tắt kết quả
 
@@ -55,7 +56,7 @@
 
 ## 5. Điều chỉnh giao diện thử nghiệm
 
-Mình chuẩn bị patch riêng [lam-owner-ui-tuan8.patch](lam-owner-ui-tuan8.patch) trên snapshot, chỉ thêm CSS trong `src/tailwind.css`, không sửa handler, API, mock model hoặc `data-testid`. Các thay đổi:
+Hồ sơ mô tả patch CSS thử nghiệm `lam-owner-ui-tuan8.patch` trên snapshot. Tệp patch chưa đi kèm hồ sơ. Thử nghiệm chỉ thêm CSS trong `src/tailwind.css` và giữ nguyên handler, API, mock model và `data-testid`. Các thay đổi gồm:
 
 - Nút thuộc màn Tạo quán/Trạng thái tạo quán có chiều cao tối thiểu **44px**; vùng trường nhập (MUI OutlinedInput root) cũng tối thiểu **44px**.
 - Ở màn hình thấp hơn hoặc bằng 420px chiều cao, giảm padding/gap và căn khung lên trên để người dùng đỡ cuộn.
@@ -79,7 +80,7 @@ Sau CSS: `npm run build` đạt và 4 file Vitest với **39/39 ca đạt**. Ch�
 2. **OTP hết hạn/gửi lại:** có xác nhận tại unit; cần một lượt GUI có clock fixture hoặc môi trường staging được phép để quan sát thông báo hết hạn, giữ/đổi mã và nút Gửi lại sau đúng thời điểm. Không rút ngắn cooldown production chỉ để quay ảnh.
 3. **F5 / chưa rõ / rời màn:** cần E2E hoặc GUI kiểm tra chính xác attemptId không mất và không tạo thêm quán khi reload/tra cứu; hiện chưa đủ căn cứ đánh dấu hoàn tất.
 4. **Thiết bị thật:** thử touch/kích thước vật lý, bàn phím ảo, zoom chữ và cuộn trên thiết bị 390×844, 740×360. Các screenshot hiện là CSS viewport trong iframe.
-5. **Nhánh và Pull Request:** nguồn đang kiểm tra là snapshot `main`; quy ước trước đó của Lâm nêu nhánh nền `owner-mock-ui-handoff-20261110`. Cần hỏi Linh xác nhận lại base/target và commit mới nhất, sau đó áp patch trên đúng nhánh, xem diff và chạy CI trước PR. **Chưa push, chưa PR, chưa báo đã gửi Linh.**
+5. **Nhánh và Pull Request:** PR #59 tập hợp hồ sơ tuần 8. Tích hợp CSS cần PR triển khai riêng sau khi có tệp patch, xác nhận nhánh nền và commit, rà diff và chạy CI.
 
 ## 7. Hình minh chứng
 
