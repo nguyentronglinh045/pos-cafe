@@ -238,13 +238,19 @@ Nhãn “Gỡ ghép thiết bị này” theo UC-OWNER-14 đã được triển 
 
 ## 14. Đổi email chủ
 
-- [ ] 14.1 Hiện trong mục Cài đặt, chỉ với tài khoản chủ quán; không hiển thị email đã đăng ký
-- [ ] 14.2 Nhập email đã đăng ký; phản hồi giống nhau dù đúng hay sai; chỉ gửi mã khi đúng
-- [ ] 14.3 Tạo bảng `owner_action_proofs`. Hành động `verifyOwnerProof`: ghi xác nhận chính chủ, hiệu lực 10 phút
-- [ ] 14.4 Nhập email mới; gửi mã tới email mới; thiếu xác nhận chính chủ thì từ chối
-- [ ] 14.5 Hành động `changeOwnerEmail`: sau khi mã đúng mới kiểm email đã thuộc chủ khác; đổi cho mọi quán của chủ; hủy mã và xác nhận còn dở
-- [ ] 14.6 Gửi thư báo về email cũ; ghi `owner_email_changed` vào nhật ký
-- [ ] 14.7 Kiểm thử: TC-OWNER-60…64, 88, 96, 97, 99
+Ứng viên local và kết quả từng nhóm kiểm được ghi ở [hồ sơ T09](../../../docs/workflow/tasks/t09-doi-email-chu-2026-12-01.md#kết-quả-ứng-viên-local-ngày-01122026).
+
+- [x] 14.1 Hiện trong mục Cài đặt, chỉ với tài khoản chủ quán; không hiển thị email đã đăng ký
+- [x] 14.2 Nhập email đã đăng ký; phản hồi giống nhau dù đúng hay sai; chỉ gửi mã khi đúng
+- [x] 14.3a Nền dùng chung `owner_action_proofs` và xác nhận theo phiên đã có từ [PR #62](https://github.com/nguyentronglinh045/pos-cafe/pull/62). Nhánh đã kiểm staging là Chuyển quyền
+- [x] 14.3b Dùng nền đó cho mục đích `change_email`. Chứng thực hiệu lực 10 phút khi phát mã email mới, gắn đúng phiên và mục đích
+- [x] 14.4 Nhập email mới; gửi mã tới email mới; thiếu xác nhận chính chủ thì từ chối
+- [x] 14.5 Hành động `changeOwnerEmail`: sau mã đúng mới kiểm email mới đã có chủ hoặc đã giữ chỗ tạo quán. Đổi cho mọi quán của chủ, hủy mã/chứng thực còn dở, đóng cửa sổ giao hoặc nhận lại key và áp dụng hàng rào Store Key quyết định 59–60
+- [x] 14.6 Ghi một `owner_email_changed` cho từng quán bị ảnh hưởng và xếp đúng một thư báo về email cũ trong cùng giao dịch
+- [x] 14.7a Chạy contract PostgreSQL/Edge, smoke mock và UI audit cho ứng viên local.
+- [ ] 14.7b Nghiệm thu staging. Kiểm TC-OWNER-60…64, 88, 96(a), 97, 99 và các nhánh giao thoa của UC-OWNER-11 trong testplan/traceability. Dùng ít nhất hai quán chung chủ và một quán đối chứng
+- [x] 14.8 Review độc lập phần giao dịch/quyền và phần giao diện/tích hợp. Chuẩn bị kịch bản nghiệm thu staging gắn với đúng source và fixture
+- [x] 14.9 Biên nhận tra trong 24 giờ sau F5 hoặc đóng POS, đã kiểm và review local. Nghiệm thu staging theo 14.7b.
 
 ## 15. Chuyển quyền sở hữu cửa hàng
 

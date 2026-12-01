@@ -273,7 +273,7 @@ Cập nhật 2026-11-05. Mã lỗi khai ở `design.md`. Dữ liệu ví dụ d�
 
 - **Tác nhân:** chủ quán đã đăng nhập POS bằng PIN. Ảnh hưởng: mọi quán đứng tên email đó.
 - **Mục tiêu:** chuyển các quán sang email mới mà không mất đường khôi phục.
-- **Tiền điều kiện:** tài khoản vai trò `owner` đang đăng nhập; quán không bị tạm ngưng.
+- **Tiền điều kiện:** người thao tác có phiên nhân viên `normal` của vai trò `owner` trên máy đã ghép vào một quán đang hoạt động.
 - **Đầu vào:**
 
 | Trường | Kiểu | Bắt buộc | Ràng buộc | Ví dụ |
@@ -284,20 +284,22 @@ Cập nhật 2026-11-05. Mã lỗi khai ở `design.md`. Dữ liệu ví dụ d�
 | Mã của email mới | chuỗi | Có | 6 chữ số `0-9` | `654321` |
 | requestId, attemptId | UUID v7 | Có (máy sinh) | Như UC-OWNER-01, 02 | — |
 
-- **Luồng chính:** 1. Mở Cài đặt, chọn "Đổi email". 2. Nhập email đã đăng ký; mã tới email đó. 3. Nhập mã. 4. Nhập email mới; mã tới email mới. 5. Nhập mã. 6. Hệ thống đổi email; thư báo tới email cũ.
-- **Luồng thay thế:** 2a. Email nhập vào không đúng: phản hồi giống hệt, không có thư. 5a. Mất phản hồi: gửi lại đúng lần nhập mã trả lại kết quả cũ, không đổi lần hai.
+- **Luồng chính:** 1. Mở Cài đặt, chọn "Đổi email". 2. Nhập email đã đăng ký, rồi nhận mã tại địa chỉ đó. 3. Nhập mã để xác nhận chính chủ cho phiên hiện tại. 4. Nhập email mới và yêu cầu mã trong 10 phút từ bước 3. 5. Nhập mã của email mới trong 10 phút từ khi phát mã. 6. Hệ thống đổi email cho tất cả các quán của chủ và gửi thư báo về email cũ.
+- **Luồng thay thế:** 2a. Email nhập vào không đúng: phản hồi cùng dạng, không có thư. 5a. Mất phản hồi: cùng phiên còn hiệu lực gửi lại đúng lần nhập mã để nhận kết quả cũ, không phát thêm thư. 5b. Quán thuộc chủ còn lượt cấp lại Store Key ở `pending` hoặc có thư chứa key ở `sending`/`unknown`: tạm hoãn theo quyết định 59–60 với `CREATE_VERIFY_UNAVAILABLE`, giữ khả năng dùng mã đúng khi hàng rào đã mở và mã còn hạn. 5c. Nếu chủ còn một lượt tạo B có quyền ghi, đợi rồi bấm thử lại trên cùng màn hình. Khi quyền ghi hết hạn hoặc B ở `unknown`, có thể đổi và hệ thống giữ suất của B để đối soát. Nếu mã đã hết hạn, chủ có thể xin mã mới.
 - **Luồng ngoại lệ:** `EMPLOYEE_SESSION_REQUIRED` "Phiên nhân viên không còn hợp lệ. Vui lòng đăng nhập lại."; `PIN_CHANGE_REQUIRED` "Bạn cần đổi PIN trước khi sử dụng quán."; `OWNER_PROOF_REQUIRED` "Vui lòng xác nhận email đã đăng ký trước khi làm tiếp."; `NEW_EMAIL_UNAVAILABLE` "Email này không dùng được. Vui lòng chọn email khác." khi trùng email đang dùng, hoặc sau khi mã đúng mà email đã đứng tên chủ khác hay đang có yêu cầu tạo quán chưa xong; `OWNER_ROLE_REQUIRED` "Chỉ tài khoản chủ quán mới thực hiện được thao tác này."; `STORE_SUSPENDED` "Quán đang tạm ngưng nên chưa thực hiện được thao tác này."; các lỗi mã như UC-OWNER-02. Gõ sai email mới: không nhận được mã, email của quán không đổi.
 - **Đầu ra:**
 
 | Đầu ra | Nội dung |
 | --- | --- |
 | Dữ liệu trả về | Xác nhận đã đổi; không chứa email |
-| Trạng thái hệ thống | Email chủ đổi; mã và xác nhận còn dở của email cũ bị hủy |
+| Trạng thái hệ thống | Mọi quán của chủ dùng email mới cho lượt khôi phục sau đó. Mã và xác nhận còn dở bị hủy. Quyền giao và nhận lại key của lần tạo được đóng. Danh tính chủ, vai trò, PIN, Store Key và phiên POS được giữ |
 | Thông báo | "Đã đổi email. Các mã xác nhận từ nay gửi tới email mới." |
-| Tác dụng phụ | Thư báo về email cũ; nhật ký `owner_email_changed` |
+| Tác dụng phụ | Một thư báo về email cũ và một dòng `owner_email_changed` trên mỗi quán bị ảnh hưởng |
 
 - **Tiêu chí chấp nhận:** biết PIN nhưng không đọc được email đã đăng ký thì không đổi được; email mới phải nhận được mã mới đổi được; màn này không để lộ email nào đã có quán.
-- **Truy vết:** REQ-OWNER-04, 07, 08, 12, 15.
+- **Truy vết:** REQ-OWNER-04, 07, 08, 09, 10, 11, 12, 15; REQ-STORE-04.
+
+**Mở lại sau xác nhận.** Bước nhập OTP mới và kết quả khi mở lại cùng hiển thị nhãn ngắn của lượt để chủ phân biệt nhiều yêu cầu. Tại quán khởi tạo, cùng chủ và nhân viên chủ có thể đăng nhập lại bình thường và tự tra lượt đã lưu. Khi mất mạng hiển thị “Chưa xác định được kết quả.” và cho kiểm tra lại. Đọc trạng thái độc lập với việc bắt đầu lượt mới. Nếu thiết bị không lưu được tham chiếu, báo cho chủ trước khi gửi và cho chọn tiếp tục. “Đã xem” chỉ xóa biên nhận cuối tương ứng trên máy.
 
 ## UC-OWNER-12 — Chủ chuyển quyền sở hữu quán
 

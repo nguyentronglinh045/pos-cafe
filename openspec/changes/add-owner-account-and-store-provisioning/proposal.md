@@ -414,6 +414,10 @@ Ghi ngày 2026-08-28, theo trao đổi với người dùng.
 
     Xác nhận email đã đăng ký để người chỉ biết PIN chủ không chiếm được quán. Xác nhận email mới để gõ sai địa chỉ không làm mọi mã về sau đi sai chỗ. Nhược điểm đã chấp nhận: mất hẳn hộp thư cũ thì không tự đổi được; lối thoát khi đó là nhà cung cấp can thiệp, thuộc `add-provider-admin-console`.
 
+    Ngày 2026-12-01, Linh chọn ghi một dòng `owner_email_changed` cho từng quán bị ảnh hưởng. Cách này cho phép mỗi quán tra được thay đổi tại hồ sơ của mình thay vì chỉ có dấu vết ở quán thao tác. Mỗi lần đổi vẫn chỉ xếp một thư báo về email cũ theo REQ-OWNER-12.
+
+    Ngày 01/12/2026, Linh chốt phương án 2. Khóa lượt tạo của chủ hiện tại và đọc lại theo đồng hồ DB. Chỉ hoãn khi trạng thái là `accepted` và còn trước `lease_expires_at`. Lượt `unknown` hoặc đã hết lease giữ nguyên suất và trạng thái để đối soát. Nếu B vừa tạo xong thì tính B vào tập quán bị ảnh hưởng. TC-OWNER-63(e) vẫn tính mọi suất đang giữ của email đích.
+
 28. **Chuyển quyền là đổi vai trò giữa hai tài khoản POS.** Chốt 2026-11-05.
 
     Ví dụ chủ A nhượng quán cho B. A phải tạo sẵn tài khoản POS cho B. Rồi A làm theo thứ tự: vào màn chuyển quyền; nhập email đã đăng ký để xác nhận chính chủ, POS không hiển thị email này; nhập mã gửi về email đó; chọn tài khoản POS của B; nhập email mới, khác email cũ; nhập mã gửi về email mới. Sau khi mã của email mới đúng, database kiểm email đó đang đứng tên bao nhiêu quán; đủ 5 thì dừng và thông báo.
@@ -543,3 +547,7 @@ Ghi ngày 2026-08-28, theo trao đổi với người dùng.
 Ba số đếm có đơn vị riêng: lượt phát OTP theo email/IP/dự án, lần nhập sai theo từng mã, và số quán đã có hoặc đang giữ chỗ theo email. Việc bấm Gửi mã hoặc nhận thư không giữ chỗ quán. Việc chấp nhận tạo quán đòi đúng mã của intent, đúng thông tin và còn chỗ. Server tiêu thụ mã và giữ chỗ trong cùng giao dịch, trước mọi thay đổi Auth. Gửi lại cùng yêu cầu hoặc gọi hỏi trạng thái không phát thư hay tạo quán thêm. Thiết kế này giữ quyết định 14, 20, 23 và 39.
 
 Đổi IP không né được giới hạn email, còn đổi email không né được giới hạn IP và toàn dự án. Nhiều hộp thư hoặc nhiều địa chỉ cùng về một hộp thư vẫn có thể là nhiều email theo quy tắc hiện hành giữ dấu chấm và `+tag`. Bởi vậy trần 5 là theo email chuẩn hóa, và giới hạn 400 là ngân sách lượt gửi đã nêu trong quyết định 39. Thư Store Key đi thêm sau khi tạo và không nằm trong 400 lượt này. T05 phải đối chiếu tổng lưu lượng thực (gồm thư Store Key, thư còn trong hàng đợi và giới hạn nhà gửi), ưu tiên kiểm khả năng giao OTP. Bất kỳ thay đổi nào về chính sách alias, CAPTCHA, trần tạo theo ngày hoặc ngân sách gửi đã chốt đều cần quyết định riêng nếu bằng chứng cho thấy cần.
+
+### Biên nhận của lần đổi email độc lập
+
+Ngày 01/12/2026, Linh chọn lưu kết quả tra được trong 24 giờ từ bước phát mã email mới. Chủ mở lại Cài đặt ở quán khởi tạo để xem thời điểm và số quán đã đổi, kể cả khi đã đăng nhập lại. Phương án dùng Quên PIN cần thêm thư và chỉ xác minh hộp thư hiện hành. Biên nhận xác nhận trực tiếp kết quả của đúng giao dịch. Hết hạn hoặc mất dữ liệu trình duyệt thì khả năng đối chiếu từ POS kết thúc.
