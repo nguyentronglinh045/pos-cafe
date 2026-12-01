@@ -17,6 +17,7 @@ export type OwnerDependencies = {
   clock(): number;
   forgotStoreKey?: boolean;
   pinReset?: { identifyStore(jwt: string): Promise<string | null> };
+  emailChange?: { identifyStore(jwt: string): Promise<string | null> };
   transfer?: { identifyStore(jwt: string): Promise<string | null> };
   rotation?: {
     auth: RotationAuth;
@@ -42,7 +43,7 @@ const errors = new Set([
   "OWNER_STORE_LIMIT_REACHED", "CONFIRM_REJECTED",
   "AUTH_REQUIRED", "EMPLOYEE_SESSION_REQUIRED", "OWNER_ROLE_REQUIRED", "PIN_CHANGE_REQUIRED",
   "STORE_SUSPENDED", "STORE_NAME_MISMATCH", "PIN_REUSE_NOT_ALLOWED",
-  "OWNER_PROOF_REQUIRED", "TRANSFER_EMPLOYEE_INVALID", "TRANSFER_TARGET_INVALID", "RECIPIENT_STORE_LIMIT_REACHED",
+  "NEW_EMAIL_UNAVAILABLE", "OWNER_PROOF_REQUIRED", "TRANSFER_EMPLOYEE_INVALID", "TRANSFER_TARGET_INVALID", "RECIPIENT_STORE_LIMIT_REACHED",
 ]);
 
 const cors = {
@@ -58,6 +59,7 @@ function response(value: unknown, status = 200): Response {
 function error(code: string, serverNow?: number): Response {
   const status = code === "AUTH_REQUIRED" || code === "EMPLOYEE_SESSION_REQUIRED" ? 401
     : ["OWNER_ROLE_REQUIRED","STORE_SUSPENDED","PIN_CHANGE_REQUIRED"].includes(code) ? 403
+    : code === "NEW_EMAIL_UNAVAILABLE" ? 409
     : code.endsWith("_UNAVAILABLE") && !code.startsWith("A_OTP_") ? 503
     : ["A_REQUEST_ID_REUSED","CREATE_INTENT_ID_REUSED","A_ATTEMPT_ID_REUSED",
       "CREATE_INTENT_CONFLICT","OWNER_STORE_LIMIT_REACHED","RECIPIENT_STORE_LIMIT_REACHED","CONFIRM_REJECTED"].includes(code) ? 409 : 400;
@@ -482,7 +484,12 @@ async function handlePinReset(deps: OwnerDependencies, request: Request, raw: st
   return result.ok === true ? response({ ok: true }) : dbError(result, unavailable);
 }
 
-const transferFields = {
+const ownerActionFields = {
+  requestCurrentOwnerEmailOtp: ["email", "requestId"],
+  verifyEmailChangeProof: ["email", "challengeRef", "code", "attemptId"],
+  requestNewOwnerEmailOtp: ["email", "requestId", "proofRef"],
+  readOwnerEmailReceipt: ["receiptRef"],
+  changeOwnerEmail: ["email", "challengeRef", "code", "attemptId", "proofRef"],
   checkOwnershipTransfer: [],
   listOwnershipTransferRecipients: ["proofRef"],
   requestOwnershipTransferOtp: ["email", "requestId", "proofRef", "employeeId"],
@@ -490,44 +497,52 @@ const transferFields = {
   transferOwnership: ["email", "challengeRef", "code", "attemptId", "proofRef", "employeeId"],
 } as const;
 
-async function processTransferMail(deps: OwnerDependencies, kind: "transfer_otp" | "transfer_notice") {
-  const claim = record(await deps.rpc("owner_claim_transfer_mail", { p_kind: kind }));
+async function processOwnerActionMail(deps: OwnerDependencies, kind: "transfer_otp" | "transfer_notice" | "email_change_otp" | "email_change_notice") {
+  const emailChange = kind.startsWith("email_change_");
+  const action = emailChange ? "email_change" : "transfer";
+  const claim = record(await deps.rpc(`owner_claim_${action}_mail`, { p_kind: kind }));
   if (claim.state !== "claimed" || typeof claim.id !== "string" || typeof claim.claimToken !== "string"
     || typeof claim.email !== "string") return;
   const args = { p_id: claim.id, p_claim_token: claim.claimToken };
   let outcome: MailOutcome = "failed_before_submit";
   try {
-    const subject = kind === "transfer_otp" ? "POS Cafe - Ma xac nhan" : "POS Cafe - Chuyen quyen so huu";
-    let body = "Việc chuyển quyền sở hữu quán trên POS Cafe đã hoàn tất.";
-    if (kind === "transfer_otp") {
+    const isOtp = kind.endsWith("_otp");
+    const subject = isOtp ? "POS Cafe - Ma xac nhan" : emailChange ? "POS Cafe - Doi email chu quan" : "POS Cafe - Chuyen quyen so huu";
+    let body = emailChange ? "Email đăng ký của bạn trên POS Cafe đã được đổi." : "Việc chuyển quyền sở hữu quán trên POS Cafe đã hoàn tất.";
+    if (isOtp) {
       const code = await decrypt(deps.otpEncryptionKey, claim.otpEncrypted, claim.otpEncryptionVersion,
-        JSON.stringify(["transfer-otp-mail", claim.challengeId, claim.storeId, claim.email]));
+        JSON.stringify([emailChange ? "email-change-otp-mail" : "transfer-otp-mail", claim.challengeId, claim.storeId, claim.email]));
       if (!otpPattern.test(code)) throw new Error("Invalid OTP envelope");
-      body = `Mã xác nhận chuyển quyền sở hữu quán của bạn là ${code}. Mã có hiệu lực trong 10 phút kể từ lúc phát.`;
+      body = `Mã xác nhận ${emailChange ? "đổi email chủ quán" : "chuyển quyền sở hữu quán"} của bạn là ${code}. Mã có hiệu lực trong 10 phút kể từ lúc phát.`;
     }
     const checkedAt = performance.now();
-    const permit = record(await deps.rpc("owner_authorize_transfer_submit", args));
+    const permit = record(await deps.rpc(`owner_authorize_${action}_submit`, args));
     if (permit.allowed === true && typeof permit.serverNow === "number" && typeof permit.deadline === "number"
       && permit.deadline - permit.serverNow > performance.now() - checkedAt) {
       outcome = "unknown";
       outcome = await deps.sendMail({ to: claim.email, subject, body, id: claim.id });
     }
   } finally {
-    await deps.rpc("owner_finish_transfer_mail", { ...args, p_status: outcome });
+    await deps.rpc(`owner_finish_${action}_mail`, { ...args, p_status: outcome });
   }
 }
 
-async function handleTransfer(deps: OwnerDependencies, request: Request, raw: string, input: Fields, action: keyof typeof transferFields) {
-  const issue = action === "requestOwnershipTransferOtp";
+async function handleOwnerAction(deps: OwnerDependencies, request: Request, raw: string, input: Fields, action: keyof typeof ownerActionFields) {
+  const emailChange = ["requestCurrentOwnerEmailOtp", "verifyEmailChangeProof", "requestNewOwnerEmailOtp", "changeOwnerEmail", "readOwnerEmailReceipt"].includes(action);
+  const identity = emailChange ? deps.emailChange : deps.transfer;
+  const issue = action === "requestOwnershipTransferOtp" || action === "requestCurrentOwnerEmailOtp" || action === "requestNewOwnerEmailOtp";
   const unavailable = issue ? "A_SEND_UNAVAILABLE" : "CREATE_VERIFY_UNAVAILABLE";
-  if (!deps.transfer) return error(unavailable);
+  const proofRequired = () => response({ ok: false, code: "OWNER_PROOF_REQUIRED" }, 403);
+  const actionError = (result: Fields) => emailChange && result.code === "OWNER_PROOF_REQUIRED"
+    ? proofRequired() : dbError(result, unavailable);
+  if (!identity) return error(unavailable);
   const jwt = request.headers.get("authorization")?.match(/^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/i)?.[1];
   const employeeToken = request.headers.get("x-pos-employee-token");
   if (!jwt || jwt.length > 4096) return error("AUTH_REQUIRED");
   if (!employeeToken || !/^[A-Za-z0-9_-]{43}$/.test(employeeToken)) return error("EMPLOYEE_SESSION_REQUIRED");
-  const allowed: readonly string[] = transferFields[action];
+  const allowed: readonly string[] = ownerActionFields[action];
   if (Object.keys(input).some(key => key !== "action" && !allowed.includes(key))) return error("A_REQUEST_INVALID");
-  const storeId = await deps.transfer.identifyStore(jwt);
+  const storeId = await identity.identifyStore(jwt);
   if (!storeId || !uuid.test(storeId)) return error("AUTH_REQUIRED");
   const id = (value: unknown) => typeof value === "string" && uuid.test(value) ? value.toLowerCase() : null;
   const proof = id(input.proofRef);
@@ -535,6 +550,20 @@ async function handleTransfer(deps: OwnerDependencies, request: Request, raw: st
   const common = { p_store: storeId,
     p_credential_hash: "\\x" + hex(await crypto.subtle.digest("SHA-256", text.encode(employeeToken))),
     p_proof: proof };
+  if (action === "readOwnerEmailReceipt") {
+    const ref = id(input.receiptRef);
+    if (!ref) return error("A_REQUEST_INVALID");
+    const result = record(await deps.rpc("owner_read_email_change_receipt", {
+      p_store: storeId, p_credential_hash: common.p_credential_hash, p_receipt: ref,
+    }));
+    if (result.state === "unavailable") return response({ state: "unavailable" });
+    const refreshAfterMs = result.refreshAfterMs;
+    if (typeof refreshAfterMs !== "number" || !Number.isInteger(refreshAfterMs) || refreshAfterMs < 1 || refreshAfterMs > 86_400_000) return actionError(result);
+    if (result.state === "changed" && Number.isSafeInteger(result.changedAt) && Number.isSafeInteger(result.shopCount)
+      && Number(result.shopCount) > 0) return response({ state: "changed", changedAt: result.changedAt, shopCount: result.shopCount, refreshAfterMs });
+    if (result.state === "pending" || result.state === "unchanged") return response({ state: result.state, refreshAfterMs });
+    return actionError(result);
+  }
   if (action === "checkOwnershipTransfer" || action === "listOwnershipTransferRecipients") {
     if (action === "listOwnershipTransferRecipients" && !proof) return error("A_REQUEST_INVALID");
     const result = record(await deps.rpc("owner_list_transfer_recipients", common));
@@ -544,50 +573,55 @@ async function handleTransfer(deps: OwnerDependencies, request: Request, raw: st
         .map(entry => ({ id: entry.id, name: entry.name }));
       return response({ recipients });
     }
-    return dbError(result, unavailable);
+    return actionError(result);
   }
+  if ((action === "requestNewOwnerEmailOtp" || action === "changeOwnerEmail") && !proof) return proofRequired();
   if ((input.proofRef !== undefined && !proof) || (input.employeeId !== undefined && !recipient)
-    || ((proof === null) !== (recipient === null))
+    || (!emailChange && ((proof === null) !== (recipient === null)))
     || (action === "transferOwnership" && !proof)) return error("A_REQUEST_INVALID");
   const email = emailOf(input.email);
   if (!email) return error("A_EMAIL_INVALID");
-  const scope = { ...common, p_email: email, p_recipient: recipient };
+  const scope = { ...common, p_email: email, ...(emailChange ? {} : { p_recipient: recipient }) };
   const digest = (challenge: string, code: string) => hmac(deps.hmacKey,
-    JSON.stringify(["owner-transfer-otp", challenge, storeId, proof, recipient, code]));
+    JSON.stringify([emailChange ? "owner-email-change-otp" : "owner-transfer-otp", challenge, storeId, proof, recipient, code]));
   if (issue) {
     if (typeof input.requestId !== "string" || !uuid7.test(input.requestId)) return error("A_REQUEST_INVALID");
     const ip = await verifyIngress(request, raw, deps);
     if (!ip) return error(unavailable);
     const challenge = crypto.randomUUID();
     const code = newOtp();
-    const result = record(await deps.rpc("owner_request_transfer_otp", {
+    const result = record(await deps.rpc(emailChange ? "owner_request_email_change_otp" : "owner_request_transfer_otp", {
       ...scope, p_request_id: input.requestId, p_source_ip: ip, p_challenge_id: challenge,
       p_otp_digest: "\\x" + await digest(challenge, code),
       p_otp_encrypted: "\\x" + await encrypt(deps.otpEncryptionKey, code,
-        JSON.stringify(["transfer-otp-mail", challenge, storeId, email])),
+        JSON.stringify([emailChange ? "email-change-otp-mail" : "transfer-otp-mail", challenge, storeId, email])),
     }));
     if (!id(result.challengeRef) || typeof result.serverNow !== "number"
-      || typeof result.resendNotBefore !== "number") return dbError(result, unavailable);
-    if (result.dispatchNew === true) deps.schedule?.(() => processTransferMail(deps, "transfer_otp"));
+      || typeof result.resendNotBefore !== "number") return actionError(result);
+    if (result.dispatchNew === true) deps.schedule?.(() => processOwnerActionMail(deps, emailChange ? "email_change_otp" : "transfer_otp"));
     return response({ ok: true, receipt: { challengeRef: result.challengeRef, serverNow: result.serverNow,
       resendNotBefore: result.resendNotBefore } }, 202);
   }
   const challenge = id(input.challengeRef);
   if (!challenge || typeof input.attemptId !== "string" || !uuid7.test(input.attemptId)) return error("A_REQUEST_INVALID");
   if (typeof input.code !== "string" || !otpPattern.test(input.code)) return error("A_OTP_FORMAT_INVALID");
-  const result = record(await deps.rpc("owner_verify_transfer_otp", {
+  const result = record(await deps.rpc(emailChange ? "owner_verify_email_change_otp" : "owner_verify_transfer_otp", {
     ...scope, p_attempt_id: input.attemptId, p_challenge_id: challenge,
     p_otp_digest: "\\x" + await digest(challenge, input.code),
   }));
-  if (action === "verifyOwnerProof" && id(result.proofRef)) return response({ proofRef: result.proofRef });
+  if ((action === "verifyOwnerProof" || action === "verifyEmailChangeProof") && id(result.proofRef)) return response({ proofRef: result.proofRef });
+  if (action === "changeOwnerEmail" && result.changed === true) {
+    deps.schedule?.(() => processOwnerActionMail(deps, "email_change_notice"));
+    return response({ changed: true });
+  }
   if (action === "transferOwnership" && result.transferred === true) {
     deps.schedule?.(async () => {
-      await processTransferMail(deps, "transfer_notice");
-      await processTransferMail(deps, "transfer_notice");
+      await processOwnerActionMail(deps, "transfer_notice");
+      await processOwnerActionMail(deps, "transfer_notice");
     });
     return response({ transferred: true });
   }
-  return dbError(result, unavailable);
+  return actionError(result);
 }
 
 export function makeOwnerHandler(deps: OwnerDependencies) {
@@ -632,9 +666,14 @@ export function makeOwnerHandler(deps: OwnerDependencies) {
           await deps.rpc("owner_sweep_pin_reset_otp");
           work.push(processMail(deps, "pin_reset_otp"));
         }
+        if (deps.emailChange) {
+          work.push(deps.rpc("owner_sweep_email_change_mail").then(() => Promise.all([
+            processOwnerActionMail(deps, "email_change_otp"), processOwnerActionMail(deps, "email_change_notice"),
+          ])).catch(() => console.warn("owner_provisioning.email_change_worker_unavailable")));
+        }
         if (deps.transfer) {
           await deps.rpc("owner_sweep_transfer_mail");
-          work.push(processTransferMail(deps, "transfer_otp"), processTransferMail(deps, "transfer_notice"));
+          work.push(processOwnerActionMail(deps, "transfer_otp"), processOwnerActionMail(deps, "transfer_notice"));
         }
         await Promise.allSettled(work);
         if (deps.rotation || deps.forgotStoreKey) await reportRotationAlert(deps);
@@ -663,8 +702,8 @@ export function makeOwnerHandler(deps: OwnerDependencies) {
         return accepted;
       }
 
-      if (typeof input.action === "string" && Object.hasOwn(transferFields, input.action)) {
-        return await handleTransfer(deps, request, raw, input, input.action as keyof typeof transferFields);
+      if (typeof input.action === "string" && Object.hasOwn(ownerActionFields, input.action)) {
+        return await handleOwnerAction(deps, request, raw, input, input.action as keyof typeof ownerActionFields);
       }
       if (input.action === "canResetOwnerPin" || input.action === "requestOwnerPinResetOtp" || input.action === "verifyOwnerPinReset") {
         return await handlePinReset(deps, request, raw, input);
@@ -736,6 +775,7 @@ export function makeOwnerHandler(deps: OwnerDependencies) {
         : dbError(result, "CREATE_VERIFY_UNAVAILABLE");
     } catch {
       return error(input.action === "requestCreateStoreOtp" || input.action === "requestRotateStoreKeyOtp"
+        || input.action === "requestNewOwnerEmailOtp" || input.action === "requestCurrentOwnerEmailOtp"
         || input.action === "requestOwnerPinResetOtp" || prepareForgot || confirmForgot
         ? "A_SEND_UNAVAILABLE" : "CREATE_VERIFY_UNAVAILABLE");
     }

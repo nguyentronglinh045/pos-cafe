@@ -3,7 +3,8 @@ import { checkMockOwnerPin, mockOwnerOtpPort, pairMockOwnerStore } from "@/adapt
 import { createSupabaseBrowserClient, createSupabasePorts } from "@/adapters/supabase";
 import { createOwnerProvisioningPort } from "@/adapters/supabase/ownerProvisioningPort";
 import { createForgotOwnerPinPort, createForgotStoreKeyPort, createOwnerRecoveryPort } from "@/adapters/supabase/ownerRecoveryPort";
-import { createOwnershipTransferPort } from "@/adapters/supabase/ownershipTransferPort";
+import { ownerEmailChangeFixture } from "@/adapters/mock/ownerEmailChangeFixture";
+import { createEmailChangePort, createOwnershipTransferPort } from "@/adapters/supabase/ownershipTransferPort";
 import { forgotOwnerPinFixture, ownerRecoveryFixture } from "@/adapters/mock/ownerRecoveryFixture";
 import { ownershipTransferFixture } from "@/adapters/mock/ownershipTransferFixture";
 import type { AppPorts } from "@/ports";
@@ -22,6 +23,8 @@ export type RuntimePortEnv = {
   forgotStoreKey?: boolean;
   forgotOwnerPin?: boolean;
   forgotOwnerPinMock?: boolean;
+  ownerEmailChange?: boolean;
+  ownerEmailChangeMock?: boolean;
   ownershipTransfer?: boolean;
   ownershipTransferMock?: boolean;
   ownerRecoveryMock?: boolean;
@@ -59,6 +62,7 @@ export const createAppPorts = (env: RuntimePortEnv = {}): AppPorts => {
       ...(env.ownerRecovery ? { ownerRecovery: createOwnerRecoveryPort({ ...connection, client }) } : {}),
       ...(env.forgotStoreKey ? { forgotStoreKey: createForgotStoreKeyPort() } : {}),
       ...(env.forgotOwnerPin ? { forgotOwnerPin: createForgotOwnerPinPort({ ...connection, client }) } : {}),
+      ...(env.ownerEmailChange ? { ownerEmailChange: createEmailChangePort({ ...connection, client }) } : {}),
       ...(env.ownershipTransfer ? { ownershipTransfer: createOwnershipTransferPort({ ...connection, client }) } : {}),
     };
   }
@@ -86,6 +90,7 @@ export const createAppPorts = (env: RuntimePortEnv = {}): AppPorts => {
     auth: recovery?.auth ?? runtime.auth,
     ...(recovery ? { ownerRecovery: recovery.port, forgotStoreKey: { request: async () => ({ kind: "accepted" as const }) } } : {}),
     ...(env.mode === "mock" && env.forgotOwnerPinMock ? { forgotOwnerPin: forgotOwnerPinFixture(state) } : {}),
+    ...(env.mode === "mock" && env.ownerEmailChangeMock ? { ownerEmailChange: ownerEmailChangeFixture } : {}),
     ...(env.mode === "mock" && env.ownershipTransferMock ? { ownershipTransfer: ownershipTransferFixture } : {}),
     ...(env.mode === "mock" && env.ownerCreateMock ? { storeProvisioning: mockOwnerOtpPort } : {}),
     seed: runtime.seed,
@@ -111,6 +116,8 @@ export const createAppPortsFromViteEnv = (): AppPorts => {
     ownerRecovery: import.meta.env.VITE_OWNER_RECOVERY === "1",
     forgotStoreKey: import.meta.env.VITE_FORGOT_STORE_KEY === "1",
     forgotOwnerPin: import.meta.env.VITE_FORGOT_OWNER_PIN === "1",
+    ownerEmailChange: import.meta.env.VITE_OWNER_EMAIL_CHANGE === "1",
+    ownerEmailChangeMock: import.meta.env.DEV && params.get("owner-email-change-mock") === "1",
     ownershipTransfer: import.meta.env.VITE_OWNER_TRANSFER === "1",
     ownershipTransferMock: import.meta.env.DEV && params.get("ownership-transfer-mock") === "1",
     forgotOwnerPinMock: import.meta.env.DEV && params.get("forgot-owner-pin-mock") === "1",

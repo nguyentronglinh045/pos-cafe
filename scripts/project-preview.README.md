@@ -133,6 +133,15 @@ revokes it. During rollback, pause new traffic and account for queued and
 in-flight transfer mail. Disabling the flag stops the transfer mail lane and
 leaves completed transfers in place.
 
+For an approved independent owner email change rollout, back up staging and apply
+`owner-email-change.sql` after `owner-ownership-transfer.sql`. Verify that only
+`service_role` has execute access to the seven public email change RPCs, including the read-only 24-hour receipt. Deploy
+the reviewed Edge with `POS_CAFE_OWNER_EMAIL_CHANGE_ENABLED` unset and verify
+the existing signed worker before enabling the flag and Supabase Protected
+Preview. Use two shops with the same owner and a third independent shop.
+Before disabling the flag, pause new requests and reconcile queued and in-flight
+OTP and notice mail. The flag also controls the scheduled email worker.
+
 The Vercel function `/api/owner-otp` also needs the following Preview-only
 runtime variables for the signed OTP request:
 

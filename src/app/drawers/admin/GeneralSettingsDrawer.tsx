@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AlertTriangle, Database, KeyRound, ReceiptText, Save, ShieldAlert, Store, Trash2, UsersRound } from "lucide-react";
+import { AlertTriangle, Database, KeyRound, Mail, ReceiptText, Save, ShieldAlert, Store, Trash2, UsersRound } from "lucide-react";
 import { Button, TextField } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -19,9 +19,10 @@ import { PortalPopup } from "../../components/PortalPopup";
 import { ForgotStoreKeyDialog } from "../../components/ForgotStoreKeyDialog";
 import { ClearDemoDialog } from "./ClearDemoDialog";
 import { StoreKeyRotationPanel, useRotationOtpRequest, useRotationResult, type RotationOtpReceipt } from "./StoreKeyRotationPanel";
+import { OwnerEmailChangePanel } from "./OwnerEmailChangePanel";
 import { OwnershipTransferPanel } from "./OwnershipTransferPanel";
 
-type SettingsSection = "info" | "bill" | "demo" | "rotation" | "transfer";
+type SettingsSection = "info" | "bill" | "demo" | "rotation" | "transfer" | "email";
 interface SettingsForm {
   displayName: string;
   address: string;
@@ -36,6 +37,8 @@ const SECTIONS: Array<{ key: SettingsSection; label: string; desc: string; detai
 ];
 const ROTATION_SECTION = { key: "rotation" as const, label: "Đổi Store Key", desc: "Tạo key mới khi nghi bị lộ",
   detail: "Chỉ chủ quán có thể đổi Store Key.", icon: <KeyRound size={18} /> };
+const EMAIL_SECTION = { key: "email" as const, label: "Đổi email chủ quán", desc: "Đổi email của tất cả quán cùng chủ",
+  detail: "Xác minh email hiện tại rồi xác minh email mới.", icon: <Mail size={18} /> };
 const TRANSFER_SECTION = { key: "transfer" as const, label: "Chuyển quyền sở hữu", desc: "Bàn giao quán cho chủ mới",
   detail: "Xác minh email hiện tại và email của người nhận.", icon: <UsersRound size={18} /> };
 
@@ -53,9 +56,10 @@ export function GeneralSettingsDrawer() {
   const isOwner = usePermissionSession(state => state.bundle?.snapshot.role === "owner");
   const verifiedOwnerStore = usePermissionSession(state =>
     state.status === "verified" && state.bundle?.snapshot.role === "owner" ? state.bundle.snapshot.storeId : null);
+  const ownerEmployeeId = usePermissionSession(state => state.bundle?.snapshot.employeeId);
   const ownerStore = usePermissionSession(rotationOwnerStore);
   const ownerGeneration = usePermissionSession(state => state.generation);
-  const { ownerRecovery, forgotStoreKey, ownershipTransfer, permission } = usePorts();
+  const { ownerRecovery, forgotStoreKey, ownershipTransfer, ownerEmailChange, permission } = usePorts();
   const queryClient = useQueryClient();
   const settingsQuery = useStoreSettingsQuery();
   const sessionQuery = useStoreSessionQuery();
@@ -158,14 +162,16 @@ export function GeneralSettingsDrawer() {
 
   const canRotate = !!ownerRecovery && !!pairedStore && pairedStore.storeId === verifiedOwnerStore
     && pairedStore.status !== "suspended";
-  const transferScope = ownershipTransfer && pairedStore && pairedStore.storeId === ownerStore
+  const transferScope = (ownershipTransfer || ownerEmailChange) && pairedStore && pairedStore.storeId === ownerStore
     && pairedStore.status !== "suspended" ? `${ownerGeneration}:${pairedStore.storeId}` : null;
   const canTransfer = !!transferScope && pairedStore?.storeId === verifiedOwnerStore;
   // The same owner can switch to their mail inbox during verification. Retain
   // the in-memory flow, with its controls hidden until authority is verified.
   const keepTransfer = !!transferScope && section === "transfer";
+  const keepEmail = !!ownerEmailChange && !!transferScope && section === "email";
   const sections = [...SECTIONS, ...(canRotate ? [ROTATION_SECTION] : []),
-    ...(canTransfer || keepTransfer ? [TRANSFER_SECTION] : [])];
+    ...(ownerEmailChange && (canTransfer || keepEmail) ? [EMAIL_SECTION] : []),
+    ...(ownershipTransfer && (canTransfer || keepTransfer) ? [TRANSFER_SECTION] : [])];
   const activeSection = sections.find((s) => s.key === section) ?? SECTIONS[0];
   const visibleSection = activeSection.key;
 
@@ -189,7 +195,7 @@ export function GeneralSettingsDrawer() {
     void queryClient.invalidateQueries({ queryKey: ["owner-pin-recovery-eligibility", pairedStore?.storeId] });
   }
 
-  if (!allowed && !keepTransfer) {
+  if (!allowed && !keepTransfer && !keepEmail) {
     return (
       <PortalDrawer testId="settings-drawer" onOutsideClick={closeDrawer}>
         <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-pos-line bg-white/95 px-[18px] py-3 max-[980px]:min-h-[50px] max-[980px]:gap-x-2.5 max-[980px]:gap-y-2 max-[980px]:px-2.5 max-[980px]:py-2">
@@ -227,7 +233,7 @@ export function GeneralSettingsDrawer() {
       </header>
 
       <div className="min-h-0 overflow-hidden bg-pos-bg">
-        {settingsQuery.isError && !keepTransfer ? (
+        {settingsQuery.isError && !keepTransfer && !keepEmail ? (
           <div className="flex flex-col items-center justify-center gap-3 px-5 py-10 text-center text-pos-muted" data-testid="settings-error-state">
             <AlertTriangle size={32} color="#b45309" />
             <strong>Không tải được cài đặt</strong>
@@ -290,6 +296,13 @@ export function GeneralSettingsDrawer() {
               {visibleSection === "rotation" && ownerRecovery && canRotate ? (
                 <StoreKeyRotationPanel key={otpScope} port={ownerRecovery} storeName={rotationStoreName ?? ""}
                   pendingOtp={currentReceipt} setPendingOtp={updatePendingOtp} otpRequest={otpRequest} rotationResult={rotationResult} />
+              ) : visibleSection === "email" && ownerEmailChange && keepEmail ? (
+                <>
+                  {!canTransfer && <p role="status">Đang kiểm tra lại quyền chủ quán.</p>}
+                  <div hidden={!canTransfer}><OwnerEmailChangePanel key={transferScope} port={ownerEmailChange}
+                    receiptScope={`${ownerStore}:${ownerEmployeeId}`} verified={canTransfer && !!ownerEmployeeId}
+                    onSessionExpired={() => endTransferSession(false)} /></div>
+                </>
               ) : visibleSection === "transfer" && ownershipTransfer && keepTransfer ? (
                 <>
                   {!canTransfer && <p role="status">Đang kiểm tra lại quyền chủ quán.</p>}

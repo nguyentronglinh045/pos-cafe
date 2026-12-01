@@ -1,0 +1,30 @@
+import { expect, test } from "@playwright/test";
+import { loginAsAdmin } from "./helpers";
+
+test("changing owner email keeps the paired owner in settings and clears private inputs on reopening", async ({ page }, info) => {
+  const viewport = page.viewportSize();
+  if (info.project.name === "portrait" && viewport) await page.setViewportSize({width:viewport.height,height:viewport.width});
+  await page.goto("/?owner-email-change-mock=1");
+  await loginAsAdmin(page);
+  await page.getByTestId("nav-settings").click();
+  await page.getByTestId("settings-section-email").click();
+  const panel = page.getByTestId("owner-email-change-panel");
+  const submit = panel.getByTestId("email-change-submit");
+  await expect(panel.getByLabel("Email hiện tại")).toHaveValue("");
+  await panel.getByLabel("Email hiện tại").fill("owner@example.test");
+  await submit.click();
+  await panel.getByLabel("Mã ở email hiện tại").fill("540218");
+  await submit.click();
+  await panel.getByLabel("Email mới",{exact:true}).fill("new@example.test");
+  await submit.click();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await panel.getByLabel("Mã ở email mới").fill("871245");
+  await submit.click();
+  await expect(panel.getByRole("status")).toContainText("Đã đổi email");
+  await page.getByTestId("settings-section-info").click();
+  await page.getByTestId("settings-section-email").click();
+  await expect(panel.getByLabel("Email hiện tại")).toHaveValue("");
+  await expect(panel.getByText(/Đã đổi email thành công cho 2 quán/)).toBeVisible();
+  await expect(panel).not.toContainText("owner@example.test");
+  await expect(page.getByTestId("passcode-screen")).toHaveCount(0);
+});
