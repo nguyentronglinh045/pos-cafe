@@ -58,11 +58,12 @@ test('audit matrix covers owner creation, recovery and existing states on all 3 
     'floor', 'order-drawer', 'order-cart',
     'menu-editor', 'report', 'employees', 'settings', 'forgot-store-key-pairing', 'forgot-store-key-settings',
     'store-key-rotation', 'store-key-rotation-otp', 'store-key-rotation-result',
+    'owner-email-current', 'owner-email-current-otp', 'owner-email-new', 'owner-email-new-otp', 'owner-email-done', 'owner-email-receipt',
     'ownership-transfer-warning', 'ownership-transfer-owner-otp', 'ownership-transfer-recipient', 'ownership-transfer-recipient-otp',
     'clear-demo-dialog', 'payment',
     'receipt-preview', 'compatibility-update-gate', 'create-store-preview-notice', 'required-pin-change',
   ]);
-  assert.equal(matrix.targets.length, 30);
+  assert.equal(matrix.targets.length, 36);
   assert.equal(matrix.viewports.length, 3);
   assert.deepEqual(matrix.viewports.map(vp => [vp.width, vp.height]), [[1024, 768], [1440, 900], [844, 390]]);
   const floor = matrix.targets.find(target => target.name === 'floor');

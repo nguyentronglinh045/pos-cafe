@@ -344,7 +344,7 @@ test('functional build accepts only the complete pinned public group and isolate
     VITE_OWNER_PROVISIONING:'0',VITE_FORGOT_STORE_KEY:'0',VITE_FORGOT_OWNER_PIN:'0',VITE_OWNER_RECOVERY:'1',VITE_EXTRA:'old-private',POS_CAFE_OTP_INGRESS_KEY:'private',NPM_TOKEN:'private'};
   const wanted={PATH:'/usr/bin',HOME:'/private',TZ:'UTC',VITE_DATA_MODE:'supabase',VITE_SUPABASE_URL:supabaseUrl,
     VITE_SUPABASE_ANON_KEY:publishableKey,VITE_OWNER_PROVISIONING:'1',VITE_FORGOT_STORE_KEY:'1',VITE_FORGOT_OWNER_PIN:'1',
-    VITE_OWNER_TRANSFER:'1'};
+    VITE_OWNER_TRANSFER:'1',VITE_OWNER_EMAIL_CHANGE:'1'};
   assert.deepEqual(previewBuildEnvironment(inherited),wanted);
   assert.equal(buildPreview(inherited,(_command,_args,options)=>{assert.deepEqual(options.env,wanted);return {status:0};}),true);
   for(const mutate of [e=>{delete e.POS_PREVIEW_DATA_MODE;},e=>{delete e.POS_PREVIEW_SUPABASE_URL;},
@@ -490,6 +490,7 @@ test('Store Key rotation requires the exact Preview opt-in and leaves normal and
   assert.equal(productionBuild.VITE_OWNER_RECOVERY,undefined);
   assert.equal(productionBuild.VITE_FORGOT_OWNER_PIN,undefined);
   assert.equal(productionBuild.VITE_OWNER_TRANSFER,undefined);
+  assert.equal(productionBuild.VITE_OWNER_EMAIL_CHANGE,undefined);
 
   const validRows=[...functionalRows(),rotationFlag];
   for(const options of [{dataMode:'supabase',envRows:validRows},

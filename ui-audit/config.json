@@ -276,6 +276,103 @@
       ]
     },
     {
+      "name": "owner-email-current",
+      "describe": "Doi email chu quan current",
+      "route": "/?owner-email-change-mock=1",
+      "extends": "settings",
+      "steps": [
+        {
+          "click": "@settings-section-email"
+        },
+        {
+          "waitFor": "@email-change-currentEmail"
+        }
+      ]
+    },
+    {
+      "name": "owner-email-current-otp",
+      "describe": "Doi email chu quan current-otp",
+      "route": "/?owner-email-change-mock=1",
+      "extends": "owner-email-current",
+      "steps": [
+        {
+          "fill": "@email-change-currentEmail",
+          "value": "owner@example.test"
+        },
+        {
+          "click": "@email-change-submit"
+        },
+        {
+          "waitFor": "@email-change-currentCode"
+        }
+      ]
+    },
+    {
+      "name": "owner-email-new",
+      "describe": "Doi email chu quan new",
+      "route": "/?owner-email-change-mock=1",
+      "extends": "owner-email-current-otp",
+      "steps": [
+        {
+          "fill": "@email-change-currentCode",
+          "value": "540218"
+        },
+        {
+          "click": "@email-change-submit"
+        },
+        {
+          "waitFor": "@email-change-newEmail"
+        }
+      ]
+    },
+    {
+      "name": "owner-email-new-otp",
+      "describe": "Doi email chu quan new-otp",
+      "route": "/?owner-email-change-mock=1",
+      "extends": "owner-email-new",
+      "steps": [
+        {
+          "fill": "@email-change-newEmail",
+          "value": "new@example.test"
+        },
+        {
+          "click": "@email-change-submit"
+        },
+        {
+          "waitFor": "@email-change-newCode"
+        }
+      ]
+    },
+    {
+      "name": "owner-email-done",
+      "describe": "Doi email chu quan done",
+      "route": "/?owner-email-change-mock=1",
+      "extends": "owner-email-new-otp",
+      "steps": [
+        {
+          "fill": "@email-change-newCode",
+          "value": "871245"
+        },
+        {
+          "click": "@email-change-submit"
+        },
+        {
+          "waitFor": "@email-change-done"
+        }
+      ]
+    },
+    {
+      "name": "owner-email-receipt",
+      "describe": "Tra biên nhận sau khi mở lại Cài đặt",
+      "route": "/?owner-email-change-mock=1",
+      "extends": "owner-email-done",
+      "steps": [
+        { "click": "@settings-section-info" },
+        { "click": "@settings-section-email" },
+        { "waitFor": "@email-change-receipt" }
+      ]
+    },
+    {
       "name": "ownership-transfer-warning",
       "describe": "canh bao truoc khi xac minh chu hien tai",
       "route": "/?ownership-transfer-mock=1",

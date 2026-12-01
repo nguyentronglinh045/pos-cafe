@@ -37,14 +37,15 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
       return response.status(400).json({ ok: false, code: "A_REQUEST_INVALID" });
     }
     if (!input || typeof input !== "object" || Array.isArray(input) ||
-      !["requestCreateStoreOtp", "requestRotateStoreKeyOtp", "requestOwnerPinResetOtp", "requestOwnershipTransferOtp",
+      !["requestCreateStoreOtp", "requestRotateStoreKeyOtp", "requestOwnerPinResetOtp", "requestOwnershipTransferOtp", "requestCurrentOwnerEmailOtp", "requestNewOwnerEmailOtp",
         "forgotStoreKey", "confirmForgotStoreKeyReceipt"].includes(input.action)) {
       return response.status(400).json({ ok: false, code: "A_REQUEST_INVALID" });
     }
     const rotation = input.action === "requestRotateStoreKeyOtp";
     const pinReset = input.action === "requestOwnerPinResetOtp";
     const transfer = input.action === "requestOwnershipTransferOtp";
-    const hasEmployeeAuth = rotation || transfer;
+    const emailChange = input.action === "requestCurrentOwnerEmailOtp" || input.action === "requestNewOwnerEmailOtp";
+    const hasEmployeeAuth = rotation || transfer || emailChange;
     const hasStoreAuth = hasEmployeeAuth || pinReset;
     const forgot = input.action === "forgotStoreKey";
     const confirmForgot = input.action === "confirmForgotStoreKeyReceipt";
@@ -72,7 +73,7 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
     const demoKey = publicDemoClientKey(env);
     const key = Buffer.from((demoKey ? env.POS_PUBLIC_DEMO_OTP_INGRESS_KEY : env.POS_CAFE_OTP_INGRESS_KEY) ?? "", "base64");
     const apiKey = demoKey ?? env.POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY ?? "";
-    if (((forgot || confirmForgot || pinReset || transfer) && demoKey) || (!demoKey && (env.VERCEL !== "1" || env.VERCEL_ENV !== "preview" || env.VERCEL_TARGET_ENV !== "preview"
+    if (((forgot || confirmForgot || pinReset || transfer || emailChange) && demoKey) || (!demoKey && (env.VERCEL !== "1" || env.VERCEL_ENV !== "preview" || env.VERCEL_TARGET_ENV !== "preview"
       || env.POS_PREVIEW_DATA_MODE !== "supabase"
       || env.POS_PREVIEW_SUPABASE_URL !== stagingUrl || env.POS_CAFE_OWNER_SUPABASE_PROJECT_REF !== stagingProject
       || !publishableKey.test(apiKey) || apiKey !== env.POS_PREVIEW_SUPABASE_PUBLISHABLE_KEY))
@@ -121,7 +122,8 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
         }
       }
       const allowedErrors = hasStoreAuth ? [400, 401, 403, 409, 503] : [400, 409, 503];
-      if (result?.ok === false && issueErrors.has(result.code) && allowedErrors.includes(reply.status)) {
+      if (result?.ok === false && (issueErrors.has(result.code)
+        || (input.action === "requestNewOwnerEmailOtp" && reply.status === 409 && result.code === "NEW_EMAIL_UNAVAILABLE")) && allowedErrors.includes(reply.status)) {
         return response.status(reply.status).json({ ok: false, code: result.code,
           ...(typeof result.serverNow === "number" ? { serverNow: result.serverNow } : {}) });
       }

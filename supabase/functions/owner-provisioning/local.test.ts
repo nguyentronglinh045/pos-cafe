@@ -318,3 +318,26 @@ Deno.test("an OTP permit delivered after its DB deadline never starts SMTP", asy
   same(started, 0, "late permit did not invoke SMTP");
   same(outcome, "failed_before_submit", "known non-submission is recorded");
 });
+
+Deno.test("email sweep failure leaves transfer mail and seed runnable during the same tick", async () => {
+  const key = await hmacKey();
+  const seen: string[] = [];
+  const handler = makeOwnerHandler({
+    async rpc(name) {
+      seen.push(name);
+      if (name === "owner_sweep_email_change_mail") throw new Error("fixture unavailable");
+      if (name === "owner_sweep_transfer_mail") await new Promise(resolve => setTimeout(resolve, 10));
+      return null;
+    },
+    emailChange: { identifyStore: async () => null }, transfer: { identifyStore: async () => null },
+    sendMail: async () => "submitted", createAuth: async () => ({ kind: "unknown" }),
+    hmacKey: key, workerKey: key, otpEncryptionKey: key, ingressKey: key, storeEncryptionKey: null, clock: Date.now,
+  });
+  const time = String(Date.now());
+  const signature = toHex(await crypto.subtle.sign("HMAC", key, encoder.encode("owner-work-v1\n" + time)));
+  const result = await handler(new Request("http://127.0.0.1/owner", { method: "POST", body: '{"action":"processOwnerWork"}',
+    headers: { "x-pos-cafe-time":time, "x-pos-cafe-worker-signature":signature } }));
+  same(result.status, 200, "remaining work completed");
+  same(seen.includes("owner_claim_transfer_mail"), true, "transfer lane ran");
+  same(seen.includes("owner_next_initial_seed"), true, "seed lane ran");
+});

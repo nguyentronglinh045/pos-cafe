@@ -146,7 +146,7 @@ export function previewBuildEnvironment(env) {
     ...(config.dataMode==='supabase'?{VITE_OWNER_PROVISIONING:'1'}:{}),
     ...(env.VERCEL_ENV==='preview'&&config.dataMode==='supabase'?{VITE_FORGOT_STORE_KEY:'1'}:{}),
     ...(env.VERCEL_ENV==='preview'&&!demoKey&&config.dataMode==='supabase'?
-      {VITE_FORGOT_OWNER_PIN:'1',VITE_OWNER_TRANSFER:'1'}:{}),
+      {VITE_FORGOT_OWNER_PIN:'1',VITE_OWNER_TRANSFER:'1',VITE_OWNER_EMAIL_CHANGE:'1'}:{}),
     ...(config.ownerRecovery?{VITE_OWNER_RECOVERY:'1'}:{})};
 }
 export function buildPreview(env,run=spawnSync) {

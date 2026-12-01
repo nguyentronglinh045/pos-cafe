@@ -156,6 +156,7 @@ export type AppPorts = {
   ownerRecovery?: import("./ownerRecovery").IOwnerRecoveryPort;
   forgotStoreKey?: import("./ownerRecovery").IForgotStoreKeyPort;
   forgotOwnerPin?: import("./ownerRecovery").IForgotOwnerPinPort;
+  ownerEmailChange?: import("./ownerEmailChange").IOwnerEmailChangePort;
   ownershipTransfer?: import("./ownershipTransfer").IOwnershipTransferPort;
   seed: ISeedRepo;
   print: IPrintPort;

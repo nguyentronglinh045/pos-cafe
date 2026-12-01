@@ -238,3 +238,11 @@ test("ownership transfer OTP requires employee authority and forwards a signed, 
   assert.deepEqual(accepted.data, { ok: true, receipt: { challengeRef: "fixture", serverNow: 1, resendNotBefore: 2 } });
   assert.equal(calls, 1);
 });
+
+test("new email conflicts stay actionable and expose only the public error code", async () => {
+  const handler = ownerOtpGateway({ env, clock, fetchImpl: async () => Response.json({ ok:false, code:"NEW_EMAIL_UNAVAILABLE", email:"private@example.invalid" },{status:409}) });
+  const reply = response();
+  await handler({method:"POST",body:{action:"requestNewOwnerEmailOtp"},headers:{ "x-vercel-forwarded-for":"192.0.2.20", authorization:"Bearer test.claim.signature", "x-pos-employee-token":"e".repeat(43) }},reply);
+  assert.equal(reply.statusCode,409);
+  assert.deepEqual(reply.data,{ok:false,code:"NEW_EMAIL_UNAVAILABLE"});
+});
