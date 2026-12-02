@@ -135,3 +135,32 @@ Theo quyết định của Linh, mở rộng sáu ca F5/đóng POS hiện có đ
 SHA-256 của candidate SQL `e262b9000941d252f1636945d577ab66ff6b154fda5286d7b6e51cd8bca8fd94`, Edge `c3da47d3fa76a8789bb7bdc2395f31a3e0b1b956eff0f7492ab06f5cc4491280`, bộ contract `5808b009449c69e170160ec8f03e8e69a4fc2b439506dd586fdf7e6e7fce8860`, và bộ Chromium mở lại `be35c30fe207a3cffbf0249c419b633102252e6d11f63085f7b2b6b6eef8a6ac`. Bắt đầu từ recipe PostgreSQL ở trên. Bộ Chromium cần DB theo mẫu `pos_cafe_t06_contract_t09emailreopen*` và `POS_CAFE_REOPEN_PROFILE_DIR` là thư mục hồ sơ dùng riêng cho fixture. Giao diện POS chạy local, danh tính thiết bị ghép và SMTP dùng fixture. Các mốc hết hạn dùng đồng hồ DB với dữ liệu thử đã điều chỉnh; chưa chạy nghiệm thu trên dịch vụ thật.
 
 **Điểm đọc code.** Từ `OwnerEmailChangePanel.tsx` theo tham chiếu của bước OTP mới tới `OwnerEmailReceipts.tsx`, action `readOwnerEmailReceipt` và RPC `owner_read_email_change_receipt`. Đối chiếu nhánh ghi trong `owner_commit_email_change` với ca giữ giao dịch mở qua hạn OTP. Hướng dẫn này dành cho Linh tự xem hoặc dùng khi walkthrough; chưa ghi nhận buổi review trực tiếp của Linh.
+
+### Kết quả trên Protected Preview ngày 02/12/2026
+
+GitHub Preview #46805402771 đạt và ghi `READY` từ `main@17c6adf`, CI push #46608460588 lần 1. Linh duyệt môi trường Preview và mở phiên Chủ quán #0034. AI kiểm trên Chrome với Auth và SMTP thật của staging. Trước triển khai, AI đối chiếu bản sao lưu 2.059.429 byte, 1.775 mục và SHA-256. Edge v25 có đủ năm tệp khớp Git khi đối chiếu theo xuống dòng LF. Worker có chữ ký đạt phép thử, cờ tính năng bật và 7 RPC mới chỉ cấp thực thi cho `service_role`. Hậu kiểm trước ca thử ghi 0 thư chờ, đang gửi hoặc chưa rõ kết quả. [Lượt Protected Preview](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/46805402771)
+
+| Ca kiểm | Kết quả staging |
+| --- | --- |
+| Mốc đối chứng | #0034 và #0035 đang active, có cùng chủ. #0041 là quán khác chủ. Audit Đổi email ban đầu bằng 0 ở cả ba quán. Hai địa chỉ cộng thẻ của hộp thư thử chưa có owner. |
+| F5 ngay lúc xác nhận | Phiên Chrome tải lại ngay sau khi bấm Xác nhận. DB không ghi đổi, không tăng audit và không có thư báo. Sau khi nhập lại PIN, POS tra cùng nhãn lượt và báo “Chưa xác định được kết quả.” |
+| Đóng tab và Offline với lượt chưa ghi | Đóng tab POS, mở một tab mới cùng hồ sơ và đăng nhập lại. Biên nhận cùng nhãn còn chờ và trường nhập email dùng được. Khi chọn Offline trong DevTools rồi F5, Chrome không tải được trang. Sau khi nối mạng và đăng nhập lại, POS tra lại lượt đó. Sau mốc hết hạn OTP, POS báo “Lần này chưa đổi email cho quán nào.” |
+| Đổi email thành công | Lượt mới dùng một alias thử khác và OTP nhận qua Gmail. Sau xác nhận ở #0034, DB ghi cả #0034 và #0035 dùng email thử mới, biên nhận chốt số 2, mỗi quán một audit. #0041 có 0 audit Đổi email. Hộp thư cũ nhận đúng một thư báo, khớp một dòng thư `submitted` trong staging. |
+| Phục hồi biên nhận thành công | Sau F5 và sau đóng tab rồi mở mới cùng hồ sơ, POS đều hiện đúng nhãn lượt cùng “Đã đổi email thành công cho 2 quán”. Sau đó cắt mạng bằng DevTools, F5 xác nhận trang không tải khi offline, nối lại và mở POS ở tab mới. Cả hai biên nhận tiếp tục hiển thị đúng và không hiện địa chỉ email. Đối chiếu DB sau F5 và đóng/mở tab cho thấy số audit và số thư báo giữ nguyên. |
+
+Hai quán thử #0034 và #0035 hiện dùng alias thử mới. Lượt này đã kiểm được F5 và đóng tab POS. Phép cắt mạng của lượt thành công diễn ra sau khi UI đã báo thành công. Chưa có bằng chứng staging cho việc cắt đúng giữa commit và phản hồi, đóng cả tiến trình Chrome, mốc 24 giờ hoặc kiểm riêng storage trên trình duyệt staging. Các điểm đó giữ bằng chứng local ở phạm vi đã ghi. Không dùng các kết quả này để đóng toàn bộ mục 14.7b.
+
+Hai reviewer độc lập duyệt phạm vi bằng chứng đã ghi. Một người kiểm nguồn, SQL, ACL và SMTP. Người còn lại kiểm thời điểm thao tác và giới hạn của các ca Chrome.
+
+### Kiểm tiếp biên nhận ngày 02/12/2026
+
+| Ca kiểm | Môi trường | Kết quả |
+| --- | --- | --- |
+| Tra lại trên tiến trình Chrome mở sau lần đổi | Protected Preview | Biên nhận thành công lúc 11:21 vẫn hiện “Đã đổi email thành công cho 2 quán” trong phiên chủ #0034 trên cùng hồ sơ. Windows ghi nhận tiến trình chính Chrome bắt đầu lúc 14:00. Lượt kiểm không trực tiếp điều khiển việc đóng Chrome. Giao diện biên nhận không hiện địa chỉ email. |
+| Quyền thu ngân và “Đã xem” | Protected Preview | Bấm “Đã xem” cho lượt chưa đổi rồi đóng và mở tab, đăng nhập lại. Lượt đó vẫn ẩn, lượt thành công vẫn còn. Phiên “Thu ngân demo” của #0034 vào POS được nhưng không có mục Cài đặt hay biên nhận. Sau khi quay về vai trò chủ, biên nhận thành công hiện lại. |
+| Biên nhận sát mốc 24 giờ, quyền đọc A/B | PostgreSQL 16.15 và Edge local | Chạy lại 20/20, trên cùng Git tree với Preview. Điều chỉnh thời điểm cấp của biên nhận thử trong DB loopback: ở tuổi 23 giờ 59 phút Edge vẫn trả kết quả lịch sử, kể cả khi đã dọn attempt. Khi đã chạm ngưỡng 24 giờ, Edge trả trạng thái không còn biên nhận trước và sau khi dọn bản ghi. Phiên chủ tại B cùng chủ, thu ngân tại A và mã tra không tồn tại đều nhận cùng trạng thái không còn biên nhận. |
+| Mất phản hồi sau commit và dữ liệu trên máy | Chromium với adapter POS, Edge và PostgreSQL local | Chạy lại cả sáu ca, 7/7 tính cả bộ. Hai nhánh sau commit nhận xác nhận DB trước khi trình duyệt mất phản hồi. Sau F5 hoặc đóng cả Chrome rồi mở lại, đúng biên nhận báo 2 quán, form vẫn dùng được và chỉ tra kết quả. DB khớp email ở cả A/B, mỗi quán một audit và hộp thư giả nhận một thư báo. LocalStorage của tính năng chỉ có dấu vân tay phạm vi, mã tra và giá trị 1. Không có email trong dữ liệu hoặc giao diện biên nhận. |
+
+Mốc 24 giờ tính từ lúc server cấp mã tra ở bước yêu cầu OTP cho email mới. Kiểm biên thời gian local có thể chạy trong vài giây. Lượt này không sửa thời điểm cấp của bất kỳ biên nhận staging nào. Trên Protected Preview chưa chặn được phản hồi đúng sau commit và chưa kiểm trực tiếp localStorage hoặc phiên chủ B. Kết quả của các ca đó được ghi theo môi trường local.
+
+Bản chạy lại dùng Node 24.16.0, PostgreSQL 16.15 loopback và runtime Chromium đã có. Git tree của ứng viên local và Preview là `4bbb7bd147c7ac25dc4d9fdf435b4b1805a81bd9`. Log tóm tắt: `receipt-boundary-recheck.log` và `receipt-postcommit-recheck.log` trong thư mục fixture local của T09.
