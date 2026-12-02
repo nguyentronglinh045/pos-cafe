@@ -164,3 +164,48 @@ Hai reviewer độc lập duyệt phạm vi bằng chứng đã ghi. Một ngư�
 Mốc 24 giờ tính từ lúc server cấp mã tra ở bước yêu cầu OTP cho email mới. Kiểm biên thời gian local có thể chạy trong vài giây. Lượt này không sửa thời điểm cấp của bất kỳ biên nhận staging nào. Trên Protected Preview chưa chặn được phản hồi đúng sau commit và chưa kiểm trực tiếp localStorage hoặc phiên chủ B. Kết quả của các ca đó được ghi theo môi trường local.
 
 Bản chạy lại dùng Node 24.16.0, PostgreSQL 16.15 loopback và runtime Chromium đã có. Git tree của ứng viên local và Preview là `4bbb7bd147c7ac25dc4d9fdf435b4b1805a81bd9`. Log tóm tắt: `receipt-boundary-recheck.log` và `receipt-postcommit-recheck.log` trong thư mục fixture local của T09.
+
+### Kiểm vùng lưu và phản hồi biên nhận trên staging ngày 02/12/2026
+
+Trên Protected Preview từ `main@17c6adf`, Chrome DevTools mở đúng origin của POS trong phiên chủ quán #0034. Trong Application → Local Storage, bộ lọc tiền tố của tính năng trả đúng một mục. Khóa có dấu vân tay phạm vi 64 ký tự hex và mã tra dạng UUID. Tám ký tự đầu của mã tra khớp nhãn thẻ đang hiển thị. Giá trị là `1`. Mục này không chứa email, OTP, PIN hay chứng thực phiên.
+
+Mở lại Cài đặt → Đổi email chủ quán tạo một yêu cầu tra mới tới Edge. Trong Network, ghi nhận `state=changed`, `shopCount=2`, `changedAt` và `refreshAfterMs`. Đối chiếu mã Edge của `readOwnerEmailReceipt`, phản hồi thành công trả đúng bốn trường này. Thẻ hiển thị thành công cho hai quán, không hiện địa chỉ email. Phép kiểm chỉ đọc biên nhận đang có.
+
+Hai ca tiếp theo của mục 14.7b vẫn mở trên staging gồm tra từ phiên chủ #0035 và ngắt kết nối sau khi DB đã ghi nhưng trước khi POS nhận phản hồi. Bằng chứng local của hai ca này vẫn áp dụng trong phạm vi đã ghi.
+
+### Đối chiếu giao diện giữa hai quán ngày 02/12/2026
+
+Trên cùng Protected Preview từ `main@17c6adf`, phiên chủ ở #0034 trong Chrome vẫn hiện biên nhận thành công cho hai quán. Linh ghép một trình duyệt riêng với #0035 và mở phiên chủ. AI xác minh mã quán #0035 và vai trò Chủ quán, rồi mở Cài đặt → Đổi email chủ quán. POS hiện “Chưa có biên nhận trên thiết bị này”, có 0 thẻ biên nhận và không hiện địa chỉ email. Phép kiểm xác nhận kết quả trên giao diện của hai quán ở hai hồ sơ riêng, giữ nguyên ghép máy #0034.
+
+Ca staging này dùng giao diện thông thường. Ca tương ứng trên Edge/PostgreSQL local dùng hai quán thử cùng chủ. Khi phiên chủ B gửi đúng mã tra do A tạo, máy chủ trả `unavailable`. Ca staging cắt phản hồi sau khi DB ghi và trước khi POS nhận kết quả vẫn mở trong mục 14.7b.
+
+### Chuẩn bị Playwright trên Preview mới ngày 02/12/2026
+
+Preview mới báo `READY` từ `main@17c6adf`, khớp CI #46608460588 lần 1 và cấu hình Supabase staging đã dùng ở lượt trước. Workflow xác minh Auth, permission contract, cấu hình bảo vệ và định tuyến production. Lượt #46847580728 dùng nhầm chế độ `supabase_rotation` và dừng ở cổng CONFIG trước khi tạo deployment. [Preview đúng cấu hình](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/46848100726)
+
+Bộ Playwright được cấu hình để chuyển tiếp yêu cầu xác nhận thật tối đa một lần, chỉ cắt sau khi nhận `changed: true` từ Edge và tra cùng mã biên nhận sau F5. Hai bài tự kiểm loopback đạt ở chế độ định tuyến trong hồ sơ riêng và ở đúng một tab. Trước lượt thử, kiểm chỉ đọc tại staging thấy audit Đổi email ở #0034, #0035 và #0041 lần lượt là 1, 1 và 0.
+
+Hồ sơ Chrome đã đăng nhập mở được Preview mới. Kết nối Playwright vào Chrome cá nhân bị Chrome từ chối bằng WebSocket 403 trước khi gắn bộ chặn. Chuyển sang hồ sơ Chrome for Testing riêng. Tại checkpoint này cửa sổ thử đang chờ đăng nhập Vercel, số xác nhận đổi email do runner chuyển tiếp bằng 0. Ca ngắt chính xác sau commit tiếp tục để mở trong 14.7b.
+
+### Chạy lại tự động ngày 02/12/2026
+
+Playwright mở trực tiếp bản Protected Preview #46848100726 của `main@17c6adf`. Điều hướng trả HTTP 200 trên đúng origin Vercel và vào màn POS chờ ghép máy. Phép kiểm cấu hình chặn POST ở cổng gửi OTP và Edge Đổi email. Không ghép thiết bị và không thực hiện một lượt đổi email trên staging.
+
+Trên cùng Git tree `4bbb7bd147c7ac25dc4d9fdf435b4b1805a81bd9`, PostgreSQL/Edge loopback đạt 20/20 và Chromium đạt 6/6 tình huống, 7/7 nếu tính bộ cha. Hai ca mất phản hồi đúng sau commit đều đạt khi F5 hoặc đóng hẳn Chromium rồi mở lại. POS tra đúng lượt cho hai quán, trường email vẫn dùng được và biên nhận không hiện email. Dữ liệu thử đối chiếu mỗi quán một audit và một thông báo tới hộp thư cũ qua mailer giả. PostgreSQL thử đã dừng sau lượt chạy.
+
+Phần mở link staging và phần thử lỗi có kiểm soát ở local được ghi theo đúng môi trường. Ca staging ngắt phản hồi sau commit vẫn mở trong 14.7b. Log tóm tắt local: `receipt-contract-unattended-20261202.log` và `receipt-chromium-unattended-20261202.log`.
+
+### Kết quả cắt phản hồi sau khi lưu trên staging ngày 02/12/2026
+
+Linh nhập và xác minh địa chỉ thử mới, sau đó bấm “Xác nhận đổi email” một lần từ #0034. Playwright chạy trên Protected Preview `main@17c6adf` và chuyển tiếp một yêu cầu. Edge trả HTTP 200 với `changed: true`. Playwright cắt phản hồi trước khi POS nhận, rồi tự F5. [Lượt Protected Preview](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/46848100726)
+
+| Phép kiểm | Kết quả |
+| --- | --- |
+| Sau F5 | POS tra đúng biên nhận `4A23D2C5` từ Edge một lần và báo thành công cho 2 quán. Không lộ địa chỉ, không gửi lại yêu cầu và ô bắt đầu lượt mới dùng được. |
+| Sau khi đóng hẳn Chromium | Sau ca F5, bộ kiểm đóng hẳn Chromium rồi mở lại cùng hồ sơ. Thiết bị vẫn ghép #0034, vào lại phiên chủ, tra cùng biên nhận qua HTTP 200 và thấy kết quả cho 2 quán. Ô bắt đầu lượt mới trống và dùng được. Không phát yêu cầu đổi hay OTP. |
+| Supabase staging | Một biên nhận cho chủ của cả #0034 và #0035. Mỗi quán có đúng một audit `owner_email_changed` của lượt này. Quán đối chứng #0041 có 0 audit. Email đang có hiệu lực khác địa chỉ đã nhận thông báo. |
+| Thư báo | Một lần gửi trong nhật ký mailer, trạng thái `submitted`. Tìm thấy đúng một thư “POS Cafe - Doi email chu quan” tương ứng trong hộp thư cũ. |
+
+Phép tra SQL neo theo mã biên nhận và thời điểm ghi trên DB vì đồng hồ DB lệch so với log Playwright. Lần mở lại trên staging diễn ra sau F5. Ca đóng ngay tại điểm cắt trước F5 và biên 24 giờ vẫn có bằng chứng loopback từ cùng Git tree. Phép tra mã do quán A tạo từ phiên chủ quán B có bằng chứng Edge/PostgreSQL local trên hai quán thử cùng chủ. Biên bản này xác nhận các phép kiểm đã chạy và giữ mục 14.7b mở theo phạm vi còn lại.
+
+Log Playwright và kết quả đọc biên nhận đã lọc được giữ cục bộ để đối chiếu.
