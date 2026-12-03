@@ -96,6 +96,8 @@ Nguồn: [PaymentDrawer.tsx:47](https://github.com/nguyentronglinh045/pos-cafe/b
 
 ## Takeaway
 
+Các dòng dưới mô tả bản hiện hành. Luồng đơn mang đi mới được chốt ngày 03/12 ở [F04/T11](workflow/tasks/t11-f04-ban-mang-di-2026-12-03.md), đang chờ duyệt ca trước khi triển khai.
+
 - Xem danh sách order takeaway đang mở.
 - Mở chi tiết takeaway, tiếp tục chỉnh order hoặc chuyển sang thanh toán.
 - Tạo takeaway mới từ drawer. Đơn chỉ được tạo trên server và xuất hiện trong danh sách khi gửi món lần đầu; tạo rồi thoát khi chưa gửi món thì không có đơn nào.

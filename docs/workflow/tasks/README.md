@@ -1,5 +1,7 @@
 # Chỉ mục công việc
 
+- [T11 — F04 bán mang đi tại quầy, chờ duyệt ca trước triển khai](t11-f04-ban-mang-di-2026-12-03.md)
+
 - [T09 — Chuyển quyền sở hữu cửa hàng](t09-chuyen-quyen-so-huu-2026-11-29.md)
 - [T09 — Đổi email chủ quán](t09-doi-email-chu-2026-12-01.md)
 - [T08 — Quên PIN chủ quán, PR #61 và nghiệm thu TC-OWNER-56 trên staging ngày 29/11/2026](t08-quen-pin-chu-quan-2026-11-29.md#nghiệm-thu-tc-owner-56)
