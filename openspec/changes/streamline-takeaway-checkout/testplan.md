@@ -116,16 +116,16 @@ UI + tích hợp quyền · F04-R1, F04-R6 · UC-F04-02, UC-F04-03
 - **Thực hiện.** Thu bằng người có tạo + thu nhưng thiếu quyền lịch sử. Xem đơn bằng nhân viên quán A có quyền đọc nhưng thiếu quyền in lại; sau đó bằng người đủ quyền. Đối chiếu phạm vi của quán B.
 - **Mong đợi.** Người thu hoàn tất được, quyền xem lịch sử vẫn độc lập. Người chỉ có quyền đọc xem được nhưng không in lại, người đủ quyền mới in lại được. Người quán B không đọc, in hay ghi giao dịch của A.
 
-### TC-F04-17 — Hồi quy đơn cũ và tại bàn
+### TC-F04-17 — Hồi quy gọi món và thu tiền tại bàn
 
-E2E + backend · F04-R7 · UC-F04-01, UC-F04-02, UC-F04-03
+E2E + backend · F04-R7 · Hồi quy độc lập của luồng tại bàn dùng chung UI gọi món và thanh toán.
 
-- **Thực hiện.** Giữ 1 đơn mang đi mở từ trước và 1 đơn tại bàn B01. Tạo và bỏ một nháp mới, rồi tìm và thanh toán đơn cũ qua đường xử lý đơn đã lưu. Với B01, gửi món, trả theo món rồi trả hết. Lặp với nhân viên còn order.update và payment.take nhưng thiếu order.create: mở và thu đơn đã lưu theo quyền cũ, đồng thời không vào được luồng tạo mang đi mới.
-- **Mong đợi.** Nháp mới độc lập. Đơn cũ giữ ID, tiền, quyền cũ và tất toán đúng một lần; đơn đã trả cũ vẫn tra được. Tại bàn vẫn gửi, tách, thu và cập nhật trạng thái bàn theo hợp đồng cũ.
+- **Thực hiện.** Dùng ca hồi quy tại bàn hiện có với B01. Gọi và gửi 2 ly cà phê thêm sữa giá 35.000 đồng/ly. Thanh toán 1 ly, sau đó thanh toán hết phần còn lại.
+- **Mong đợi.** Sau lần thu đầu, B01 còn mở với 35.000 đồng. Thu nốt 35.000 đồng thì bàn trống. Tổng hai khoản thu là 70.000 đồng.
 
 ### TC-F04-18 — Hoàn tất trên máy tính và điện thoại ngang
 
 E2E + thiết bị thật · F04-R2, F04-R3, F04-R4, F04-R6, F04-R7 · UC-F04-01, UC-F04-02, UC-F04-03
 
-- **Thực hiện.** Chạy chọn món → thu tiền → quay lại sửa → xác nhận → mở Lịch sử xem đúng giao dịch ở 1366×768, viewport 568×320 và điện thoại ngang thật. Ghi kích thước CSS, thiết bị và ảnh các thao tác chính.
+- **Thực hiện.** Với mỗi cấu hình, bắt đầu bằng một giỏ mang đi mới. Chạy chọn món → thu tiền → quay lại sửa → xác nhận → mở Lịch sử xem đúng giao dịch ở 1366×768, viewport 568×320 và điện thoại ngang thật. Ghi kích thước CSS, thiết bị và ảnh các thao tác chính.
 - **Mong đợi.** Nhìn và chạm được món, tổng, Quay lại và xác nhận. Không có nút bị che hay phải xoay dọc; tiêu chí đề xuất duyệt là không cần cuộn ngang để thao tác chính, cho phép cuộn dọc. Ghi rõ phép kiểm mô phỏng và thiết bị thật riêng.

@@ -7,7 +7,7 @@ Ngày 03/12/2026, Linh chốt luồng mới cho đơn mang đi, yêu cầu tận
 - Từ Mang đi vào thẳng chọn món. Cửa vào và xác nhận đều cần đồng thời quyền tạo đơn và thu tiền có hiệu lực.
 - Nút Thanh toán đầu chuyển màn. Quay lại trước khi xác nhận giữ nháp. Rời luồng hoặc F5 trước xác nhận bỏ nháp. Chỉ xác nhận thu tiền mới lưu đơn mang đi cùng khoản thu. In bill đã trả là tùy chọn sau thành công.
 - Tra cứu ở Lịch sử đơn chung, hiện “Mang đi” thay tên bàn. Bỏ màn danh sách trung gian, các thẻ và lối tắt lịch sử. Một quy trình cho nhân viên đủ quyền, kể cả phục vụ được cấp thêm quyền.
-- Luồng mới thay quy tắc “gửi món lần đầu → lưu đơn mở” của [baseline](../../specs/order-management/spec.md) cho **đơn mang đi mới** khi triển khai. Các đơn mở đã tồn tại vẫn cần đường xử lý an toàn. Dùng lại các màn gọi món và thu tiền giúp giữ cách thao tác quen thuộc.
+- Luồng mới thay quy tắc “gửi món lần đầu → lưu đơn mở” của [baseline](../../specs/order-management/spec.md) cho **đơn mang đi mới** khi triển khai. Ngày 03/12, Linh xác nhận các cơ sở dữ liệu hiện dùng cho kiểm thử. Phạm vi F04 giả định khi áp dụng luồng mới có 0 đơn mang đi mở cần chuyển tiếp. Dùng lại các màn gọi món và thu tiền giúp giữ cách thao tác quen thuộc.
 
 ## Phạm vi duyệt
 

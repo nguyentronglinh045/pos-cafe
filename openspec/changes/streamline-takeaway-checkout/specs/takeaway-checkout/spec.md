@@ -48,10 +48,10 @@ Bill SHALL chỉ được in theo lựa chọn sau khi xác nhận thu thành c�
 - **WHEN** giao dịch hoàn tất và thu ngân chọn in
 - **THEN** mở bill đã trả; nếu hủy hộp thoại in, đơn vẫn đã thanh toán và vẫn xem được trong Lịch sử theo quyền.
 
-### Requirement: F04-R7 — Tương thích và màn hình ngang
+### Requirement: F04-R7 — Hồi quy tại bàn và màn hình ngang
 
-Luồng mới SHALL dùng được trên máy tính và điện thoại ngang từ 568 × 320 CSS px. POS SHALL tiếp tục xử lý đơn tại bàn và các đơn mang đi mở đã lưu từ phiên bản trước theo quyền hiện hữu.
+Luồng mang đi mới SHALL hoàn thành được trên máy tính và điện thoại ngang từ 568 × 320 CSS px. POS SHALL duy trì luồng gửi món, thanh toán theo món và thu toàn bộ số còn lại của đơn tại bàn theo các quyền hiện hữu.
 
-#### Scenario: Quán còn đơn cũ lúc chuyển phiên bản
-- **WHEN** vào phiên bản mới khi còn một đơn mang đi mở đã lưu
-- **THEN** người có quyền xử lý được đơn đó; vào Mang đi để tạo đơn mới bắt đầu với nháp riêng.
+#### Scenario: Thu tiền tại bàn sau thay đổi ở màn dùng chung
+- **WHEN** nhân viên gửi món tại bàn B01, thu tiền theo món rồi thanh toán hết phần còn lại
+- **THEN** các khoản thu khớp với món đã trả và bàn trở lại trạng thái trống sau khi thanh toán hết.
