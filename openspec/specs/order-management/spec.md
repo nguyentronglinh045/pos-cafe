@@ -2,7 +2,7 @@
 
 # Quản lý đơn hàng
 
-> **F04/T11, 03/12/2026.** Với đơn mang đi mới, Linh đã chốt [luồng nháp → xác nhận thu tiền](../../changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md). Quy tắc gửi món ở baseline bên dưới mô tả luồng cũ. Change đang chờ duyệt bộ ca trước khi triển khai.
+> **F04/T11, 03/12/2026.** Với đơn mang đi mới, Linh đã chốt [luồng nháp → xác nhận thu tiền](../../changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md). Quy tắc gửi món ở baseline bên dưới mô tả luồng cũ. [Bàn giao T11](../../../docs/workflow/tasks/t11-f04-ban-mang-di-2026-12-03.md#mốc-triển-khai-và-kiểm-thử) ghi phiên bản và kết quả cục bộ.
 
 > Phạm vi nguồn: baseline đặc tả lịch sử, chưa đồng bộ đầy đủ main711a22e. Đọc [trạng thái OpenSpec](../../README.md#trạng-thái-đọc-ngày-25102026) và change liên quan trước khi dùng làm hợp đồng runtime hiện hành. Requirement dưới đây được giữ nguyên để truy vết.
 

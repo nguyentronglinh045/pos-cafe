@@ -1,6 +1,6 @@
-# 18 ca F04 / T11 để Linh duyệt
+# 18 ca F04 / T11 đã duyệt
 
-**Trạng thái toàn bộ: NOT_RUN.** Đây là kỳ vọng cho luồng mới. Khi triển khai, ghi file test, phiên bản, môi trường, vai trò, số đo và kết quả thật bên cạnh mỗi ca. Kết quả mock cũ chỉ mô tả baseline.
+**Trạng thái thực thi.** Đọc [bằng chứng theo tầng ở bàn giao T11](../../../docs/workflow/tasks/t11-f04-ban-mang-di-2026-12-03.md#mốc-triển-khai-và-kiểm-thử). Một số ca có biến thể ở nhiều tầng; kết quả cục bộ không đại diện cho điện thoại thật hoặc staging.
 
 **Dữ liệu chung.** Mỗi biến thể bắt đầu từ fixture độc lập: quán A/B tách biệt, bàn B01 có trạng thái đã biết, cà phê 30.000 đồng + sữa 5.000 đồng mỗi ly, ghi chú “ít đá”, 2 ly = 70.000 đồng. Dùng phiên thử với quyền ghi trong ca. So chênh lệch từ số đếm trước ca; đối soát bằng ID đơn/khoản thu của giao dịch. Đếm riêng thao tác ghi, dữ liệu nghiệp vụ và yêu cầu in. Kiểm qua UI và backend ở ca có ghi hai tầng.
 
@@ -128,4 +128,4 @@ E2E + backend · F04-R7 · Hồi quy độc lập của luồng tại bàn dùng
 E2E + thiết bị thật · F04-R2, F04-R3, F04-R4, F04-R6, F04-R7 · UC-F04-01, UC-F04-02, UC-F04-03
 
 - **Thực hiện.** Với mỗi cấu hình, bắt đầu bằng một giỏ mang đi mới. Chạy chọn món → thu tiền → quay lại sửa → xác nhận → mở Lịch sử xem đúng giao dịch ở 1366×768, viewport 568×320 và điện thoại ngang thật. Ghi kích thước CSS, thiết bị và ảnh các thao tác chính.
-- **Mong đợi.** Nhìn và chạm được món, tổng, Quay lại và xác nhận. Không có nút bị che hay phải xoay dọc; tiêu chí đề xuất duyệt là không cần cuộn ngang để thao tác chính, cho phép cuộn dọc. Ghi rõ phép kiểm mô phỏng và thiết bị thật riêng.
+- **Mong đợi.** Nhìn và chạm được món, tổng, Quay lại và xác nhận. Không có nút bị che hay phải xoay dọc; các thao tác chính không cần cuộn ngang. Cho phép cuộn dọc danh sách dài. Ghi rõ phép kiểm mô phỏng và thiết bị thật riêng.

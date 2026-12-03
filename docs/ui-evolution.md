@@ -17,7 +17,7 @@ Màn hiện hành → tính năng/quyền → batch/spec/reference đã duyệt 
 
 ## Phần chưa được ba batch chứng minh
 
-- B01–B03 cung cấp màn dùng lại cho luồng [F04/T11 bán mang đi](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md). Ba batch phản ánh giao diện đã tích hợp; việc kiểm luồng mang đi mới nằm ở [18 ca chờ duyệt](../openspec/changes/streamline-takeaway-checkout/testplan.md).
+- B01–B03 cung cấp màn dùng lại cho luồng [F04/T11 bán mang đi](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md). Ba batch phản ánh giao diện đã tích hợp; luồng mang đi mới có [18 ca đã duyệt](../openspec/changes/streamline-takeaway-checkout/testplan.md).
 - Theme batch dùng Palette A/Be Vietnam Pro, nhưng [AppProviders:9](https://github.com/nguyentronglinh045/pos-cafe/blob/711a22e71983e3d6aa17799649af05ce4c762555/src/app/AppProviders.tsx#L9) còn cấu hình MUI/Inter riêng. Đây là phạm vi cần đối chiếu tiếp, không kết luận đã thống nhất theme toàn app hoặc khẳng định lỗi hiển thị khi chưa render.
 - Owner email/provisioning/chuyển sở hữu và các màn tương ứng vẫn là kế hoạch.
 - Viewport/mock/rendered audit không thay kiểm thiết bị thật hoặc kiểm backend/quyền/dữ liệu cùng source.

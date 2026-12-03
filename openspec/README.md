@@ -2,7 +2,7 @@
 
 # OpenSpec cho pos-cafe
 
-**F04/T11 ngày 03/12/2026.** Yêu cầu cho đơn mang đi mới nằm trong [bán mang đi tại quầy](changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md). Baseline gọi món và các batch UI bên dưới là nguồn đối chiếu cho hành vi đã có. [Bộ ca chờ duyệt](changes/streamline-takeaway-checkout/testplan.md)
+**F04/T11 ngày 03/12/2026.** Yêu cầu cho đơn mang đi mới nằm trong [bán mang đi tại quầy](changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md). Baseline gọi món và các batch UI bên dưới là nguồn đối chiếu cho hành vi đã có. [Bộ ca đã duyệt](changes/streamline-takeaway-checkout/testplan.md)
 
 [Bản đồ hòa giải 16 capability](../docs/spec-reconciliation.md) dẫn baseline và delta theo từng chủ đề; đọc bảng này trước khi lấy một file baseline làm hợp đồng runtime hiện hành. Lượt chỉnh lý chỉ thêm điều hướng, giữ nguyên nội dung yêu cầu, không apply/archive change.
 

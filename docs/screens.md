@@ -51,7 +51,7 @@ B03: console tiền mặt và danh sách món chọn trả. Mặc định chọn
 
 ## 10. Takeaway Drawer
 
-Trên `main@17c6adf`, màn này liệt kê đơn mở và có nút tạo đơn. Theo [F04/T11 đã chốt](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md), mục Mang đi mở thẳng giỏ mới. Quay lại từ màn thu tiền trả về đúng giỏ; thoát hẳn hoặc F5 trước xác nhận bỏ giỏ. Khi thu thành công, tra đơn ở Lịch sử chung theo quyền. Luồng mới chưa triển khai.
+Trên `main@17c6adf`, màn này liệt kê đơn mở và có nút tạo đơn. Theo [F04/T11 đã chốt](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md), mục Mang đi mở thẳng giỏ mới. Quay lại từ màn thu tiền trả về đúng giỏ; thoát hẳn hoặc F5 trước xác nhận bỏ giỏ. Khi thu thành công, tra đơn ở Lịch sử chung theo quyền. Luồng mới đã có bản cục bộ, chưa lên main.
 
 ## 11. Order History Drawer
 

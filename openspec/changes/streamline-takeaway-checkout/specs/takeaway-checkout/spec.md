@@ -50,7 +50,7 @@ Bill SHALL chỉ được in theo lựa chọn sau khi xác nhận thu thành c�
 
 ### Requirement: F04-R7 — Hồi quy tại bàn và màn hình ngang
 
-Luồng mang đi mới SHALL hoàn thành được trên máy tính và điện thoại ngang từ 568 × 320 CSS px. POS SHALL duy trì luồng gửi món, thanh toán theo món và thu toàn bộ số còn lại của đơn tại bàn theo các quyền hiện hữu.
+Luồng mang đi mới SHALL hoàn thành được trên máy tính và điện thoại ngang từ 568 × 320 CSS px. Tại kích thước tối thiểu này, người dùng SHALL có thể chọn món, xem tổng, quay lại và xác nhận thu tiền mà không cần cuộn ngang. POS SHALL duy trì luồng gửi món, thanh toán theo món và thu toàn bộ số còn lại của đơn tại bàn theo các quyền hiện hữu.
 
 #### Scenario: Thu tiền tại bàn sau thay đổi ở màn dùng chung
 - **WHEN** nhân viên gửi món tại bàn B01, thu tiền theo món rồi thanh toán hết phần còn lại

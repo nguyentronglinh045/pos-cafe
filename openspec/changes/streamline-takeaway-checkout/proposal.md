@@ -11,4 +11,4 @@ Ngày 03/12/2026, Linh chốt luồng mới cho đơn mang đi, yêu cầu tận
 
 ## Phạm vi duyệt
 
-[Đặc tả](specs/takeaway-checkout/spec.md) ghi hành vi đã chốt. [Đối chiếu main và phương án kỹ thuật](design.md), [use case](usecases.md), [ca kiểm thử](testplan.md), [ma trận](traceability.md) và [các bước](tasks.md) là hồ sơ trước triển khai. Linh mới duyệt flow. Ca kiểm thử, đề xuất kỹ thuật và triển khai còn chờ duyệt. T11 còn các mục G08 và Report độc lập.
+[Đặc tả](specs/takeaway-checkout/spec.md) ghi hành vi đã chốt. [Đối chiếu main và phương án kỹ thuật](design.md), [use case](usecases.md), [ca kiểm thử](testplan.md), [ma trận](traceability.md) và [các bước](tasks.md) là hồ sơ trước triển khai. Linh đã duyệt luồng và bộ ca, gồm thao tác chính không cần cuộn ngang ở TC-18. [Bàn giao T11](../../../docs/workflow/tasks/t11-f04-ban-mang-di-2026-12-03.md) ghi phiên bản và kết quả kiểm thử theo môi trường. T11 còn các mục G08 và Report độc lập.
