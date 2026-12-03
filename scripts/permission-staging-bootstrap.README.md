@@ -66,7 +66,7 @@ node scripts/permission-staging-bootstrap.mjs ABSOLUTE_INPUT_JSON ABSOLUTE_EXIST
 ```
 
 The three output files are `bootstrap.sql`, `bootstrap.manifest.json`, and
-`reconcile.sql`. The manifest pins source, controller, 28 raw SQL files, normalized
+`reconcile.sql`. The manifest pins source, controller, 29 raw SQL files, normalized
 fragments, supplemental controller commands, observation, allowlist, nonce, target,
 deadline and the predecessor preflight claim. Synthetic collector calls to
 `applyActivationSteps()` recover the current mutation statement order without a
