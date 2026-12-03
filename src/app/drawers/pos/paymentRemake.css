@@ -826,3 +826,52 @@
   height: 100%
 }}
 
+.ui-remake .b03-remake.takeaway-checkout .invoice {
+  grid-template-rows: auto minmax(0,1fr) auto;
+}
+
+.ui-remake .b03-remake.takeaway-checkout .line {
+  grid-template-columns: minmax(0,1fr) auto;
+}
+
+.ui-remake .b03-remake.takeaway-checkout :is([data-testid=price-changed-review], .takeaway-draft-error) {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+
+@container b03 (max-width:760px) {
+  .ui-remake .b03-remake.takeaway-checkout .body {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    align-content: start;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .ui-remake .b03-remake.takeaway-checkout .invoice {
+    min-height: 0;
+    height: auto;
+    max-height: 240px;
+    grid-template-rows: auto minmax(56px,1fr) auto;
+  }
+
+  .ui-remake .b03-remake.takeaway-checkout .cashier {
+    margin-top: 0;
+  }
+
+  .ui-remake .b03-remake.takeaway-checkout .cash-inputs {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .ui-remake .b03-remake.takeaway-checkout .section-title .tag {
+    display: none;
+  }
+
+  .ui-remake .b03-remake.takeaway-checkout .quick {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+

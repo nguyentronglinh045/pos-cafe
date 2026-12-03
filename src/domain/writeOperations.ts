@@ -9,10 +9,15 @@ export type SubmitWritePayload = { schemaVersion: 1; kind: "submit_order_changes
   | { action: "void_open"; expectedVersion: number }
 );
 export type PaymentWritePayload = { schemaVersion: 1; kind: "pay_order"; orderId: string; paymentId: string; expectedVersion: number; method: "cash"; receivedAmount: number };
+export type CheckoutTakeawayWritePayload = Omit<PaymentWritePayload, "kind" | "expectedVersion"> & {
+  kind: "checkout_takeaway";
+  newLines: NewLine[];
+};
 export type SplitWritePayload = Omit<PaymentWritePayload, "kind"> & { kind: "pay_order_items"; newOrderId: string; lines: { orderItemId: string; quantity: number; splitItemId: string }[] };
 export type VoidWritePayload = { schemaVersion: 1; kind: "void_order"; orderId: string; expectedVersion: number; reason: VoidReasonCode; reasonNote?: string | null };
-export type WritePayloadV1 = SubmitWritePayload | PaymentWritePayload | SplitWritePayload | VoidWritePayload;
+export type WritePayloadV1 = SubmitWritePayload | PaymentWritePayload | CheckoutTakeawayWritePayload | SplitWritePayload | VoidWritePayload;
 export type WriteKind = WritePayloadV1["kind"];
+export const WRITE_KINDS = ["submit_order_changes", "pay_order", "pay_order_items", "void_order", "checkout_takeaway"] as const satisfies readonly WriteKind[];
 export type WriteStatus = "pending" | "applied" | "rejected" | "cancelled" | "expired";
 export type WriteErrorCode =
   | "AUTH_REQUIRED" | "EMPLOYEE_SESSION_REQUIRED" | "INVALID_PIN" | "FORBIDDEN"
@@ -38,6 +43,7 @@ export type ReceiptSnapshot = { schemaVersion: 1; orderId: string; paymentId: st
 export type BusinessResult =
   | { kind: "submit_order_changes"; action: "create" | "update" | "void_open"; order: OrderSnapshot }
   | { kind: "pay_order"; order: OrderSnapshot; payment: PaymentSnapshot; receipt: ReceiptSnapshot }
+  | { kind: "checkout_takeaway"; order: OrderSnapshot; payment: PaymentSnapshot; receipt: ReceiptSnapshot }
   | { kind: "pay_order_items"; sourceOrder: OrderSnapshot; paidOrder: OrderSnapshot; payment: PaymentSnapshot; receipt: ReceiptSnapshot }
   | { kind: "void_order"; order: OrderSnapshot };
 export type OperationView = {
@@ -48,5 +54,5 @@ export type OperationView = {
 };
 export type WriteOperationFilter = { orderId?: string; kinds?: WriteKind[]; statuses?: WriteStatus[]; registeredFrom?: string; registeredTo?: string; cursor?: string; limit?: number };
 export type WriteOperationPage = { items: OperationView[]; nextCursor: string | null; serverTime: string };
-export type WriteCapabilities = { writeProtocolVersion: 1; maxPayloadBytes: 262144; pendingTtlSeconds: 86400 };
+export type WriteCapabilities = { writeProtocolVersion: 1; maxPayloadBytes: 262144; pendingTtlSeconds: 86400; takeawayCheckout?: true };
 export type EmployeeSession = { employee: Employee; token: string; expiresAt: string };

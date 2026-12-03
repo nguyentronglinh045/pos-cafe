@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { MenuCatalog, OperationView, OrderDetail, SplitWritePayload, WritePayloadV1 } from "@/domain";
+import type { CheckoutTakeawayWritePayload, MenuCatalog, OperationView, OrderDetail, SplitWritePayload, WritePayloadV1 } from "@/domain";
+import { writeError } from "@/core/writeErrors";
 import type { IWriteOperationRepo } from "@/ports";
 import { createCandidateRuntimeFixture } from "@/test/candidateRuntimeFixture";
 import { WriteOperationCoordinator } from "./writeOperationFlow";
@@ -8,6 +9,10 @@ import { addDraftMenuItem, adjustDraftQuantity, buildCartLines, buildPayableLine
 const id = (value: number) => `00000000-0000-4000-8000-${String(value).padStart(12, "0")}`;
 const payload = (): SplitWritePayload => ({ schemaVersion: 1, kind: "pay_order_items", orderId: id(1), paymentId: id(2),
   expectedVersion: 5, method: "cash", receivedAmount: 30_000, newOrderId: id(3), lines: [{ orderItemId: id(4), quantity: 1, splitItemId: id(5) }] });
+const takeaway = (): CheckoutTakeawayWritePayload => ({
+  schemaVersion: 1, kind: "checkout_takeaway", orderId: id(1), paymentId: id(2), method: "cash",
+  receivedAmount: 30_000, newLines: [{ id: id(4), menuItemId: id(3), quantity: 1, quotedBasePrice: 30_000, options: [] }],
+});
 const pending = (key = id(6), body: WritePayloadV1 = payload()): OperationView => ({ operationId: key, schemaVersion: 1,
   kind: body.kind, action: null, status: "pending", payload: structuredClone(body), registeredAt: "2026-09-10T00:00:00.000Z", expiresAt: "2026-09-11T00:00:00.000Z",
   initiatedByEmployeeId: id(7), decidedAt: null, executedByEmployeeId: null, cancelledByEmployeeId: null, result: null, error: null, replayCount: "0" });
@@ -27,6 +32,40 @@ const flush = async () => { for (let n = 0; n < 10; n++) await Promise.resolve()
 afterEach(() => vi.useRealTimers());
 
 describe("immutable online confirmation", () => {
+  it("keeps other writes usable while an older backend does not support takeaway checkout", async () => {
+    const repo = repository(), coordinator = new WriteOperationCoordinator(repo);
+    await expect(coordinator.begin(takeaway())).rejects.toMatchObject({ code: "WRITE_TEMPORARILY_UNAVAILABLE" });
+    expect(repo.register).not.toHaveBeenCalled();
+    expect(coordinator.snapshot()).toBeNull();
+    await expect(coordinator.begin(payload())).resolves.toMatchObject({ operation: { status: "applied" } });
+  });
+
+  it("TC-F04-15 checkout registration with unknown result never re-registers a missing K", async () => {
+    const repo = repository(), coordinator = new WriteOperationCoordinator(repo);
+    vi.mocked(repo.capabilities).mockResolvedValue({
+      writeProtocolVersion: 1, maxPayloadBytes: 262144, pendingTtlSeconds: 86400, takeawayCheckout: true,
+    });
+    vi.mocked(repo.register).mockRejectedValueOnce(writeError("WRITE_RESULT_UNKNOWN"));
+    vi.mocked(repo.get).mockRejectedValueOnce(writeError("OPERATION_NOT_FOUND"));
+    await expect(coordinator.begin(takeaway())).rejects.toMatchObject({ code: "WRITE_RESULT_UNKNOWN" });
+    await expect(coordinator.retryCurrent()).rejects.toMatchObject({ code: "OPERATION_NOT_FOUND" });
+    expect(coordinator.snapshot()?.status).toBe("unknown");
+    expect(repo.register).toHaveBeenCalledTimes(1);
+    expect(repo.execute).not.toHaveBeenCalled();
+    expect(repo.executeForInitialReceipt).not.toHaveBeenCalled();
+  });
+
+  it.each(["applied", "pending"] as const)("TC-F04-15 recovers checkout %s after reload without re-registering or in lại", async (status) => {
+    const repo = repository(), checkout = takeaway(), operationId = id(6);
+    vi.mocked(repo.get).mockResolvedValue({ ...pending(operationId, checkout), status });
+    await expect(new WriteOperationCoordinator(repo).resume(pending(operationId, checkout)))
+      .resolves.toMatchObject({ operationId, status: "applied" });
+    if (status === "pending") expect(repo.execute).toHaveBeenCalledExactlyOnceWith(operationId, checkout);
+    else expect(repo.execute).not.toHaveBeenCalled();
+    expect(repo.register).not.toHaveBeenCalled();
+    expect(repo.executeForInitialReceipt).not.toHaveBeenCalled();
+  });
+
   it.each(["pending", "applied"] as const)("manual retry of %s after lost ACK preserves K and original payload", async (status) => {
     const repo = repository(); const coordinator = new WriteOperationCoordinator(repo);
     vi.mocked(repo.execute).mockRejectedValueOnce(new Error("Response lost"));

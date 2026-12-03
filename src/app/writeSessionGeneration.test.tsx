@@ -13,7 +13,7 @@ afterEach(()=>{cleanup();clients.splice(0).forEach(client=>client.clear());vi.re
 function Surface(){return useAppStore(state=>state.drawer)==='order'?<OrderDrawer/>:null;}
 async function fixture(){
   const candidate=await createCandidateRuntimeFixture({demoCredentials:true});const state=candidate.business,ports=candidate.ports,actor=candidate.actor;state.orders=[];state.menu.optionGroups=[];state.menu.optionValues=[];state.menu.menuItemOptionGroups=[];activateCandidateUi(candidate);
-  useAppStore.setState({currentEmployee:actor,drawer:'order',orderContext:{orderId:null,tableId:null,orderType:'takeaway'},draftItems:[],receiptPreview:null});
+  useAppStore.setState({currentEmployee:actor,drawer:'order',orderContext:{orderId:null,tableId:state.floorPlan.tables[0].id,orderType:'dine_in'},draftItems:[],receiptPreview:null});
   const client=new QueryClient({defaultOptions:{queries:{retry:false},mutations:{retry:false}}});clients.push(client);
   render(<PortsContext.Provider value={ports}><QueryClientProvider client={client}><WriteLifecycle/><Surface/></QueryClientProvider></PortsContext.Provider>);
   fireEvent.click(await screen.findByTestId(`menu-item-${state.menu.menuItems[0].id}`));

@@ -7,13 +7,13 @@ import { useWriteAttempt } from "@/features/pos/useWriteAttempt";
 import { useAppStore } from "../../useAppStore";
 import { useViewLifetime } from "../../useViewLifetime";
 import { sessionHasPermission, usePermissionSession } from "@/features/shared/permissionSession";
-import { writePermission } from "@/core/writePayload";
+import { writePermissions } from "@/core/writePayload";
 import { canAccessWriteLookup } from "@/core/permissionAuthority";
 
 export function WriteAttemptNotice({ onApplied }: { onApplied?: () => void } = {}) {
   const { attempt, online, coordinator } = useWriteAttempt();
   const authority = usePermissionSession();
-  const canRetry = !!attempt && sessionHasPermission(writePermission(attempt.payload));
+  const canRetry = !!attempt && writePermissions(attempt.payload).every(permission => sessionHasPermission(permission));
   const canLookup = authority.status === "verified" && !!authority.bundle && canAccessWriteLookup(authority.bundle.catalog, { status: "verified", snapshot: authority.bundle.snapshot });
   const queryClient = useQueryClient();
   const captureCurrent = useViewLifetime(attempt?.operationId);

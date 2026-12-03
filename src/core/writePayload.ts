@@ -1,4 +1,4 @@
-import type { EmployeePermission, WritePayloadV1 } from "@/domain";
+import type { EmployeePermission, WriteKind, WritePayloadV1 } from "@/domain";
 import { writeError } from "./writeErrors";
 
 export const MAX_MONEY = 2147483647;
@@ -13,11 +13,11 @@ const keys = (o: Obj, required: string[], optional: string[] = []): void => {
   if (required.some(k => !Object.prototype.hasOwnProperty.call(o, k)) || Object.keys(o).some(k => !required.includes(k) && !optional.includes(k))) invalid();
 };
 const array = (v: unknown, lo: number, hi: number): unknown[] => Array.isArray(v) && v.length >= lo && v.length <= hi ? v : invalid();
+// PostgreSQL text cannot represent NUL or lone UTF-16 surrogates.
+export const validWriteNote = (v: unknown): boolean => v === null
+  || (typeof v === "string" && [...v].length <= 500 && !/\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(v));
 const note = (o: Obj, key: string): void => {
-  if (!Object.prototype.hasOwnProperty.call(o, key)) return;
-  const v = o[key];
-  // PostgreSQL text cannot represent NUL or lone UTF-16 surrogates.
-  if (v !== null && (typeof v !== "string" || [...v].length > 500 || /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(v))) invalid();
+  if (Object.prototype.hasOwnProperty.call(o, key) && !validWriteNote(o[key])) invalid();
 };
 const newLines = (v: unknown, min: number): void => {
   const lineIds = new Set<string>();
@@ -52,7 +52,8 @@ export const jsonbText = (value: unknown): string => {
 export const sameWritePayload = (a: WritePayloadV1, b: WritePayloadV1): boolean => jsonbText(a) === jsonbText(b);
 export function validateWritePayload(value: unknown): asserts value is WritePayloadV1 {
   const p = obj(value);
-  const common = ["schemaVersion", "kind", "orderId", "expectedVersion"];
+  const base = ["schemaVersion", "kind", "orderId"];
+  const common = [...base, "expectedVersion"];
   if (p.schemaVersion !== 1 || !isWriteUuid(p.orderId)) invalid();
   if (p.kind === "submit_order_changes") {
     if (p.action === "create") {
@@ -70,6 +71,10 @@ export function validateWritePayload(value: unknown): asserts value is WritePayl
       newLines(p.newLines, 0);
     } else if (p.action === "void_open") keys(p, [...common, "action"]);
     else invalid();
+  } else if (p.kind === "checkout_takeaway") {
+    keys(p, [...base, "paymentId", "method", "receivedAmount", "newLines"]);
+    if (!isWriteUuid(p.paymentId) || p.method !== "cash" || !integer(p.receivedAmount, 0, MAX_MONEY)) invalid();
+    newLines(p.newLines, 1);
   } else if (p.kind === "pay_order" || p.kind === "pay_order_items") {
     keys(p, [...common, "paymentId", "method", "receivedAmount", ...(p.kind === "pay_order_items" ? ["newOrderId", "lines"] : [])]);
     if (!isWriteUuid(p.paymentId) || p.method !== "cash" || !integer(p.receivedAmount, 0, MAX_MONEY)) invalid();
@@ -88,7 +93,19 @@ export function validateWritePayload(value: unknown): asserts value is WritePayl
     if (!["wrong_order", "customer_request", "out_of_stock", "duplicate", "other"].includes(p.reason as string)) invalid();
     note(p, "reasonNote");
   } else invalid();
-  if (!(p.kind === "submit_order_changes" && p.action === "create") && !integer(p.expectedVersion, 0, MAX_MONEY)) invalid();
+  if (p.kind !== "checkout_takeaway" && !(p.kind === "submit_order_changes" && p.action === "create") && !integer(p.expectedVersion, 0, MAX_MONEY)) invalid();
   if (new TextEncoder().encode(jsonbText(p)).byteLength > MAX_PAYLOAD_BYTES) invalid();
 }
-export const writePermission = (p: WritePayloadV1): EmployeePermission => p.kind === "submit_order_changes" ? ({ create: "order.create", update: "order.update", void_open: "order.voidOpen" } as const)[p.action] : p.kind === "void_order" ? "order.voidPaid" : "payment.take";
+export const takeawayCheckoutPermissions = ["order.create", "payment.take"] as const;
+export function isPaymentWrite(kind: WriteKind): kind is "pay_order" | "pay_order_items" | "checkout_takeaway" {
+  return kind === "pay_order" || kind === "pay_order_items" || kind === "checkout_takeaway";
+}
+
+export function writePermissions(payload: WritePayloadV1): readonly EmployeePermission[] {
+  if (payload.kind === "checkout_takeaway") return takeawayCheckoutPermissions;
+  if (payload.kind === "submit_order_changes") {
+    const permissions = { create: "order.create", update: "order.update", void_open: "order.voidOpen" } as const;
+    return [permissions[payload.action]];
+  }
+  return [payload.kind === "void_order" ? "order.voidPaid" : "payment.take"];
+}

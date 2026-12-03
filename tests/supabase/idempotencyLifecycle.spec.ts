@@ -58,8 +58,8 @@ test('TC-IDEM-051/e2e/print=positive a fresh authorized click still prints exact
   await expect.poll(() => printCount(page)).toBe(1);
 });
 for (const lost of ['pending', 'committed'] as const) test(`TC-IDEM-052/e2e/draft=${lost} retry consumes its create draft without another K or automatic print`, async ({ page }) => {
-  await h.reset(); await installPrintCounter(page); await pairAndUnlock(page); await page.getByTestId('nav-takeaway').click();
-  await page.getByRole('button', { name: 'Tạo đơn mang đi', exact: true }).first().click();
+  await h.reset(); await installPrintCounter(page); await pairAndUnlock(page);
+  await page.getByTestId(`table-${ids.B01}`).click();
   await page.getByTestId(`menu-item-${ids.M_T}`).click(); const writes = watchWrites(page); let first = true;
   await page.route('**/rest/v1/rpc/execute_write_operation', async route => {
     if (!first) { await route.continue(); return; }
@@ -77,7 +77,7 @@ for (const lost of ['pending', 'committed'] as const) test(`TC-IDEM-052/e2e/draf
   expect(raw.write_operations[0]).toMatchObject({ status: 'applied', replay_count: lost === 'committed' ? 1 : 0 });
   const registers = writes.filter(w => w.name === 'register_write_operation'); const executes = writes.filter(w => w.name === 'execute_write_operation');
   expect(registers).toHaveLength(1); expect(executes).toHaveLength(2); expect(executes[0].body).toEqual(executes[1].body);
-  await page.getByTestId('nav-takeaway').click(); await page.getByRole('button', { name: 'Tạo đơn mang đi', exact: true }).first().click();
+  await page.getByTestId(`table-${ids.B02}`).click();
   await expect(page.getByTestId('order-cart-line')).toHaveCount(0);
   expect(writes.filter(w => w.name === 'register_write_operation')).toHaveLength(1);
 });

@@ -1,8 +1,9 @@
 import type { BusinessError, OperationView, WriteCapabilities, WriteOperationFilter, WriteOperationPage, WritePayloadV1 } from "@/domain";
+import { WRITE_KINDS } from "@/domain";
 import type { InitialReceiptExecutionResult, IWriteOperationRepo } from "@/ports";
 import { AppError } from "@/core/appError";
 import { writeError } from "@/core/writeErrors";
-import { isWriteUuid, validateWritePayload } from "@/core/writePayload";
+import { isPaymentWrite, isWriteUuid, validateWritePayload } from "@/core/writePayload";
 import { mapSupabaseError } from "./errors";
 import type { SupabaseAnyClient } from "./repoShared";
 
@@ -35,7 +36,7 @@ export class SupabaseWriteOperationRepo implements IWriteOperationRepo {
   async executeForInitialReceipt(id: string, payload: WritePayloadV1, input: { grantId: string }): Promise<InitialReceiptExecutionResult> {
     if (!isWriteUuid(id) || !UUID.test(input.grantId)) throw writeError("INVALID_WRITE_REQUEST");
     validateWritePayload(payload);
-    if (payload.kind !== "pay_order" && payload.kind !== "pay_order_items") throw writeError("INVALID_WRITE_REQUEST");
+    if (!isPaymentWrite(payload.kind)) throw writeError("INVALID_WRITE_REQUEST");
     const grantId=input.grantId.toLowerCase();
     const {data,error}=await this.client.rpc("execute_write_operation",{p_operation_id:id,p_payload:payload,p_print_grant_id:grantId});
     if(error)throw mapSupabaseError(error,"WRITE_TEMPORARILY_UNAVAILABLE");
@@ -52,8 +53,16 @@ export class SupabaseWriteOperationRepo implements IWriteOperationRepo {
   get(id: string): Promise<OperationView> { return this.operation("get_write_operation", id); }
   cancel(id: string): Promise<OperationView> { return this.operation("cancel_write_operation", id); }
   async list(filter: WriteOperationFilter = {}): Promise<WriteOperationPage> {
+    let kinds = filter.kinds;
+    if (kinds === undefined || kinds.includes("checkout_takeaway")) {
+      const capabilities = await this.capabilities();
+      if (!kinds && capabilities.takeawayCheckout === true) kinds = [...WRITE_KINDS];
+      else if (kinds && capabilities.takeawayCheckout !== true) {
+        kinds = kinds.filter(kind => kind !== "checkout_takeaway");
+      }
+    }
     const { data, error } = await this.client.rpc("list_write_operations", {
-      p_order_id: filter.orderId ?? null, p_kinds: filter.kinds ?? null, p_statuses: filter.statuses ?? null,
+      p_order_id: filter.orderId ?? null, p_kinds: kinds ?? null, p_statuses: filter.statuses ?? null,
       p_registered_from: filter.registeredFrom ?? null, p_registered_to: filter.registeredTo ?? null,
       p_cursor: filter.cursor ?? null, p_limit: filter.limit ?? 50,
     });

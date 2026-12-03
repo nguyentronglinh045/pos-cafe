@@ -1,8 +1,9 @@
 import type { OperationView, WriteCapabilities, WriteOperationFilter, WriteOperationPage, WritePayloadV1 } from "@/domain";
+import { WRITE_KINDS } from "@/domain";
 import type { InitialReceiptExecutionResult, IWriteOperationRepo } from "@/ports";
 import { isAppError } from "@/core/appError";
 import { hasPermission } from "@/core/guards";
-import { isWriteUuid, jsonbText, sameWritePayload, validateWritePayload, writePermission } from "@/core/writePayload";
+import { isWriteUuid, isPaymentWrite, jsonbText, sameWritePayload, validateWritePayload, writePermissions } from "@/core/writePayload";
 import { businessError, writeError } from "@/core/writeErrors";
 import { clone, type MockState } from "./mockState";
 import { applyMockWrite } from "./writeBusiness";
@@ -27,12 +28,12 @@ export class MockWriteOperationRepo implements IWriteOperationRepo {
   private actor(payload?: WritePayloadV1): MockWriteActor {
     return this.authorization ? this.authorization.actor(payload) : mockActor(this.state, this.credential, payload);
   }
-  private has(permission: ReturnType<typeof writePermission>, actor?: ReturnType<typeof mockActor>): boolean {
+  private has(permission: ReturnType<typeof writePermissions>[number], actor?: ReturnType<typeof mockActor>): boolean {
     return this.authorization ? this.authorization.has(permission) : hasPermission(actor ?? mockActor(this.state, this.credential), permission);
   }
   async capabilities(): Promise<WriteCapabilities> {
     this.actor();
-    return { writeProtocolVersion: 1, maxPayloadBytes: 262144, pendingTtlSeconds: 86400 };
+    return { writeProtocolVersion: 1, maxPayloadBytes: 262144, pendingTtlSeconds: 86400, takeawayCheckout: true };
   }
   private key(id: string): string { return `${this.state.session!.storeId}:${id}`; }
   private lookup(id: string): OperationView {
@@ -119,7 +120,7 @@ export class MockWriteOperationRepo implements IWriteOperationRepo {
   }
   async executeForInitialReceipt(id:string,payload:WritePayloadV1,input:{grantId:string}):Promise<InitialReceiptExecutionResult>{
     this.actor();
-    if(!isWriteUuid(input.grantId)||(payload.kind!=="pay_order"&&payload.kind!=="pay_order_items"))throw writeError("INVALID_WRITE_REQUEST");
+    if (!isWriteUuid(input.grantId) || !isPaymentWrite(payload.kind)) throw writeError("INVALID_WRITE_REQUEST");
     const key=this.key(id),operation=mockWriteState(this.state).operations[key],wasPending=operation?.status==="pending";
     const grantActor=this.actor(payload),grantSession=this.initialPrint?.session(),grantStore=this.initialPrint?.storeId();
     const intents=intentSet(initialPrintIntents,this.state);intents.add(key);
@@ -149,7 +150,7 @@ export class MockWriteOperationRepo implements IWriteOperationRepo {
       const writes = mockWriteState(this.state);
       const limit = filter.limit ?? 50;
       if (!Number.isInteger(limit) || limit < 1 || limit > 100 || filter.orderId !== undefined && !isWriteUuid(filter.orderId) || (filter.cursor?.length ?? 0) > 512) throw writeError("INVALID_WRITE_REQUEST");
-      if (filter.kinds?.some(k => !["submit_order_changes", "pay_order", "pay_order_items", "void_order"].includes(k)) || filter.statuses?.some(s => !["pending", "applied", "rejected", "cancelled", "expired"].includes(s))) throw writeError("INVALID_WRITE_REQUEST");
+      if (filter.kinds?.some(k => !WRITE_KINDS.includes(k)) || filter.statuses?.some(s => !["pending", "applied", "rejected", "cancelled", "expired"].includes(s))) throw writeError("INVALID_WRITE_REQUEST");
       if ([filter.registeredFrom, filter.registeredTo].some(t => t !== undefined && !Number.isFinite(Date.parse(t))) || filter.registeredFrom && filter.registeredTo && Date.parse(filter.registeredFrom) > Date.parse(filter.registeredTo)) throw writeError("INVALID_WRITE_REQUEST");
       const { cursor: _cursor, limit: _limit, ...criteria } = filter;
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(jsonbText({ storeId: this.state.session!.storeId, ...criteria })));
@@ -160,7 +161,10 @@ export class MockWriteOperationRepo implements IWriteOperationRepo {
         try { cursor = JSON.parse(atob(filter.cursor)); } catch { throw writeError("INVALID_WRITE_REQUEST"); }
         if (!cursor || cursor.binding !== binding || !isWriteUuid(cursor.id) || !Number.isFinite(Date.parse(cursor.at))) throw writeError("INVALID_WRITE_REQUEST");
       }
-      const items = Object.entries(writes.operations).filter(([key]) => key.startsWith(`${this.state.session!.storeId}:`)).map(([,op]) => op).filter(op => this.has(writePermission(op.payload), this.authorization ? undefined : actor as ReturnType<typeof mockActor>));
+      const items = Object.entries(writes.operations)
+        .filter(([key]) => key.startsWith(`${this.state.session!.storeId}:`))
+        .map(([, op]) => op)
+        .filter(op => writePermissions(op.payload).every(permission => this.has(permission, this.authorization ? undefined : actor as ReturnType<typeof mockActor>)));
       for (const op of items) this.expire(op);
       const sorted = items.filter(op => (!filter.orderId || op.payload.orderId === filter.orderId) && (!filter.kinds || filter.kinds.includes(op.kind)) && (!filter.statuses || filter.statuses.includes(op.status)) && (!filter.registeredFrom || Date.parse(op.registeredAt) >= Date.parse(filter.registeredFrom)) && (!filter.registeredTo || Date.parse(op.registeredAt) <= Date.parse(filter.registeredTo)) && (!cursor || op.registeredAt < cursor.at || op.registeredAt === cursor.at && op.operationId < cursor.id)).sort((a, b) => b.registeredAt.localeCompare(a.registeredAt) || b.operationId.localeCompare(a.operationId));
       const page = sorted.slice(0, limit); const last = page[page.length - 1];

@@ -463,6 +463,27 @@
       ]
     },
     {
+      "name": "takeaway-order",
+      "describe": "chọn món mang đi trước khi chuyển sang thu tiền",
+      "extends": "floor",
+      "steps": [
+        { "click": "@nav-takeaway" },
+        { "click": "@menu-item-3e43bb8c-198f-443f-83ab-18696983edaa" },
+        { "click": "@modifier-value-62ca9453-5d44-47f4-8f85-a943d526348d" },
+        { "click": "@modifier-confirm" },
+        { "waitFor": "@order-cart-line" }
+      ]
+    },
+    {
+      "name": "takeaway-payment",
+      "describe": "thu toàn bộ giỏ mang đi, có thể quay lại sửa món",
+      "extends": "takeaway-order",
+      "steps": [
+        { "click": "@submit-order-button" },
+        { "waitFor": "@payment-back-button" }
+      ]
+    },
+    {
       "name": "compatibility-update-gate",
       "describe": "man hinh yeu cau cap nhat, component ung dung that trong fixture mock",
       "route": "/ui-audit/compatibility-gate.html",

@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { usePermission } from "@/features/shared/permissionSession";
 import type { EmployeePermission, PriceChangedDetails } from "@/domain";
 import { AppError } from "@/core/appError";
+import { MAX_MONEY, validWriteNote } from "@/core/writePayload";
 import { PriceChangedNotice } from "./PriceChangedNotice";
 import {
   adjustDraftQuantity,
@@ -29,7 +30,7 @@ import { usePorts } from "@/features/shared/portsContext";
 import { notifyUiError, toToastError } from "../../appErrors";
 import { PortalDrawer } from "../../components/PortalDrawer";
 import { DiscardDraftDialog } from "./DiscardDraftDialog";
-import { useAppStore } from "../../useAppStore";
+import { isNewTakeaway, useAppStore } from "../../useAppStore";
 import { useViewLifetime } from "../../useViewLifetime";
 import { ModifierPickerPopup } from "./ModifierPickerPopup";
 import { OrderCartPane } from "./OrderCartPane";
@@ -42,6 +43,7 @@ export function OrderDrawer() {
   const closeDrawer = useAppStore((state) => state.closeDrawer);
   useOrderDialogFocus('[data-testid="order-drawer"]', closeDrawer);
   const openPayment = useAppStore((state) => state.openPayment);
+  const openTakeawayPayment = useAppStore((state) => state.openTakeawayPayment);
   const context = useAppStore((state) => state.orderContext);
   const captureView = useViewLifetime(context);
   const currentEmployee = useAppStore((state) => state.currentEmployee);
@@ -79,11 +81,14 @@ export function OrderDrawer() {
     ? (menu?.menuItems.filter((item) => item.name.toLowerCase().includes(search.toLowerCase())) ?? [])
     : allCategoryItems;
   const orderDetail = editingOrder;
+  const takeaway = isNewTakeaway(context);
   const table = context?.tableId ? floorPlanQuery.data?.tables.find((candidate) => candidate.id === context.tableId) : null;
   const cartLines = useMemo(() => buildCartLines(menu, draftItems), [draftItems, menu]);
   const canEdit = usePermission(context?.orderId ? "order.update" : "order.create");
   const canVoidOpen = usePermission("order.voidOpen"), canPay = usePermission("payment.take");
   const total = calculateCartTotal(cartLines);
+  const invalidTakeawayTotal = takeaway && cartLines.length > 0 && (total <= 0 || total > MAX_MONEY);
+  const invalidTakeawayNote = takeaway && draftItems.some(item => !validWriteNote(item.note ?? null));
   const draftChanged = isDraftChangedFromOrder(orderDetail, draftItems);
   useEffect(() => registerDrawerExitGuard((navigate) => {
     const attempt = coordinator.snapshot();
@@ -94,17 +99,18 @@ export function OrderDrawer() {
   const requiredPermission: EmployeePermission = primaryAction === "payment"
     ? "payment.take" : getSubmitOrderPermission(context ?? { orderId: null }, draftItems);
   const actionAllowed = usePermission(requiredPermission);
-  const permissionDenied = primaryAction !== "closed" && !actionAllowed;
+  const permissionDenied = takeaway ? !canEdit || !canPay : primaryAction !== "closed" && !actionAllowed;
   const submitDisabled =
     submitMutation.isPending || menuQuery.isError || orderQuery.isError || (!!context?.orderId && orderQuery.isLoading);
   const primaryDisabled =
-    primaryAction === "closed"
+    takeaway ? cartLines.length === 0 || invalidTakeawayTotal || invalidTakeawayNote || submitDisabled
+    : primaryAction === "closed"
       ? true
       : primaryAction === "payment"
         ? !orderDetail || submitMutation.isPending
         : submitDisabled;
   const primaryDisabledWithPermission = primaryDisabled || permissionDenied || blocked || remoteConflict || !!priceChanged;
-  const primaryActionLabel = submitMutation.isPending
+  const primaryActionLabel = takeaway ? "Thanh toán" : submitMutation.isPending
     ? "Đang gửi..."
     : primaryAction === "closed"
       ? orderDetail?.status === "paid"
@@ -176,6 +182,10 @@ export function OrderDrawer() {
   };
 
   const runPrimaryAction = () => {
+    if (takeaway) {
+      if (!primaryDisabledWithPermission) openTakeawayPayment();
+      return;
+    }
     if (primaryAction === "closed") {
       toast("Đơn này đã được cập nhật trên thiết bị khác.");
       return;
@@ -199,12 +209,14 @@ export function OrderDrawer() {
     : orderDetail?.status === "void" ? "Đã hủy" : orderDetail ? "Đã gửi" : "Chưa gửi";
 
   return <RemakeThemeProvider>
-    <PortalDrawer testId="order-drawer" onOutsideClick={handleClose} panelClassName="b02-remake" overlayColor="var(--drawer-overlay)">
+    <PortalDrawer testId="order-drawer" onOutsideClick={handleClose} panelClassName={`b02-remake${takeaway ? " takeaway-order" : ""}`} overlayColor="var(--drawer-overlay)">
       <header className="order-header" data-testid="b02-header" aria-label={titleLabel}>
         <div className="heading"><h1>{`Gọi món — ${orderTypeLabel}`}</h1><p><span className="badge"><span className="dot"/>{context?.orderType === "takeaway" ? "Mang đi" : `${floorPlanQuery.data?.areas.find(area => area.id === table?.areaId)?.name ? floorPlanQuery.data.areas.find(area => area.id === table?.areaId)!.name + " · " : ""}Tại bàn`}</span><span>{orderDetail ? `Đơn #${orderDetail.orderNo}` : "Đơn mới"} · {orderStatusLabel}</span></p></div>
         <div className="header-actions"><button className="close" data-testid="order-close-button" onClick={handleClose}>Đóng</button>{canPay && orderDetail && draftChanged && primaryAction !== "closed" && <button className="payment-locked" disabled>Thanh toán</button>}{canVoidOpen && orderDetail && draftItems.length > 0 && <Button color="error" variant="outlined" disabled={blocked || submitMutation.isPending} data-testid="clear-open-order" onClick={() => setDraftItems([])}>Hủy đơn mở</Button>}{!permissionDenied && <button className="primary" data-testid="submit-order-button" disabled={primaryDisabledWithPermission} onClick={runPrimaryAction}><span>{primaryActionLabel}</span></button>}</div>
       </header>
       <div className="b02-notices" data-testid="b02-notices">
+        {invalidTakeawayTotal && <p role="alert">Tổng tiền đơn mang đi phải từ 1 đến 2.147.483.647 đồng.</p>}
+        {invalidTakeawayNote && <p role="alert">Kiểm tra ghi chú của món. Ghi chú tối đa 500 ký tự.</p>}
         <WriteAttemptNotice onApplied={() => {
           clearDrawerExitGuard();
           setDraftItems([]);
@@ -216,8 +228,8 @@ export function OrderDrawer() {
         {primaryAction === "closed" && <div className="b02-warning" data-testid="order-closed-state"><AlertTriangle size={18}/><strong>Đơn đã được cập nhật</strong><p>Thiết bị khác đã thanh toán hoặc đóng đơn này. Quay lại sơ đồ để xem trạng thái mới nhất.</p></div>}
       </div>
       <fieldset disabled={blocked} className="drawer-body">
-        {canEdit ? <OrderMenuPane categories={menu?.categories} items={items} allItems={menu?.menuItems} categoryId={categoryId} search={search} isLoading={menuQuery.isLoading} isError={menuQuery.isError} error={menuQuery.error} getMenuImageUrl={assetKey => ports.permission!.menuImages.getImageUrl(assetKey)} hasModifiers={itemId => !!menu && getItemModifierGroups(menu,itemId).length > 0} onSelectCategory={selectedCategoryId => { setActiveCategoryId(selectedCategoryId); setSearch(""); }} onSearchChange={setSearch} onRetry={() => void menuQuery.refetch()} onAddItem={picker.requestAdd}/> : <div className="p-4 text-pos-muted">Các món đã lưu trong đơn. Quyền hiện tại không cho phép sửa món.</div>}
-        <OrderCartPane cartLines={cartLines} draftItems={draftItems} noteOpenId={noteOpenId} total={total} showPaymentHint={!!orderDetail && draftChanged && primaryAction !== "closed"} primaryDisabled={primaryDisabledWithPermission} primaryActionLabel={primaryActionLabel} primaryVisible={!permissionDenied} canEdit={canEdit} onAdjustQuantity={adjustQuantity} onToggleNote={lineId => setNoteOpenId(noteOpenId === lineId ? null : lineId)} onUpdateNote={updateNote} onPrimaryAction={runPrimaryAction}/>
+        {canEdit ? <OrderMenuPane categories={menu?.categories} items={items} allItems={menu?.menuItems} categoryId={categoryId} search={search} takeaway={takeaway} isLoading={menuQuery.isLoading} isError={menuQuery.isError} error={menuQuery.error} getMenuImageUrl={assetKey => ports.permission!.menuImages.getImageUrl(assetKey)} hasModifiers={itemId => !!menu && getItemModifierGroups(menu,itemId).length > 0} onSelectCategory={selectedCategoryId => { setActiveCategoryId(selectedCategoryId); setSearch(""); }} onSearchChange={setSearch} onRetry={() => void menuQuery.refetch()} onAddItem={picker.requestAdd}/> : <div className="p-4 text-pos-muted">Các món đã lưu trong đơn. Quyền hiện tại không cho phép sửa món.</div>}
+        <OrderCartPane takeaway={takeaway} cartLines={cartLines} draftItems={draftItems} noteOpenId={noteOpenId} total={total} showPaymentHint={!!orderDetail && draftChanged && primaryAction !== "closed"} primaryDisabled={primaryDisabledWithPermission} primaryActionLabel={primaryActionLabel} primaryVisible={!permissionDenied} canEdit={canEdit} onAdjustQuantity={adjustQuantity} onToggleNote={lineId => setNoteOpenId(noteOpenId === lineId ? null : lineId)} onUpdateNote={updateNote} onPrimaryAction={runPrimaryAction}/>
       </fieldset>
       {pendingNavigation && <DiscardDraftDialog onKeep={() => setPendingNavigation(null)} onDiscard={() => { const navigate = pendingNavigation; setPendingNavigation(null); navigate(); }}/>}
       {picker.modifierItem && menu && <ModifierPickerPopup menuItem={picker.modifierItem} groups={getItemModifierGroups(menu,picker.modifierItem.id)} onConfirm={picker.confirm} onClose={picker.cancel}/>}

@@ -19,7 +19,7 @@ async function fixture() {
   const candidate=await createCandidateRuntimeFixture({demoCredentials:true}),state=candidate.business,ports=candidate.ports,admin=candidate.actor;state.orders=[];activateCandidateUi(candidate);
   state.menu.optionGroups = []; state.menu.optionValues = []; state.menu.menuItemOptionGroups = [];
   const menuItem = state.menu.menuItems[0]; menuItem.price = 30000;
-  useAppStore.setState({ currentEmployee: admin, drawer: "order", orderContext: { orderId: null, tableId: null, orderType: "takeaway" } });
+  useAppStore.setState({ currentEmployee: admin, drawer: "order", orderContext: { orderId: null, tableId: state.floorPlan.tables[0].id, orderType: "dine_in" } });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); clients.push(client);
   render(<PortsContext.Provider value={ports}><QueryClientProvider client={client}><WriteLifecycle /><Surface /></QueryClientProvider></PortsContext.Provider>);
   fireEvent.click(await screen.findByTestId(`menu-item-${menuItem.id}`));
@@ -46,12 +46,12 @@ for (const lost of ["pending", "committed"] as const) test(`TC-IDEM-052/core/dra
   expect(register).toHaveBeenCalledTimes(1); expect(execute).toHaveBeenCalledTimes(2);
   expect(execute.mock.calls[0]).toEqual(execute.mock.calls[1]);
   expect(Object.values(mockWriteState(state).operations)).toHaveLength(1);
-  act(() => useAppStore.getState().openOrder({ orderId: null, tableId: null, orderType: "takeaway" }));
+  act(() => useAppStore.getState().openOrder({ orderId: null, tableId: state.floorPlan.tables[1].id, orderType: "dine_in" }));
   await screen.findByTestId("order-drawer"); expect(useAppStore.getState().draftItems).toEqual([]);
   expect(register).toHaveBeenCalledTimes(1); expect(state.lastTicket).toBeNull();
 });
 test("TC-IDEM-052/core/draft=late_retry a response after leaving cannot consume another draft", async () => {
-  const { ports } = await fixture(); const original = ports.write.execute.bind(ports.write); let first = true;
+  const { ports, state } = await fixture(); const original = ports.write.execute.bind(ports.write); let first = true;
   let release!: () => void;
   vi.spyOn(ports.write, "execute").mockImplementation(async (key, payload) => {
     if (first) { first = false; await original(key, payload); throw new Error("lost ACK"); }
@@ -61,7 +61,7 @@ test("TC-IDEM-052/core/draft=late_retry a response after leaving cannot consume 
   fireEvent.click(await screen.findByRole("button", { name: "Thử lại cùng lệnh" }));
   await waitFor(() => expect(release).toBeDefined());
   act(() => useAppStore.getState().closeDrawer());
-  act(() => useAppStore.getState().openOrder({ orderId: null, tableId: null, orderType: "takeaway" }));
+  act(() => useAppStore.getState().openOrder({ orderId: null, tableId: state.floorPlan.tables[1].id, orderType: "dine_in" }));
   const freshContext = useAppStore.getState().orderContext;
   const newDraft = [{ id: crypto.randomUUID(), menuItemId: crypto.randomUUID(), quantity: 1, quotedBasePrice: 20000, options: [] }];
   act(() => useAppStore.getState().setDraftItems(newDraft));

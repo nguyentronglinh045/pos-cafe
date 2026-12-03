@@ -16,7 +16,7 @@ function Surface() { return useAppStore(state => state.drawer) === 'order' ? <Or
 async function fixture() {
   const candidate=await createCandidateRuntimeFixture({demoCredentials:true}),state=candidate.business,ports=candidate.ports,actor=candidate.actor;state.orders=[];activateCandidateUi(candidate);
   state.menu.optionGroups = []; state.menu.optionValues = []; state.menu.menuItemOptionGroups = [];
-  useAppStore.setState({ currentEmployee: actor, drawer: 'order', orderContext: { orderId: null, tableId: null, orderType: 'takeaway' }, draftItems: [], receiptPreview: null });
+  useAppStore.setState({ currentEmployee: actor, drawer: 'order', orderContext: { orderId: null, tableId: state.floorPlan.tables[0].id, orderType: 'dine_in' }, draftItems: [], receiptPreview: null });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }); clients.push(client);
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
   render(<PortsContext.Provider value={ports}><QueryClientProvider client={client}><WriteLifecycle /><Surface /></QueryClientProvider></PortsContext.Provider>);

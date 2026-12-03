@@ -1,6 +1,7 @@
 import { AppError } from "@/core/appError";
 import { writeError } from "@/core/writeErrors";
-import { requireCurrentPermission } from "@/features/shared/permissionSession";
+import { requireCurrentPermission, usePermissionSession } from "@/features/shared/permissionSession";
+import { takeawayCheckoutPermissions } from "@/core/writePayload";
 import type {
   Employee,
   EmployeePermission,
@@ -53,6 +54,17 @@ export type PayOrderFlowInput = {
   receivedAmount: number;
   paymentId?: string;
   printReceipt?: boolean;
+};
+
+export type CheckoutTakeawayInput = {
+  items: SubmitOrderDraftItem[];
+  receivedAmount: number;
+  printReceipt?: boolean;
+};
+
+type PaymentFlowResult = PayOrderResult & {
+  initialSuccess: boolean;
+  initialReceiptPrintGrant?: import("@/ports/permissionPrint").InitialReceiptPrintGrant;
 };
 
 export const getSubmitOrderPermission = (
@@ -212,7 +224,7 @@ export const submitOrderAndPrint = async (
 
 export const payOrderAndPrint = async (
   ports: AppPorts, input: PayOrderFlowInput,
-): Promise<PayOrderResult & { initialSuccess: boolean; initialReceiptPrintGrant?: import("@/ports/permissionPrint").InitialReceiptPrintGrant }> => {
+): Promise<PaymentFlowResult> => {
   const assertCurrent = getWriteCoordinator(ports.write).captureContinuationGuard();
   await requireCurrentPermission(ports, input.actor, "payment.take");
   assertCurrent();
@@ -227,6 +239,40 @@ export const payOrderAndPrint = async (
     receivedAmount: result.payment.receivedAmount, changeAmount: result.payment.changeAmount, lockVersion: result.order.lockVersion,
     receipt: receiptToPrint(result.receipt, result.order.orderType) };
 };
+
+export async function checkoutTakeaway(ports: AppPorts, input: CheckoutTakeawayInput): Promise<PaymentFlowResult> {
+  const coordinator = getWriteCoordinator(ports.write);
+  const assertCurrent = coordinator.captureContinuationGuard();
+  const employeeId = usePermissionSession.getState().bundle?.snapshot.employeeId;
+  const newLines = newLinesFromDraft(input.items);
+  if (newLines.length === 0 || newLines.length !== input.items.length) throw writeError("INVALID_ORDER_ITEMS");
+
+  await requireCurrentPermission(ports, employeeId ? { id: employeeId } : null, ...takeawayCheckoutPermissions);
+  assertCurrent();
+  const { operation, initial, initialReceiptPrintGrant } = await coordinator.begin({
+    schemaVersion: 1,
+    kind: "checkout_takeaway",
+    orderId: createClientId(),
+    paymentId: createClientId(),
+    newLines,
+    method: "cash",
+    receivedAmount: input.receivedAmount,
+  }, input.printReceipt ? { initialReceiptPrintGrantId: createClientId() } : undefined);
+  const result = appliedResult(operation);
+  if (result.kind !== "checkout_takeaway") throw writeError("INVALID_WRITE_REQUEST");
+  return {
+    initialSuccess: initial,
+    initialReceiptPrintGrant,
+    orderId: result.order.id,
+    paymentId: result.payment.id,
+    status: "paid",
+    total: result.payment.amount,
+    receivedAmount: result.payment.receivedAmount,
+    changeAmount: result.payment.changeAmount,
+    lockVersion: result.order.lockVersion,
+    receipt: receiptToPrint(result.receipt, "takeaway"),
+  };
+}
 
 // ----- Instant pay: chọn món/số lượng để tách đơn thanh toán riêng -------------
 

@@ -2,11 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePorts } from "@/features/shared/portsContext";
 import { invalidateAfterOrderMutation } from "./posInvalidation";
 import {
+  checkoutTakeaway,
   payOrderAndPrint,
   payOrderItemsAndPrint,
   submitOrderAndPrint,
   voidPaidOrder,
   type PayOrderFlowInput,
+  type CheckoutTakeawayInput,
   type PayOrderItemsFlowInput,
   type SubmitOrderFlowInput,
   type VoidPaidOrderFlowInput,
@@ -41,6 +43,20 @@ export const usePayOrderMutation = () => {
     },
   });
 };
+
+export function useCheckoutTakeawayMutation() {
+  const ports = usePorts();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    retry: false,
+    networkMode: "always",
+    mutationFn: (input: CheckoutTakeawayInput) => checkoutTakeaway(ports, input),
+    onSuccess: result => {
+      void invalidateAfterOrderMutation(queryClient, result.orderId).catch(() => {});
+    },
+  });
+}
 
 /** Instant pay theo selection: tự rẽ nhánh trả toàn bộ / tách đơn trả riêng trong flow. */
 export const usePayOrderItemsMutation = () => {

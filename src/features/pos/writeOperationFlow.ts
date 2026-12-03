@@ -81,6 +81,9 @@ export class WriteOperationCoordinator {
     try {
       const capabilities = await this.request(() => this.repo.capabilities(), generation);
       if (capabilities.writeProtocolVersion !== 1) throw writeError("WRITE_PROTOCOL_UNSUPPORTED");
+      if (payload.kind === "checkout_takeaway" && capabilities.takeawayCheckout !== true) {
+        throw new AppError("WRITE_TEMPORARILY_UNAVAILABLE", "Cửa hàng chưa hỗ trợ thu tiền đơn mang đi.");
+      }
       const registered = await this.request(() => { registerStarted = true;
         this.update({ ...this.attempt!, registrationStarted: true });
         return this.repo.register(operationId, immutable); }, generation);

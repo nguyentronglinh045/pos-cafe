@@ -61,13 +61,13 @@ export function sessionHasPermission(code: PermissionCode, state = usePermission
 
 export const usePermission = (code: PermissionCode) => usePermissionSession(state => sessionHasPermission(code, state));
 
-export async function requireCurrentPermission(ports: AppPorts, actor: { id: string } | null, code: PermissionCode): Promise<void> {
+export async function requireCurrentPermission(ports: AppPorts, actor: { id: string } | null, code: PermissionCode, ...additional: PermissionCode[]): Promise<void> {
   assertCompatibilityCurrent();
   if (!ports.permission) throw writeError("WRITE_PROTOCOL_UNSUPPORTED");
   const bundle = await ports.permission.authority.getAuthority();
   assertCompatibilityCurrent();
   if (!actor || bundle.snapshot.employeeId !== actor.id
-    || !hasCatalogPermission(bundle.catalog, { status: "verified", snapshot: bundle.snapshot }, code))
+    || ![code, ...additional].every(permission => hasCatalogPermission(bundle.catalog, { status: "verified", snapshot: bundle.snapshot }, permission)))
     throw new AppError("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này.");
 }
 
