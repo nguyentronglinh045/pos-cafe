@@ -15,7 +15,7 @@
     "vitest.config.ts": "1cb32e60581f3bc8c6f2a6e487e2c337a89d40f3ae966b82896792ce5b077042",
     "vitest.project-tooling.config.ts": "a85416abe41bd3bdb8b70262c82b102be5c48d1e1b5edfdad0eaf7ad9e2b9c31",
     "playwright.config.ts": "8cfb980ecc404c408465c02ab9bd7e45923c898008e8844729c40f5b380908e8",
-    "ci/smoke-applicability.json": "a637930d8d07e4b5b0aae1fabd26710cb9427162bcf7c83fbc0e2b385b533fb6",
+    "ci/smoke-applicability.json": "a90b022060a38639bd3b0e8aaad8774550d7cca03301419ad64874c68481ed33",
     "package.json": "c1b98513b2187d1d8942179bb5230c1306b674d9f69fe268272e46f4ccfbd7ef",
     "package-lock.json": "85969c1c161f74e9f68563182d99d1b0ac6fb5f17f5074444f329675ffd34e18",
     "tests/smoke/helpers.ts": "110b8b8327acf2198a324aea1adb292a4b84bab1cd45ae903359a9bce5a6577f",
