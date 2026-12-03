@@ -248,7 +248,7 @@ Nhãn “Gỡ ghép thiết bị này” theo UC-OWNER-14 đã được triển 
 - [x] 14.5 Hành động `changeOwnerEmail`: sau mã đúng mới kiểm email mới đã có chủ hoặc đã giữ chỗ tạo quán. Đổi cho mọi quán của chủ, hủy mã/chứng thực còn dở, đóng cửa sổ giao hoặc nhận lại key và áp dụng hàng rào Store Key quyết định 59–60
 - [x] 14.6 Ghi một `owner_email_changed` cho từng quán bị ảnh hưởng và xếp đúng một thư báo về email cũ trong cùng giao dịch
 - [x] 14.7a Chạy contract PostgreSQL/Edge, smoke mock và UI audit cho ứng viên local.
-- [ ] 14.7b Nghiệm thu staging. Kiểm TC-OWNER-60…64, 88, 96(a), 97, 99 và các nhánh giao thoa của UC-OWNER-11 trong testplan/traceability. Dùng ít nhất hai quán chung chủ và một quán đối chứng
+- [x] 14.7b Nghiệm thu Đổi email độc lập theo phạm vi bằng chứng staging và loopback Linh duyệt ngày 03/12/2026. Ma trận đối chiếu TC-OWNER-60…64, 88, 96(a), 97, 99 và các nhánh giao thoa UC-OWNER-11, với hai quán chung chủ và một quán đối chứng. [Phạm vi đã chốt và các nhánh còn thiếu bằng chứng](../../../docs/workflow/tasks/t09-doi-email-chu-2026-12-01.md#chot-147b-20261203)
 - [x] 14.8 Review độc lập phần giao dịch/quyền và phần giao diện/tích hợp. Chuẩn bị kịch bản nghiệm thu staging gắn với đúng source và fixture
 - [x] 14.9 Biên nhận tra trong 24 giờ sau F5 hoặc đóng POS, đã kiểm và review local. Nghiệm thu staging theo 14.7b.
 

@@ -2,6 +2,8 @@
 
 Ngày 01/12/2026, Linh giao thực hiện luồng Đổi email độc lập theo cam kết F02. Phạm vi gồm đặc tả, triển khai, kiểm thử, review và kịch bản nghiệm thu staging. Lượt này chưa push, merge hoặc phát hành staging. [Cam kết sản phẩm F02](../../cam-ket-san-pham-va-metric-pos-cafe.md) · [Hồ sơ Chuyển quyền](t09-chuyen-quyen-so-huu-2026-11-29.md)
 
+Ngày 03/12/2026, Linh chốt mục 14.7b theo bằng chứng staging và loopback đã ghi. [Phạm vi nghiệm thu và các nhánh còn thiếu bằng chứng](#chot-147b-20261203)
+
 ## Mốc nguồn
 
 | Nguồn đã xác minh trên GitHub | Mốc |
@@ -209,3 +211,202 @@ Linh nhập và xác minh địa chỉ thử mới, sau đó bấm “Xác nhậ
 Phép tra SQL neo theo mã biên nhận và thời điểm ghi trên DB vì đồng hồ DB lệch so với log Playwright. Lần mở lại trên staging diễn ra sau F5. Ca đóng ngay tại điểm cắt trước F5 và biên 24 giờ vẫn có bằng chứng loopback từ cùng Git tree. Phép tra mã do quán A tạo từ phiên chủ quán B có bằng chứng Edge/PostgreSQL local trên hai quán thử cùng chủ. Biên bản này xác nhận các phép kiểm đã chạy và giữ mục 14.7b mở theo phạm vi còn lại.
 
 Log Playwright và kết quả đọc biên nhận đã lọc được giữ cục bộ để đối chiếu.
+
+## Ma trận nghiệm thu 14.7b ngày 02/12/2026
+
+Đối chiếu `docs@625eccae` và `main@17c6adf`, Git tree `4bbb7bd147c7ac25dc4d9fdf435b4b1805a81bd9`. [Ma trận UC-OWNER-11](../../../openspec/changes/add-owner-account-and-store-provisioning/testplan.md#uc-owner-11-giao-thoa) · [Protected Preview](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/46848100726)
+
+| Ca | Bằng chứng staging đã đối chiếu | Bằng chứng local / loopback đã đối chiếu | Còn thiếu hoặc cần fixture riêng |
+| --- | --- | --- | --- |
+| TC-OWNER-60 | Đổi thành công cho #0034 và #0035, audit tăng 1/1/0, hộp thư cũ nhận một thư. Đã dùng PIN hiện hành ở cả hai quán và ghép lại từng quán bằng Store Key gốc trong hồ sơ thử riêng. Quên Store Key có một thư cho email hiện hành với đúng A/B, email cũ có 0. Quên PIN của A/B ghi gửi về email hiện hành và đã thấy thư tương ứng trong hộp thư thử. Phiên chủ #0034, chủ #0035 và thu ngân #0035 đọc được RPC nghiệp vụ trước và sau đổi bằng nguyên thông tin phiên. | Giữ phiên chủ A/B qua RPC. Xin Quên PIN mới ở B và Quên Store Key, đối chiếu địa chỉ mới và tập quán A/B. SMTP dùng hộp thư giả. | Còn kiểm quyền ghép/PIN trên #0041. |
+| TC-OWNER-60 · biên nhận | Một lượt F5 sau khi cắt phản hồi Edge HTTP 200 đã commit rồi đóng Chromium. Lượt khác đóng hẳn Chromium ngay tại điểm cắt trước F5. Mở lại cùng hồ sơ tra được đúng lượt, tổng 2 và form dùng được. Phiên chủ #0035 tra cùng mã của #0034 nhận `unavailable`. Một lượt đọc trên #0034 thấy bốn biên nhận khác nhau đang còn hạn. Cùng một biên nhận thật trả `changed` trước và `unavailable` sau hạn 24 giờ tự nhiên, còn biên nhận mới đối chứng vẫn `changed`. Đã kiểm vùng lưu của tính năng, phản hồi, Đã xem và phạm vi giao diện thu ngân/quán B. | Cả ba vị trí cắt với F5 và đóng hẳn. B, thu ngân, phiên đã mất quyền ở A và mã lạ nhận `unavailable`. Có đối chứng lượt chưa phát OTP, nhiều tab, lỗi lưu/xóa cục bộ, giữ tổng lịch sử sau thay đổi tập quán và dọn attempt. | Loopback kiểm phiên chủ cũ mất quyền và thiết bị từ chối lưu. Còn phép tra bằng phiên hợp lệ của chủ mới. Mốc đúng 24 giờ và ca giữ khóa dùng loopback. Staging đối chiếu trước và sau hạn thực tế. |
+| TC-OWNER-61 | Email sai và đúng có cùng HTTP 202, cấu trúc phản hồi và bước tiếp theo. Email sai có 0 challenge, 0 thư, 0 chứng thực. Email đúng nhận một OTP và xác minh thành công. | Email sai trả HTTP 202 và không nhận thư. Email đúng cũng trả HTTP 202 và nhận OTP. | Đã đối chiếu nhánh email sai và đối chứng email đúng trong lượt ngày 03/12/2026. |
+| TC-OWNER-62 | Lượt chưa commit sau F5 báo chưa đổi khi hết hạn OTP. Ngày 03/12/2026 dùng alias thử và bỏ qua OTP. Email hiện hành A/B, audit và thư báo đổi giữ nguyên khi mã hết hạn. | Nhánh trình duyệt không giao xác nhận ghi 0 audit và 0 thư báo, địa chỉ cả A/B giữ nguyên. | Đã kiểm nhánh bỏ qua OTP mới với hạn tự nhiên. |
+| TC-OWNER-63(a–e) | Alias thử mới đổi thành công, đóng góp nhánh (c). Với (a), POS chặn địa chỉ hiện hành sau chuẩn hóa. Phép gọi gateway có chứng thực hợp lệ nhận HTTP 409 từ rào Edge và không phát mã. Với (b), một lần xác nhận với OTP hợp lệ ở #0043 tới email đang thuộc chủ #0044 trả HTTP 409 `NEW_EMAIL_UNAVAILABLE`. Chủ, địa chỉ, audit và số thư báo đổi đều giữ nguyên. Với (d), hai OTP thật và một xác nhận đổi #0043/#0045 thành công tới địa chỉ của chủ cũ #0044. Giữ danh tính chủ A/B, chủ mới C và tham chiếu nhật ký chuyển quyền. | Đích có quán bị chặn sau OTP ở (b). (d) giữ ID/FK lịch sử. Khi đăng ký lại bằng địa chỉ trước đổi, lượt tạo được `accepted` với ID chủ mới. (e) từ chối email đích giữ chỗ `accepted` hoặc `unknown`. | Lượt đăng ký lại dừng ở `accepted` trong loopback. Còn bước tạo xong quán và kiểm lại lịch sử sau đó. (e) dùng loopback để điều khiển tranh chấp trên suất giữ chỗ. |
+| TC-OWNER-64 · 49/56/114 | Trên fixture riêng #0043/#0045 cùng chủ, #0044 đối chứng, B và C nhận lại key trước đổi. Sau đổi, B chỉ trả trạng thái khi còn hạn, C vẫn trả đúng key. Audit tăng 1/1/0 theo thứ tự A/B/C, một thư báo về hộp thư cũ. Trong lượt (d), ba OTP thật Quên PIN B, Chuyển quyền B và Tạo quán cho địa chỉ cũ bị hủy cùng chứng thực Chuyển quyền của B khi còn hơn sáu phút. B giữ phiên và dùng lại proof bị từ chối 400, không có thư mới. | Đã nộp lại OTP Quên PIN, Chuyển quyền và Tạo quán cũ, cả ba bị từ chối. OTP Chuyển quyền của C gửi về đúng email cũ của A/B vẫn dùng được. Kiểm rào SQL giao key trước/sau commit và thư key gốc `queued` khi B đã lưu key hoặc đã hết hạn nhận. | Nộp lại OTP cũ, đối chứng OTP Chuyển quyền C và thứ tự quyết định giao key đã kiểm ở loopback. Staging không nộp OTP có thể đặt lại PIN, chuyển quyền hoặc tạo thêm quán nếu rào có lỗi. |
+| TC-OWNER-88 · 77/86/98(a) | Phiên thu ngân không thấy Cài đặt hoặc biên nhận. Phát OTP đích qua gateway và xác nhận qua Edge khi thiếu proof cùng trả HTTP 403. Bước phát cũng từ chối proof không tồn tại, của phiên khác, của quán khác và đã hết hạn tự nhiên. Xác nhận kết hợp sai quán và sai OTP trả 400. Trên #0044, chứng thực Chuyển quyền hợp lệ dùng để phát OTP Đổi email bị từ chối 403. Sau chuyển quyền, thu ngân và chủ mới đang buộc đổi PIN đều bị từ chối phát. | Contract kiểm proof sai mục đích tại bước phát và xác nhận. Quản lý, phiên bắt buộc đổi PIN và quán tạm ngưng bị chặn phát. OTP cấp khi proof hợp lệ vẫn dùng trong hạn riêng nếu đúng phiên và proof chưa bị hủy. B tạm ngưng vẫn thuộc tập bị đổi từ A. | Còn bước xác nhận với chứng thực sai mục đích và các phạm vi chưa có đối chứng riêng trên staging. Hành vi OTP đã phát còn hạn sau khi chỉ proof hết hạn có bằng chứng loopback. Kiểm vai trò quản lý, phiên hết hạn và quán gọi bị tạm ngưng theo fixture. |
+| TC-OWNER-96(a) | Một xác nhận đã commit và bị cắt phản hồi. Sau F5 và mở lại Chromium, POS tra biên nhận qua đường đọc. | Gửi lại đúng attempt/challenge/OTP trả kết quả cũ trong contract. Đổi challenge bị từ chối. Phiên thử nghiệm đã được chuẩn bị thời gian còn lại ngắn và bị từ chối sau khi hết hạn theo đồng hồ DB loopback. Các nhánh về timeout adapter và tranh chấp dùng fixture. | Đã chạy trên staging replay đúng trong phiên gốc, đổi OTP hoặc challenge, phiên gốc bị thu hồi và phiên chủ mới. Xem kết quả dưới đây. Còn kiểm phiên hết hạn tự nhiên và các điểm trì hoãn transport trong fixture. Tra biên nhận 24 giờ bằng phiên mới ở A được kiểm theo hợp đồng riêng của TC-OWNER-60. |
+| TC-OWNER-97 | Thẻ và form khi mở lại không lộ địa chỉ. Đã kiểm vùng lưu và phản hồi Edge của đường tra. Đã rà panel Đổi email đến bước nhập OTP mới, phản hồi đã thu và console. Quán #0043 qua kiểm màn ban đầu Quên PIN, Chuyển quyền và Đổi email cùng hai phản hồi kiểm điều kiện. Lượt 63(d) rà thêm giao diện và phản hồi Đổi email thành công. Phản hồi lỗi 63(b) chỉ có mã lỗi. | Component, adapter và Chromium kiểm việc không giữ email, OTP hay proof trong dữ liệu biên nhận và không phát lại khi mở. Bộ kiểm giao diện có 26 test Quên PIN, Đổi Store Key, Chuyển quyền và Đổi email đều đạt. | Preview đã duyệt không có mục Đổi Store Key. Còn các trạng thái lỗi, replay và giao thoa chưa được lấy mẫu. Reset dữ liệu thuộc 15b. |
+| TC-OWNER-99 · 75/83/19/20/108 | Chưa có kết quả staging cho các nhánh này. | Đích mới bị chặn giữ mã X. Phát Y thành công hủy X. Chứng thực mới cùng quán thay chứng thực A, B giữ hiệu lực trước commit. Hai thứ tự chờ khóa B cho thấy phát trước bị hủy, đổi trước từ chối phát. Contract còn kiểm phạm vi, đếm sai, hết hạn khi chờ khóa và hai xác nhận đồng thời. | Đối chiếu trên staging các nhánh có fixture phù hợp. Hai thứ tự khóa, mốc 10 phút và counter chính xác dùng loopback. |
+| TC-OWNER-85(b), 87(g/h), 110(e), 114 | Chưa có kết quả staging cho các nhánh điều khiển. | Contract có rào `pending`, thư ở `sending`/`unknown`, rotation `queued` giữ ID đổi địa chỉ, và bảo toàn binding C. Có nhánh T06 giữ chỗ và quán B commit khi A chờ. | Đối chiếu riêng từng thứ tự tranh chấp ghi, chuyển quán, tạo quán, cấp key và worker. Dùng PostgreSQL/Edge loopback theo kịch bản duyệt. Các nhánh phụ thuộc Reset dữ liệu thuộc 15b. |
+
+Mốc 24 giờ bắt đầu khi server cấp mã tra ở bước yêu cầu OTP email mới. Log loopback trên cùng Git tree xác nhận ở 23 giờ 59 phút biên nhận còn đọc được sau khi dọn attempt. Tại ngưỡng 24 giờ, Edge trả `unavailable` cả trước lẫn sau khi dọn bản ghi. Lượt staging dùng thời gian tự nhiên.
+
+Tại mốc lập ma trận, mục 14.7b vẫn mở. Kịch bản giao dùng staging cho đường quan sát được qua Preview, hộp thư và metadata. PostgreSQL/Edge loopback dùng cho các ca cần điều khiển đồng hồ, thứ tự khóa hoặc tiến độ worker.
+
+### Tiền kiểm và lượt đóng trực tiếp trên Protected Preview ngày 02/12/2026
+
+Đã đối chiếu PR #67, CI push #46608460588 lần 1 và Protected Preview #46848100726 cùng nguồn `main@17c6adf`. Origin dùng bởi runner trùng bản ghi trong job Preview và trả HTTP 200. Hồ sơ thử #0034 đã ghép và vào được mục Đổi email bằng quyền chủ. Biên bản fixture trước đó xác nhận #0034 và #0035 cùng chủ, #0041 là quán đối chứng. Chưa chạy lại truy vấn kiểm nhóm quán.
+
+Ở lượt đầu, Playwright chờ mã quán trước khi mở Cài đặt, nên dừng trước bước xác nhận. Runner đã sửa để kiểm mã quán sau khi mở mục Đổi email. Bài tự kiểm transport loopback gửi đúng một yêu cầu, giữ phản hồi đã thành công, đóng Chromium khi trang HTTP fixture nhận 0 phản hồi và mở được cùng hồ sơ. Bài tự kiểm dùng HTTP fixture cục bộ.
+
+Lượt staging kế tiếp vào được đúng mục Đổi email của #0034 và hết thời gian chờ xác nhận. Runner chưa chuyển tiếp lệnh xác nhận và chưa tạo bằng chứng đóng tại điểm cắt. Không suy ra trạng thái phát OTP chỉ từ log chạy này.
+
+### Tra lại fixture trước hạn 24 giờ ngày 02/12/2026
+
+Phiên Chủ quán #0034 tra lại đúng lượt của PR #67. Edge trả HTTP 200 với `state=changed`, số quán là 2 và `refreshAfterMs=83762824`, còn khoảng 23 giờ 16 phút trong cửa sổ tính từ lúc cấp mã tra. Giao diện hiển thị kết quả cho hai quán, form trống và nhập được. Thẻ không hiện email. Runner không ghi nhận yêu cầu đổi email hoặc OTP trong phép tra này.
+
+Kết quả này xác nhận staging còn tra được trong hạn với một biên nhận có sẵn. Phép kiểm sát và tại ngưỡng 24 giờ hiện có từ PostgreSQL/Edge loopback trên cùng Git tree. Lượt này không điều chỉnh thời điểm cấp hoặc đồng hồ staging.
+
+### Tra cùng mã bằng phiên chủ #0035 ngày 02/12/2026
+
+Runner đã tra lượt gốc bằng phiên #0034 và giữ đúng tham chiếu trong bộ nhớ cho phép kiểm #0035. Hồ sơ Chromium riêng của #0035 mở cổng đăng nhập Protected Preview rồi đóng trước khi runner xác minh được phiên Chủ quán #0035. Chưa có yêu cầu tra từ phiên B và chưa có kết quả staging cho phép kiểm này. Edge/PostgreSQL loopback cùng Git tree đã xác nhận phiên chủ quán B bị từ chối khi gửi đúng mã do A tạo.
+
+Hai reviewer AI đã đối chiếu ma trận, lần dừng khi chờ xác nhận, phép tra trước hạn của #0034 và phần minh chứng đã lọc. Sau review, ma trận thu hẹp kết quả TC-OWNER-61 và 88 theo đúng assertion. Runner được sửa để mở Cài đặt trước khi xác minh quán và đếm điều hướng trước khi đóng. Câu SELECT hậu kiểm đã qua rà tĩnh và chưa chạy trên staging. Mục 14.7b tiếp tục mở.
+
+#### Lượt chạy riêng cho #0035
+
+Đối chiếu lại remote, nguồn Preview và cú pháp runner. Lượt đối chứng dùng phiên Chủ quán #0034 đã được xác minh. Edge trả HTTP 200, `state=changed`, tổng 2 quán và còn 83.097.917 ms để tra. Form trống và dùng được. Runner chỉ tra kết quả. Cửa sổ #0035 đầu tiên bị chuyển khỏi origin Preview và hết thời gian chờ.
+
+Runner đã mở được đúng Protected Preview với HTTP 200 cho một browser context thử tách riêng. Phương pháp dùng lại quyền vào deployment đã được xác thực của người thử trong bộ nhớ. Browser context #0035 khởi đầu không có dữ liệu POS hay phiên chủ từ #0034. Runner đối chiếu lượt đọc gần nhất ở #0034 với duy nhất một mã có cùng nhãn trong hồ sơ thử. Sau khi điều hướng thành công tới đúng origin Preview, runner hết 10 phút chờ giao diện phiên Chủ quán #0035. Chưa gửi yêu cầu tra cùng mã từ B. Điều kiện còn thiếu để chạy tiếp là ghép fixture #0035 nếu POS yêu cầu và mở phiên Chủ quán #0035.
+
+Tại mốc đó, bằng chứng quyền đọc B trên staging vẫn chờ. Runner và các log đã lọc được giữ cục bộ.
+
+#### Kết quả quyền tra từ #0035 trên staging
+
+Trên cùng Protected Preview #46848100726, Playwright điền Store Key từ đúng thư cấp cho fixture B và xác minh màn khóa ghi quán #0035. Browser context thử riêng không nhận dữ liệu POS hay phiên chủ của #0034. Sau khi mở khóa, runner xác minh mục Đổi email của Chủ quán #0035 và xác nhận phiên còn quyền chủ trước và sau phép tra.
+
+Đối chứng dương trước đó ở #0034 đã tra được biên nhận cho 2 quán, còn khoảng 23 giờ trong hạn. Runner lấy đúng tham chiếu duy nhất khớp nhãn của lượt đó trong hồ sơ thử và gửi từ phiên #0035. Edge trả HTTP 200, `{state: "unavailable"}` cho cả mã do #0034 tạo và một mã ngẫu nhiên không tồn tại. Phản hồi không có thêm trường. Runner không phát OTP, đổi email hay gửi thư. Log đã lọc được giữ cục bộ.
+
+**Đạt nhánh từ chối ở quán khác cùng chủ trong TC-OWNER-60.** Tại mốc kiểm này, ca đóng Chromium ngay tại điểm cắt và các nhánh còn lại của 14.7b vẫn mở.
+
+### Đóng Chromium ngay tại điểm cắt trên staging ngày 02/12/2026
+
+Trên Protected Preview #46848100726 của `main@17c6adf`, truy vấn SELECT xác nhận chủ #0034 đứng tên đúng #0034 và #0035. Ba quán đều active và #0041 thuộc chủ khác. Audit ban đầu là 2/2/0. Địa chỉ đích là alias chưa dùng của cùng hộp thư thử. Runner mở phiên chủ #0034, đi đủ hai bước OTP và gửi một xác nhận qua POS.
+
+Edge trả HTTP 200 với `changed: true`. Playwright giữ phản hồi và đóng Chromium ngay khi yêu cầu còn treo, trước khi POS nhận phản hồi. Runner ghi đúng một yêu cầu xác nhận chuyển tiếp, 0 phản hồi tới trình duyệt, 0 lượt tra tại điểm cắt và 0 điều hướng. Không chạy F5. Sau đó mở một tiến trình Chromium mới với cùng hồ sơ, vào lại phiên chủ #0034 và gửi truy vấn chỉ đọc đúng mã tra. Edge trả HTTP 200, `state=changed` và 2 quán. Form bắt đầu lượt mới trống và dùng được, thẻ không lộ địa chỉ. Không phát thêm OTP hoặc gửi lại xác nhận.
+
+Hậu kiểm bằng SELECT neo đúng mã biên nhận và giao dịch ghi audit. #0034 tăng 1, #0035 tăng 1, #0041 tăng 0. Số audit sau lượt là 3/3/0. Alias mới có hiệu lực, có một bản ghi thư báo `submitted`. Hộp thư thử lọc đúng địa chỉ cũ, tiêu đề và mốc của lượt chạy cho đúng một thư báo đã nhận. Không thay đổi đồng hồ, cấu hình hoặc dữ liệu bằng SQL.
+
+**Đạt nhánh đóng Chromium ngay sau commit trước khi POS nhận phản hồi.** Bằng chứng Playwright và đối soát DB/thư đã lọc được giữ local. Tại thời điểm ca đóng Chromium này, mục 14.7b vẫn mở cho replay cùng yêu cầu, các ngoại lệ OTP và các bước giao thoa. Biên nhận staging đã kiểm trong hạn. Kết quả sát và tại ngưỡng 24 giờ tiếp tục theo bằng chứng loopback.
+
+### Gửi lại cùng yêu cầu sau khi mất phản hồi trên staging ngày 02/12/2026
+
+Cả hai lượt chạy dùng Protected Preview #46848100726 từ `main@17c6adf`. SELECT trước từng lượt xác nhận chủ đứng tên đúng #0034 và #0035, #0041 là đối chứng khác chủ và alias đích chưa dùng. Mỗi lượt có một xác nhận ban đầu được Edge ghi thành công. Runner bỏ phản hồi HTTP 200 của lần ghi trước khi POS nhận.
+
+| Lượt và phép kiểm | Kết quả |
+| --- | --- |
+| Lượt 1 · Thử lại cùng yêu cầu | POS hiện nút Thử lại cùng yêu cầu. Runner xác minh toàn bộ payload và phiên nhân viên khớp lần đầu. Edge trả đúng cùng body `changed: true` qua HTTP 200. POS hiện đổi email thành công. |
+| Lượt 1 · Cùng attempt, thay OTP hoặc challenge | Hai yêu cầu đều trả HTTP 409 `A_ATTEMPT_ID_REUSED`. SELECT riêng sau ghi, sau replay đúng và sau từng biến thể đều giữ tổng audit 4/4/0, delta của giao dịch 1/1/0 và một thư báo `submitted`. Bộ lọc hộp thư theo địa chỉ cũ và cửa sổ lượt chạy cho đúng một thư. |
+| Lượt 2 · Phiên gốc bị thu hồi | POS khóa phiên và RPC thu hồi trả thành công. Gửi đúng yêu cầu cũ bằng thông tin của phiên đã thu hồi trả HTTP 401 `EMPLOYEE_SESSION_REQUIRED`. |
+| Lượt 2 · Phiên chủ mới ở #0034 | Runner xác minh phiên chủ mới khác phiên đầu. Gửi nguyên yêu cầu cũ trả HTTP 409 `A_ATTEMPT_ID_REUSED`. SELECT sau ghi và sau từng ca quyền đều giữ tổng audit 5/5/0, delta 1/1/0 và một thư báo `submitted`. Lượt này có đối chiếu DB cho thư báo. |
+
+Runner lượt 1 hết thời gian chờ khi thao tác khóa do ngăn Cài đặt còn mở. Đã sửa thứ tự đóng ngăn rồi khóa, xác minh riêng RPC thu hồi qua POS và chạy lượt fixture mới dành cho hai biến thể phiên. Hai lần tăng số audit do hai lần đổi ban đầu. Các lần gửi lại không tăng audit hay bản ghi thư. DB chỉ dùng SELECT để kiểm chứng.
+
+**Đạt trên staging hành vi gửi lại cùng yêu cầu của TC-OWNER-96(a) và các ca từ chối đã nêu.** Phiên hết hạn tự nhiên và các điểm trì hoãn headers/body hoặc callback của adapter thuộc phần kiểm còn lại. Mục 14.7b vẫn mở cho các nhánh còn thiếu theo ma trận.
+
+### Kiểm OTP, email đích và riêng tư trên staging ngày 03/12/2026
+
+Dùng Protected Preview #46848100726, `main@17c6adf`. SELECT trước chạy xác nhận chủ đứng tên đúng #0034/#0035, còn #0041 thuộc chủ khác. Tổng audit ban đầu là 5/5/0. AI nhập địa chỉ từ fixture, lấy OTP đúng lượt trong hộp thư thử và chuyển qua biểu mẫu loopback một lần. Không chép giá trị vào biên bản.
+
+| Ca | Bằng chứng quan sát |
+| --- | --- |
+| TC-OWNER-61 | Qua POS, email sai và đúng dùng hai ID yêu cầu khác nhau, đều HTTP 202, cùng trường, cùng kiểu biên nhận và cùng bước nhập mã. SELECT đối chiếu email sai có 1 yêu cầu, 0 challenge, 0 thư và 0 chứng thực. Email đúng có 1 challenge, 1 thư `submitted` và 1 chứng thực sau khi nhập mã. Hộp thư có đúng một kết quả OTP mới. Dùng mã đúng với tham chiếu của lượt nhập sai trả HTTP 400 `A_OTP_UNAVAILABLE`. |
+| TC-OWNER-62 | Phát một OTP tới alias thử hợp lệ và chủ động bỏ qua mã để mô phỏng gõ nhầm. Biên nhận đọc được `pending` rồi `unchanged` sau mốc OTP tự nhiên. SELECT xác nhận 2 quán giữ địa chỉ hiện hành, audit vẫn 5/5/0, 0 giao dịch đổi và 0 thư báo đổi. |
+| TC-OWNER-63(a) | Địa chỉ hiện hành nhập chữ hoa và thêm khoảng trắng bị POS chặn sau chuẩn hóa. Form báo email không dùng được và không phát yêu cầu gửi mã mới. Chưa kiểm trực tiếp rào Edge của nhánh này. |
+| TC-OWNER-88 · thiếu chứng thực | Gửi yêu cầu phát OTP đích qua gateway và yêu cầu xác nhận qua Edge khi thiếu proof. Cả hai trả HTTP 403 `OWNER_PROOF_REQUIRED`. Thiếu proof không tạo lượt phát cho alias thử. |
+| TC-OWNER-97 · Đổi email | Rà chữ hiển thị của panel theo bốn bước, phản hồi công khai đã thu và console tới bước nhập mã mới. Không thấy địa chỉ, tên hộp thư hay miền đã đăng ký trong các bề mặt đã kiểm. Email người thử điền ở ô nhập được xử lý riêng trong phép kiểm. |
+
+Hộp thư được phép dùng hiện không có chủ khác đang sở hữu quán, chủ không còn quán có lịch sử phù hợp, hoặc chủ không có quán nhưng có giữ chỗ cần thiết cho TC-OWNER-63(b/d/e). Kịch bản TC-OWNER-64 cần biên nhận tạo quán còn quyền nhận key. SELECT xác nhận #0035 hiện có 0 biên nhận thỏa điều kiện đó. Giữ riêng các nhánh fixture và tranh chấp trong ma trận. Mốc OTP của TC-OWNER-62 là khoảng 10 phút. Cửa sổ tra biên nhận 24 giờ thuộc kiểm thử khác.
+
+### Kiểm khôi phục sau đổi email trên staging ngày 03/12/2026
+
+Trên cùng bản Protected Preview, AI dùng fixture đã duyệt, mở quyền chủ của hai quán và chủ động xin thư qua giao diện POS. Câu SELECT hậu kiểm chỉ đọc dữ liệu. Ba tổng audit Đổi email giữ ở 5/5/0.
+
+| Nhánh của TC-OWNER-60 | Bằng chứng quan sát |
+| --- | --- |
+| PIN và ghép máy | PIN hiện hành mở được phiên chủ #0034 và #0035. Một browser context mới ghép được #0035 bằng Store Key trong thư tạo quán gốc. Metadata ghi thế hệ key không tăng tại #0034/#0035/#0041. |
+| Quên Store Key | POS trả HTTP 202 cho cả email hiện hành và email cũ. DB ghi một thư `submitted` tới email hiện hành, liên kết đúng #0034/#0035 với thế hệ key khớp. Hộp thư thử tìm thấy một thư tương ứng. Yêu cầu của email cũ được xử lý, DB ghi 0 thư. |
+| Quên PIN | A và B mỗi quán nhận HTTP 202 khi xin mã qua POS, cách nhau theo cửa sổ 10 phút dùng chung của hộp thư. DB ghi một thư `submitted` tới email hiện hành cho từng quán. Hộp thư thử xác nhận trực tiếp thư của #0034. Bằng chứng gửi của #0035 hiện từ DB. |
+
+Lượt này không đặt lại PIN, không cấp lại Store Key và không thực hiện thêm giao dịch Đổi email. TC-OWNER-60 còn kiểm ba phiên đã mở trước khi đổi, ghép lại #0034, quyền ghép/PIN quán đối chứng và đối chiếu thư #0035 trực tiếp. Các ca TC-OWNER-64 vẫn cần fixture chứa mã/chứng thực phát trước đổi và biên nhận tạo quán còn quyền nhận key. Log Playwright và kết quả SELECT đã lọc được giữ cục bộ.
+
+Theo thời điểm cấp đọc bằng SELECT trên staging, biên nhận đã tra trước hạn dự kiến chạm 24 giờ khoảng 20:21 ngày 03/12/2026 (UTC+7). Tại lúc lập biên bản chưa quan sát kết quả staging sau hạn. Phép thử sát và đúng ngưỡng vẫn dựa trên PostgreSQL/Edge loopback của cùng Git tree. Mục 14.7b tiếp tục mở.
+
+### Lượt chạy tự động bổ sung ngày 03/12/2026
+
+Hai ref remote vẫn khớp `main@17c6adf` và `docs@625eccae`. Protected Preview #46848100726 được build từ `main@17c6adf`, Git tree `4bbb7bd147c7ac25dc4d9fdf435b4b1805a81bd9`. Lượt thử dùng đúng #0034/#0035 cùng chủ và #0041 đối chứng. AI thực hiện các thao tác POS, hộp thư thử và SELECT.
+
+| Môi trường | Phép kiểm và kết quả |
+| --- | --- |
+| Staging · TC-OWNER-60 | Thư Quên PIN #0035 có đúng một kết quả trong cửa sổ gửi của lượt đã đối chiếu DB. Store Key từ thư cấp gốc #0034 ghép được trên browser context sạch. PIN hiện hành mở quyền chủ đúng #0034. Runner thu hồi phiên thử qua POS. |
+| Staging · TC-OWNER-63(a) và 88 | Cùng email hiện hành sau chuẩn hóa, gateway có chứng thực đúng nhận HTTP 409 `NEW_EMAIL_UNAVAILABLE`. Chứng thực không tồn tại và chứng thực của phiên chủ khác tại cùng quán nhận HTTP 403 `OWNER_PROOF_REQUIRED` khi phát OTP đích. Đối chứng phiên gốc vẫn nhận 409 trước hạn. Sau khoảng 10 phút tự nhiên, chứng thực gốc nhận HTTP 403 dù phiên gốc còn quyền. Hậu kiểm có một OTP email hiện tại đã dùng, một chứng thực đã hết hạn, 0 yêu cầu phát tới email đích. |
+| Loopback · bộ hiện có | PostgreSQL/Edge đạt 20/20 theo Node test. Chromium đạt 6/6 tình huống F5/đóng và mở lại, tương đương 7/7 khi tính bài kiểm cha. Chạy trên cây mã khớp Preview và PostgreSQL 16.15 cục bộ với mailer giả. |
+| Loopback · TC-OWNER-99 | Bốn tình huống đạt. Đích bị từ chối giữ X, phát Y thành công hủy X và Y xác nhận được. Chứng thực mới từ phiên A khác chỉ thay chứng thực A trước commit. Hai thứ tự chờ khóa có thật trên B cho kết quả phát trước rồi mã bị hủy hoặc đổi trước rồi bị từ chối phát. Mỗi thứ tự ghi tổng hai audit A/B và một bản ghi thư báo. |
+| Loopback · TC-OWNER-64/110(e) | Hai thứ tự tại rào SQL đạt. Thử quyền giao key gốc trước hoặc sau commit. Sau đổi, B chỉ đọc được trạng thái biên nhận, C vẫn đọc được dữ liệu giao key và không có audit đổi. Phép thử dừng ở rào SQL, chưa mô phỏng phản hồi HTTP đang trả về sau khi được cấp quyền. |
+
+DB staging chỉ đọc khi đối chiếu. Email của hai quán giữ nguyên, audit 5/5/0, thế hệ Store Key 0/0/0. Không đặt lại PIN, cấp lại key hoặc xác nhận đổi email trong lượt bổ sung. Runner Chromium không hiển thị ban đầu bị điều hướng sang đăng nhập Preview và dừng trước thao tác POS. Đổi sang Chromium hiển thị trên cùng hồ sơ, xác nhận origin đúng và chạy đạt các phép thử trên.
+
+**14.7b vẫn mở.** #0035 và #0041 không có biên nhận tạo quán còn quyền giao key cho TC-OWNER-64. Địa chỉ #0041 nằm ngoài hai hộp thư thử dùng trong lượt. Các địa chỉ đã có quán trong hai hộp thư thuộc ngoài nhóm ba quán đã duyệt, nên chưa dùng làm đích TC-OWNER-63(b). Chưa có fixture trạng thái (d) và (e). Còn phép giữ đồng thời các phiên chủ A/B và thu ngân B qua một lần commit, phần quyền và riêng tư ngoài các phép kiểm trên, cùng các nhánh giao thoa còn ghi trong ma trận. Khi tiền kiểm, cả năm biên nhận đổi đã ghi của #0034 vẫn trong hạn. Biên nhận cũ nhất trong số này dự kiến chạm 24 giờ khoảng 11:21 ngày 03/12/2026 (UTC+7). Phép tra staging sau hạn chưa chạy tại mốc này. Bằng chứng sát ngưỡng hiện có từ loopback.
+
+Runner và các kết quả đã lọc được giữ local trong Git common dir.
+
+### Giữ ba phiên trên staging và chuẩn bị fixture riêng ngày 03/12/2026
+
+Protected Preview #46848100726 được build từ `main@17c6adf`. Bộ quán đang dùng #0034/#0035/#0041 dùng cho phép thử giữ phiên. Linh sau đó duyệt tạo một bộ fixture riêng bằng luồng Tạo quán của POS. AI xác nhận OTP thực nhận và dùng SELECT để đối chiếu từng quán, alias và lượt tạo. Quán A là #0043, B là #0045 cùng chủ, C là #0044 thuộc một chủ độc lập. Các giá trị xác thực ở trong bộ nhớ của phiên thử.
+
+| Phép kiểm | Kết quả |
+| --- | --- |
+| TC-OWNER-60 · Giữ phiên | Lượt đầu đổi email thành công và có audit 1/1/0. Sau commit, phép đọc bằng runner thiếu header hợp đồng mà POS gửi. Probe chỉ đọc tái hiện HTTP 426. DB vẫn ghi cả ba phiên còn hiệu lực. Lượt chạy lại xác minh cùng RPC vận hành, tham số và header của ba phiên trước khi phát OTP. Sau đúng một xác nhận đổi, cả ba tiếp tục trả HTTP 200 và dữ liệu nghiệp vụ với nguyên thông tin phiên. Lượt chạy lại tăng audit 1/1/0 và hộp thư cũ nhận đúng một thư. Tổng audit hai lượt là 7/7/0, thế hệ key giữ 0/0/0. |
+| TC-OWNER-88 · Sai quán | Chứng thực của #0034 dùng ở #0035 khi phát OTP đích trả HTTP 403, còn phiên đúng ở #0034 nhận 409 cho địa chỉ hiện hành. SELECT không thấy lượt phát OTP đích. Phép xác nhận kết hợp mã sai và phiên quán #0035 trả HTTP 400. Hai quán chỉ có thu ngân demo nên chưa có chứng thực Chuyển quyền đúng mục đích làm đối chứng tại đây. |
+| TC-OWNER-64 · Nhận lại Store Key | B và C nhận được key trước đổi bằng đúng lượt tạo đã được chấp nhận. A đổi email một lần. Dùng lại chính lượt đó khi cả hai biên nhận còn hạn, B trả trạng thái `created` và C trả đúng key cũ. SELECT ghi quyền giao B đóng đúng thời điểm giao dịch đổi, còn C mở. Sau hai phép đọc, B còn 383 giây và C còn 274 giây trước hạn tự nhiên. A/B đổi đúng hai quán, audit A/B/C 1/1/0 và đúng một thư báo về hộp thư cũ. |
+| TC-OWNER-64 · OTP cũ của B | POS nhận HTTP 202 cho Quên PIN. SELECT ghi 0 challenge và 0 thư, nên lượt staging chưa kiểm được hủy OTP Quên PIN cũ. Loopback đã xác nhận mã Quên PIN, Chuyển quyền và Tạo quán cũ bị từ chối. PIN, vai trò B và số lượt tạo giữ nguyên. OTP Chuyển quyền của C vẫn dùng được trong fixture cô lập. |
+| TC-OWNER-64 · Thư key gốc còn chờ | Loopback đạt hai biến thể B đã lưu key hoặc biên nhận B hết hạn. Sau lần đổi, thư key gốc còn `queued` của B chuyển sang `failed_before_submit`, còn thư C vẫn chờ và quyền nhận lại key của C vẫn hoạt động. |
+| Quyền và replay còn thiếu | Loopback kiểm proof Chuyển quyền không dùng được cho Đổi email. Quản lý, phiên phải đổi PIN và quán tạm ngưng không phát được OTP. Gửi lại đúng attempt trong cùng phiên thành công trước hạn, sau khi phiên thử hết hạn thì trả HTTP 401 và không tăng audit hoặc thư. |
+
+Lượt đầu TC-OWNER-63(b) trên bộ quán riêng dừng ở HTTP 202, không có challenge hoặc thư và chưa xác nhận. Hạn mức theo giờ đang đủ 10 lượt. Giữ nguyên thời gian và cấu hình staging. Linh duyệt chuyển quyền riêng #0044 bằng POS sau khi kiểm xong (b), để chuẩn bị cho (d). Ca giữ chỗ (e) vẫn theo fixture loopback.
+
+Trên staging đã tra biên nhận được cấp sớm nhất của #0034 khi còn hạn, Edge trả `changed` cho hai quán. Một biên nhận khác cùng phạm vi làm đối chứng. Runner giữ tham chiếu trong bộ nhớ và đóng Chromium trong thời gian chờ hạn tự nhiên khoảng 11:21 (UTC+7). Chưa có kết quả đọc sau hạn tại mốc này.
+
+Mục 14.7b vẫn mở. Các log và đối soát lọc được giữ local. DB staging dùng SELECT cho kiểm chứng. Thay đổi thực tế diễn ra qua luồng POS của đúng fixture được duyệt.
+
+## Địa chỉ đích đang thuộc chủ khác trên staging ngày 03/12/2026
+
+Sau khi hạn mức gửi thư tự mở lại, thử TC-OWNER-63(b) từ quán #0043 với địa chỉ đang thuộc chủ #0044. Hai OTP đã được gửi và đối chiếu theo challenge. Playwright chuyển một lần xác nhận. Edge trả HTTP 409 `NEW_EMAIL_UNAVAILABLE` và POS báo email không dùng được. SELECT hậu kiểm thấy đúng một biên nhận chưa commit, #0043/#0045 vẫn cùng chủ và #0044 vẫn thuộc chủ độc lập. Audit theo thứ tự A/B/C giữ 1/1/0, không phát sinh thư báo đổi. Hai lượt review AI đều xác nhận phạm vi bằng chứng. Log local đã lọc `remaining-cohort-63b-staging-passed.ndjson` và `remaining-cohort-63b-postcheck.json`.
+
+## Chuẩn bị chủ cũ của #0044 ngày 03/12/2026
+
+Theo phê duyệt của Linh, POS tạo một thu ngân thường trong #0044 và chuyển quyền đúng một lần qua hai OTP thật. Trước chuyển quyền, dùng chứng thực Chuyển quyền còn hiệu lực để phát OTP Đổi email trả HTTP 403 `OWNER_PROOF_REQUIRED`. Sau chuyển quyền, phiên thu ngân của chủ cũ nhận HTTP 403 `OWNER_ROLE_REQUIRED` và phiên chủ mới ở bước đổi PIN bắt buộc nhận HTTP 403 `PIN_CHANGE_REQUIRED`. Không nộp PIN mới.
+
+Đối soát SELECT xác nhận #0044 thuộc danh tính chủ mới, chủ cũ còn ghi nhận một sự kiện Chuyển quyền tại quán này, còn giữ địa chỉ làm đích thử, không còn quán hay lượt giữ chỗ. #0043/#0045 vẫn chung danh tính và địa chỉ trước thử, audit Đổi email A/B/C giữ 1/1/0. Log local đã lọc `remaining-cohort-transfer-staging-passed.ndjson` và `remaining-cohort-transfer-postcheck.json`.
+
+## Rà riêng tư các màn liên quan trên staging ngày 03/12/2026
+
+Ở #0043, Playwright rà màn đầu Quên PIN, Chuyển quyền và Đổi email, thêm trạng thái Chuyển quyền sau khi server trả kết quả kiểm điều kiện. Không thấy chuỗi có dạng địa chỉ email thường hoặc che bớt trong chữ hiển thị, ô nhập, thuộc tính đã kiểm, hai phản hồi HTTP 200 và console. Các thao tác chỉ mở màn và đọc điều kiện, runner không chuyển yêu cầu phát OTP hay xác nhận. Lượt đầu dừng khi không tìm thấy màn Đổi Store Key. Lượt sau xác nhận mục này vắng mặt trên Protected Preview đã duyệt và tiếp tục các màn còn lại. Không có kết quả staging cho màn Đổi Store Key trên lượt này. Bộ kiểm component trên cùng Git tree đạt 26 test ở bốn tệp Quên PIN, Đổi Store Key, Chuyển quyền và Đổi email. Log local `remaining-privacy-initial-staging-observed.ndjson` và `remaining-intersection-ui-fixtures-20261203.log`.
+
+## Đổi tới email của chủ cũ và kiểm mã cũ trên staging ngày 03/12/2026
+
+Trước TC-OWNER-63(d), SELECT xác nhận chủ cũ của #0044 còn giữ địa chỉ và một nhật ký Chuyển quyền, không còn quán hoặc suất tạo đang giữ. Phát và đối chiếu hai OTP thật. #0043 gửi đúng một xác nhận, Edge trả HTTP 200 `changed:true` và POS hiện hoàn tất. Hai quán #0043/#0045 về cùng địa chỉ đích và giữ nguyên danh tính chủ A/B. Danh tính chủ cũ #0044 còn trong DB, tham chiếu nhật ký chuyển quyền giữ nguyên. #0044 vẫn thuộc đúng chủ mới. Audit A/B/C tăng 1/1/0. Có đúng một bản ghi thư báo, đã gửi và thấy một thư tại hộp thư cũ. Ba quán giữ nguyên thế hệ key.
+
+Để kiểm TC-OWNER-64, POS tạo đúng một thu ngân thử ở #0045 làm người nhận tiềm năng. Cùng lượt đổi trên, hai mã Quên PIN #0045 và Tạo quán của email A/B cũ, một mã người nhận Chuyển quyền #0045 và chứng thực Chuyển quyền tương ứng đều đã phát và còn hạn. Hậu kiểm ghi ba OTP `superseded` và chứng thực `cancelled` khi hạn ngắn nhất còn 419 giây. Dùng nguyên phiên chủ #0045 thử dùng chứng thực đó để phát mã lần nữa, Edge trả HTTP 400 `OWNER_PROOF_REQUIRED`, không phát sinh thư người nhận. Phiên, quyền, bản ghi chủ và audit Chuyển quyền của B giữ nguyên. Không có lượt xác nhận đặt lại PIN hoặc tạo quán từ các mã đó. Phép nộp lại OTP đã hủy và đối chứng OTP C có bằng chứng loopback riêng ở trên.
+
+Log local đã lọc `remaining-cohort-63d-staging-passed.ndjson`, `remaining-cohort-63d-and-64-postcheck.json`, `remaining-old-transfer-b-staging-passed.ndjson`, `remaining-old-pin-b-staging-observed.ndjson` và `remaining-old-create-ab-staging-observed.ndjson`.
+
+## Tra biên nhận sau hạn 24 giờ tự nhiên trên staging ngày 03/12/2026
+
+Trên đúng Protected Preview, chọn bằng SELECT biên nhận đổi thành công của #0034 có hạn sớm nhất còn phù hợp và một biên nhận mới hơn để đối chứng. Tính hạn từ `issued_at`, lúc server cấp mã tra ở bước yêu cầu OTP mới. Biên nhận cũ vẫn trả `changed` và tổng hai quán lúc khoảng 10:17 (UTC+7). Mốc hết hạn ghi trong staging DB là 11:20:54. Khoảng 11:21, Playwright mở lại đúng nguồn Preview với chủ #0034. Cùng mã tra đọc từ bộ nhớ trả HTTP 200, chỉ có `state: unavailable`. Biên nhận mới hơn vẫn trả `changed` và tổng hai quán. Lượt chạy chỉ tra cứu, không xác nhận đổi hoặc phát OTP. Thời gian staging và dữ liệu biên nhận giữ nguyên. Ngưỡng chính xác tại 24 giờ và việc tra khi giao dịch còn giữ khóa có bằng chứng loopback riêng.
+
+Log local đã lọc `remaining-24h-natural-staging-passed.ndjson`. Phép đọc bốn biên nhận còn hạn của #0034 dùng log local `remaining-staging-multiple-receipts-observed.json`.
+
+<a id="chot-147b-20261203"></a>
+
+## Chốt 14.7b theo phạm vi bằng chứng ngày 03/12/2026
+
+Linh duyệt trong chat ngày 03/12/2026 việc đóng mục 14.7b cho UC-OWNER-11 theo bằng chứng staging và loopback trong biên bản này. Quyết định áp dụng cho Đổi email chủ quán độc lập. Trạng thái bằng chứng của từng nhánh vẫn theo ma trận và các phần dưới đây.
+
+- **Staging** dùng Protected Preview gắn với `main@17c6adf`, Git tree `4bbb7bd147c7ac25dc4d9fdf435b4b1805a81bd9`. Luồng chính đổi cho hai quán cùng chủ, giữ phiên, dùng lại PIN và key, đối chiếu thư khôi phục, audit và quán đối chứng. Biên nhận đạt ca F5, đóng hẳn Chromium ngay sau commit, từ chối tra từ phiên chủ quán B và tra trước/sau hạn 24 giờ tự nhiên. Phạm vi đã kiểm còn gồm TC-OWNER-61/62, TC-OWNER-63(a–d), các nhánh nhận lại key và hủy OTP của TC-OWNER-64, replay của TC-OWNER-96(a) cùng các phép kiểm quyền và riêng tư đã liệt kê trong ma trận. [Protected Preview](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/46848100726)
+- **Loopback và kiểm thử local** giữ bằng chứng cho ngưỡng đúng 24 giờ, các điểm cắt và ca giữ khóa cần điều khiển, TC-OWNER-63(e), thử lại OTP cũ, đối chứng OTP của C, rào giao Store Key, tranh chấp TC-OWNER-99 và các ca worker theo ma trận. Các phép kiểm component và adapter bổ sung bằng chứng riêng tư và timeout theo phạm vi local.
+
+### Nhánh còn thiếu bằng chứng
+
+| Ca | Phạm vi còn thiếu |
+| --- | --- |
+| TC-OWNER-60 | Staging còn phép ghép và PIN của quán đối chứng #0041. Còn thiếu phép tra biên nhận bằng phiên hợp lệ của chủ mới sau chuyển quyền. |
+| TC-OWNER-63(d/e) | Đăng ký lại bằng địa chỉ trước đổi mới được `accepted` với ID chủ mới trong loopback. Còn bước tạo quán xong và đối chiếu lịch sử sau đó. Nhánh (e) với lượt giữ chỗ `accepted` hoặc `unknown` có bằng chứng loopback. |
+| TC-OWNER-64 và 110(e) | Nộp lại OTP cũ và đối chứng OTP Chuyển quyền C dùng bằng chứng loopback. Hai thứ tự giao key được kiểm tại rào SQL. Còn phép giữ phản hồi HTTP gốc sau khi quyền giao đã được cấp. Các nhánh hàng đợi và tranh khóa giữ phạm vi trong ma trận. |
+| TC-OWNER-88 | Staging còn các đối chứng riêng ở bước xác nhận với chứng thực sai mục đích, sai phiên hoặc sai quán. Vai trò quản lý, quán tạm ngưng và OTP đã cấp còn hạn sau khi chứng thực hết hạn dùng bằng chứng loopback. |
+| TC-OWNER-96(a) | Còn kiểm replay sau khi phiên nhân viên hết hạn tự nhiên trên staging và các điểm trì hoãn header, body hoặc callback chưa lấy mẫu. Các phép kiểm hạn phiên và timeout đã chạy ở local giữ phạm vi ghi trong ma trận. |
+| TC-OWNER-97 | Protected Preview đã duyệt thiếu màn Đổi Store Key. Còn các trạng thái lỗi, replay và giao thoa chưa lấy mẫu. Các ca riêng tư phụ thuộc Reset dữ liệu thuộc 15b. |
+| TC-OWNER-99 và giao thoa 85(b), 87(g/h), 114 | Các phép kiểm tranh khóa và trạng thái worker đã ghi dùng PostgreSQL/Edge loopback. Các nhánh tương ứng chưa có bằng chứng staging. |
+
+Toàn bộ log, minh chứng và dữ liệu kiểm thử local của các lượt đã chạy được giữ nguyên. Biên bản dùng tên tệp minh chứng đã lọc để đối chiếu theo từng lượt.
