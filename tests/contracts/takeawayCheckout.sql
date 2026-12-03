@@ -35,6 +35,7 @@ declare
  payment_id uuid:=gen_random_uuid(); grant_id uuid:=gen_random_uuid(); key uuid:=gen_random_uuid();
  pending_key uuid:=gen_random_uuid(); denied_key uuid:=gen_random_uuid(); fault_key uuid:=gen_random_uuid();
  low_key uuid:=gen_random_uuid(); stale_key uuid:=gen_random_uuid(); fault_payment uuid:=gen_random_uuid();
+ missing_item_key uuid:=gen_random_uuid(); missing_option_key uuid:=gen_random_uuid();
  area uuid:=gen_random_uuid(); table_b01 uuid:=gen_random_uuid(); dine_order uuid:=gen_random_uuid();
  dine_line uuid:=gen_random_uuid(); dine_key uuid:=gen_random_uuid(); split_key uuid:=gen_random_uuid(); last_key uuid:=gen_random_uuid();
  dine jsonb; split jsonb; last_payment jsonb;
@@ -140,6 +141,40 @@ begin
  if public.execute_write_operation(stale_key,jsonb_set(fault,'{newLines,0,quotedBasePrice}','29000'))#>>'{operation,error,code}' is distinct from 'PRICE_CHANGED' then
   raise exception 'Expected a stale price rejection';
  end if;
+
+ perform public.register_write_operation(missing_item_key,fault);
+ perform set_config('role','none',true);
+ update public.menu_items set is_available=false where id=item;
+ perform set_config('role','authenticated',true);
+ if public.execute_write_operation(missing_item_key,fault)#>>'{operation,error,code}' is distinct from 'MENU_ITEM_UNAVAILABLE' then
+  raise exception 'Expected an unavailable item rejection';
+ end if;
+ perform set_config('role','none',true);
+ update public.menu_items set is_available=true where id=item;
+ perform set_config('role','authenticated',true);
+
+ perform public.register_write_operation(missing_option_key,fault);
+ perform set_config('role','none',true);
+ update public.option_values set deleted_at=issued where id=modifier_value;
+ perform set_config('role','authenticated',true);
+ if public.execute_write_operation(missing_option_key,fault)#>>'{operation,error,code}' is distinct from 'OPTION_VALUE_UNAVAILABLE' then
+  raise exception 'Expected a removed option rejection';
+ end if;
+ perform set_config('role','none',true);
+ update public.option_values set deleted_at=null where id=modifier_value;
+ update private.employee_sessions
+ set issued_at=issued-interval '13 hours', expires_at=issued-interval '1 hour'
+ where store_id=store_a and employee_id=cashier_a;
+ perform set_config('role','authenticated',true);
+ if public.execute_write_operation(pending_key,pending)#>>'{error,code}' is distinct from 'EMPLOYEE_SESSION_REQUIRED' then
+  raise exception 'Expected employee session expiry rejection';
+ end if;
+ perform set_config('role','none',true);
+ update private.employee_sessions
+ set issued_at=issued, expires_at=issued+interval '12 hours'
+ where store_id=store_a and employee_id=cashier_a;
+ perform set_config('role','authenticated',true);
+
  perform public.register_write_operation(fault_key,fault);
  perform set_config('pos_test.reject_payment_id',fault_payment::text,true);
  result:=public.execute_write_operation(fault_key,fault,gen_random_uuid());
