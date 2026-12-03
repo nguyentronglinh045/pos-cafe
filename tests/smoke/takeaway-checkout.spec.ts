@@ -26,6 +26,12 @@ async function expectNoHorizontalScroll(control: Locator) {
 test("takeaway checkout preserves the cart on back and records one paid order", async ({ page }, info) => {
   test.skip(!["desktop", "small-landscape"].includes(info.project.name), "Desktop and minimum landscape coverage");
   if (info.project.name === "small-landscape") await page.setViewportSize({ width: 568, height: 320 });
+  await page.addInitScript(() => {
+    type PrintObserver = Window & { takeawayPrints?: number };
+    const root = window.top as PrintObserver;
+    if (root === window) root.takeawayPrints = 0;
+    window.print = () => { root.takeawayPrints = (root.takeawayPrints ?? 0) + 1; };
+  });
   await page.goto("/");
   await loginAsAdmin(page);
 
@@ -80,7 +86,13 @@ test("takeaway checkout preserves the cart on back and records one paid order", 
   await expect(bill).toHaveAttribute("data-total", "72000");
   await expect(bill).toHaveAttribute("data-change-amount", "28000");
   await expect(bill).toContainText(/Mang đi/i);
-  await page.getByTestId("receipt-close-header").click();
+  const print = page.getByTestId("receipt-print-button");
+  await expectNoHorizontalScroll(print);
+  await print.click();
+  await expect.poll(() => page.evaluate(() => (window as Window & { takeawayPrints?: number }).takeawayPrints)).toBe(1);
+  await expect(page.locator('iframe[aria-hidden="true"]')).toHaveCount(0);
+  await page.getByTestId("receipt-close-footer").press("Enter");
+  await expect(page.getByTestId("receipt-preview")).toBeHidden();
 
   await page.getByTestId("nav-order-history").click();
   await page.getByRole("button", { name: "Mang đi", exact: true }).click();
