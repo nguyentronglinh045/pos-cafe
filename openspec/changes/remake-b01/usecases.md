@@ -70,7 +70,7 @@ B01-01, B01-02, B01-04, B01-07, B01-08.
 
 ### Luồng thay thế
 
-Bàn không có đơn cả sau refetch mở context orderId=null. Card mang đi mở tableId=null. Quay lại từ payment giữ hành vi closeDrawer hiện tại.
+Bàn không có đơn cả sau refetch mở context orderId=null. Card mang đi mở tableId=null. Quay lại từ payment giữ hành vi closeDrawer hiện tại. Đây là hành vi của batch B01 trên đơn đã lưu. Khi làm [F04/T11](../streamline-takeaway-checkout/specs/takeaway-checkout/spec.md), Quay lại từ thanh toán trước xác nhận giữ giỏ nháp mới.
 
 ### Luồng ngoại lệ
 

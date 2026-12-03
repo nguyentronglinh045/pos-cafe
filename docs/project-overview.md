@@ -6,7 +6,7 @@ POS Cafe là ứng dụng web bán hàng cho quán cà phê nhỏ, dùng trên n
 
 Theo xác nhận của chủ dự án ngày25/10/2026, [12 mục tiêu tốt nghiệp](workflow/tasks/docs-thesis-audit-2026-10-25.md#đối-chiếu-12-mục-tiêu) đã được giảng viên xác nhận và là định hướng đích của đồ án. [Hồ sơ nguồn và giới hạn](workflow/tasks/docs-knowledge-clarification-2026-10-25.md#dec-docs-02--khung12-mục-tiêu-tốt-nghiệp-được-giảng-viên-xác-nhận) phân biệt xác nhận mục tiêu với tiêu chí chi tiết, hiện trạng và nghiệm thu; lượt này chưa đối chiếu văn bản của giảng viên.
 
-Nhân viên cần nhìn trạng thái bàn, ghi nhận món và tùy chọn, tiếp tục đơn tại bàn hoặc mang đi, thu tiền và tra cứu giao dịch. Chủ quán cần quản lý nhân viên/quyền, thực đơn, sơ đồ và doanh thu. Hệ thống phải giữ lịch sử giá, chống ghi trùng khi mất phản hồi, phát hiện sửa đồng thời và đồng bộ các thiết bị khi online.
+Nhân viên cần nhìn trạng thái bàn, ghi nhận món và tùy chọn, tiếp tục đơn tại bàn, bán mang đi tại quầy, thu tiền và tra cứu giao dịch. Chủ quán cần quản lý nhân viên/quyền, thực đơn, sơ đồ và doanh thu. Hệ thống phải giữ lịch sử giá, chống ghi trùng khi mất phản hồi, phát hiện sửa đồng thời và đồng bộ các thiết bị khi online.
 
 Mỗi cửa hàng là một phạm vi dữ liệu riêng. Khả năng phục vụ nhiều cửa hàng trong backend không đồng nghĩa đã có sản phẩm quản lý chuỗi hay báo cáo đa chi nhánh.
 
@@ -18,7 +18,10 @@ Mục tiêu bàn giao là các chức năng đã đăng ký hoạt động trên
 
 ## Người dùng và hành trình
 
-Ghép thiết bị bằng Store Key → chọn nhân viên và nhập PIN → vào sơ đồ bàn hoặc đơn mang đi → chọn món/modifier → gửi đơn → thanh toán tiền mặt → xem hóa đơn/lịch sử. Thanh toán một phần tách món thành một đơn độc lập đã trả; phần còn lại tiếp tục bán hàng.
+Sau khi ghép thiết bị và nhập PIN, nhân viên thao tác theo quyền hiệu lực.
+
+- **Tại bàn:** chọn bàn → gọi và gửi món → thu tiền → hóa đơn/lịch sử. Thanh toán theo món tạo một đơn độc lập đã trả; phần còn lại tiếp tục phục vụ.
+- **Mang đi:** luồng chốt ngày 03/12 vào thẳng chọn món → Thanh toán → xác nhận thu toàn đơn → in bill nếu cần. Trước xác nhận, giỏ còn ở trong phiên. `main@17c6adf` vẫn yêu cầu gửi món trước khi thu. [Đặc tả F04/T11](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md)
 
 Source main có bốn vai trò bật: chủ quán (`owner`), quản lý (`manager`), thu ngân (`cashier`), phục vụ (`waiter`). Bếp được giữ cho tương lai. Màn và hành động mở theo quyền hiệu lực từ catalog, không dựa riêng tên vai trò. Chủ quán mới có luồng đổi PIN tạm bắt buộc trước POS. Nguồn: [catalog](https://github.com/nguyentronglinh045/pos-cafe/blob/711a22e71983e3d6aa17799649af05ce4c762555/src/core/permissionCatalog.ts#L5), [đăng nhập](https://github.com/nguyentronglinh045/pos-cafe/blob/711a22e71983e3d6aa17799649af05ce4c762555/src/app/screens/PasscodeScreen.tsx#L42), [điều hướng](https://github.com/nguyentronglinh045/pos-cafe/blob/711a22e71983e3d6aa17799649af05ce4c762555/src/app/permissionUi.ts#L17).
 

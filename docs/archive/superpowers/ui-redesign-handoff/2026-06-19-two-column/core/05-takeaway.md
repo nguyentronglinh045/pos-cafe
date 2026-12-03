@@ -1,5 +1,7 @@
 # Core 05 - Takeaway Drawer
 
+> Handoff thiết kế tháng 6. Đối với đơn mang đi mới, xem [F04/T11 đã chốt ngày 03/12](../../../../../../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md). Các thẻ mở/đã trả và bố cục danh sách dưới đây thuộc phương án lịch sử.
+
 ## Current Problem To Fix
 
 Takeaway can feel sparse when there are few orders. It should behave like an operational order list, not a reused admin shell.

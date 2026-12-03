@@ -1,5 +1,7 @@
 # Yêu cầu B03
 
+> B03 mô tả màn thanh toán của đơn đã lưu, gồm cả phiếu tạm tính và trả theo món. Khi dùng lại màn này cho [nháp mang đi F04/T11](../../../streamline-takeaway-checkout/specs/takeaway-checkout/spec.md), Quay lại giữ giỏ; chỉ xác nhận cuối mới lưu đơn và khoản thu toàn giỏ. In bill sau thành công, in lại qua Lịch sử theo quyền.
+
 Ngày:2026-10-22. **Đã hiện thực trên worktree B03 và kiểm chứng local/mock; chưa nghiệm thu sản phẩm, chưa push/merge/deploy.** Xem biên bản kiểm chứng và giới hạn ở docs/workflow/tasks/remake-b03-2026-10-22-validation.md.
 
 ## ADDED Requirements

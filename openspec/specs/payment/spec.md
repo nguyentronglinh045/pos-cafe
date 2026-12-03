@@ -2,6 +2,8 @@
 
 # Thanh toán
 
+> **Đơn mang đi mới:** [F04/T11](../../changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md) quy định xác nhận thu toàn giỏ từ nháp, `tableId = null`. Việc trả bàn và chọn món để tách thanh toán bên dưới thuộc luồng trên đơn đã lưu.
+
 > Phạm vi nguồn: baseline đặc tả lịch sử, chưa đồng bộ đầy đủ main711a22e. Đọc [trạng thái OpenSpec](../../README.md#trạng-thái-đọc-ngày-25102026) và change liên quan trước khi dùng làm hợp đồng runtime hiện hành. Requirement dưới đây được giữ nguyên để truy vết.
 
 

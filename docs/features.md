@@ -14,7 +14,7 @@
 | [Order](#order) — Nhân viên có quyền; chọn món/modifier → nháp → xác nhận gửi → xem đơn/phiếu | FR-07/09/10; G02/G08 | [order-management](spec-reconciliation.md#order-management) | B02 và giao thức v1 có code; backend riêng. |
 | [Ghi chống trùng và khôi phục](#ghi-chống-trùng-và-khôi-phục) — Người có quyền hiện hành; tra cứu → retry cùng K hoặc tiếp quản | NFR-01; G02 | [order-management](spec-reconciliation.md#order-management) | Phase27 có acceptance lịch sử; main mới chưa nhận full backend. |
 | [Payment](#payment) — Thu ngân có quyền; chọn món/số lượng → xác nhận tiền → full/split → receipt | FR-11–13; G02/G08 | [payment](spec-reconciliation.md#payment) | B03 tích hợp; cash-only, không provider thật. |
-| [Takeaway](#takeaway) — Nhân viên có quyền; mở đơn mang đi hoặc tạo đơn mới → order/payment | FR-08; G08 | [order-management](spec-reconciliation.md#order-management) | Chức năng có; chưa nhận batch remake mang đi riêng. |
+| [Takeaway](#takeaway) — bán mang đi tại quầy | FR-08; F04/T11; G08 | [Yêu cầu đã chốt](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md) | `main@17c6adf` còn mở danh sách trước. Luồng nháp → thu tiền chờ triển khai. |
 | [Order History](#order-history) — Người có quyền đọc/void/reprint; lọc → chi tiết → thao tác được phép | FR-14/15; G03/G04 | [order-history](spec-reconciliation.md#order-history) | Snapshot/displayNo; không có search/table filter UI. |
 | [Employees](#employees) — Owner/người có quyền; chọn/tạo nhân viên → sửa trường được phép → lưu | FR-05; G03/G07 | [employee-management](spec-reconciliation.md#employee-management) | Trần quyền/OCC; owner và non-owner có quy tắc khác. |
 | [Menu Editor](#menu-editor) — Người có menu.manage; sửa danh mục/món/modifier/ảnh → lưu changes | FR-09/16; G04/G09 | [menu-management](spec-reconciliation.md#menu-management) | Ảnh cần gate dịch vụ thật; join-only sync có giới hạn. |
@@ -58,7 +58,7 @@ Nguồn: [permissionCatalog.ts:5](https://github.com/nguyentronglinh045/pos-cafe
 
 ## Order
 
-- Tạo order dine-in hoặc takeaway.
+- Trên `main@17c6adf`, màn gọi món hỗ trợ cả đơn tại bàn và mang đi theo luồng gửi dưới đây. Với lần bán mang đi mới, xem [điểm ghi đơn đã chốt](#takeaway).
 - Chọn món theo danh mục.
 - Món **có nhóm tuỳ chọn** → bấm vào hiện popup `ModifierPickerPopup` để chọn modifier (size/topping...); món **không có** nhóm thì thêm thẳng vào giỏ như cũ. Nhóm `single` chọn 1 (radio); nhóm `multi` tick nhiều giá trị, mỗi giá trị có stepper số lượng (mặc định 1). Nhóm bắt buộc thì nút `Thêm vào đơn` khoá đến khi chọn hợp lệ (`validateModifierSelection`).
 - Số lượng món và ghi chú chỉnh ở giỏ; dòng giỏ hiển thị option kèm `×N` khi số lượng > 1. Giá dòng = (giá món + Σ giá_modifier × số_lượng) × số_lượng_món.
@@ -96,7 +96,9 @@ Nguồn: [PaymentDrawer.tsx:47](https://github.com/nguyentronglinh045/pos-cafe/b
 
 ## Takeaway
 
-Các dòng dưới mô tả bản hiện hành. Luồng đơn mang đi mới được chốt ngày 03/12 ở [F04/T11](workflow/tasks/t11-f04-ban-mang-di-2026-12-03.md), đang chờ duyệt ca trước khi triển khai.
+**Luồng đã chốt ngày 03/12.** Người có cả `order.create` và `payment.take` vào thẳng chọn món. Nút Thanh toán đầu mở màn thu tiền; Quay lại giữ giỏ, thoát hẳn hoặc F5 trước xác nhận bỏ nháp. Khi xác nhận thành công, quán có một đơn đã trả, bàn `null`, cùng một khoản thu. Có thể in bill sau đó và tra đơn mang nhãn “Mang đi” ở Lịch sử chung. [Đặc tả F04/T11](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md)
+
+**Hành vi đã đối chiếu trên `main@17c6adf`, trước khi triển khai F04 mới:**
 
 - Xem danh sách order takeaway đang mở.
 - Mở chi tiết takeaway, tiếp tục chỉnh order hoặc chuyển sang thanh toán.
@@ -106,7 +108,7 @@ Các dòng dưới mô tả bản hiện hành. Luồng đơn mang đi mới đ�
 ## Order History
 
 - Mặc định hiển thị các đơn đã kết thúc **gần đây nhất, không giới hạn ngày kinh doanh** (`main@c7f2f4e`). Trước đó mặc định là `Hôm nay`.
-- Chỉ hiển thị đơn đã kết thúc (`Đã thanh toán`, `Đã hủy`); đơn đang mở thuộc màn Bàn/Mang đi.
+- Chỉ hiển thị đơn đã kết thúc (`Đã thanh toán`, `Đã hủy`); trên `main@17c6adf`, đơn đang mở thuộc màn Bàn/Mang đi. Với F04 mới, giỏ trước khi thu chỉ là nháp trong phiên.
 - **Instant pay**: mỗi lần tách thanh toán là một ĐƠN độc lập → tự nhiên là một dòng lịch sử riêng, hiện **ngay sau khi thu tiền** (không chờ bàn đóng). Bàn trả 2 lần = 2 đơn độc lập về trạng thái, cùng nhãn bàn; ledger/audit lưu liên kết nguồn/kết quả của lần tách; số đơn tăng theo thứ tự thanh toán.
 - Bộ lọc ngày là một nút `Filter date`, mở popup chọn `Gần đây` (mặc định), `Hôm nay`, `7 ngày`, `Tháng này` hoặc khoảng ngày tùy chọn.
 - **Số hiển thị trong lịch sử KHÔNG phải số bill, và đây là chủ ý.** Vì danh sách trải nhiều ngày mà `order_no` chỉ duy nhất trong phạm vi một `business_date`, hiển thị `order_no` sẽ sinh nhiều dòng trùng số. Nên cả cột trái lẫn cột phải hiển thị `displayNo` — số thứ tự đếm giảm theo tập đơn khớp bộ lọc (`total - (page-1) * pageSize - index`). Đổi bộ lọc thì `displayNo` được tính lại. `order_no` giữ đúng vai trò số bill, hiện trên hóa đơn, phiếu bếp, danh sách đơn đang mở và báo cáo; màn lịch sử cố ý không hiển thị nó, chỉ thấy khi in lại hóa đơn. Cập nhật 08/11/2026: cách này khiến người dùng không đối chiếu được Lịch sử với hóa đơn (#2, #3 so với #27, #28). Chủ dự án đã chốt ngày 09/11/2026: hiện số đơn do database cấp như hóa đơn, và chia danh sách theo ngày kinh doanh để hai đơn cùng số ở hai ngày không lẫn ([CX-04](workflow/tasks/team-week05-answers-2026-11-08.md#việc-chưa-xử-lý), chưa làm); mô tả trên là hiện trạng.

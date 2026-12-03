@@ -8,7 +8,7 @@
 | --- | --- |
 | A — màu, font, theme và trạng thái UI | Các batch dùng Palette A v1/Be Vietnam Pro theo hồ sơ đã duyệt. AppProviders vẫn có cấu hình MUI/Inter riêng ([source:9](https://github.com/nguyentronglinh045/pos-cafe/blob/711a22e71983e3d6aa17799649af05ce4c762555/src/app/AppProviders.tsx#L9)); chưa nhận toàn app thống nhất theme. Giữ gap phần còn lại, không tự đổi palette hoặc refactor. |
 | B — sơ đồ, gọi món, thanh toán | B01/B02/B03 đã tích hợp25/10; từng batch giữ spec/owner approval và gate riêng. Merge không là nghiệm thu mọi thiết bị hoặc backend. |
-| B — bán mang đi | Chức năng hiện có; chưa thấy batch remake riêng được nghiệm thu. Giữ mục này trong G08, không suy ba batch đã hoàn thành bốn màn. |
+| B — bán mang đi | Batch cũ có màn danh sách. Với G08/T11, dùng [F04 đã chốt ngày 03/12](../streamline-takeaway-checkout/specs/takeaway-checkout/spec.md); luồng mới chưa triển khai hoặc nghiệm thu. |
 | C — shell theo quyền và UI owner | Shell theo authority đã có; owner email/chuyển sở hữu vẫn kế hoạch. Không dùng dependency cũ để yêu cầu chờ owner email mới được công nhận shell đã hiện thực. |
 
 ## Quyết định đã chốt

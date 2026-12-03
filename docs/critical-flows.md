@@ -153,6 +153,8 @@ Nguồn: [terminal replay](https://github.com/nguyentronglinh045/pos-cafe/blob/7
 <a id="f04"></a>
 ## F04 — Mất phản hồi, thử lại và tra cứu khôi phục
 
+Trong bộ sơ đồ này, F04 là mã hình về khôi phục giao dịch. Nhóm chức năng F04 trong cam kết sản phẩm là [bán mang đi tại quầy](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md).
+
 Ngày26/10/2026 — implementation hiện hành ở client, kết hợp các RPC tài chính đã fingerprint. Chưa chạy mất mạng/timeout/race trong lượt docs.
 
 [Mở SVG của hình này](figures/2026-10-26-r2/flow-04.svg)

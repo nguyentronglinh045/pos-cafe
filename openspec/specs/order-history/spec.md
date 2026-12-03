@@ -2,6 +2,8 @@
 
 # Lịch sử đơn hàng
 
+> **Phạm vi F04/T11 ngày 03/12.** Cụm “màn mang đi” trong baseline mô tả danh sách đơn mở ở bản cũ. Theo [luồng đã chốt](../../changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md), trước xác nhận thu tiền chỉ có nháp trong phiên; sau thành công, đơn nằm trong Lịch sử chung và mang nhãn “Mang đi”.
+
 > Phạm vi nguồn: baseline đặc tả lịch sử, chưa đồng bộ đầy đủ main711a22e. Đọc [trạng thái OpenSpec](../../README.md#trạng-thái-đọc-ngày-25102026) và change liên quan trước khi dùng làm hợp đồng runtime hiện hành. Requirement dưới đây được giữ nguyên để truy vết.
 
 

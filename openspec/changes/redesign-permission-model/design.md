@@ -73,7 +73,7 @@ Mọi predicate dưới đây còn cần session active/cùng store; role kitche
 | Permission | Module/UI | RPC/đường đọc dự kiến và projection | Đường ghi / giới hạn |
 | --- | --- | --- | --- |
 | floor.view | Floor home | get_floor_operational: area/decor/table layout+status; open-order summary id/table/type/displayNo/total/createdAt cần để giữ UI; không items/payment/history | Không ghi floor/đơn; luôn có cho4 role đang bật |
-| order.create | Tạo đơn tại bàn/mang đi | get_pos_menu: menu/option active+giá bán; floor projection; không closed history | register/execute submit branch create |
+| order.create | Tạo đơn tại bàn/mang đi theo luồng submit đã triển khai. [F04/T11 mới](../streamline-takeaway-checkout/specs/takeaway-checkout/spec.md) yêu cầu đồng thời `order.create` và `payment.take` | get_pos_menu: menu/option active+giá bán; floor projection; không closed history | register/execute submit branch create |
 | order.update | Sửa đơn mở | get_open_order_detail: active lines/options/prices/notes/version cho order open; menu additions | submit branch update; giữ giá retained/OCC |
 | order.voidOpen | Hủy đơn mở | get_open_order_detail cho target open | submit branch void-open |
 | payment.take | Payment/Tra cứu pay | get_open_order_detail; read receipt paid; K pay/split theo protocol | register/execute pay/split; initial print authorization; không tự có reprint |

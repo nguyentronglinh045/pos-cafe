@@ -36,7 +36,7 @@ Bảng này cung cấp câu chú thích ở mức thiết kế/nghiệp vụ; d�
 | --- | --- | --- |
 | [ERD-01](../data-model.md#cửa-hàng-nhân-viên-và-danh-mục-quyền) | Quan hệ giữa cửa hàng, nhân viên, phiên và danh mục phân quyền. | Quan hệ dữ liệu không tự chứng minh quyền truy cập đã được kiểm. |
 | [ERD-02](../data-model.md#thực-đơn-và-tùy-chọn-dùng-chung) | Mô hình thực đơn và nhóm tùy chọn được dùng chung giữa các món. | Không suy thêm ràng buộc duy nhất của cặp món–nhóm nếu DDL không khai báo. |
-| [ERD-03](../data-model.md#sơ-đồ-bàn) | Quan hệ khu vực, bàn, vật trang trí và đơn gắn với bàn. | Đơn mang đi có thể không gắn bàn; tối đa một đơn mở trên bàn không cấm nhiều đơn lịch sử. |
+| [ERD-03](../data-model.md#sơ-đồ-bàn) | Quan hệ khu vực, bàn, vật trang trí và đơn gắn với bàn. | Đơn mang đi của F04 có `tableId = null`; tối đa một đơn mở trên bàn không cấm nhiều đơn lịch sử. |
 | [ERD-04](../data-model.md#đơn-payment-lệnh-ghi-và-event) | Liên kết dữ liệu đơn, thanh toán, lệnh ghi và sự kiện tài chính. | Phân biệt kết quả lệnh được lưu với trạng thái đơn hiện tại. |
 | [ERD-05](../data-model.md#quản-trị-và-grant-in) | Dữ liệu quản trị, nhật ký kiểm toán và quyền in được cấp theo thao tác. | Các liên kết logic/audit không được tự vẽ thành khóa ngoại; quyền in lại là quyền riêng. |
 | [ERD-06](../data-model.md#khởi-tạo-cửa-hàng-và-dữ-liệu-mẫu) | Dữ liệu điều phối khởi tạo cửa hàng và nạp dữ liệu mẫu ban đầu. | Khởi tạo/retry khác khôi phục mẫu sau xóa đã hoãn theo R06. |

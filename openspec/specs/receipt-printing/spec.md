@@ -2,6 +2,8 @@
 
 # In ấn phiếu và hóa đơn
 
+> **Đơn mang đi mới:** [F04/T11](../../changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md) dùng bill sau khi xác nhận thu thành công. Các bước gửi bếp và in tạm trong baseline áp dụng cho luồng gọi món đã lưu.
+
 > Phạm vi nguồn: baseline đặc tả lịch sử, chưa đồng bộ đầy đủ main711a22e. Đọc [trạng thái OpenSpec](../../README.md#trạng-thái-đọc-ngày-25102026) và change liên quan trước khi dùng làm hợp đồng runtime hiện hành. Requirement dưới đây được giữ nguyên để truy vết.
 
 

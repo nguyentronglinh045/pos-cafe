@@ -9,7 +9,7 @@ File này là context gọn để đưa cho Gemini/Stitch hoặc agent UI trư�
 
 - Làm POS Cafe nhìn chuyên nghiệp hơn, thân thiện thao tác hơn và hợp môi trường quán cà phê.
 - Ưu tiên POS core trước vì người dùng nhìn nhiều nhất: floor view, order drawer, payment drawer, takeaway.
-- Giữ workflow hiện có; không redesign bằng cách đổi logic/backend trước.
+- Giữ workflow hiện có; không redesign bằng cách đổi logic/backend trước. Riêng Mang đi dùng luồng F04 đã chốt ở mục 4 bên dưới.
 
 ## Nguyên Tắc UI
 
@@ -23,10 +23,10 @@ File này là context gọn để đưa cho Gemini/Stitch hoặc agent UI trư�
 
 ## Màn Ưu Tiên
 
-1. **POS Floor View:** giúp staff scan bàn nhanh, thấy bàn trống/đang phục vụ, order mở và takeaway.
+1. **POS Floor View:** giúp nhân viên nhìn nhanh bàn trống, bàn đang phục vụ và đơn tại bàn đang mở. Nháp mang đi của F04 nằm trong phiên người bán; khi đã thu tiền, tra đơn ở Lịch sử chung.
 2. **Order Drawer:** chọn món/option nhanh, cart rõ, dirty/closed states rõ nhưng không nặng.
 3. **Payment Drawer:** touch-first, tổng tiền và hành động hoàn tất luôn nổi bật, nhập tiền nhanh, receipt compact.
-4. **Takeaway Drawer:** list/detail/action rõ, dễ tạo order mới và tiếp tục thanh toán.
+4. **Mang đi (F04/T11, chốt 03/12):** mở thẳng chọn món; dùng lại giỏ và màn thu tiền. Các mock danh sách/chi tiết và ảnh drawer bên dưới mô tả giao diện trước thay đổi. [Phạm vi thiết kế hiện hành](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md)
 
 ## Dữ Liệu Contract Tối Thiểu
 

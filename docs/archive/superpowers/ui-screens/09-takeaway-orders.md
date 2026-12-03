@@ -1,5 +1,7 @@
 # 09 - Takeaway Orders Drawer
 
+> Đây là mock drawer đời cũ. Brief cho màn Mang đi mới nằm ở [F04/T11](../../../../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md).
+
 > Drawer/list don mang di mock. Khong backend, khong order logic that.
 
 ## Preflight

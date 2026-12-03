@@ -16,7 +16,7 @@ Tiền điều kiện chung: mock main2da0d7e + candidate được owner duyệt
 | TC10 | UC05 | Matrix23viewport, width/heightbreakpoint±1 và sweep trong contract | Controls44, menu/cart/categoryscroll, không overflow/che CTA; không gánfidelity viewportthiếu reference |
 | TC11 | UC02,UC05 | 120chartên/note,100items/100cartlines, large money, minimum568×320 | Scroll/ellipsis tênđầyđủ, tiền không bị cắt; đóng popup vàCTA tớiđược |
 | TC12 | UC03,UC05 | Đổi canonicalprimary trong bản input test; kiểm CSS/Tailwind/MUI portal, đóng/mở scope | Cùng nguồn cập nhật, font local, không ảnh hưởng ngoài scope trái phép |
-| TC13 | UC03,UC04 | Smoke gọi món→gửi/preview→mở lại→payment/back/dirty, dine_in/takeaway | Luồng/dữ liệu/quyền không đổi; B03khôngremake trongslice |
+| TC13 | UC03,UC04 | Smoke gọi món→gửi/preview→mở lại→payment/back/dirty, dine_in/takeaway | Ca lịch sử của B02. Ca cho đơn mang đi mới: [F04/T11](../streamline-takeaway-checkout/testplan.md). Trong phạm vi B02, luồng/dữ liệu/quyền không đổi; B03khôngremake trongslice |
 | TC14 | UC05 | Build,unit,smoke; auditselftest23/OK→appaudit→đọc/xemảnh/phânloại; 2reviewer | Mỗi verdict/source riêng, khôngauto baseline; mockkhôngnghiệmthuRLS/máythật |
 
 Bốn nhóm: chínhTC01–05/13; ngoại lệTC04/06–08; biênTC05/10/11; quyền/bypassTC07/08. Các write error codes và thông báo phải giữ từ mapping hiện hữu; parameterized test phủ từng code liên quan. Không gọi DB thật: RLS/integration production NOT_RUN, không giả nhận được kiểm từ mock. Mã nguồn không đổi nghiệp vụ/SQL là ranh giới bắt buộc; nếu cần thay phải xin scope riêng.

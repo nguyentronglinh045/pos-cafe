@@ -43,7 +43,7 @@ Với ca N01-03 B5 trên bản demo r03, bấm **Bỏ đơn** sẽ đóng màn �
 
 | Câu | Quyết định |
 | --- | --- |
-| Q-N01-1 đơn mang đi | Đơn mang đi chỉ được tạo trên server và xuất hiện trong danh sách "Đơn mang đi đang mở" khi gửi món lần đầu. Tạo đơn rồi thoát khi chưa gửi món thì không có đơn nào |
+| Q-N01-1 đơn mang đi | Đơn mang đi chỉ được tạo trên server và xuất hiện trong danh sách "Đơn mang đi đang mở" khi gửi món lần đầu. Tạo đơn rồi thoát khi chưa gửi món thì không có đơn nào . Quy tắc tuần 5 này được thay bằng [F04/T11 ngày 03/12](../../../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md) cho đơn mang đi mới. |
 | Q-N01-2 nút của Waiter | Với đơn đã gửi, Waiter thiếu `payment.take` chỉ thấy nút **Đóng**. Xem [quy tắc nút theo quyền](#nút-theo-quyền) |
 | Q-N01-3 bảng nút và quyền | Xem [bảng 15 quyền và cột Module/UI](../../../openspec/changes/redesign-permission-model/design.md) và [PERM-04](../../../openspec/changes/redesign-permission-model/specs/access-control/spec.md#requirement-ẩn-phần-tử-điều-khiển-khi-thiếu-quyền). Ví dụ, nút Thanh toán ở danh sách mang đi cần `payment.take`. Khi người dùng có quyền nhưng thiếu tiền, nút hoàn tất vẫn hiện ở trạng thái khóa kèm lý do |
 | Q-N01-4 bỏ nháp | [Hành vi đóng màn và quay về bản đã lưu](#bỏ-thay-đổi-chưa-gửi), kèm CX-03 và CX-09 |

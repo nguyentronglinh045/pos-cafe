@@ -89,7 +89,7 @@ Reload trở về PIN; đăng nhập lại không làm mất lệnh đã đăng 
 
 ### Luồng thay thế
 
-Takeaway dùng tableId=null. Tùy chọn in bếp hiện hành có thể mở sau thành công chủ động; không thuộc khả năng phục hồi.
+Takeaway dùng tableId=null. Tùy chọn in bếp hiện hành có thể mở sau thành công chủ động; không thuộc khả năng phục hồi. Đoạn này mô tả lệnh gửi đơn trên bản cũ. Với [F04/T11](../streamline-takeaway-checkout/specs/takeaway-checkout/spec.md), nháp mang đi chỉ được ghi khi xác nhận thu và bill chỉ in sau thành công.
 
 ### Luồng ngoại lệ
 
