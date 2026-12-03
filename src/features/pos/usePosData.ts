@@ -16,9 +16,6 @@ export const useMenuQuery = () => {
 };
 export const useFloorPlanQuery = () => { const query = useOperationalFloor(); return { ...query, data: query.data?.floorPlan }; };
 export const useOpenOrdersQuery = () => { const query = useOperationalFloor(); return { ...query, data: query.data?.openOrders }; };
-export const useTakeawayOpenOrdersQuery = () => {
-  const query = useOperationalFloor(); return { ...query, data: query.data?.openOrders.filter(order => order.orderType === "takeaway") };
-};
 export const useOrderDetailQuery = (orderId: string | null) => {
   const ports = usePermissionPorts();
   return usePurposeQuery("open-order", ["order.update", "order.voidOpen", "payment.take"], [orderId], () => ports.read.getOpenOrderDetail(orderId!), !!orderId, true);

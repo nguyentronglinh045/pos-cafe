@@ -14,6 +14,7 @@ describe('T16 activation package and release preflight target binding', () => {
       'supabase/candidate/permission-administration.sql','supabase/candidate/permission-financial.sql',
       'supabase/candidate/permission-read.sql','supabase/candidate/permission-changes.sql','supabase/candidate/permission-images.sql',
       'supabase/candidate/permission-signals.sql','supabase/candidate/permission-print.sql','supabase/candidate/permission-seed.sql',
+      'supabase/candidate/permission-takeaway-checkout.sql',
       'supabase/candidate/permission-compatibility-activate.sql']);
     const manifest=activationBundleManifest(); expect(manifest.atomic).toBe(true); expect(manifest.transactionBoundary).toContain('single-transaction');
     expect(manifest.isolation).toEqual({mapped:'serializable',explicitEmpty:'read committed'});

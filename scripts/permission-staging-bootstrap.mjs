@@ -145,7 +145,7 @@ export async function generateBootstrap({source,observation,observationSha256,al
   check(source&&source.sourceFingerprint===expectedSourceFingerprint&&HEX.test(expectedSourceFingerprint),'STAGING_SOURCE_FINGERPRINT_MISMATCH');
   check(/^[a-f0-9]{32}$/.test(nonce),'STAGING_NONCE_REQUIRED');
   const reviewed=validateObservation(observation,allowlist,observationSha256);
-  check(source.rawSql.length===28&&source.rawSql.every((f,i)=>f.path===RAW_SQL_ORDER[i]&&hash(f.sql)===f.sha256
+  check(source.rawSql.length===RAW_SQL_ORDER.length&&source.rawSql.every((f,i)=>f.path===RAW_SQL_ORDER[i]&&hash(f.sql)===f.sha256
     &&Buffer.byteLength(f.sql)===f.bytes),'STAGING_RAW_SQL_DRIFT');
   check(source.rawSql.every(f=>source.files.some(s=>s.path===f.path&&s.sha256===f.sha256&&s.bytes===f.bytes))
     &&source.controllerFiles.every(f=>source.files.some(s=>s.path===f.path&&s.sha256===f.sha256&&s.bytes===f.bytes)),

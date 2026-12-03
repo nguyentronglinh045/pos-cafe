@@ -55,11 +55,11 @@ const requireFreshIds = (state: MockState, writes: MockWriteState, p: WritePaylo
   const ids = new Set(allItems.map(i => i.id));
   const optionIds = new Set(allItems.flatMap(i => i.options.map(o => o.id)));
   const reserve = (id: string, set: Set<string>): void => { if (set.has(id)) throw writeError("ENTITY_ID_CONFLICT"); set.add(id); };
-  if (p.kind === "submit_order_changes" && p.action !== "void_open") for (const line of p.newLines) {
+  if ("newLines" in p) for (const line of p.newLines) {
     reserve(line.id, ids);
     for (const option of line.options) reserve(option.id, optionIds);
   }
-  if (p.kind === "pay_order" || p.kind === "pay_order_items") {
+  if ("paymentId" in p) {
     if (state.orders.some(o => o.payment?.id === p.paymentId)) throw writeError("ENTITY_ID_CONFLICT");
     if (p.kind === "pay_order_items") {
       if (state.orders.some(o => o.id === p.newOrderId)) throw writeError("ENTITY_ID_CONFLICT");
@@ -78,6 +78,17 @@ const blankOrder = (id: string, now: string, employeeId: string): OrderDetail =>
   createdAt: now, updatedAt: now, createdByEmployeeId: employeeId, lastModifiedByEmployeeId: employeeId,
   paidAt: null, payment: null, voidedAt: null, voidedByEmployeeId: null, voidReasonCode: null, voidReasonNote: null,
 });
+const createOrder = (state: MockState, id: string, lines: NewLine[], actor: WriteActor, now: string): OrderDetail => {
+  const proposed = newSnapshots(state, lines);
+  if (proposed.changed) throw writeError("PRICE_CHANGED", proposed.changed);
+  const order = blankOrder(id, now, actor.id);
+  order.businessDate = getTodayBusinessDate(new Date(now), state.settings.timezone);
+  order.orderNo = nextNo(state, order.businessDate);
+  order.items = proposed.items;
+  order.total = total(order.items);
+  state.orders.push(order);
+  return order;
+};
 const pay = (state: MockState, order: OrderDetail, paymentId: string, received: number, actor: WriteActor, now: string): { payment: PaymentSnapshot; receipt: ReceiptSnapshot } => {
   if (order.total <= 0) throw writeError("INVALID_ORDER_ITEMS");
   if (received < order.total) throw writeError("PAYMENT_AMOUNT_TOO_LOW");
@@ -99,6 +110,15 @@ const pay = (state: MockState, order: OrderDetail, paymentId: string, received: 
 // Executes only against a cloned transaction workspace. The coordinator commits it
 // after validation, expiry/session checkpoint, and both fault seams succeed.
 export const applyMockWrite = (state: MockState, writes: MockWriteState, p: WritePayloadV1, actor: WriteActor, now: string): BusinessResult => {
+  // This branch shares the submit price validation and receipt snapshot within the same mock transaction.
+  if (p.kind === "checkout_takeaway") {
+    if (state.orders.some(order => order.id === p.orderId)) throw writeError("ENTITY_ID_CONFLICT");
+    requireFreshIds(state, writes, p);
+    const order = createOrder(state, p.orderId, p.newLines, actor, now);
+    order.lockVersion++;
+    const payment = pay(state, order, p.paymentId, p.receivedAmount, actor, now);
+    return { kind: p.kind, ...payment, order: mockOrderSnapshot(state, order) };
+  }
   const create = p.kind === "submit_order_changes" && p.action === "create";
   let order = state.orders.find(o => o.id === p.orderId);
   if (create && order) throw writeError("ENTITY_ID_CONFLICT");
@@ -114,14 +134,8 @@ export const applyMockWrite = (state: MockState, writes: MockWriteState, p: Writ
         if (!state.floorPlan.tables.some(t => t.id === p.tableId)) throw writeError("TABLE_NOT_FOUND");
         if (state.orders.some(o => o.status === "open" && o.tableId === p.tableId)) throw writeError("TABLE_OCCUPIED");
       }
-      const proposed = newSnapshots(state, p.newLines);
-      if (proposed.changed) throw writeError("PRICE_CHANGED", proposed.changed);
-      order = blankOrder(p.orderId, now, actor.id);
+      order = createOrder(state, p.orderId, p.newLines, actor, now);
       order.orderType = p.orderType; order.tableId = p.tableId;
-      order.businessDate = getTodayBusinessDate(new Date(now), state.settings.timezone);
-      order.orderNo = nextNo(state, order.businessDate);
-      order.items = proposed.items; order.total = total(order.items);
-      state.orders.push(order);
     } else if (p.action === "update") {
       const sources = new Map(order!.items.map(i => [i.id, i]));
       const seen = new Set<string>();

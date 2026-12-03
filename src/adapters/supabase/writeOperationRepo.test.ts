@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { WritePayloadV1 } from "@/domain";
+import { WRITE_KINDS, type WritePayloadV1 } from "@/domain";
 import { SupabaseWriteOperationRepo } from "./writeOperationRepo";
 import { SupabaseEmployeeRepo } from "./employeeRepo";
 import { employeeCredential } from "./employeeCredential";
@@ -10,6 +10,19 @@ import { hasPermission } from "@/core/guards";
 const id = "00000000-0000-4000-8000-000000000101";
 const payload: WritePayloadV1 = {schemaVersion:1,kind:"pay_order",orderId:id,paymentId:"00000000-0000-4000-8000-000000000301",expectedVersion:5,method:"cash",receivedAmount:150000};
 describe("Supabase write transport contract",()=>{
+  it.each([true, false])("selects the recovery kinds the server supports (checkout=%s)", async supportsCheckout => {
+    const capabilities = { writeProtocolVersion: 1, maxPayloadBytes: 262144, pendingTtlSeconds: 86400 };
+    const page = { items: [], nextCursor: null, serverTime: "2026-12-03T00:00:00.000Z" };
+    const rpc = vi.fn().mockResolvedValueOnce({
+      data: supportsCheckout ? { ...capabilities, takeawayCheckout: true } : capabilities, error: null,
+    }).mockResolvedValueOnce({ data: { ok: true, page }, error: null });
+    const repo = new SupabaseWriteOperationRepo({ rpc } as unknown as SupabaseAnyClient);
+    await expect(repo.list()).resolves.toEqual(page);
+    expect(rpc).toHaveBeenNthCalledWith(2, "list_write_operations", expect.objectContaining({
+      p_kinds: supportsCheckout ? WRITE_KINDS : null,
+    }));
+  });
+
   it.each([{}, { grants: ["payment.take"] }, { denies: ["payment.take"] }])("normalizes RPC employee overrides %j before the UI checks permissions", async (overrides) => {
     const data = { ok: true, token: "a".repeat(43), issuedAt: "2026-09-10T00:00:00Z", expiresAt: "2026-09-10T12:00:00Z", employee: { id, name: "Quản lý", role: "admin", isActive: true, permissionOverrides: overrides } };
     const client = { rpc: vi.fn().mockResolvedValue({ data, error: null }) } as unknown as SupabaseAnyClient;

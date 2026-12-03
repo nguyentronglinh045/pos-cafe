@@ -7,9 +7,9 @@ import { clearDrawerExitGuard, requestDrawerExit } from "./drawerNavigation";
 export type ReceiptPreview = { presentation?: "remake" } & (
   | { variant: "ticket" | "kitchen"; doc: PrintTicket; requiredPermission?: "order.create" | "order.update" | "payment.take" }
   | { variant: "receipt"; doc: PrintReceipt; orderId?: string; legacyMetadata?: boolean;
-      source?: { kind: "reprint" } | { kind: "initial"; grant: import("@/ports/permissionPrint").InitialReceiptPrintGrant } });
+      source?: { kind: "reprint" } | { kind: "initial"; grant: import("@/ports/permissionPrint").InitialReceiptPrintGrant; takeawayCheckout?: true } });
 
-export type DrawerModule = "order" | "payment" | "takeaway" | "writeRecovery" | "menuEditor" | "floorEditor" | "report" | "orderHistory" | "employees" | "settings" | "paymentSettings" | null;
+export type DrawerModule = "order" | "payment" | "writeRecovery" | "menuEditor" | "floorEditor" | "report" | "orderHistory" | "employees" | "settings" | "paymentSettings" | null;
 export type AppScreen = "landing" | "storePairing" | "createStore" | "passcode";
 
 export type OrderDrawerContext = {
@@ -17,6 +17,9 @@ export type OrderDrawerContext = {
   tableId: string | null;
   orderType: OrderType;
 };
+
+export const isNewTakeaway = (context?: OrderDrawerContext | null) =>
+  context?.orderType === "takeaway" && context.orderId === null;
 
 type AppState = {
   updateRequired: boolean;
@@ -44,6 +47,8 @@ type AppState = {
   closeDrawer: () => void;
   openOrder: (context: OrderDrawerContext) => void;
   openPayment: (orderId: string) => void;
+  openTakeawayPayment: () => void;
+  returnToTakeaway: () => void;
   setDraftItems: (items: SubmitOrderDraftItem[]) => void;
   openReceiptPreview: (preview: ReceiptPreview) => void;
   closeReceiptPreview: () => void;
@@ -65,7 +70,13 @@ export const useAppStore = create<AppState>((set) => ({
   receiptPreview: null,
   setCurrentEmployee: (employee) => {
     if (!employee) { clearDrawerExitGuard(); usePermissionSession.getState().clear(); }
-    set((state) => ({ currentEmployee: employee, employeeSessionVersion: state.employeeSessionVersion + 1 }));
+    set((state) => ({
+      currentEmployee: employee,
+      employeeSessionVersion: state.employeeSessionVersion + 1,
+      ...(isNewTakeaway(state.orderContext) ? {
+        drawer: null, orderContext: null, paymentOrderId: null, draftItems: [],
+      } : {}),
+    }));
   },
   setSessionNotice: sessionNotice => set({ sessionNotice }),
   beginRotatedStorePairing: (notice) => {
@@ -98,10 +109,20 @@ export const useAppStore = create<AppState>((set) => ({
   setScreen: (screen) => set({ screen }),
   setActiveAreaId: (areaId) => set({ activeAreaId: areaId }),
   setActiveCategoryId: (categoryId) => set({ activeCategoryId: categoryId }),
-  openDrawer: (drawer) => requestDrawerExit(() => set({ drawer, orderContext: null, paymentOrderId: null })),
-  closeDrawer: () => requestDrawerExit(() => set({ drawer: null, orderContext: null, paymentOrderId: null })),
-  openOrder: (context) => requestDrawerExit(() => set({ drawer: "order", orderContext: context, paymentOrderId: null })),
+  openDrawer: (drawer) => requestDrawerExit(() => set({ drawer, orderContext: null, paymentOrderId: null, draftItems: [] })),
+  closeDrawer: () => requestDrawerExit(() => set({ drawer: null, orderContext: null, paymentOrderId: null, draftItems: [] })),
+  openOrder: (context) => requestDrawerExit(() => set({ drawer: "order", orderContext: context, paymentOrderId: null, draftItems: [] })),
   openPayment: (orderId) => requestDrawerExit(() => set({ drawer: "payment", paymentOrderId: orderId })),
+  openTakeawayPayment: () => {
+    set(state => state.drawer === "order" && isNewTakeaway(state.orderContext) && state.draftItems.length
+      ? { drawer: "payment", paymentOrderId: null }
+      : state);
+  },
+  returnToTakeaway: () => {
+    set(state => state.drawer === "payment" && isNewTakeaway(state.orderContext) && !state.paymentOrderId
+      ? { drawer: "order" }
+      : state);
+  },
   setDraftItems: (items) => set({ draftItems: items }),
   openReceiptPreview: (preview) => set({ receiptPreview: preview }),
   closeReceiptPreview: () => set({ receiptPreview: null }),

@@ -2,8 +2,8 @@ import toast from "react-hot-toast";
 import { usePermissionSession } from "@/features/shared/permissionSession";
 import { canAccessPermissionModule } from "@/core/permissionAuthority";
 import type { PermissionNavigationModule } from "@/domain/permissions";
-import { drawerAllowed } from "../permissionUi";
-import { useAppStore, type DrawerModule } from "../useAppStore";
+import { canTakeawayCheckout, drawerAllowed } from "../permissionUi";
+import { isNewTakeaway, useAppStore, type DrawerModule } from "../useAppStore";
 import { RemakeIcon } from "../components/RemakeIcon";
 
 export function LeftNav({ storeName = "" }: { storeName?: string }) {
@@ -11,6 +11,8 @@ export function LeftNav({ storeName = "" }: { storeName?: string }) {
   const drawer = useAppStore((s) => s.drawer);
   const closeDrawer = useAppStore((s) => s.closeDrawer);
   const openDrawer = useAppStore((s) => s.openDrawer);
+  const openOrder = useAppStore((s) => s.openOrder);
+  const orderContext = useAppStore((s) => s.orderContext);
   const setCurrentEmployee = useAppStore((s) => s.setCurrentEmployee);
   const setScreen = useAppStore((s) => s.setScreen);
   const authority = usePermissionSession();
@@ -23,7 +25,8 @@ export function LeftNav({ storeName = "" }: { storeName?: string }) {
     if (!canAccess(guard)) { toast.error("Nhân viên không có quyền dùng chức năng này."); return; }
     openDrawer(module);
   };
-  const entries: { module: Exclude<DrawerModule, null> | null; id: string; label: string; icon: string; guard?: PermissionNavigationModule }[] = [
+  const maySellTakeaway = authority.status === "verified" && canTakeawayCheckout(authority.bundle);
+  const entries: { module: DrawerModule | "takeaway"; id: string; label: string; icon: string; guard?: PermissionNavigationModule }[] = [
     { module: null, id: "floor", label: "Sơ đồ bàn", icon: "floor" },
     { module: "writeRecovery", id: "write-recovery", label: "Tra cứu thao tác", icon: "order" },
     { module: "takeaway", id: "takeaway", label: "Bán mang đi", icon: "order" },
@@ -38,7 +41,17 @@ export function LeftNav({ storeName = "" }: { storeName?: string }) {
   return <aside className="sidebar" data-testid="b01-sidebar">
     <div className="brand"><span className="brand-mark"><RemakeIcon name="coffee"/></span><div className="brand-copy"><strong>POS Café</strong><p><span className="status-dot"/><span title={storeName}>{storeName}</span></p><small>Không gian bán hàng</small></div></div>
     <nav className="navigation" aria-label="POS modules">
-      {entries.filter(({ module, guard }) => (!guard || canAccess(guard)) && (module !== "writeRecovery" || drawerAllowed(authority.bundle, "writeRecovery"))).map(({ module, id, label, icon, guard }) => <button key={id} className="nav-button" data-testid={`nav-${id}`} aria-label={label} title={label} aria-current={drawer === module ? "page" : undefined} onClick={() => module === null ? closeDrawer() : guard ? guardedOpen(module, guard) : openDrawer(module)}>
+      {entries.filter(({ module, guard }) => (!guard || canAccess(guard))
+        && (module !== "writeRecovery" || drawerAllowed(authority.bundle, "writeRecovery"))
+        && (module !== "takeaway" || maySellTakeaway)).map(({ module, id, label, icon, guard }) => <button key={id} className="nav-button" data-testid={`nav-${id}`} aria-label={label} title={label}
+          aria-current={(module === "takeaway" ? isNewTakeaway(orderContext) : drawer === module) ? "page" : undefined}
+          onClick={() => {
+            if (module === null) closeDrawer();
+            else if (module === "takeaway") {
+              if (maySellTakeaway) openOrder({ orderId: null, tableId: null, orderType: "takeaway" });
+            } else if (guard) guardedOpen(module, guard);
+            else openDrawer(module);
+          }}>
         <RemakeIcon name={icon}/><span className="nav-label">{label}</span>
       </button>)}
     </nav>

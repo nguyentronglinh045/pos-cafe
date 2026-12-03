@@ -3,14 +3,15 @@ import { AppError } from "@/core/appError";
 import type { InitialReceiptPrintAuthorization, IPermissionPrintRepo, PreparedReceiptReprint } from "@/ports/permissionPrint";
 import { clone, type MockState } from "./mockState";
 import { mockWriteState } from "./writeState";
-import { isWriteUuid } from "@/core/writePayload";
+import { isPaymentWrite, isWriteUuid, writePermissions } from "@/core/writePayload";
+import type { PermissionCode } from "@/domain/permissions";
 
 export type MockInitialReceiptGrantRecord = { grantId:string; storeId:string; operationId:string; orderId:string; employeeId:string; session:object };
 export class MockPermissionPrintRegistry {
   readonly grants=new Map<string,MockInitialReceiptGrantRecord>();
   record(value:MockInitialReceiptGrantRecord):void { this.grants.set(value.grantId,value); }
 }
-type RuntimeContext={state:MockState;storeId():string;employeeId():string;session():object;require(permission:"payment.take"|"receipt.reprint"|"orderHistory.view"):void};
+type RuntimeContext={state:MockState;storeId():string;employeeId():string;session():object;require(permission:PermissionCode):void};
 
 export class MockPermissionPrintRepo implements IPermissionPrintRepo {
   constructor(private readonly registry=new MockPermissionPrintRegistry(),private readonly runtime?:RuntimeContext,private readonly receipts=new Map<string,ReceiptSnapshot>()) {}
@@ -18,13 +19,17 @@ export class MockPermissionPrintRepo implements IPermissionPrintRepo {
     if(!isWriteUuid(grantId)||!isWriteUuid(printRequestId))throw new AppError("INVALID_WRITE_REQUEST","Yêu cầu in không hợp lệ.");
     grantId=grantId.toLowerCase();printRequestId=printRequestId.toLowerCase();
     const grant=this.registry.grants.get(grantId);if(!grant)throw new AppError("FORBIDDEN","Phiếu in ban đầu không còn hợp lệ.");
-    if(!this.runtime)return {authorized:true,grantId,printRequestId};
-    this.runtime.require("payment.take");
-    const operation=Object.values(mockWriteState(this.runtime.state).operations).find(value=>value.operationId===grant.operationId);
-    const order=this.runtime.state.orders.find(value=>value.id===grant.orderId);
-    if(grant.storeId!==this.runtime.storeId()||grant.employeeId!==this.runtime.employeeId()||grant.session!==this.runtime.session()
-      ||operation?.status!=="applied"||(operation.kind!=="pay_order"&&operation.kind!=="pay_order_items"))
+    const runtime = this.runtime;
+    if (!runtime) return {authorized:true,grantId,printRequestId};
+    runtime.require("payment.take");
+    const operation=mockWriteState(runtime.state).operations[`${runtime.storeId()}:${grant.operationId}`];
+    const order=runtime.state.orders.find(value=>value.id===grant.orderId);
+    if(grant.storeId!==runtime.storeId()||grant.employeeId!==runtime.employeeId()||grant.session!==runtime.session()
+      ||operation?.status!=="applied"||!isPaymentWrite(operation.kind))
       throw new AppError("FORBIDDEN","Phiếu in ban đầu không còn hợp lệ.");
+    if (operation.kind === "checkout_takeaway") {
+      for (const permission of writePermissions(operation.payload)) runtime.require(permission);
+    }
     if(order?.status!=="paid"||!order.receiptSnapshot)throw new AppError("RECEIPT_UNAVAILABLE","Không tìm thấy hóa đơn.");
     return {authorized:true,grantId,printRequestId};
   }

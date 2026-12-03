@@ -49,7 +49,7 @@ test('unknown/missing/duplicated CLI options and subset baseline acceptance fail
     { update: false, selftest: false, list: false, state: 'floor', viewport: 'tablet' });
 });
 
-test('audit matrix covers owner creation, recovery and existing states on all 3 viewports', () => {
+test('audit matrix covers owner creation, recovery, takeaway and existing states on all 3 viewports', () => {
   const matrix = selectMatrix(config);
   assert.deepEqual(matrix.targets.map(target => target.name), config.states.map(state => state.name));
   assert.deepEqual(matrix.targets.map(target => target.name), [
@@ -60,10 +60,11 @@ test('audit matrix covers owner creation, recovery and existing states on all 3 
     'store-key-rotation', 'store-key-rotation-otp', 'store-key-rotation-result',
     'owner-email-current', 'owner-email-current-otp', 'owner-email-new', 'owner-email-new-otp', 'owner-email-done', 'owner-email-receipt',
     'ownership-transfer-warning', 'ownership-transfer-owner-otp', 'ownership-transfer-recipient', 'ownership-transfer-recipient-otp',
-    'clear-demo-dialog', 'payment',
-    'receipt-preview', 'compatibility-update-gate', 'create-store-preview-notice', 'required-pin-change',
+    'clear-demo-dialog', 'payment', 'receipt-preview',
+    'takeaway-order', 'takeaway-payment', 'compatibility-update-gate',
+    'create-store-preview-notice', 'required-pin-change',
   ]);
-  assert.equal(matrix.targets.length, 36);
+  assert.equal(matrix.targets.length, 38);
   assert.equal(matrix.viewports.length, 3);
   assert.deepEqual(matrix.viewports.map(vp => [vp.width, vp.height]), [[1024, 768], [1440, 900], [844, 390]]);
   const floor = matrix.targets.find(target => target.name === 'floor');

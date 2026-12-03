@@ -12,6 +12,7 @@ export const ACTIVATION_SQL_ORDER = Object.freeze([
   'supabase/candidate/permission-signals.sql',
   'supabase/candidate/permission-print.sql',
   'supabase/candidate/permission-seed.sql',
+  'supabase/candidate/permission-takeaway-checkout.sql',
   'supabase/candidate/permission-compatibility-activate.sql',
 ]);
 

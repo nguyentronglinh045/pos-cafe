@@ -4,11 +4,11 @@ import toast from "react-hot-toast";
 import { PermissionLifecycle as AuthorityLifecycle } from "@/core/permissionLifecycle";
 import { usePermissionPorts } from "@/features/shared/portsContext";
 import { usePermissionSession } from "@/features/shared/permissionSession";
-import { useAppStore } from "./useAppStore";
+import { isNewTakeaway, useAppStore } from "./useAppStore";
 import { clearDrawerExitGuard } from "./drawerNavigation";
 import { bundleHas, drawerAllowed, purposePermissions } from "./permissionUi";
 import { getWriteCoordinator } from "@/features/pos/writeOperationFlow";
-import { writePermission } from "@/core/writePayload";
+import { takeawayCheckoutPermissions, writePermissions } from "@/core/writePayload";
 import { usePorts } from "@/features/shared/portsContext";
 import { requireCompatibilityUpdate } from "./compatibilityGate";
 import { writeError } from "@/core/writeErrors";
@@ -29,7 +29,7 @@ export function PermissionLifecycle() {
         const lost = previous?.snapshot.permissions.filter(code => !bundleHas(bundle, code)) ?? [];
         if (lost.length) {
           const coordinator = getWriteCoordinator(appPorts.write), attempt = coordinator.snapshot();
-          if (attempt && attempt.status !== "settled" && lost.includes(writePermission(attempt.payload))) coordinator.suspend();
+          if (attempt && attempt.status !== "settled" && writePermissions(attempt.payload).some(permission => lost.includes(permission))) coordinator.suspend();
           if (lost.some(code => ["order.create", "order.update", "order.voidOpen", "payment.take", "order.voidPaid", "orderHistory.view"].includes(code))) {
             void queryClient.cancelQueries({ queryKey: ["write-recovery"] }); queryClient.removeQueries({ queryKey: ["write-recovery"] });
           }
@@ -42,14 +42,17 @@ export function PermissionLifecycle() {
           const app = useAppStore.getState();
           const lostOrderDraft = app.drawer === "order" && lost.includes(app.orderContext?.orderId ? "order.update" : "order.create");
           const close = !drawerAllowed(bundle, app.drawer, app.orderContext) || lostOrderDraft;
+          const clearDraft = lostOrderDraft || (close && isNewTakeaway(app.orderContext));
           const preview = app.receiptPreview;
+          const lostCheckoutPrint = preview?.variant === "receipt" && preview.source?.kind === "initial"
+            && preview.source.takeawayCheckout && takeawayCheckoutPermissions.some(permission => !bundleHas(bundle, permission));
           const closePreview = !!preview && (preview.variant === "receipt"
-            ? !bundleHas(bundle, "payment.take") && !bundleHas(bundle, "orderHistory.view")
+            ? lostCheckoutPrint || !bundleHas(bundle, "payment.take") && !bundleHas(bundle, "orderHistory.view")
             : !bundleHas(bundle, preview.requiredPermission ?? "payment.take"));
           if (close || closePreview) {
             clearDrawerExitGuard();
             useAppStore.setState({ ...(close ? { drawer: null, orderContext: null, paymentOrderId: null } : {}),
-              ...(lostOrderDraft ? { draftItems: [] } : {}), ...(closePreview ? { receiptPreview: null } : {}) });
+              ...(clearDraft ? { draftItems: [] } : {}), ...(closePreview ? { receiptPreview: null } : {}) });
             toast("Quyền của bạn đã thay đổi. Phần đang thao tác không còn được phép đã đóng; dữ liệu chưa lưu của phần đó đã được bỏ.");
           }
         }

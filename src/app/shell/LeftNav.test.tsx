@@ -2,11 +2,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAppStore } from "../useAppStore";
 import { LeftNav } from "./LeftNav";
+import { usePermissionSession } from "@/features/shared/permissionSession";
+import { activateCandidateUi, createCandidateRuntimeFixture } from "@/test/candidateRuntimeFixture";
 
 const admin = { id: "30000000-0000-4000-8000-000000000011", name: "Chủ cửa hàng" };
 
 afterEach(() => {
   cleanup();
+  usePermissionSession.getState().clear();
   useAppStore.setState({
     screen: "landing",
     currentEmployee: null,
@@ -30,9 +33,27 @@ describe("LeftNav", () => {
     expect(screen.queryByTestId("nav-settings")).not.toBeInTheDocument();
     expect(screen.queryByTestId("nav-kitchen")).not.toBeInTheDocument();
 
+    expect(screen.queryByTestId("nav-takeaway")).not.toBeInTheDocument();
+  });
+
+  it("opens a new takeaway draft when both permissions are effective", async () => {
+    activateCandidateUi(await createCandidateRuntimeFixture({ role: "waiter", overrides: { grants: ["payment.take"], denies: [] } }));
+    render(<LeftNav />);
     fireEvent.click(screen.getByRole("button", { name: "Bán mang đi" }));
 
-    expect(useAppStore.getState().drawer).toBe("takeaway");
+    expect(useAppStore.getState()).toMatchObject({
+      drawer: "order", orderContext: { orderId: null, tableId: null, orderType: "takeaway" }, draftItems: [],
+    });
+  });
+
+  it.each([
+    { grants: [], denies: [] },
+    { grants: ["payment.take"], denies: ["order.create"] },
+    { grants: [], denies: ["order.create"] },
+  ] as const)("hides takeaway with an incomplete permission pair", async ({ grants, denies }) => {
+    activateCandidateUi(await createCandidateRuntimeFixture({ role: "waiter", overrides: { grants: [...grants], denies: [...denies] } }));
+    render(<LeftNav />);
+    expect(screen.queryByTestId("nav-takeaway")).not.toBeInTheDocument();
   });
 
   it("surfaces the signed-in employee as a dedicated session block", () => {

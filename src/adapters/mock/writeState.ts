@@ -1,6 +1,6 @@
 import type { Employee, OperationView, OrderItemSnapshot, WritePayloadV1 } from "@/domain";
 import { hasPermission } from "@/core/guards";
-import { writePermission } from "@/core/writePayload";
+import { writePermissions } from "@/core/writePayload";
 import { writeError } from "@/core/writeErrors";
 import type { MockState } from "./mockState";
 
@@ -8,7 +8,7 @@ export type MockEmployeeCredential = { token: string | null };
 export type MockWriteActor = Pick<Employee, "id" | "name">;
 export type MockWriteAuthorization = {
   actor(payload?: WritePayloadV1): MockWriteActor;
-  has(permission: ReturnType<typeof writePermission>): boolean;
+  has(permission: ReturnType<typeof writePermissions>[number]): boolean;
 };
 export type MockWriteState = {
   operations: Record<string, OperationView>;
@@ -32,6 +32,6 @@ export const mockActor = (state: MockState, credential: MockEmployeeCredential, 
   const session = credential.token ? writes.sessions[credential.token] : null;
   const employee = state.employees.find(e => e.id === session?.employeeId);
   if (!session || session.storeId !== state.session.storeId || session.revoked || writes.now() >= session.expiresAt || !employee?.isActive) throw writeError("EMPLOYEE_SESSION_REQUIRED");
-  if (payload && !hasPermission(employee, writePermission(payload))) throw writeError("FORBIDDEN");
+  if (payload && !writePermissions(payload).every(permission => hasPermission(employee, permission))) throw writeError("FORBIDDEN");
   return employee;
 };

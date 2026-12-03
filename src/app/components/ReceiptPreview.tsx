@@ -280,7 +280,11 @@ function ReceiptPreviewContent() {
     if (!preview || useAppStore.getState().receiptPreview !== preview || !navigator.onLine) return false;
     if (preview.variant !== "receipt") return sessionHasPermission(preview.requiredPermission ?? "payment.take");
     const canRead = sessionHasPermission("payment.take") || sessionHasPermission("orderHistory.view");
-    return canRead && (preview.source?.kind === "initial" ? sessionHasPermission("payment.take") : sessionHasPermission("receipt.reprint"));
+    if (preview.source?.kind === "initial") {
+      return canRead && sessionHasPermission("payment.take")
+        && (!preview.source.takeawayCheckout || sessionHasPermission("order.create"));
+    }
+    return canRead && sessionHasPermission("receipt.reprint");
   };
   const canPrint = eligible();
   useEffect(() => {

@@ -279,11 +279,10 @@ test("owner persists menu, floor and store settings changes through real candida
   await page.route(publicUrl, failImage);
   diagnostic.expectConsumerImage(1, itemId);
   await withCandidateCleanup(async () => {
-    // Keep the existing occupied dine-in order: the later clear-demo case
-    // relies on it to prove OPEN_ORDERS_BLOCK_CLEAR_DEMO. Pay only this new order.
+    // Use a free table for the existing send-ticket and pay lifecycle.
+    // The later clear-demo case needs the other occupied table.
     const failed = await candidateActionResponse(page.waitForResponse(response => response.url() === publicUrl && response.request().method() === "GET"), async () => {
-      await page.getByTestId("nav-takeaway").click();
-      await page.getByTestId("takeaway-drawer").locator("header").getByRole("button", { name: "Tạo đơn mang đi", exact: true }).click();
+      await page.locator('[data-testid^="table-"][data-table-status="empty"]').first().click();
       await page.getByPlaceholder("Tìm món...").fill(changedName);
     });
     expect(failed.status()).toBe(503);
@@ -314,9 +313,9 @@ test("owner persists menu, floor and store settings changes through real candida
     expect(orderNo).toMatch(/^\d+$/);
     await page.getByTestId("receipt-close-footer").click();
     await expect(page.getByTestId("floor-view")).toBeVisible();
-    const takeawayOrder = page.getByRole("button").filter({ has: page.getByText(`#${orderNo}`, { exact: true }) });
-    await expect(takeawayOrder).toHaveCount(1);
-    await takeawayOrder.click();
+    const sentOrder = page.getByRole("button").filter({ has: page.getByText(`#${orderNo}`, { exact: true }) });
+    await expect(sentOrder).toHaveCount(1);
+    await sentOrder.click();
     diagnostic.expectConsumerImage(6, itemId);
     await page.getByTestId("submit-order-button-footer").click();
     await expect(page.getByTestId("payment-drawer")).toBeVisible();

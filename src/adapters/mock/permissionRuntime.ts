@@ -4,7 +4,7 @@ import type { MockProvisionedStore } from "@/domain/ownerCreate";
 import type { IAuthRepo, IMenuImagePort, IPrintPort, MenuItemImageUploadInput, MenuItemImageUploadResult } from "@/ports";
 import { AppError } from "@/core/appError";
 import { createAuthoritySnapshot, hasCatalogPermission } from "@/core/permissionAuthority";
-import { writePermission } from "@/core/writePayload";
+import { writePermissions } from "@/core/writePayload";
 import { MockPermissionChangesRepo } from "./permissionChangesRepo";
 import { MockPermissionIdentityRepo, mockPermissionReplaceCredentials, requireMockNormalPermissionActor } from "./permissionIdentityRepo";
 import { createMockPermissionPorts } from "./permissionRepos";
@@ -34,7 +34,7 @@ function writeAuthorization(state: MockPermissionState): MockWriteAuthorization 
   return {
     actor(payload?: WritePayloadV1) {
       const employee = currentActor(state);
-      if (payload && !has(writePermission(payload))) throw new AppError("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này.");
+      if (payload && !writePermissions(payload).every(has)) throw new AppError("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này.");
       return { id: employee.id, name: employee.name };
     },
     has,
@@ -253,7 +253,7 @@ export function createMockPermissionRuntime(state: MockPermissionState, preview?
     storeId: () => state.storeId,
     employeeId: () => currentActor(state).id,
     session: () => { currentActor(state); if (!state.session) throw new AppError("EMPLOYEE_SESSION_REQUIRED", sessionMessage); return state.session; },
-    require: (permission: "payment.take" | "receipt.reprint" | "orderHistory.view") => { requirePermission(state, permission); },
+    require: (permission: PermissionCode) => { requirePermission(state, permission); },
   };
   return {
     ...foundation,

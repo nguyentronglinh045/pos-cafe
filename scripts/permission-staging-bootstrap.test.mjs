@@ -29,19 +29,23 @@ const prepare = async (changes={}) => {
 
 test('synthetic collector reproduces controller mutation order without a DB',async()=>{
   const source=readSource(),f=await collectSyntheticActivation(source.rawSql);
-  assert.equal(f.length,13);assert.equal(f[0].path,RAW_SQL_ORDER[17]);
+  assert.equal(f.length,14);assert.equal(f[0].path,RAW_SQL_ORDER[17]);
   assert.equal(f[1].sql,'alter table public.employees alter column role type text using role::text');
+  const paths=f.map(fragment=>fragment.path);
+  const checkout=paths.indexOf('supabase/candidate/permission-takeaway-checkout.sql');
+  assert.ok(checkout>paths.indexOf('supabase/candidate/permission-print.sql'));
+  assert.equal(paths[checkout+1],'supabase/candidate/permission-compatibility-activate.sql');
   assert.match(f.at(-1).sql,/drop type public\.employee_role;/);
   assert.ok(f.every(x=>!x.sql.startsWith('update public.employees set role=case')));
 });
 test('raw and normalized SQL remain pinned; generated receipt claims no execution',async()=>{
   const result=await prepare();
-  assert.equal(result.manifest.rawFiles.length,28);
+  assert.equal(result.manifest.rawFiles.length,29);
   assert.deepEqual(result.manifest.rawFiles.map(f=>f.path),RAW_SQL_ORDER);
   assert.equal(result.manifest.binding.rawSqlBundleSha256,hash(JSON.stringify(result.manifest.rawFiles)));
   assert.equal(result.manifest.binding.canonicalSqlBundleSha256,hash(JSON.stringify(result.manifest.canonicalFiles)));
-  assert.equal(result.manifest.binding.canonicalSqlBundleSha256,'efbd60e136525932704547f13ecccf4ff72e688402f178050502fb92fde68d34');
-  assert.equal(result.manifest.fragments.length,30);
+  assert.equal(result.manifest.binding.canonicalSqlBundleSha256,'d11acff2ba25db3ed25bbcf30d2af9628b14cb9dec2af56af99f499e4c50e68a');
+  assert.equal(result.manifest.fragments.length,31);
   assert.equal(result.manifest.execution,'NOT_RUN');assert.equal(result.manifest.ready,false);
   assert.match(result.manifest.browserApply,/^BLOCKED/);assert.equal(result.manifest.businessTestsRun,false);
   assert.equal(result.manifest.sql.sha256,hash(result.sql));assert.ok(result.manifest.sql.bytes<=POLICY.maxSqlBytes);
@@ -113,6 +117,9 @@ test('cutoff, source bytes and fingerprint drift fail closed',async()=>{
   await assert.rejects(prepare({expectedSourceFingerprint:'0'.repeat(64)}),/STAGING_SOURCE_FINGERPRINT_MISMATCH/);
   const source=readSource();source.rawSql[0].sql+='\n-- unpinned';
   await assert.rejects(prepare({source}),/STAGING_RAW_SQL_DRIFT/);
+  const missing=readSource();
+  missing.rawSql=missing.rawSql.filter(file=>file.path!=='supabase/candidate/permission-takeaway-checkout.sql');
+  await assert.rejects(prepare({source:missing}),/STAGING_RAW_SQL_DRIFT/);
 });
 test('reconciliation is a single read-only catalog/count SELECT and makes no readiness claim',async()=>{
   const {reconcileSql}=await prepare();

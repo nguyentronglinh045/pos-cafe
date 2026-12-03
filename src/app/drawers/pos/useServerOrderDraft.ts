@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { OpenOrderOperationalView as OrderDetail } from "@/ports/permissions";
 import { isDraftChangedFromOrder, orderDetailToDraft } from "@/features/pos/orderFlow";
-import { useAppStore, type OrderDrawerContext } from "../../useAppStore";
+import { isNewTakeaway, useAppStore, type OrderDrawerContext } from "../../useAppStore";
 
 export function useServerOrderDraft(context: OrderDrawerContext | null, current: OrderDetail | undefined) {
   const setDraftItems = useAppStore((state) => state.setDraftItems);
@@ -23,7 +23,7 @@ export function useServerOrderDraft(context: OrderDrawerContext | null, current:
       baseline.current = null;
       setEditingOrder(null);
       setRemoteConflict(false);
-      setDraftItems([]);
+      if (!isNewTakeaway(context)) setDraftItems([]);
     }
     if (!context?.orderId || !current) return;
     const previous = baseline.current;

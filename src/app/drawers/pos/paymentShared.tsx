@@ -18,15 +18,19 @@ export const formatAmountInputValue = (rawDigits: string) => {
 };
 export function PaymentHeader({
   meta,
+  onBack,
+  backDisabled,
   onClose,
   action
 }: {
   meta?: string;
+  onBack?: () => void;
+  backDisabled?: boolean;
   onClose: () => void;
   action?: ReactNode;
 }) {
   return <header className="header" data-testid="b03-header">
-    <button type="button" className="back" aria-label="Quay lại" data-testid="payment-close-button" onClick={onClose}><PaymentIcon name="back" /> <span>Quay lại</span></button>
+    <button type="button" className="back" aria-label="Quay lại" data-testid={onBack ? "payment-back-button" : "payment-close-button"} disabled={backDisabled} onClick={onBack ?? onClose}><PaymentIcon name="back" /> <span>Quay lại</span></button>
     <div className="header-title"><h1 id="b03-title" data-testid="b03-title">Thanh toán đơn hàng</h1>{meta && <p className="meta" data-testid="b03-meta">{meta}</p>}</div>
     {action}<button type="button" className="icon-button quiet" aria-label="Đóng thanh toán" data-testid="b03-close" onClick={onClose}><PaymentIcon name="close" /></button>
   </header>;
@@ -75,7 +79,8 @@ export function PaymentFooter({
   disabled,
   title,
   onPay,
-  onClose
+  onClose,
+  backDisabled,
 }: {
   label: string;
   amount: number;
@@ -83,9 +88,10 @@ export function PaymentFooter({
   title?: string;
   onPay: () => void;
   onClose: () => void;
+  backDisabled?: boolean;
 }) {
   return <footer className="footer" data-testid="b03-footer">
     <button type="button" className="primary footer-pay" data-testid="pay-button-footer" disabled={disabled} title={title} onClick={onPay}><PaymentIcon name="check" /> <span data-testid="b03-pay-label">{`${label} (${formatVnd(amount)})`}</span></button>
-    <button type="button" className="quiet footer-back" data-testid="b03-back-footer" onClick={onClose}><PaymentIcon name="back" /> Quay lại</button>
+    <button type="button" className="quiet footer-back" data-testid="b03-back-footer" disabled={backDisabled} onClick={onClose}><PaymentIcon name="back" /> Quay lại</button>
   </footer>;
 }
