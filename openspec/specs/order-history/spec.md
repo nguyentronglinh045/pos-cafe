@@ -48,12 +48,12 @@ Lịch sử SHALL mặc định hiển thị các đơn gần đây nhất **kh�
 
 ### Requirement: Số đơn thống nhất với hóa đơn
 
-Lịch sử SHALL dùng số đơn do database cấp (`orderNo`) cho dòng danh sách, tiêu đề và phần số đơn trong chi tiết, mã sao chép và xác nhận hủy. Số này SHALL khớp với số trên hóa đơn. Danh sách SHALL nhóm theo ngày kinh doanh (`businessDate`) và hiển thị tiêu đề ngày cho mỗi nhóm trên trang hiện tại. Chi tiết SHALL ghi số đơn kèm ngày kinh doanh.
+Lịch sử SHALL dùng số đơn do database cấp (`orderNo`) cho dòng danh sách, tiêu đề và phần số đơn trong chi tiết, mã sao chép và xác nhận hủy. Số này SHALL khớp với số trên hóa đơn. Danh sách SHALL nhóm theo ngày kinh doanh (`businessDate`) và hiển thị tiêu đề ngày cho mỗi nhóm trên trang hiện tại. Dòng số đơn trong chi tiết SHALL chỉ hiển thị số. Ngày kinh doanh SHALL xuất hiện ở dòng dưới, dùng chung ngày đã hiện ở thời điểm thanh toán nếu hai ngày trùng nhau.
 
 #### Scenario: Hai đơn cùng số bill ở hai ngày khác nhau
 
 - **WHEN** danh sách chứa đơn số bill 12 của hôm nay và đơn số bill 12 của hôm qua
-- **THEN** cả hai dòng hiện #12 dưới tiêu đề ngày kinh doanh tương ứng, và chi tiết của từng đơn ghi #12 kèm ngày
+- **THEN** cả hai dòng hiện #12 dưới tiêu đề ngày kinh doanh tương ứng. Chi tiết từng đơn hiện **Đơn #12** và ngày kinh doanh ở dòng dưới
 
 #### Scenario: Đổi bộ lọc hoặc chuyển trang
 
