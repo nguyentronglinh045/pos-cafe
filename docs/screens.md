@@ -15,6 +15,8 @@ Mục 2–4 cập nhật ngày 17/11 theo luồng T06 trên Protected Preview v�
 
 Chọn ghép quán hoặc tạo quán. Đây là pre-login, chưa có authority nhân viên.
 
+Nhãn phiên bản ở chân màn Landing và màn nhập PIN lấy số phiên bản từ ứng dụng và hiển thị thêm bảy ký tự đầu của mã commit khi bản build có mã. [Phạm vi và trạng thái phát hành](workflow/tasks/ui-build-version-2026-12-04.md).
+
 ## 2. Store Pairing
 
 Nhập Store Key để ghép thiết bị, sau đó chọn nhân viên và nhập PIN. Sau khi lưu Store Key trên màn tạo quán, máy đang tạo cũng về màn Ghép thiết bị với ô trống. Hai vòng TC-OWNER-104 đã dùng máy khác để ghép và vào POS. [Bằng chứng ghép](workflow/tasks/g01-g10-t06-staging-inventory-2026-11-17.md).

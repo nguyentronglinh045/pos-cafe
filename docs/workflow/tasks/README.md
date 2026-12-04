@@ -1,5 +1,7 @@
 # Chỉ mục công việc
 
+- [Nhãn phiên bản trên màn vào POS](ui-build-version-2026-12-04.md)
+
 - [T11 — F04 bán mang đi tại quầy](t11-f04-ban-mang-di-2026-12-03.md)
 
 - [T09 — Chuyển quyền sở hữu cửa hàng](t09-chuyen-quyen-so-huu-2026-11-29.md)
