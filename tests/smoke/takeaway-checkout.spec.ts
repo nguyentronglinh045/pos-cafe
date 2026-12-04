@@ -81,11 +81,11 @@ test("takeaway checkout preserves the cart on back and records one paid order", 
   await expect(payment.getByTestId("payment-change-summary-value")).toContainText(/28[.\s]000/);
   await payment.getByTestId("print-receipt-checkbox").check();
   await confirm.click();
-
   const bill = page.getByTestId("receipt-document");
   await expect(bill).toHaveAttribute("data-total", "72000");
   await expect(bill).toHaveAttribute("data-change-amount", "28000");
   await expect(bill).toContainText(/Mang đi/i);
+  const billNo = await bill.getAttribute("data-order-no");
   const print = page.getByTestId("receipt-print-button");
   await expectNoHorizontalScroll(print);
   await print.click();
@@ -93,12 +93,12 @@ test("takeaway checkout preserves the cart on back and records one paid order", 
   await expect(page.locator('iframe[aria-hidden="true"]')).toHaveCount(0);
   await page.getByTestId("receipt-close-footer").press("Enter");
   await expect(page.getByTestId("receipt-preview")).toBeHidden();
-
   await page.getByTestId("nav-order-history").click();
   await page.getByRole("button", { name: "Mang đi", exact: true }).click();
   await page.getByRole("button", { name: "Đã thanh toán", exact: true }).click();
   const history = page.locator('[data-testid^="history-row-"][data-table-label="Mang đi"]');
   await expect(history).toHaveCount(1);
+  await expect(history.first()).toHaveAttribute("data-order-no", String(billNo));
   await expect(history.first()).toContainText(/72[.\s]000/);
 });
 

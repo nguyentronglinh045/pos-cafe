@@ -18,7 +18,6 @@ import {
   businessDateInTimezone,
   businessRangeFor,
   formatBusinessDate,
-  historyDisplayNo,
   historyRowFromOrder,
   type BusinessDateRange,
   type HistoryDateRange,
@@ -111,12 +110,8 @@ export function OrderHistoryDrawer() {
   });
   const detailQuery = useOrderHistoryDetailQuery(selectedId);
   const historyRows = useMemo(
-    () => (historyQuery.data?.items ?? []).map((order, index) => historyRowFromOrder(
-      order,
-      tableNames,
-      historyDisplayNo(historyQuery.data?.total ?? 0, page, PAGE_SIZE, index),
-    )),
-    [historyQuery.data?.items, historyQuery.data?.total, page, tableNames],
+    () => (historyQuery.data?.items ?? []).map((order) => historyRowFromOrder(order, tableNames)),
+    [historyQuery.data?.items, tableNames],
   );
 
   const filtered = historyRows;
@@ -177,9 +172,9 @@ export function OrderHistoryDrawer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [historyQuery.data, statusFilter, orderTypeFilter]);
 
-  const copyDisplayNo = () => {
+  const copyOrderNo = () => {
     if (!selected) return;
-    const text = `#${selected.displayNo}`;
+    const text = `#${selected.orderNo}`;
     void navigator.clipboard?.writeText(text);
     toast.success(`Đã sao chép ${text}`);
   };
@@ -242,7 +237,7 @@ export function OrderHistoryDrawer() {
       {
         onSuccess: () => {
           if (!isCurrent()) return;
-          toast.success(`Đã hủy đơn #${selected.displayNo}`);
+          toast.success(`Đã hủy đơn #${voidSnapshot.orderNo}`);
           setVoidConfirmOpen(false);
         },
         onError: (error) => {
@@ -430,7 +425,7 @@ export function OrderHistoryDrawer() {
             voidedTimeLabel={voidedTimeLabel}
             onReprint={reprintReceipt}
             canReprint={canReprint}
-            onCopyDisplayNo={copyDisplayNo}
+            onCopyOrderNo={copyOrderNo}
             onRetry={() => void detailQuery.refetch()}
             onVoid={openVoidConfirm}
           />
@@ -446,9 +441,9 @@ export function OrderHistoryDrawer() {
           onOutsideClick={closeVoidConfirm}
         >
           <div className="grid w-[min(420px,92vw)] gap-3 rounded-pos bg-pos-surface p-6 shadow-[0_20px_60px_rgb(0_0_0_/_25%)] max-[760px]:p-4">
-            <h3 className="m-0 text-lg font-black text-pos-ink">Hủy đơn #{selected.displayNo}</h3>
+            <h3 className="m-0 text-lg font-black text-pos-ink">Hủy đơn #{voidSnapshot?.orderNo ?? selected.orderNo}</h3>
             <p className="m-0 rounded-[8px] border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-sm font-semibold text-[#991b1b]">
-              Đơn {formatVndShort(voidSnapshot?.total ?? selected.total)} sẽ bị loại khỏi doanh thu ngày {selected.createdAt}. Thao tác không thể hoàn tác.
+              Đơn {formatVndShort(voidSnapshot?.total ?? selected.total)} sẽ bị loại khỏi doanh thu ngày {formatBusinessDate(voidSnapshot?.businessDate ?? selected.businessDate)}. Thao tác không thể hoàn tác.
             </p>
 
             <label className="grid gap-1 text-xs font-bold text-pos-muted">

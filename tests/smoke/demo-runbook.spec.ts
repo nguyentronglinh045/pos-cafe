@@ -138,13 +138,15 @@ test("kịch bản demo chính chạy liền mạch qua 14 bước", async ({ pa
     await expect(table).toHaveAttribute("data-order-total", "0");
   });
 
-  await test.step("Bước 11 — đối chiếu hai đơn độc lập trong Lịch sử và số bill thật trong Báo cáo", async () => {
+  await test.step("Bước 11 — đối chiếu số bill trong Lịch sử và Báo cáo", async () => {
     await page.getByTestId("nav-order-history").click();
     await expect(page.getByTestId("order-history-drawer")).toBeVisible();
     const b01Orders = page.locator('[data-testid^="history-row-"][data-table-label="B01"]');
     await expect(b01Orders).toHaveCount(2);
     await expect(page.locator('[data-testid^="history-row-"][data-table-label="B01"][data-total="72000"]')).toHaveAttribute("data-status", "paid");
     await expect(page.locator('[data-testid^="history-row-"][data-table-label="B01"][data-total="36000"]')).toHaveAttribute("data-status", "paid");
+    await expect(b01Orders.first()).toHaveAttribute("data-order-no", String(remainderBillNo));
+    await expect(b01Orders.last()).toHaveAttribute("data-order-no", String(splitBillNo));
 
     await page.getByTestId("history-close-button").click();
     await page.getByTestId("nav-report").click();
