@@ -65,7 +65,7 @@ UI + tích hợp · F04-R4, F04-R6 · UC-F04-02, UC-F04-03
 E2E · F04-R6 · UC-F04-03
 
 - **Thực hiện.** Chuẩn bị một đơn tại bàn B01 đã trả và hoàn thành một đơn mang đi cùng quán, cùng ngày, cả hai trên trang mặc định đầu tiên. Mở Lịch sử mặc định, lọc Mang đi + Đã thanh toán và xem chi tiết.
-- **Mong đợi.** Mặc định có cả hai, đúng nhãn B01 và Mang đi. Lọc còn đúng đơn mang đi theo ID, món, tiền, thời điểm. Không giả định số thứ tự dòng bằng số bill.
+- **Mong đợi.** Mặc định có cả hai, đúng nhãn B01 và Mang đi. Lọc còn đúng đơn mang đi theo ID, món, tiền và thời điểm. Với bản có CX-04, số của đơn trong Lịch sử khớp số trên hóa đơn.
 
 ### TC-F04-10 — Hai quyền hiệu lực và điều chỉnh cá nhân
 

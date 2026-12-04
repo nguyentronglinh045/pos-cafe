@@ -55,7 +55,7 @@ Trên `main@17c6adf`, màn này liệt kê đơn mở và có nút tạo đơn. 
 
 ## 11. Order History Drawer
 
-orderHistory.view cho danh sách/chi tiết; lọc ngày/trạng thái/loại và phân trang. Số thứ tự hiển thị theo bộ lọc, khác số bill. Void-paid và reprint kiểm quyền riêng; đơn void không in lại như paid.
+`orderHistory.view` cho danh sách và chi tiết. Lọc theo ngày, trạng thái, loại và phân trang. Theo CX-04, danh sách nhóm theo ngày kinh doanh, dùng số đơn như trên hóa đơn và hiện số kèm ngày trong chi tiết. Hủy đơn đã thanh toán và in lại kiểm quyền riêng. [Trạng thái triển khai CX-04](workflow/tasks/t11-f04-ban-mang-di-2026-12-03.md#triển-khai-cx-04).
 
 ## 12. Employees Drawer
 
