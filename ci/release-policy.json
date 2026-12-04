@@ -24,7 +24,7 @@
     "tests/contracts/gates.tool.test.ts": "9deced5b290e611845255d27cb50f04a572d9a5146538e65fb66259e2a064070",
     "playwright.project-ci.config.ts": "34f2073b1c3aa0967b583b282dfdaa71c7d87dd25a3721fb12bb135fd2b702d9",
     ".github/workflows/frontend-preview.yml": "28e76a82e65618476856c69b63224cf738081a82e1b9e1b739ea54d57853b135",
-    "scripts/project-preview.mjs": "f1cd25114487f700651d8acc2121380fc02594ff86b1a3e47532641525255f64",
+    "scripts/project-preview.mjs": "8e6d2a3ce443c541a8e79ff6cf7690d0023426f2762fd3efe14751dcf035a6b4",
     "scripts/project-release.mjs": "4ccefd3a412d928658ea721892171340754663d281c0ffdc5e19ce063a45c0e9",
     "scripts/project-ui-results.mjs": "bf4aee4b2fbd0ab03976afa156db346ec2f762aecf77e67c6a91db8e6b667372",
     "ui-audit/run.mjs": "43dfc6569bfb4d8ccab4a8c545d2559749355e2dc3cc07de8cc05301ed9c5027",

@@ -1,4 +1,5 @@
 import { LogIn, Store } from "lucide-react";
+import { AppVersion } from "../components/AppVersion";
 import { useAppStore } from "../useAppStore";
 
 export function LandingScreen({ ownerCreatePreview = false }: {
@@ -41,6 +42,7 @@ export function LandingScreen({ ownerCreatePreview = false }: {
               <span>{createStoreHint}</span>
             </button>
           </div>
+          <footer><AppVersion /></footer>
         </div>
       </div>
     </main>

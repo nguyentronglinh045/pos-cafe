@@ -8,6 +8,7 @@ import { toToastError } from "../appErrors";
 import clsx from "clsx";
 import { isAppError } from "@/core/appError";
 import { usePorts } from "@/features/shared/portsContext";
+import { AppVersion } from "../components/AppVersion";
 import { ForgotOwnerPinDialog } from "../components/ForgotOwnerPinDialog";
 export function PasscodeScreen() {
   const setScreen = useAppStore((state) => state.setScreen);
@@ -227,6 +228,9 @@ export function PasscodeScreen() {
           </div>
         </section>
       </div>
+      <footer className="shrink-0 px-[clamp(12px,2vw,40px)] pb-3">
+        <AppVersion />
+      </footer>
       {recoveryTarget && forgotOwnerPin && recoveryTarget.storeId === pairedStoreId
         && recoveryTarget.employeeId === selectedEmployeeId && selectedEmployeeIsVisible && (
         <ForgotOwnerPinDialog key={`${recoveryTarget.storeId}:${recoveryTarget.employeeId}`}

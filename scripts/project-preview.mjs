@@ -141,8 +141,10 @@ export function previewBuildEnvironment(env) {
   const demoKey=publicDemoClientKey(env);
   check(env.VERCEL_ENV==='preview'||demoKey,'BUILD');
   const config=demoKey ? {dataMode:'supabase',url:SUPABASE_URL,publishableKey:demoKey} : previewConfiguration(Object.fromEntries(Object.keys(env).filter(key=>/^POS_PREVIEW_/i.test(key)).map(key=>[key,env[key]])));
+  const commitSha = env.VERCEL_GIT_COMMIT_SHA;
   return {...Object.fromEntries(['PATH','HOME','TMPDIR','TMP','TEMP','LANG','LC_ALL','TZ','SystemRoot'].filter(key=>typeof env[key]==='string').map(key=>[key,env[key]])),
     VITE_DATA_MODE:config.dataMode,VITE_SUPABASE_URL:config.url,VITE_SUPABASE_ANON_KEY:config.publishableKey,
+    ...(matches(commitSha,SHA) ? { VITE_BUILD_SHA:commitSha.slice(0,7) } : {}),
     ...(config.dataMode==='supabase'?{VITE_OWNER_PROVISIONING:'1'}:{}),
     ...(env.VERCEL_ENV==='preview'&&config.dataMode==='supabase'?{VITE_FORGOT_STORE_KEY:'1'}:{}),
     ...(env.VERCEL_ENV==='preview'&&!demoKey&&config.dataMode==='supabase'?
