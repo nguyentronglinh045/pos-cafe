@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { version } from "../../package.json";
 import { activateCandidateUi, createCandidateRuntimeFixture } from "@/test/candidateRuntimeFixture";
 import type { Employee } from "@/domain";
 import { PortsContext } from "@/features/shared/portsContext";
@@ -82,6 +83,7 @@ const renderApp = async (
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
   useAppStore.setState({
     screen: "landing",
     currentEmployee: null,
@@ -108,9 +110,11 @@ describe("demo copy polish", () => {
   });
 
   it("does not show feature bullets on the landing screen", async () => {
+    vi.stubEnv("VITE_BUILD_SHA", undefined);
     await renderApp({ screen: "landing", currentEmployee: null }, { paired: false });
 
     expect(await screen.findByTestId("landing-screen")).toBeInTheDocument();
+    expect(screen.getByTestId("app-version").textContent).toBe(`Phiên bản ${version}`);
     expect(screen.queryByText("Dùng được trên máy tính, máy tính bảng và điện thoại nằm ngang.")).not.toBeInTheDocument();
     expect(screen.queryByText("Nhân viên đăng nhập nhanh bằng mã PIN riêng.")).not.toBeInTheDocument();
     expect(screen.queryByText("Dữ liệu đồng bộ tức thời giữa các thiết bị cùng quán.")).not.toBeInTheDocument();
@@ -135,6 +139,13 @@ describe("demo copy polish", () => {
     expect(await screen.findByTestId("employee-30000000-0000-4000-8000-000000000011")).toBeInTheDocument();
     expect(screen.getByTestId("employee-30000000-0000-4000-8000-000000000013")).toBeInTheDocument();
     expect(screen.queryByTestId("employee-30000000-0000-4000-8000-000000000015")).not.toBeInTheDocument();
+  });
+
+  it("shows the deployed build version on the employee PIN screen", async () => {
+    vi.stubEnv("VITE_BUILD_SHA", "abc1234");
+    await renderApp({ screen: "passcode", currentEmployee: null });
+
+    expect((await screen.findByTestId("app-version")).textContent).toBe(`Phiên bản ${version} · abc1234`);
   });
 
   it("keeps order UI free of database and draft wording", async () => {

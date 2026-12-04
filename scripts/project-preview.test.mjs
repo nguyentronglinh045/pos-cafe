@@ -97,9 +97,11 @@ test('ignore opens only Preview and build strips tokens, inherited VITE and proc
   assert.equal(ignorePreview({VERCEL_ENV:'preview'}),1);
   const inherited={VERCEL_ENV:'preview',PATH:'/usr/bin',HOME:'/private',TMPDIR:'/private/tmp',LANG:'C',VERCEL_TOKEN:'SYNTHETIC_PRIVATE',
     GITHUB_TOKEN:'SYNTHETIC_PRIVATE',VITE_DATA_MODE:'supabase',VITE_SUPABASE_URL:'https://synthetic.invalid',VITE_SUPABASE_ANON_KEY:'SYNTHETIC_PRIVATE',
-    VITE_EXTRA:'SYNTHETIC_PRIVATE',NODE_OPTIONS:'--import=SYNTHETIC_PRIVATE',NPM_TOKEN:'SYNTHETIC_PRIVATE'};
+    VITE_BUILD_SHA:'inherited',VITE_EXTRA:'SYNTHETIC_PRIVATE',NODE_OPTIONS:'--import=SYNTHETIC_PRIVATE',NPM_TOKEN:'SYNTHETIC_PRIVATE'};
   const child=previewBuildEnvironment(inherited);
   assert.deepEqual(child,{PATH:'/usr/bin',HOME:'/private',TMPDIR:'/private/tmp',LANG:'C',VITE_DATA_MODE:'mock',VITE_SUPABASE_URL:'',VITE_SUPABASE_ANON_KEY:''});
+  assert.deepEqual(previewBuildEnvironment({...inherited,VERCEL_GIT_COMMIT_SHA:'invalid'}),child);
+  assert.deepEqual(previewBuildEnvironment({...inherited,VERCEL_GIT_COMMIT_SHA:sha}),{...child,VITE_BUILD_SHA:sha.slice(0,7)});
   assert.equal(buildPreview(inherited,(command,args,options)=>{assert.equal(command,'npm');assert.deepEqual(args,['run','build']);
     assert.deepEqual(options.env,child);assert.deepEqual(options.stdio,['ignore','pipe','pipe']);return {status:0};}),true);
   for(const result of [{status:1,stderr:'SYNTHETIC_PRIVATE'},{status:0,error:new Error('SYNTHETIC_PRIVATE')},{status:0,signal:'SIGTERM'}])
@@ -151,7 +153,7 @@ test('public demo build uses the approved staging project and excludes legacy Pr
     POS_PUBLIC_DEMO_OTP_INGRESS_KEY:'fixture-secret',VITE_SUPABASE_URL:'https://wrong.invalid'};
   assert.equal(ignorePreview(demo),1);
   assert.deepEqual(previewBuildEnvironment(demo),{VITE_DATA_MODE:'supabase',VITE_OWNER_PROVISIONING:'1',
-    VITE_SUPABASE_URL:'https://ineckiashpwloncxnbqx.supabase.co',VITE_SUPABASE_ANON_KEY:key});
+    VITE_SUPABASE_URL:'https://ineckiashpwloncxnbqx.supabase.co',VITE_SUPABASE_ANON_KEY:key,VITE_BUILD_SHA:'aaaaaaa'});
   const stale={...demo,VERCEL_GIT_COMMIT_SHA:'b'.repeat(40)};
   assert.equal(ignorePreview(stale),0);
   assert.throws(()=>previewBuildEnvironment(stale),/BUILD/);
