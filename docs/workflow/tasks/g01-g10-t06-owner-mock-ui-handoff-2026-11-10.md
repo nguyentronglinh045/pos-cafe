@@ -11,15 +11,18 @@ Ngày 2026-11-10. Mục đích của UI tạm là chạy luồng và kiểm hàn
 | **Trạng thái tạo quán** | Bố cục cho đang xử lý, chưa rõ, đã tạo, thất bại, chưa được chấp nhận, lỗi tra tạm thời và lỗi lưu mã tra | Sau F5 chỉ dùng `attemptId`. Rời qua Trang đầu hoặc Ghép thiết bị khi chưa rõ vẫn giữ mã. Vào lại tra đúng lượt cũ. Rời kết quả cuối thì bỏ mã. |
 | **Đã tạo quán** | Khối hiển thị Store Key, hướng dẫn lưu, phản hồi sao chép và nút xác nhận đã lưu | Giữ nút sao chép và **Tôi đã lưu Store Key**. Xác nhận thành công mở màn ghép với ô trống. Tra cứu sau F5 không nhận lại key. |
 
-Điểm nối giao diện nằm ở [OwnerCreateRequestScreen.tsx](https://github.com/nguyentronglinh045/pos-cafe/blob/a1292b415e3e9756cb13e490ec30dcc162b49fbd/src/app/screens/OwnerCreateRequestScreen.tsx). Logic giữ mã tra và xử lý retry ở [useOwnerCreateCloseout.ts](https://github.com/nguyentronglinh045/pos-cafe/blob/a1292b415e3e9756cb13e490ec30dcc162b49fbd/src/app/screens/useOwnerCreateCloseout.ts). Màn Ghép thiết bị, màn PIN và thông báo retry seed của POS dùng component hiện có. R06-A vẫn đặt retry tại thông báo chung sau khi owner đăng nhập bằng PIN.
+Điểm nối giao diện nằm ở [OwnerCreateRequestScreen.tsx](https://github.com/nguyentronglinh045/pos-cafe/blob/baf6157604c5de024423835d1f01dcfd3ed104c8/src/app/screens/OwnerCreateRequestScreen.tsx). Logic giữ mã tra và xử lý retry ở [useOwnerCreateCloseout.ts](https://github.com/nguyentronglinh045/pos-cafe/blob/baf6157604c5de024423835d1f01dcfd3ed104c8/src/app/screens/useOwnerCreateCloseout.ts). Màn Ghép thiết bị, màn PIN và thông báo retry seed của POS dùng component hiện có. R06-A vẫn đặt retry tại thông báo chung sau khi owner đăng nhập bằng PIN.
 
 ## Mở preview local
 
-Lấy nhánh [`owner-mock-ui-handoff-20261110`](https://github.com/nguyentronglinh045/pos-cafe/tree/owner-mock-ui-handoff-20261110). Nếu chưa có checkout riêng, có thể clone và cài dependencies theo lockfile:
+Dùng [bản bàn giao `baf6157`](https://github.com/nguyentronglinh045/pos-cafe/tree/baf6157604c5de024423835d1f01dcfd3ed104c8) trong lịch sử `main`. Để mở preview trong một thư mục mới, lấy đúng commit này rồi cài dependencies theo lockfile.
 
 ```powershell
-git clone --branch owner-mock-ui-handoff-20261110 --single-branch https://github.com/nguyentronglinh045/pos-cafe.git pos-cafe-owner-ui
+git init pos-cafe-owner-ui
 Set-Location ./pos-cafe-owner-ui
+git remote add origin https://github.com/nguyentronglinh045/pos-cafe.git
+git fetch --depth 1 origin baf6157604c5de024423835d1f01dcfd3ed104c8
+git switch --detach baf6157604c5de024423835d1f01dcfd3ed104c8
 npm.cmd ci
 ```
 
