@@ -12,8 +12,14 @@ Màn chào trước khi ghép quán và màn nhập PIN sau khi ghép dùng chun
 
 ## Trạng thái
 
-Đã triển khai trên nhánh cục bộ tại `38b3558`. Bản demo Vercel hiện dùng mốc phát hành trước khi thêm nhãn.
+Bản triển khai `38b3558` đã qua CI và merge vào `main@29852a5`. Nhánh tính năng đã xóa trên GitHub và trên máy sau khi xác nhận commit có trong `main`. [PR #72](https://github.com/nguyentronglinh045/pos-cafe/pull/72) · [CI của PR](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/47264140470) · [CI push main](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/47266098537)
 
 Build cục bộ với SHA mẫu đạt. Kiểm trên Chromium xác nhận **Phiên bản 0.1.0 · abc1234** ở cả hai màn tại 1440 × 900 và 568 × 320. Ở 568 × 320, người dùng cuộn dọc để tới chân màn. Không phát sinh cuộn ngang. Vitest đạt 11 ca, kiểm thử trình build đạt 32 ca, UI audit tự kiểm đạt và ghi 0 phát hiện trong 12 cặp màn và kích thước. Các phép kiểm dùng dữ liệu mock.
 
 Kịch bản demo 14 bước của Playwright đạt. Hai phép kiểm chính sách chạy trên commit cục bộ đều đạt, gồm đối chiếu SHA-256 của toàn bộ tập tệp được ghim.
+
+## Phát hành demo Vercel ngày 04/12/2026
+
+Linh ủy quyền cho Codex duyệt Production. Codex duyệt thay qua GitHub CLI đã đăng nhập tài khoản `nguyentronglinh045`, sau khi tiền kiểm xác nhận đúng `main@29852a5` và CI push đã đạt. Vercel báo `READY` cho `dpl_J9ywc8DJRDUgUMFga73WEV9EEkk4` và xác nhận domain demo phục vụ đúng commit với Supabase staging. [Workflow phát hành](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/47268138656)
+
+Trang công khai và bundle `/assets/index-CSo4PwI8.js` trả HTTP 200. Chrome profile `nguyentronglinh045` mở màn chào và đọc đúng nhãn **Phiên bản 0.1.0 · 29852a5**. Màn nhập PIN được kiểm với build cục bộ ở trên. [POS Cafe](https://pos-cafe-azure.vercel.app/)
