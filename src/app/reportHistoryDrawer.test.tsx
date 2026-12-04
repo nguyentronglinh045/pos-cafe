@@ -38,6 +38,9 @@ const shiftBusinessDate = (businessDate: string, days: number): string => {
   return date.toISOString().slice(0, 10);
 };
 
+const historyFixtureOrderId = (index: number): string =>
+  `c0400000-0000-4000-8000-${String(index).padStart(12, "0")}`;
+
 const seedOrdersForToday = (state: MockState, businessDate: string) => {
   state.orders = state.orders.map((order) => ({
     ...order,
@@ -125,36 +128,91 @@ describe("Report and history drawers", () => {
     expect(await screen.findByText(/Latte/)).toBeInTheDocument();
   });
 
-  it("renders unique presentation numbers for repeated daily order numbers and keeps UUID selection", async () => {
+  it("groups repeated order numbers by day and keeps their identities when filtering", async () => {
     const user = userEvent.setup();
-    const { detailSpy } = await renderDrawer("orderHistory", (state, businessDate) => {
+    const newestId = historyFixtureOrderId(1);
+    const middleId = historyFixtureOrderId(2);
+    const oldestId = historyFixtureOrderId(3);
+    const { businessDate, detailSpy } = await renderDrawer("orderHistory", (state, businessDate) => {
       const baseOrder = state.orders.find((order) => order.id === "3f6c6266-12b8-4f8b-8564-44d00d9210f8")!;
+      const paidAt = new Date(`${businessDate}T12:00:00`).toISOString();
+      const paidOrder = {
+        ...structuredClone(baseOrder),
+        paidAt,
+        payment: baseOrder.payment && { ...baseOrder.payment, paidAt },
+      };
       state.orders = [
-        { ...structuredClone(baseOrder), id: "ord-history-new", orderNo: 2, status: "void" },
-        { ...structuredClone(baseOrder), id: "ord-history-middle", orderNo: 1 },
+        { ...structuredClone(baseOrder), id: newestId, orderNo: 2, status: "void", paidAt: null, payment: null },
+        { ...paidOrder, id: middleId, orderNo: 1 },
         {
-          ...structuredClone(baseOrder),
-          id: "ord-history-old",
+          ...paidOrder,
+          id: oldestId,
           orderNo: 1,
           businessDate: shiftBusinessDate(businessDate, -2),
         },
       ];
     });
 
-    const newestRow = await screen.findByTestId("history-row-ord-history-new");
-    const middleRow = screen.getByTestId("history-row-ord-history-middle");
-    const oldestRow = screen.getByTestId("history-row-ord-history-old");
-    expect(within(newestRow).getByText("#3")).toBeInTheDocument();
-    expect(within(middleRow).getByText("#2")).toBeInTheDocument();
+    const newestRow = await screen.findByTestId(`history-row-${newestId}`);
+    const middleRow = screen.getByTestId(`history-row-${middleId}`);
+    const oldestRow = screen.getByTestId(`history-row-${oldestId}`);
+    const currentDateLabel = businessDate.split("-").reverse().join("/");
+    const olderDateLabel = shiftBusinessDate(businessDate, -2).split("-").reverse().join("/");
+    const groupHeading = (date: string) => screen.getByRole("heading", { level: 4, name: new RegExp(date) });
+    expect(groupHeading(currentDateLabel)).toBeInTheDocument();
+    expect(groupHeading(olderDateLabel)).toBeInTheDocument();
+    expect(groupHeading(currentDateLabel).compareDocumentPosition(newestRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(groupHeading(olderDateLabel).compareDocumentPosition(middleRow) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    expect(groupHeading(olderDateLabel).compareDocumentPosition(oldestRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(newestRow).getByText("#2")).toBeInTheDocument();
+    expect(within(middleRow).getByText("#1")).toBeInTheDocument();
     expect(within(oldestRow).getByText("#1")).toBeInTheDocument();
 
     await user.click(middleRow);
-    await waitFor(() => expect(detailSpy).toHaveBeenCalledWith("ord-history-middle"));
-    expect(await screen.findByText("Chi tiết đơn #2")).toBeInTheDocument();
+    await waitFor(() => expect(detailSpy).toHaveBeenCalledWith(middleId));
+    expect(await screen.findByRole("heading", { name: "Chi tiết đơn #1" })).toBeInTheDocument();
+    expect(await screen.findByTestId("history-order-reference")).toHaveTextContent(/^Đơn #1$/);
+    await waitFor(() => expect(screen.getByTestId("history-order-dates")).toHaveTextContent(new RegExp(`^Thanh toán .* ${currentDateLabel}$`)));
+
+    await user.click(oldestRow);
+    await waitFor(() => expect(detailSpy).toHaveBeenCalledWith(oldestId));
+    expect(await screen.findByTestId("history-order-reference")).toHaveTextContent(/^Đơn #1$/);
+    await waitFor(() => expect(screen.getByTestId("history-order-dates")).toHaveTextContent(
+      new RegExp(`^Ngày bán ${olderDateLabel} · Thanh toán .* ${currentDateLabel}$`),
+    ));
 
     await user.click(screen.getByRole("button", { name: "Đã hủy" }));
-    expect(within(await screen.findByTestId("history-row-ord-history-new")).getByText("#1")).toBeInTheDocument();
-    expect(await screen.findByText("Chi tiết đơn #1")).toBeInTheDocument();
+    expect(within(await screen.findByTestId(`history-row-${newestId}`)).getByText("#2")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Chi tiết đơn #2" })).toBeInTheDocument();
+    expect(screen.getByTestId("history-order-dates")).toHaveTextContent(`Ngày bán ${currentDateLabel} · Thanh toán Chưa ghi nhận`);
+    await user.click(screen.getByRole("button", { name: "Sao chép mã đơn" }));
+    expect(await navigator.clipboard.readText()).toBe("#2");
+    expect(screen.queryByRole("heading", { level: 4, name: new RegExp(olderDateLabel) })).not.toBeInTheDocument();
+  });
+
+  it("keeps order numbers and shows the day heading when a date spans two pages", async () => {
+    const user = userEvent.setup();
+    const { businessDate, historySpy } = await renderDrawer("orderHistory", (state) => {
+      const baseOrder = state.orders.find((order) => order.id === "3f6c6266-12b8-4f8b-8564-44d00d9210f8")!;
+      state.orders = Array.from({ length: 21 }, (_, index) => ({
+        ...structuredClone(baseOrder),
+        id: historyFixtureOrderId(index),
+        orderNo: 100 + index,
+      }));
+    });
+    const dateLabel = businessDate.split("-").reverse().join("/");
+    const dayHeading = { level: 4, name: new RegExp(dateLabel) };
+    const newestRow = `history-row-${historyFixtureOrderId(20)}`;
+    expect(within(await screen.findByTestId(newestRow)).getByText("#120")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", dayHeading)).toHaveLength(1);
+
+    await user.click(screen.getByRole("button", { name: "Sau" }));
+    expect(within(await screen.findByTestId(`history-row-${historyFixtureOrderId(0)}`)).getByText("#100")).toBeInTheDocument();
+    expect(historySpy).toHaveBeenLastCalledWith({ page: 2, pageSize: 20 });
+    expect(screen.getAllByRole("heading", dayHeading)).toHaveLength(1);
+
+    await user.click(screen.getByRole("button", { name: "Trước" }));
+    expect(within(await screen.findByTestId(newestRow)).getByText("#120")).toBeInTheDocument();
   });
 
   it("shows paid order payment snapshot in the receipt summary", async () => {

@@ -1,9 +1,12 @@
 import clsx from "clsx";
 import { AlertTriangle, ChevronLeft, ChevronRight, ReceiptText } from "lucide-react";
+import { Fragment } from "react";
 import { formatVndShort } from "@/core/money";
-import type { HistoryOrderRow } from "@/features/pos/historyHelpers";
+import { formatBusinessDate, type HistoryOrderRow } from "@/features/pos/historyHelpers";
 import { toToastError } from "../../appErrors";
 import { statusClass, statusLabel } from "./orderHistoryShared";
+
+const formatWeekday = new Intl.DateTimeFormat("vi-VN", { weekday: "long", timeZone: "UTC" });
 
 interface OrderHistoryListPaneProps {
   rows: HistoryOrderRow[];
@@ -88,51 +91,56 @@ export function OrderHistoryListPane({
           </div>
         ) : (
           <div className="grid gap-2">
-            {rows.map((order) => (
-              <button
-                type="button"
-                key={order.id}
-                data-testid={`history-row-${order.id}`}
-                data-table-label={order.tableLabel}
-                data-total={order.total}
-                data-status={order.status}
-                onClick={() => onSelect(order.id)}
-                className={clsx(
-                  "grid min-h-[76px] grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-[9px] border px-3 py-2 text-left transition-[border-color,background,box-shadow] max-[760px]:min-h-[68px] max-[760px]:px-2 max-[760px]:py-1.5",
-                  selectedId === order.id
-                    ? "border-pos-primary bg-pos-primarySoft shadow-[inset_3px_0_0_var(--primary)]"
-                    : "border-pos-line bg-white hover:border-pos-primaryLine hover:bg-pos-surface2",
+            {rows.map((order, index) => (
+              <Fragment key={order.id}>
+                {order.businessDate !== rows[index - 1]?.businessDate && (
+                  <h4 className="m-0 px-1 pt-1 text-xs font-bold text-pos-muted">
+                    {formatWeekday.format(new Date(`${order.businessDate}T00:00:00Z`))} {formatBusinessDate(order.businessDate)}
+                  </h4>
                 )}
-              >
-                <div className="min-w-0">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <strong className="truncate text-[18px] font-black text-pos-ink max-[760px]:text-[14px]">
-                      #{order.displayNo}
+                <button
+                  type="button"
+                  data-testid={`history-row-${order.id}`}
+                  data-order-no={order.orderNo}
+                  data-table-label={order.tableLabel}
+                  data-total={order.total}
+                  data-status={order.status}
+                  onClick={() => onSelect(order.id)}
+                  className={clsx(
+                    "grid min-h-[76px] grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-[9px] border px-3 py-2 text-left transition-[border-color,background,box-shadow] max-[760px]:min-h-[68px] max-[760px]:px-2 max-[760px]:py-1.5",
+                    selectedId === order.id
+                      ? "border-pos-primary bg-pos-primarySoft shadow-[inset_3px_0_0_var(--primary)]"
+                      : "border-pos-line bg-white hover:border-pos-primaryLine hover:bg-pos-surface2",
+                  )}
+                >
+                  <div className="min-w-0">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <strong className="truncate text-[18px] font-black text-pos-ink max-[760px]:text-[14px]">
+                        #{order.orderNo}
+                      </strong>
+                      <span
+                        className={clsx(
+                          "shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-black max-[760px]:px-1.5 max-[760px]:text-[10px]",
+                          statusClass[order.status],
+                        )}
+                      >
+                        {statusLabel[order.status]}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex min-w-0 flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold text-pos-muted max-[760px]:text-[11px]">
+                      <span className="truncate">{order.tableLabel}</span>
+                    </div>
+                  </div>
+                  <div className="grid justify-items-end gap-1 text-right">
+                    <strong className="whitespace-nowrap text-[16px] font-black text-pos-primary max-[760px]:text-[13px]">
+                      {formatVndShort(order.total)}
                     </strong>
-                    <span
-                      className={clsx(
-                        "shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-black max-[760px]:px-1.5 max-[760px]:text-[10px]",
-                        statusClass[order.status],
-                      )}
-                    >
-                      {statusLabel[order.status]}
+                    <span className="rounded-full bg-pos-surface2 px-2 py-0.5 text-[11px] font-black text-pos-muted max-[700px]:hidden">
+                      {order.orderType === "takeaway" ? "Mang đi" : "Tại bàn"}
                     </span>
                   </div>
-                  <div className="mt-1 flex min-w-0 flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold text-pos-muted max-[760px]:text-[11px]">
-                    <span className="truncate">{order.tableLabel}</span>
-                    <span className="max-[700px]:hidden">·</span>
-                    <span className="truncate max-[700px]:hidden">{order.createdAt}</span>
-                  </div>
-                </div>
-                <div className="grid justify-items-end gap-1 text-right">
-                  <strong className="whitespace-nowrap text-[16px] font-black text-pos-primary max-[760px]:text-[13px]">
-                    {formatVndShort(order.total)}
-                  </strong>
-                  <span className="rounded-full bg-pos-surface2 px-2 py-0.5 text-[11px] font-black text-pos-muted max-[700px]:hidden">
-                    {order.orderType === "takeaway" ? "Mang đi" : "Tại bàn"}
-                  </span>
-                </div>
-              </button>
+                </button>
+              </Fragment>
             ))}
           </div>
         )}

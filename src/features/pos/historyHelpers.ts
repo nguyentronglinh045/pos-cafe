@@ -24,16 +24,8 @@ export type BusinessDateRange = {
   toDate: string;
 };
 
-export type HistoryOrderRow = {
-  id: string;
-  displayNo: number;
-  createdAt: string;
+export type HistoryOrderRow = Pick<OrderSummary, "id" | "orderNo" | "businessDate" | "orderType" | "total" | "status"> & {
   tableLabel: string;
-  orderType: OrderSummary["orderType"];
-  total: number;
-  status: OrderSummary["status"];
-  employeeName: string | null;
-  payMethod: string | null;
 };
 
 export const businessDateInTimezone = (date: Date, timeZone: string): string => {
@@ -104,25 +96,15 @@ export const tableLabelForOrder = (order: Pick<OrderSummary, "orderType" | "tabl
   return tables.get(order.tableId) ?? order.tableId;
 };
 
-export const historyDisplayNo = (
-  total: number,
-  page: number,
-  pageSize: number,
-  index: number,
-): number => total - (page - 1) * pageSize - index;
-
 export const historyRowFromOrder = (
   order: OrderSummary,
   tables: Map<string, string>,
-  displayNo: number,
 ): HistoryOrderRow => ({
   id: order.id,
-  displayNo,
-  createdAt: formatBusinessDate(order.businessDate),
+  orderNo: order.orderNo,
+  businessDate: order.businessDate,
   tableLabel: tableLabelForOrder(order, tables),
   orderType: order.orderType,
   total: order.total,
   status: order.status,
-  employeeName: null,
-  payMethod: null,
 });

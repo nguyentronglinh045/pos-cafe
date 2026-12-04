@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { AlertTriangle, Ban, CheckCircle2, Copy, Printer, ReceiptText, RefreshCw } from "lucide-react";
 import { formatVndShort } from "@/core/money";
 import type { OrderDetail, OrderPaymentSnapshot } from "@/domain";
-import { voidReasonLabel, type HistoryOrderRow } from "@/features/pos/historyHelpers";
+import { businessDateInTimezone, formatBusinessDate, voidReasonLabel, type HistoryOrderRow } from "@/features/pos/historyHelpers";
 import { toToastError } from "../../appErrors";
 import { IconButton, itemLineTotal, itemMeta, statusClass, statusLabel } from "./orderHistoryShared";
 
@@ -21,7 +21,7 @@ interface OrderHistoryDetailPaneProps {
   voidedByLabel: string;
   voidedTimeLabel: string;
   onReprint: () => void;
-  onCopyDisplayNo: () => void;
+  onCopyOrderNo: () => void;
   onRetry: () => void;
   onVoid: () => void;
 }
@@ -41,19 +41,22 @@ export function OrderHistoryDetailPane({
   voidedByLabel,
   voidedTimeLabel,
   onReprint,
-  onCopyDisplayNo,
+  onCopyOrderNo,
   onRetry,
   onVoid,
 }: OrderHistoryDetailPaneProps) {
+  const businessDateLabel = selected ? formatBusinessDate(selected.businessDate) : "";
+  const paidOnBusinessDate = selected && detail?.paidAt &&
+    businessDateInTimezone(new Date(detail.paidAt), Intl.DateTimeFormat().resolvedOptions().timeZone) === selected.businessDate;
   return (
     <aside className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-[10px] border border-pos-line bg-white">
       <div className="flex min-h-[54px] items-center justify-between gap-2 border-b border-pos-line px-3 py-2 max-[760px]:min-h-[44px] max-[760px]:px-2">
         <div className="min-w-0">
           <h3 className="m-0 truncate text-[15px] font-black text-pos-ink max-[760px]:text-[13px]">
-            {selected ? `Chi tiết đơn #${selected.displayNo}` : "Chi tiết đơn"}
+            {selected ? `Chi tiết đơn #${selected.orderNo}` : "Chi tiết đơn"}
           </h3>
           <p className="m-0 mt-0.5 truncate text-[11px] font-semibold text-pos-muted max-[760px]:hidden">
-            {selected ? `${selected.tableLabel} · ${selected.createdAt}` : "Chọn một đơn bên trái"}
+            {selected ? selected.tableLabel : "Chọn một đơn bên trái"}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -65,7 +68,7 @@ export function OrderHistoryDetailPane({
           >
             <Printer size={16} />
           </IconButton>}
-          <IconButton disabled={!selected} label="Sao chép mã đơn" onClick={onCopyDisplayNo}>
+          <IconButton disabled={!selected} label="Sao chép mã đơn" onClick={onCopyOrderNo}>
             <Copy size={16} />
           </IconButton>
           <IconButton disabled={!selected} label="Tải lại chi tiết" onClick={onRetry}>
@@ -97,8 +100,8 @@ export function OrderHistoryDetailPane({
             <div className="flex min-w-0 items-start justify-between gap-2 border-b border-pos-line pb-3">
               <div className="min-w-0">
                 <div className="flex min-w-0 items-center gap-2">
-                  <strong className="truncate text-[24px] font-black leading-tight text-pos-ink max-[760px]:text-[17px]">
-                    #{selected.displayNo}
+                  <strong data-testid="history-order-reference" className="text-[24px] font-black leading-tight text-pos-ink max-[760px]:text-[17px]">
+                    Đơn #{selected.orderNo}
                   </strong>
                   <span
                     data-testid="history-status-badge"
@@ -111,8 +114,9 @@ export function OrderHistoryDetailPane({
                     {statusLabel[selected.status]}
                   </span>
                 </div>
-                <p className="m-0 mt-1 text-xs font-semibold text-pos-muted max-[760px]:text-[11px]">
-                  Ngày bán {selected.createdAt} · Thanh toán {paidTimeLabel}
+                <p data-testid="history-order-dates" className="m-0 mt-1 text-xs font-semibold text-pos-muted max-[760px]:text-[11px]">
+                  {!paidOnBusinessDate && `Ngày bán ${businessDateLabel} · `}
+                  Thanh toán {paidTimeLabel}
                 </p>
               </div>
               {selected.status === "paid" && <CheckCircle2 className="shrink-0 text-[#16a34a]" size={22} />}
