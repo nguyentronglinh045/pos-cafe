@@ -135,11 +135,17 @@ describe("Report and history drawers", () => {
     const oldestId = historyFixtureOrderId(3);
     const { businessDate, detailSpy } = await renderDrawer("orderHistory", (state, businessDate) => {
       const baseOrder = state.orders.find((order) => order.id === "3f6c6266-12b8-4f8b-8564-44d00d9210f8")!;
+      const paidAt = new Date(`${businessDate}T12:00:00`).toISOString();
+      const paidOrder = {
+        ...structuredClone(baseOrder),
+        paidAt,
+        payment: baseOrder.payment && { ...baseOrder.payment, paidAt },
+      };
       state.orders = [
-        { ...structuredClone(baseOrder), id: newestId, orderNo: 2, status: "void" },
-        { ...structuredClone(baseOrder), id: middleId, orderNo: 1 },
+        { ...structuredClone(baseOrder), id: newestId, orderNo: 2, status: "void", paidAt: null, payment: null },
+        { ...paidOrder, id: middleId, orderNo: 1 },
         {
-          ...structuredClone(baseOrder),
+          ...paidOrder,
           id: oldestId,
           orderNo: 1,
           businessDate: shiftBusinessDate(businessDate, -2),
@@ -165,15 +171,20 @@ describe("Report and history drawers", () => {
     await user.click(middleRow);
     await waitFor(() => expect(detailSpy).toHaveBeenCalledWith(middleId));
     expect(await screen.findByRole("heading", { name: "Chi tiết đơn #1" })).toBeInTheDocument();
-    expect(await screen.findByTestId("history-order-reference")).toHaveTextContent(`Đơn #1 · ${currentDateLabel}`);
+    expect(await screen.findByTestId("history-order-reference")).toHaveTextContent(/^Đơn #1$/);
+    await waitFor(() => expect(screen.getByTestId("history-order-dates")).toHaveTextContent(new RegExp(`^Thanh toán .* ${currentDateLabel}$`)));
 
     await user.click(oldestRow);
     await waitFor(() => expect(detailSpy).toHaveBeenCalledWith(oldestId));
-    expect(await screen.findByTestId("history-order-reference")).toHaveTextContent(`Đơn #1 · ${olderDateLabel}`);
+    expect(await screen.findByTestId("history-order-reference")).toHaveTextContent(/^Đơn #1$/);
+    await waitFor(() => expect(screen.getByTestId("history-order-dates")).toHaveTextContent(
+      new RegExp(`^Ngày bán ${olderDateLabel} · Thanh toán .* ${currentDateLabel}$`),
+    ));
 
     await user.click(screen.getByRole("button", { name: "Đã hủy" }));
     expect(within(await screen.findByTestId(`history-row-${newestId}`)).getByText("#2")).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Chi tiết đơn #2" })).toBeInTheDocument();
+    expect(screen.getByTestId("history-order-dates")).toHaveTextContent(`Ngày bán ${currentDateLabel} · Thanh toán Chưa ghi nhận`);
     await user.click(screen.getByRole("button", { name: "Sao chép mã đơn" }));
     expect(await navigator.clipboard.readText()).toBe("#2");
     expect(screen.queryByRole("heading", { level: 4, name: new RegExp(olderDateLabel) })).not.toBeInTheDocument();
