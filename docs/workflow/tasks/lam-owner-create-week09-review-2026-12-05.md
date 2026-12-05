@@ -27,3 +27,16 @@ Yêu cầu **hỏi người dùng trước push** vẫn còn hiệu lực tại 
 | Lưu báo cáo và liên kết handoff theo quy trình | Yêu cầu trước bàn giao hoàn tất | Ghi báo cáo này, thêm liên kết trong handoff | Đã ghi metadata; chờ người dùng xác nhận push |
 
 Bản ghi này chỉ lưu kết quả review và không thay đổi gói nguồn. Theo quy trình repo, metadata ghi chính kết quả review không yêu cầu review đệ quy. Trạng thái remote là quan sát tại thời điểm review, không phải kết luận cho những lần công bố sau.
+
+## Review công bố sau xác nhận của người dùng
+
+- Reviewer: `review_lam_week09`, chỉ đọc.
+- Verdict: **APPROVE** candidate `ae207152b6d26d10c7fc15733cadc42af8fa6193`.
+- Delta từ `5be3da12` chỉ cập nhật trạng thái công bố trong handoff và chỉ mục, khớp thực tế GitHub.
+- 20 file nguồn giữ nguyên; tự đối chiếu nguồn, bản sao và Git blob: **20/20 khớp**.
+- Cả 3 commit đã kiểm đều có author/committer `TranThiLam24tx`, đúng email noreply; không đồng tác giả. Working tree sạch, kiểm diff đạt.
+- Reviewer tự gọi public API xác nhận [PR #74](https://github.com/nguyentronglinh045/pos-cafe/pull/74): tác giả `TranThiLam24tx`, head `qa/lam-owner-create-week09`, base `docs`, trạng thái `open`, `merged=false`.
+- API và `git ls-remote` cùng xác nhận remote head tại thời điểm review là `5be3da12b79d844e6449597894de127845d64a26`; `docs` vẫn `ac3e381d`.
+- Không có finding chặn. Commit trạng thái `ae207152` còn cục bộ tại thời điểm kiểm; reviewer chưa xác nhận đã push và không sửa, lấy credential hoặc push.
+
+Bản ghi này chỉ ghi nguyên kết quả review, giữ nguyên gói nguồn và phạm vi. Việc push hồ sơ công bố nằm trong xác nhận của người dùng; việc merge chưa được yêu cầu.
