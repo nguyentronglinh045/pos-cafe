@@ -1,0 +1,33 @@
+POS Cafe | LAM-RERUN-01 | 2026-12-01 (Viet Nam)
+Source repository: https://github.com/nguyentronglinh045/pos-cafe.git
+Branch: lam-tuan-8
+Commit: ac85c0c4619a0179d922719fdc3359e482dfd38c
+Base source smoke: tests/owner-create/owner-create-closeout.spec.ts
+Supplementary QA test (uncommitted): owner-create-otp-expiry-rerun.spec.ts
+
+Environment: Linux, Node v24.22.3, npm 11.19.1, Playwright 1.60.0
+Browser executable: Chromium 148.0.7778.0 (NPM browser package)
+Expected Playwright patch: Chrome for Testing 148.0.7778.96
+Official Playwright browser download: HTTP 403; compatible same-major Chromium used.
+
+Original smoke command (CI=true selects full Chromium in this repo):
+  CI=true PLAYWRIGHT_BROWSERS_PATH=<browser-cache> npm run smoke:owner-create -- --reporter=line --trace on
+Result: PASS, 10/10 tests across 5 viewports, 40.8 seconds.
+Traces: playwright-traces/*/trace.zip (10 zip files)
+
+Supplemental expiry UI command:
+  CI=true PLAYWRIGHT_BROWSERS_PATH=<browser-cache> npm run smoke:owner-create -- owner-create-otp-expiry-rerun.spec.ts --reporter=list
+Result: PASS, 5/5 tests across 5 viewports, 9.9 seconds.
+Method: browser virtual clock accelerated to resend countdown; HTTP route injected A_OTP_EXPIRED response.
+Important: expiry UI test is not a ten-minute wall-clock integration test.
+
+Model tests command:
+  npx vitest run src/adapters/mock/ownerProvisioningModel.test.ts src/adapters/mock/ownerOtpServer.test.ts src/adapters/mock/ownerOtpMiddleware.test.ts --reporter=verbose
+Result: PASS, 38/38 tests. TC-OWNER-19/31/32 uses model clock to assert expiry at 10 minutes.
+
+Build command: npm run build
+Result: PASS; existing >500 kB JavaScript bundle warning.
+
+Safety/scope: local mock fixture only; no production calls, no pull-request merge, no CI run created.
+Human/manual validation on physical touch device: NOT DONE in this run.
+Git tracked files changed: NONE. Supplemental QA test is untracked and included in this evidence package.

@@ -1,5 +1,7 @@
 # Chỉ mục công việc
 
+- [Gói chạy lại Owner Create của Lâm — tuần 9, đính chính hồ sơ PR #74](lam-owner-create-week09-2026-12-05.md)
+
 - [Nhãn phiên bản trên màn vào POS](ui-build-version-2026-12-04.md)
 
 - [T11 — F04 bán mang đi tại quầy](t11-f04-ban-mang-di-2026-12-03.md)
