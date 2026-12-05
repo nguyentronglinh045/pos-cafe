@@ -40,3 +40,16 @@ Bản ghi này chỉ lưu kết quả review và không thay đổi gói nguồn
 - Không có finding chặn. Commit trạng thái `ae207152` còn cục bộ tại thời điểm kiểm; reviewer chưa xác nhận đã push và không sửa, lấy credential hoặc push.
 
 Bản ghi này chỉ ghi nguyên kết quả review, giữ nguyên gói nguồn và phạm vi. Việc push hồ sơ công bố nằm trong xác nhận của người dùng; việc merge chưa được yêu cầu.
+
+## Review bản sửa sau review PR #74
+
+- Reviewer: subagent độc lập, chỉ đọc, ngày 05/12/2026.
+- Verdict: **APPROVE** candidate `6fd608d`.
+- Reviewer tự kiểm: diff chỉ gồm bỏ bản DOCX 35.381 byte, đổi tên 19 file sang `lamtuan9/` với nội dung không đổi, và cập nhật handoff. Gói còn 19 file, tổng 23.376.800 byte, SHA-256 khớp thư mục nguồn. Bản DOCX giữ lại có đủ hai đoạn khai báo AI. `src/` tại `ac85c0c` trùng `main@64fcc84`; PR #59 đóng, `merged=false`. Liên kết và anchor hợp lệ. Author/committer đúng `TranThiLam24tx`, không đồng tác giả; `git diff --check` đạt.
+
+| Finding | Mức | Xử lý | Trạng thái |
+| --- | --- | --- | --- |
+| Câu "Review PR #74 nêu năm điểm" không rõ nguồn, vì PR chưa có review trên GitHub | Thấp | Ghi rõ review do người dùng chuyển trong phiên, không đăng trên GitHub | Đã sửa |
+| "như mục 6 báo cáo của Lâm dự định" nói quá: mục 6 chỉ nói bổ sung vào bộ regression, không nêu `tests/owner-create/` | Thấp | Đổi thành "theo hướng mục 6 … bổ sung ca OTP hết hạn vào bộ regression" | Đã sửa |
+
+Hai sửa này chỉ đổi câu chữ theo đúng gợi ý của reviewer; theo quy trình repo, không cần review lại.
