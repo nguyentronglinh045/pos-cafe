@@ -10,6 +10,6 @@
 - Kiểm tra đóng gói: đủ 20 file, đối chiếu SHA-256 bản gốc/bản sao và Git blob để giữ nội dung; đọc được 10 ZIP. Các request ghi trong phần network của trace chỉ có host `127.0.0.1`.
 - Giới hạn: chỉ xác minh đóng gói. Các kết quả PASS trong báo cáo là nội dung lịch sử do người dùng cung cấp, không phải kết quả chạy lại trong phiên này; ứng dụng/backend/thiết bị thật chưa được kiểm lại.
 - Tài khoản: GitHub API xác thực đúng login `TranThiLam24tx`, ID `232145900`, có quyền push. Author và committer của commit mới dùng `TranThiLam24tx <232145900+TranThiLam24tx@users.noreply.github.com>`, không thêm đồng tác giả.
-- Review độc lập: kết quả và findings sẽ được ghi trong hồ sơ review liên kết từ bàn giao này trước khi xác nhận gói chuẩn bị hoàn tất.
+- Review độc lập: reviewer `review_lam_week09` trả APPROVE candidate `735b290530e56a2042b0200959ef618ed0a3d30f`; [báo cáo và bảng xử lý findings](lam-owner-create-week09-review-2026-12-05.md). Không có finding chặn trong phạm vi đóng gói.
 - PR dự kiến: **Hồ sơ chạy lại Owner Create và OTP — Lâm, đợt tuần 9**, head `qa/lam-owner-create-week09`, base `docs`.
 - Việc tiếp theo: sau review, trình nội dung cho người dùng xác nhận; chỉ sau xác nhận mới push nhánh topic bằng tài khoản đã chỉ định và tạo PR. Việc merge chưa được yêu cầu.
