@@ -1,6 +1,6 @@
 # Chỉ mục công việc
 
-- [Gói chạy lại Owner Create của Lâm — tuần 9, chờ xác nhận push](lam-owner-create-week09-2026-12-05.md)
+- [Gói chạy lại Owner Create của Lâm — tuần 9, PR #74 đang mở](lam-owner-create-week09-2026-12-05.md)
 
 - [Nhãn phiên bản trên màn vào POS](ui-build-version-2026-12-04.md)
 
