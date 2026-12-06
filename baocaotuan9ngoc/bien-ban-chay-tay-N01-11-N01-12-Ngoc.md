@@ -15,7 +15,9 @@
 
 Mốc tham chiếu của PR #60: 6a0e9153d74aa377b34f4e11073c0273ad544971. 
 
-Chuẩn bị: mở POS Cafe mock tại localhost:5175; ghép Store Key demo 0001-X8F3QA; chọn Thu ngân; PIN demo 111111. Xác nhận B02 có đơn #24, 3 dòng món, tổng 125.000đ trước khi bắt đầu.
+Chuẩn bị: mở POS Cafe mock tại http://127.0.0.1:5176; ghép Store Key demo 0001-X8F3QA; chọn Thu ngân; PIN demo 111111. Xác nhận B02 có đơn #24, 3 dòng món, tổng 125.000đ trước khi bắt đầu.
+
+Ghi chú chạy lại B4: ảnh N01-11-B4-SauKhiMoLai.png và N01-12-B4.png không thuộc phiên 01/12/2026. Hai ảnh này được chụp khi em chạy tay lại hai bước B4 ngày 05/12/2026, khoảng 11:44 (N01-11) và 11:33 (N01-12), tại http://127.0.0.1:5176, trên commit 6a0e9153d74aa377b34f4e11073c0273ad544971. Giờ 9:33 và 9:41 ghi trong bảng là giờ của phiên 01/12/2026.
 
 ## 2  N01-11  Thêm bớt món đã gửi
 
@@ -66,7 +68,7 @@ Bắt đầu: 9:34    Kết thúc: 9:47     Tổng thời gian: 13p
 
 ![N01-12-B3](N01-12/N01-12-B3.png)
 
-![N01-12-B3](N01-12/N01-12-B3.png)
+![N01-12-B4](N01-12/N01-12-B4.png)
 
 ![N01-12-B5](N01-12/N01-12-B5.png)
 
