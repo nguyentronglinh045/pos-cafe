@@ -13,7 +13,7 @@
 | **Trình duyệt và phiên bản:** Brave phiên bản 1.100.58 |  |
 | **Môi trường:** http://127.0.0.1:5176/. |  |
 
-Mốc tham chiếu của PR #60: 6a0e9153d74aa377b34f4e11073c0273ad544971. 
+Mốc tham chiếu của PR #60: 6a0e9153d74aa377b34f4e11073c0273ad544971. PR #60 đã đóng, chưa merge; cây src tại commit này trùng với main@64fcc845618308963d459be0d86fc00749dbe7fb.
 
 Chuẩn bị: mở POS Cafe mock tại http://127.0.0.1:5176; ghép Store Key demo 0001-X8F3QA; chọn Thu ngân; PIN demo 111111. Xác nhận B02 có đơn #24, 3 dòng món, tổng 125.000đ trước khi bắt đầu.
 
@@ -23,7 +23,7 @@ Ghi chú chạy lại B4: ảnh N01-11-B4-SauKhiMoLai.png và N01-12-B4.png khô
 
 Bắt đầu: 9:28     Kết thúc: 9:33     Tổng thời gian: 5p
 
-| **Bước** | **Thao tác và kết quả mong đợi** |  |
+| **Bước** | **Thao tác và kết quả mong đợi** | **Sau khi chạy** |
 | --- | --- | --- |
 | **B1** | **Thao tác:** Mở bàn B02, xem đơn #24 đã gửi.<br>**Expected:** 3 dòng: Cà phê sữa x2 = 58.000đ; Bạc xỉu x1 = 32.000đ; Croissant x1 = 35.000đ. Tổng 125.000đ. | **Actual:** Mở bàn B02, đơn #24 hiển thị 3 dòng món gồm Cà phê sữa x2, Bạc xỉu x1 và Croissant x1. Tổng tiền 125.000đ.<br>**Giờ:** 9:28<br>**Ảnh:** N01-11-B1.png<br>x PASS   ☐ FAIL   ☐ BLOCKED |
 | **B2** | **Thao tác:** Bấm dấu + tại Bạc xỉu trong giỏ đúng một lần.<br>**Expected:** Bạc xỉu đã lưu vẫn x1; thêm dòng Bạc xỉu gọi thêm x1; tổng 157.000đ. | **Actual:** Sau khi tăng Bạc xỉu thêm 1, hệ thống hiển thị dòng Bạc xỉu “Phần gọi thêm” với số lượng 1. Tổng tiền tăng lên 157.000đ.<br>**Giờ:** 9:30<br>**Ảnh:** N01-11-B2.png<br>x PASS   ☐ FAIL   ☐ BLOCKED |
@@ -40,9 +40,9 @@ Bắt đầu: 9:28     Kết thúc: 9:33     Tổng thời gian: 5p
 
 ![N01-11-B3](N01-11/N01-11-B3.png)
 
-![N01-11-B4-SauKhiMoLai](N01-11/N01-11-B4-SauKhiMoLai.png)
-
 ![N01-11-B4-XacNhan](N01-11/N01-11-B4-XacNhan.png)
+
+![N01-11-B4-SauKhiMoLai](N01-11/N01-11-B4-SauKhiMoLai.png)
 
 ## 3  N01-12  Nhập tiền khách đưa
 
@@ -72,13 +72,13 @@ Bắt đầu: 9:34    Kết thúc: 9:47     Tổng thời gian: 13p
 
 ![N01-12-B5](N01-12/N01-12-B5.png)
 
-![N01-12-B6-500k](N01-12/N01-12-B6-500k.png)
-
 ![N01-12-B6-200000](N01-12/N01-12-B6-200000.png)
+
+![N01-12-B6-DungTien](N01-12/N01-12-B6-DungTien.png)
 
 ![N01-12-B6-Cong50k](N01-12/N01-12-B6-Cong50k.png)
 
-![N01-12-B6-DungTien](N01-12/N01-12-B6-DungTien.png)
+![N01-12-B6-500k](N01-12/N01-12-B6-500k.png)
 
 ![N01-12-SauKhiDong](N01-12/N01-12-SauKhiDong.png)
 
@@ -90,6 +90,6 @@ Bắt đầu: 9:34    Kết thúc: 9:47     Tổng thời gian: 13p
 | N01-12 | 7 / 7 | 0 / 0 | 10 |
 | Tổng | 11 / 11 | 0 / 0 | 15 |
 
-Kết luận sau khi chạy đủ hai ca: 
+Kết luận sau khi chạy đủ hai ca:
 
 Trong tuần này, em đã tự chạy tay hai ca kiểm thử N01-11 và N01-12 trên bản mock POS Cafe. Phiên chính ngày 01/12/2026 có tổng thời gian thực hiện là 19 phút. Hai bước B4 được em chạy tay lại ngày 05/12/2026 để chụp lại ảnh minh chứng, như ghi chú ở mục 1. Biên bản có 15 ảnh minh chứng, trong đó 2 ảnh B4 thuộc lượt chạy lại. Kết quả ghi nhận 11/11 bước PASS, riêng hai bước B4 có minh chứng từ lượt chạy lại; các chức năng thêm bớt món, nhập tiền khách đưa và tính tiền hoạt động đúng với kết quả mong đợi. Tuy nhiên, em vẫn ghi nhận hai vấn đề giao diện chưa được khắc phục hoàn toàn: CX-03 là nhãn “Bỏ đơn” dễ gây hiểu nhầm và CX-02 là các nút nhập tiền nhanh bị ẩn khi số tiền khách đưa không đủ. Em sẽ tiếp tục theo dõi hai vấn đề này và kiểm tra lại khi nhóm có bản sửa. Kết quả hiện tại chỉ áp dụng cho phiên bản mock đã kiểm thử, chưa được xem là kết quả hồi quy sau sửa lỗi.
