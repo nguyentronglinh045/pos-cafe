@@ -1,0 +1,516 @@
+# Ca kiểm thử ghép điện thoại bằng mã QR
+
+**Trạng thái.** Kế hoạch ngày 06/12/2026, chưa có ca nào được viết hoặc chạy. Cột "Nơi hiện thực" điền khi viết test. Kết quả chạy ghi ở biên bản bàn giao, gắn source và môi trường. Kết quả trên mock không thay cho staging hay máy thật.
+
+**Dữ liệu chung.**
+- **Quán A:** số quán 12, tên hiển thị "Cà phê Gió", múi giờ `Asia/Ho_Chi_Minh`, `status = active`. Store Key `12-<S_A>`, trong đó `S_A` là chuỗi bí mật 32 ký tự thật của quán (mock dùng một chuỗi 32 ký tự cố định).
+- **Quán B:** số quán 13, `active`.
+- **Nhân viên quán A:**
+  - Chủ A: `owner`.
+  - Quản lý A1: `manager`, được cấp thêm `settings.manage`.
+  - Quản lý A2: `manager` với quyền mặc định của vai trò, không có `settings.manage`.
+  - Thu ngân A: `cashier`.
+- **Đồng hồ server:** `T0 = 2026-12-06T08:00:00Z`, tức 15:00 giờ quán.
+- **Điều khiển giờ.**
+  - Test SQL tiêm giờ bằng cách thay `private.write_clock()` như harness contract hiện có.
+  - Mock và test giao diện dùng đồng hồ tiêm được của port mock và đồng hồ giả của trình duyệt.
+- **Dò rò Store Key.** Tìm `S_A`, `12-S_A` và `0012-S_A`, không phân biệt hoa thường.
+- **Đếm.** Đếm số dòng `private.store_pairing_codes`, `private.store_pairing_attempts` và số yêu cầu mạng trước và sau mỗi ca.
+
+**Điều kiện chung cho ca staging và thiết bị thật** (TC-04, 09, 19, 21 phần staging, 25, 29):
+- Chỉ dùng quán thử trên staging có email chủ gắn thẻ `+`. Không dùng quán thật.
+- TC-25 chạy theo quyền của QRP-T01. TC-29 chạy theo quyền của QRP-T16, trên domain chính. Các ca còn lại chạy theo quyền của QRP-T15, sau khi phần server của change giới hạn thử sai PIN đã áp trên staging, theo thứ tự ở DEC-QRP-13.
+- Bản Preview build có `VITE_QR_PAIRING=1`, Edge Function có `POS_CAFE_QR_PAIRING_ENABLED=1`. Ghi commit, URL bản Preview đã che, người chạy và ngày. TC-29 dùng bản demo đã phát hành ở QRP-T16 và ghi commit đã phát hành thay cho URL Preview.
+- Không ghi Store Key, mã ghép (token trong link mã QR), PIN nhân viên thử, access token, refresh token hay token phiên nhân viên vào biên bản, hồ sơ, commit hay chat. Linh giữ key mới của quán thử trong trình quản lý mật khẩu. Lời gọi cần token thật do Linh chạy trong terminal của mình; AI chỉ đọc kết quả đã che.
+- Dọn sau khi chạy:
+  - gỡ ghép các máy thử;
+  - thu hồi phiên đã cấp;
+  - Linh lưu Store Key mới của quán thử vào trình quản lý mật khẩu nếu ca có đổi key, không ghi vào biên bản;
+  - để mã và bản ghi đếm tự hết hạn và tự dọn.
+
+## Luồng chính
+
+### TC-QRP-01 — Quản lý được cấp quyền hiện mã
+Giao diện + tích hợp · QRP-R1 · UC-QRP-01
+- **Tiền điều kiện.** Máy ghép quán A, Quản lý A1 đã nhập PIN, cờ bật, đồng hồ T0.
+- **Thực hiện.** Mở Cài đặt, chọn `settings-section-pairing`.
+- **Mong đợi.**
+  - Có `pairing-qr-image` cỡ ít nhất 240 × 240 CSS px. Đọc QR ra `<origin chính>/#pair-token=<token>` với token 43 ký tự.
+  - `pairing-expires-at` = "Hết hạn lúc 15:05", `pairing-countdown` = "Còn 5:00".
+  - `pairing-warning` = "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai."
+  - Thêm đúng 1 dòng mã của quán A, với:
+    - `issued_by` = Quản lý A1;
+    - `expires_at − issued_at` = 300 giây;
+    - `key_generation` bằng giá trị hiện tại của quán;
+    - `token_hash` = SHA-256 của token.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-02 — Ai thấy phần ghép điện thoại
+Giao diện · QRP-R1 · UC-QRP-01
+- **Thực hiện.** Lần lượt đăng nhập Chủ A, Quản lý A1, Quản lý A2, Thu ngân A và mở Cài đặt nếu được.
+- **Mong đợi.**
+  - Chủ A và Quản lý A1 thấy `settings-section-pairing`.
+  - Quản lý A2 và Thu ngân A không thấy phần này và không có lời gọi RPC tạo mã.
+  - Phần quyền phía server kiểm ở TC-QRP-20.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-03 — Tự làm mới và dọn mã hết hạn
+Giao diện + mock + tích hợp SQL · QRP-R2, QRP-R8, QRP-R9 · UC-QRP-01
+- **Thực hiện.** Mở panel lúc T0, có thao tác ở T0+4 phút, tua đồng hồ tới T0+300 giây khi tab đang hiển thị.
+- **Mong đợi.**
+  - Có đúng 1 lời gọi tạo mã mới, token khác token cũ, "Hết hạn lúc 15:10".
+  - Phần SQL: sau lời gọi đó, quán A không còn dòng mã nào có `expires_at ≤` giờ server. Mã hết hạn của quán B không bị xóa.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-04 — Điện thoại chưa ghép quét mã
+E2E mock + tích hợp staging · QRP-R4, QRP-R5 · UC-QRP-03
+- **Tiền điều kiện.** Hồ sơ trình duyệt mới, chưa ghép. Mã quán A cấp lúc T0.
+- **Thực hiện.** Mở `<origin>/#pair-token=<token>` trong trang mới lúc T0+60 giây.
+- **Mong đợi.**
+  - Khi yêu cầu `redeemPairingCode` đầu tiên được gửi, `location.href` đã không còn `#`.
+  - Màn `store-pairing-screen` hiện "Đang ghép máy bằng mã QR…" ở `pairing-status`. Sau đó có toast "Đã ghép thiết bị" và màn nhập PIN của quán A.
+  - Không phản hồi mạng nào chứa chuỗi trong danh sách dò rò Store Key.
+  - `redeem_count` tăng 1.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-05 — Ghép bằng ảnh tải từ panel
+E2E mock · QRP-R3, QRP-R6 · UC-QRP-02, UC-QRP-04
+- **Thực hiện.** Trên máy A bấm `pairing-download-image`, lưu file. Trên hồ sơ trình duyệt chưa ghép, chọn file đó ở `pairing-import-input`.
+- **Mong đợi.**
+  - File tên `ghep-may-quan-0012-1505.png`, PNG 720 × 960. Vùng QR trong ảnh ít nhất 480 × 480 px.
+  - Ảnh có tên quán, dòng "Hết hạn lúc 15:05 06/12/2026" và dòng hướng dẫn.
+  - Máy chưa ghép vào màn nhập PIN của quán A.
+  - Script `jsqr` chỉ được tải sau khi bấm `pairing-import-button`.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-06 — Sao chép ảnh, không có sao chép link
+Giao diện · QRP-R3 · UC-QRP-02
+- **Thực hiện.**
+  - (a) Chromium có quyền clipboard: bấm `pairing-copy-image`, đọc clipboard.
+  - (b) Xóa `window.ClipboardItem` trước khi mở panel, bấm `pairing-copy-image`, rồi bấm `pairing-download-image`.
+  - (c) Theo dõi `navigator.clipboard.writeText` và `navigator.clipboard.write` trong suốt (a) và (b).
+- **Mong đợi.**
+  - (a) Clipboard có 1 mục `image/png`. Đọc QR trong ảnh ra đúng link đang hiện. Màn hình báo "Đã sao chép ảnh mã QR."
+  - (b) Hiện "Không sao chép được ảnh. Hãy bấm Tải ảnh." Bấm tải vẫn tải được file PNG.
+  - (c) Không có lời gọi `writeText`. Mọi lời gọi `write` chỉ chứa `image/png`.
+  - Panel không có nút hay mục menu nào có chữ "link" hoặc "liên kết".
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-07 — Một mã cho nhiều máy
+Tích hợp SQL + mock + đơn vị adapter + E2E mock · QRP-R1, QRP-R4, QRP-R5 · UC-QRP-03
+- **Thực hiện.**
+  - (a) Ba hồ sơ trình duyệt chưa ghép, ba IP khác nhau, đổi cùng một token lúc T0+10, T0+20, T0+30 giây.
+  - (b) Phần SQL: ba lời gọi đổi cùng một token chạy song song trong ba kết nối.
+  - (c) Đơn vị adapter: `verifyOtp` lỗi ở lần đầu và thành công ở lần sau.
+  - (d) Đơn vị adapter: `verifyOtp` lỗi cả hai lần.
+  - (e) E2E mock: máy chưa ghép mở link mã quán A. Trong lúc lượt đổi mã đầu chưa xong, đổi `location.hash` sang một link mã hợp lệ khác.
+- **Mong đợi.**
+  - (a) Cả ba vào quán A. `redeem_count` = 3.
+  - (b) Cả ba trả `ok: true`. `redeem_count` = 3.
+  - (c) Có đúng 2 yêu cầu `redeemPairingCode`, kết quả thành công.
+  - (d) Có đúng 2 yêu cầu, kết quả `PAIRING_UNAVAILABLE`, không còn phiên.
+  - (e) Có đúng 1 yêu cầu `redeemPairingCode`, mang token đầu. Thanh địa chỉ sạch sau cả hai lần đổi fragment. Máy vào quán A.
+  - Việc Auth có thay token khi nhiều máy quét cùng lúc hay không được đo ở TC-QRP-25.
+- **Nơi hiện thực.** Chưa viết.
+
+## Luồng ngoại lệ
+
+### TC-QRP-08 — Mã đã quá hạn
+Tích hợp SQL + E2E mock · QRP-R8 · UC-QRP-03
+- **Thực hiện.** Đổi mã cấp lúc T0 vào lúc T0+301 giây.
+- **Mong đợi.**
+  - Phản hồi `PAIRING_CODE_INVALID`.
+  - Màn hiện "Mã QR đã hết hạn hoặc không còn hiệu lực. Nhờ quản lý mở mã mới trong Cài đặt."
+  - Ô `store-key-input` và nút `pairing-import-button` vẫn dùng được.
+  - `redeem_count` không đổi.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-09 — Đổi Store Key
+Tích hợp SQL + staging · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
+- **Thực hiện.**
+  - (a) Cấp mã lúc T0. Lượt đổi key chuyển sang `applied` lúc T0+30 giây. Đổi mã lúc T0+60 giây.
+  - (b) Cấp mã lúc T0. Tạo lượt đổi key `pending`. Harness dùng bảng giả `auth.sessions` như ở (c). Đổi mã, rồi gọi RPC tạo mã trong hai trạng thái:
+    - (b1) lượt đổi đã qua pha `dispatch`, chưa `applied`; phiên của người gọi đã bị xóa khỏi `auth.sessions`, như sau khi đổi mật khẩu;
+    - (b2) lượt đổi chưa qua pha `dispatch`; phiên của người gọi còn trong `auth.sessions`.
+  - (c) Harness có bảng giả `auth.sessions`. Lượt đổi key có `resolved_at` = T0+30,200 giây và `applied_at` = T0+30,700 giây. Phiên P1 tạo trước lúc đổi và bị xóa khỏi `auth.sessions` lúc T0+30,200 giây, như khi đổi mật khẩu. Phiên P2 tạo sau `applied_at`. Gọi RPC tạo mã bằng JWT giả lần lượt với các claim dưới đây, đặt qua `request.jwt.claims` như harness hiện có:
+    - (c1) `session_id` = P1, `iat` = T0+29 giây;
+    - (c2) `session_id` = P1, `iat` = T0+30 giây: token làm mới ngay trước lúc đổi mật khẩu, cùng giây với `applied_at`;
+    - (c3) `session_id` = P2, `iat` = T0+30 giây: máy ghép lại trong cùng giây với `applied_at`;
+    - (c4) JWT không có `session_id`;
+    - (c5) `session_id` là phiên còn sống của tài khoản quán B, `sub` là quán A;
+    - (c6) `session_id` là chuỗi không phải UUID, ví dụ `khong-phai-uuid`.
+  - (d) Staging, quán thử, trong QRP-T15:
+    - máy D1 ghép bằng key trước khi đổi key; Quản lý A1 nhập PIN trên D1;
+    - trước khi Chủ A đổi key, Linh chép access token, refresh token và token phiên nhân viên của D1 vào biến môi trường của terminal. Sau khi đổi key, SDK trên D1 làm mới thất bại và có thể xóa phiên khỏi bộ nhớ, nên không lấy token sau bước này. Lúc chép, access token phải còn ít nhất 10 phút; script giải mã `exp` tại chỗ và chỉ in số giây còn lại, không in token;
+    - Chủ A đổi key trên máy D2, rồi bấm "Dùng key mới trên máy này" ngay khi thấy key mới;
+    - sau `applied`, Linh chạy script trong terminal của mình: thử làm mới phiên của D1, rồi gọi thẳng RPC tạo mã qua HTTP bằng access token còn hạn và token phiên nhân viên của D1. Script đọc HTTP status và body thô, không dùng bảng đổi mã lỗi của app, và chỉ in HTTP status, trường `ok` và mã lỗi. Nếu tạo mã hoặc làm mới phiên thành công trái mong đợi, script chỉ in "có mã mới" hoặc "làm mới thành công", không in `data.token`, access token hay refresh token. Token chỉ nằm trong biến môi trường của lượt chạy, không ghi ra file hay chat;
+    - Linh chạy truy vấn chỉ đọc trong SQL Editor của staging, đếm dòng `auth.sessions` của tài khoản quán thử có `created_at` trước `applied_at` của lượt đổi. Truy vấn không cần token;
+    - Chủ A nhập PIN trên D2 và tạo mã ngay qua panel.
+- **Mong đợi.**
+  - (a) `PAIRING_CODE_INVALID`, không có phiên mới. Key mới vẫn ghép được bằng ô nhập.
+  - (b) Đổi mã trả `PAIRING_CODE_INVALID`. Ở cả (b1) và (b2), tạo mã trả `PAIRING_ROTATION_PENDING`, không trả `AUTH_REQUIRED`; panel hiện "Lượt đổi Store Key đang được xử lý. Tạm thời chưa tạo được mã QR." Không có dòng mã mới, `redeem_count` không đổi.
+  - (c1), (c2), (c4), (c5), (c6) `AUTH_REQUIRED`, không có dòng mã mới. (c6) không gây lỗi ép kiểu `22P02`.
+  - (c3) thành công, có 1 dòng mã với thế hệ key mới.
+  - (d) Làm mới phiên D1 thất bại. Số dòng `auth.sessions` của quán thử tạo trước `applied_at` là 0. RPC tạo mã bằng token của D1 trả HTTP 200 với body có mã `AUTH_REQUIRED`, không có dòng mã mới. HTTP 401 nghĩa là access token đã hết hạn trước khi tới bước kiểm phiên: ca chưa đạt và phải chạy lại. D2 tạo được mã, không gặp `AUTH_REQUIRED`. Biên bản chỉ ghi mã kết quả và HTTP status, không ghi token.
+  - Phần staging chạy (a) và (d), trên quán thử.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-10 — Quán tạm ngưng
+Tích hợp SQL + giao diện · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
+- **Thực hiện.**
+  - (a) Cấp mã lúc T0, chuyển quán A sang `suspended`, đổi mã lúc T0+60 giây.
+  - (b) Gọi RPC tạo mã khi quán đang `suspended`.
+  - (c) Cấp mã lúc T0, chuyển quán A sang `suspended`, đổi mã lúc T0+301 giây.
+- **Mong đợi.**
+  - (a) Trả `PAIRING_STORE_SUSPENDED`, điện thoại hiện "Quán đang tạm ngưng nên chưa ghép được máy."
+  - (b) RPC báo `STORE_SUSPENDED`, client ánh xạ sang `PAIRING_STORE_SUSPENDED` và hiện cùng câu, không có dòng mã mới.
+  - (c) Trả `PAIRING_CODE_INVALID`: mã hết hạn được kiểm trước trạng thái quán.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-11 — Token sai hoặc không tồn tại
+Đơn vị Edge + tích hợp SQL + E2E mock · QRP-R5, QRP-R8, QRP-R9 · UC-QRP-03
+- **Dữ liệu.**
+  - Gửi tới Edge Function với IP đã ký hợp lệ:
+    - `"abc"` (3 ký tự);
+    - một chuỗi 44 ký tự;
+    - một chuỗi 43 ký tự có dấu `+`;
+    - một token 43 ký tự hợp lệ chưa từng cấp.
+  - Mở trên máy chưa ghép:
+    - `/#pair-token=abc`;
+    - `/#pair-token=<token hợp lệ>&x=1`.
+- **Mong đợi.**
+  - Bốn yêu cầu Edge đều trả HTTP 400 `PAIRING_CODE_INVALID`.
+  - Ba token sai định dạng không tạo lời gọi RPC và không tạo bản ghi đếm.
+  - Token chưa cấp tạo đúng 1 bản ghi đếm.
+  - Hai link trên máy chưa ghép: thanh địa chỉ sạch, màn ghép hiện câu của `PAIRING_CODE_INVALID`, 0 yêu cầu `redeemPairingCode`.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-12 — Lỗi ingress, lỗi cấp phiên và lệch số quán
+Đơn vị Edge + đơn vị adapter · QRP-R5, QRP-R9, QRP-R11 · UC-QRP-03
+- **Thực hiện.**
+  - Ingress, mỗi ca dùng token hợp lệ còn hạn:
+    - (c1) thiếu cả ba header ingress;
+    - (c2) IP hợp lệ nhưng chữ ký sai;
+    - (c3) `x-pos-cafe-time` lệch 30.001 giây;
+    - (c4) chữ ký tính trên body khác;
+    - (c5) IP bị sửa sau khi ký.
+  - Cấp phiên:
+    - (a) giả lập `generateLink` lỗi;
+    - (b) giả lập timeout 12 giây;
+    - (f) `generateLink` trả `user.id` khác `storeId`;
+    - (g) `generateLink` trả `verification_type` khác `magiclink`.
+  - Client:
+    - (d) `verifyOtp` thành công nhưng phiên có `storeNo` = 13 trong khi server trả 12.
+  - Cờ:
+    - (e) cờ server tắt.
+- **Mong đợi.**
+  - Mọi trường hợp trả `PAIRING_UNAVAILABLE`, điện thoại hiện "Chưa ghép được máy lúc này. Vui lòng thử lại."
+  - (c1)–(c5) và (e): 0 lời gọi RPC, 0 bản ghi đếm.
+  - (a), (b), (f), (g): đúng 1 lời gọi RPC. Không trả `tokenHash` nào.
+  - (d) gọi `signOut({ scope: "local" })` trước khi báo, và cuối ca không còn phiên.
+  - Log không chứa token, `tokenHash`, email hay `action_link`.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-13 — Ảnh không dùng được
+Giao diện · QRP-R6 · UC-QRP-04
+- **Dữ liệu.**
+  - (a) PNG 10.485.761 byte.
+  - (b) File PDF đổi đuôi `.png`.
+  - (c) Ảnh phong cảnh không có QR.
+  - (d) QR chứa `https://example.com/khuyen-mai`.
+  - (e) QR chứa link mã ghép nhưng origin là một domain preview khác origin chính và origin đang mở.
+  - (f) PNG đúng 10.485.760 byte chứa mã còn hạn của quán A.
+  - (g) PNG 8000 × 6000 điểm ảnh (48 triệu), dưới 10 MB.
+  - (h) GIF nhiều khung, khung đầu chứa mã còn hạn của quán A.
+  - (i) PNG một màu dưới 10 MB, header IHDR khai 20000 × 20000 điểm ảnh.
+  - (j) PNG có chữ ký PNG đúng nhưng header IHDR bị cắt cụt.
+  - (k) QR chứa link mã ghép đúng origin và token, thêm phần đệm vào cuối chuỗi cho đủ 2049 ký tự.
+  - (l) Đơn vị `readImageDimensions`: một ảnh mẫu nhỏ cho mỗi định dạng PNG, JPEG baseline, JPEG progressive (SOF2) có bảng DHT đứng trước SOF, GIF, WebP (VP8, VP8L, VP8X), BMP header 40 byte và BMP header 12 byte.
+  - (m) JPEG dưới 10 MB có ảnh thu nhỏ EXIF 160 × 120 trong APP1, còn SOF của ảnh chính khai 8000 × 6000.
+  - (n) BMP header 40 byte khai rộng 8000, cao −6000 (lưu từ trên xuống).
+  - (o) GIF khung logic 1 × 1, khung ảnh đầu khai 20000 × 20000.
+  - (p) BMP header 40 byte khai rộng 0.
+- **Mong đợi.**
+  - (a) `PAIRING_IMAGE_TOO_LARGE`. (b), (c), (g), (i), (j), (m), (n), (o), (p) `PAIRING_IMAGE_UNREADABLE`. (d), (e), (k) `PAIRING_IMAGE_NOT_POS`.
+  - (a)–(e), (g), (i)–(k), (m)–(p): hiện đúng câu ở design.md, không có yêu cầu `redeemPairingCode`, không có yêu cầu nào tới `example.com`.
+  - (g), (i), (j), (m), (n), (o), (p): 0 lời gọi `createImageBitmap`.
+  - (k): bước phân tích URL không được gọi (kiểm bằng spy).
+  - (f), (h): được đọc và có đúng 1 yêu cầu `redeemPairingCode`.
+  - (l) Trả đúng rộng và cao của từng ảnh mẫu, không giải mã ảnh. (p) ở mức đơn vị: `readImageDimensions` trả `null`.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-14 — Máy đã ghép gặp mã
+E2E mock + đơn vị · QRP-R4, QRP-R7 · UC-QRP-03, UC-QRP-04, UC-QRP-05
+- **Thực hiện.**
+  - (a) Máy ghép quán B, đang ở màn PIN. Mở link mã còn hạn của quán A trong trang mới.
+  - (b) Máy ghép quán A, nhân viên đang trong POS. Đổi `location.hash` sang link mã quán A trong cùng trang.
+  - (c) Máy đang `rePairingStore` sau khi đổi key, query phiên quán vừa bị xóa và chưa có kết quả. Đổi `location.hash` sang link mã trong cùng trang, rồi cho lượt ghép lại thất bại.
+  - (d) Máy ghép quán B, đang ở màn chào. Bấm `go-store-pairing` trước khi query phiên quán trả kết quả, rồi thử nhập ảnh mã quán A.
+  - (e) Đơn vị: `pairStoreByCodeForSession` khi `getStoreSession()` trả phiên quán B.
+  - (f) Máy ghép quán B, mở `/#pair-token=abc`.
+  - (g) Quán của máy đang tạm ngưng, mở link mã quán A.
+  - (h) Máy đang khôi phục luồng tạo quán, mở link mã quán A.
+  - (i) Máy chưa ghép, query phiên quán trả lỗi mạng, mở link mã quán A.
+- **Mong đợi.**
+  - Mọi ca: thanh địa chỉ sạch, 0 yêu cầu `redeemPairingCode`, quán đang ghép không đổi.
+  - (a), (b), (c), (f) hiện "Máy này đã ghép với một quán. Muốn dùng mã QR, hãy bấm “Gỡ ghép thiết bị này” ở màn nhập PIN rồi quét lại."
+  - (b) Nhân viên đang đăng nhập và màn POS giữ nguyên.
+  - (c) Thông báo hiện ngay, không chờ query. Sau khi lượt ghép lại thất bại vẫn 0 yêu cầu `redeemPairingCode`.
+  - (d) `pairing-import-button` bị tắt tới khi query xong. Query trả phiên quán B thì nút vẫn tắt và màn ghép giữ nguyên; app không tự chuyển màn, giống hiện trạng (App.tsx dòng 65).
+  - (e) Báo `PAIRING_ALREADY_PAIRED`, port `redeemCode` không được gọi.
+  - (g), (h) không hiện thông báo, màn hiện tại giữ nguyên.
+  - (i) Chỉ có toast lỗi sẵn có của query, không có thêm thông báo của luồng mã.
+  - Ngoài `store-pairing-screen`, không màn nào có `pairing-import-button`.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-15 — Lỗi khi tạo mã trên máy tính
+Giao diện + tích hợp mock · QRP-R1 · UC-QRP-01
+- **Thực hiện.**
+  - (a) Thu hồi `settings.manage` của Quản lý A1 khi panel đang mở rồi chờ làm mới.
+  - (b) Cho phiên nhân viên hết hạn.
+  - (c) Ngắt mạng khi tạo mã.
+  - (d) Xóa phiên quán của máy rồi chờ làm mới. Lời gọi RPC đi bằng vai trò `anon` và nhận HTTP 401 hoặc SQLSTATE `42501`.
+  - (e) Panel của Chủ A đang mở. Fixture phía server chuyển phiên nhân viên đó sang `required_pin_change`, rồi chờ làm mới. Màn bắt buộc đổi PIN chỉ hiện khi app biết trạng thái này, nên ca bắt đầu từ lúc panel đang mở.
+  - (f) Tắt vai trò `manager` trong danh mục quyền rồi để Quản lý A1 tạo mã.
+  - (g) Mức adapter hoặc mock: RPC trả `INITIAL_SEED_NOT_READY`. Không dựng qua giao diện, vì quán chưa xong dữ liệu ban đầu bị `ServerInitialSeedGate` chặn trước khi mở được Cài đặt (App.tsx dòng 107).
+  - (h) Server trả một mã lỗi lạ.
+- **Mong đợi.**
+  - (a) `FORBIDDEN`, "Bạn không có quyền thực hiện thao tác này."
+  - (b) `EMPLOYEE_SESSION_REQUIRED`, "Phiên nhân viên không còn hợp lệ. Vui lòng đăng nhập lại."
+  - (c), (h) `PAIRING_UNAVAILABLE`, "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại".
+  - (d) `AUTH_REQUIRED`, "Phiên ghép thiết bị không còn hợp lệ. Vui lòng ghép lại." Panel không tự gỡ ghép máy.
+  - (e) `PIN_CHANGE_REQUIRED`, "Bạn cần đổi PIN trước khi sử dụng quán."
+  - (f) `EMPLOYEE_ROLE_UNAVAILABLE`, "Vai trò này chưa được hỗ trợ trên ứng dụng."
+  - (g) Adapter giữ `INITIAL_SEED_NOT_READY`; panel mock hiện "Quán đang chuẩn bị dữ liệu mẫu."
+  - Không trường hợp nào còn hiện QR hay tạo dòng mã.
+- **Nơi hiện thực.** Chưa viết.
+
+## Giá trị biên
+
+### TC-QRP-16 — Ngưỡng 300 giây và giờ máy lệch
+Tích hợp SQL + giao diện · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
+- **Thực hiện.**
+  - Tiêm giờ `private.write_clock()`: cấp mã lúc T0, đổi mã lúc T0+299,999 giây và lúc T0+300,000 giây.
+  - Đặt đồng hồ trình duyệt chậm 600 giây so với server rồi mở panel.
+- **Mong đợi.**
+  - Lần 299,999 giây thành công. Lần 300,000 giây trả `PAIRING_CODE_INVALID`.
+  - Panel vẫn hiện "Hết hạn lúc 15:05" và "Còn 5:00".
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-17 — Ngưỡng 30 yêu cầu trong 10 phút
+Tích hợp SQL · QRP-R9 · UC-QRP-03
+- **Thực hiện.** Tiêm giờ `private.write_clock()`. Mã M của quán A cấp lúc T0 và còn hạn trong suốt ca.
+  1. Từ IP `203.0.113.7`, yêu cầu thứ 1 đến thứ 29 dùng token đúng định dạng chưa cấp, lúc T0+0 đến T0+28 giây.
+  2. Yêu cầu thứ 30 dùng mã M lúc T0+29 giây.
+  3. Yêu cầu thứ 31 dùng mã M lúc T0+30 giây.
+  4. Yêu cầu dùng mã M lúc T0+599,999 giây.
+  5. Yêu cầu dùng token chưa cấp lúc T0+600,000 giây.
+  6. Yêu cầu từ `198.51.100.9` lúc T0+30 giây.
+  7. IPv6: hai yêu cầu từ `2001:db8::1` và `2001:db8::2`, một yêu cầu từ `2001:db8:0:1::1`.
+  8. Dọn: có sẵn bản ghi đếm lúc T0−3601 giây và T0−3599 giây, rồi ghi một yêu cầu bất kỳ lúc T0.
+- **Mong đợi.**
+  - Bước 1: mỗi yêu cầu trả `PAIRING_CODE_INVALID`.
+  - Bước 2: thành công, `redeem_count` = 1. Có 30 bản ghi đếm cho IP.
+  - Bước 3: `PAIRING_RATE_LIMITED`, hiện "Thử quá nhiều lần. Vui lòng đợi vài phút rồi quét lại.". `redeem_count` vẫn là 1, số bản ghi đếm vẫn là 30.
+  - Bước 4: `PAIRING_RATE_LIMITED`, vì bản ghi lúc T0 vẫn trong cửa sổ.
+  - Bước 5: được xử lý và trả `PAIRING_CODE_INVALID`, vì bản ghi lúc T0 đã ra khỏi cửa sổ.
+  - Bước 6: được xử lý.
+  - Bước 7: hai địa chỉ đầu dùng chung một bộ đếm mạng `2001:db8::/64`. Địa chỉ thứ ba có bộ đếm riêng.
+  - Bước 8: bản ghi T0−3601 giây bị xóa, bản ghi T0−3599 giây còn.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-18 — Dừng làm mới
+Giao diện + mock · QRP-R2 · UC-QRP-01
+- **Thực hiện.**
+  - (a) Mở panel lúc T0, thao tác cuối lúc T0, không thao tác thêm. Mã hết hạn lần lượt lúc T0+5, +10, …, +30 phút.
+  - (a') Như (a) nhưng thao tác cuối lúc T0+0,001 giây.
+  - (b) Ẩn tab lúc T0+4 phút, hiện lại lúc T0+7 phút. Thao tác cuối lúc T0+3 phút.
+  - (b') Thao tác cuối lúc T0+3 phút. Ẩn tab lúc T0+4 phút, hiện lại lúc T0+40 phút.
+  - (c) Đóng panel lúc T0+1 phút.
+- **Mong đợi.**
+  - (a) Có 5 lời gọi làm mới, lúc T0+5 đến T0+25 phút. Lúc T0+30 phút, khi đã đủ 30 phút không thao tác, không có lời gọi. Màn hiện "Mã đã hết hạn và tạm dừng làm mới." và `pairing-show-new`. Bấm nút thì có 1 lời gọi.
+  - (a') Lúc T0+30 phút có 1 lời gọi làm mới.
+  - (b) Không có lời gọi khi tab ẩn. Mã cũ bị ẩn lúc T0+5 phút. Có 1 lời gọi khi tab hiện lại, không cần bấm nút.
+  - (b') Không có lời gọi khi tab ẩn và khi tab hiện lại. Màn hiện `pairing-show-new`.
+  - (c) 0 lời gọi hủy, mã cũ vẫn đổi được tới T0+299,999 giây.
+- **Nơi hiện thực.** Chưa viết.
+
+## Quyền, bảo mật và thiết bị thật
+
+### TC-QRP-19 — Thiết bị thật
+Thủ công trên Preview + staging, quán thử · QRP-R5, QRP-R6, QRP-R10 · UC-QRP-03, UC-QRP-04
+- **Tiền điều kiện.** Điều kiện chung cho ca staging. Điện thoại mở được bản Preview mà không gặp màn đăng nhập của Vercel.
+- **Thực hiện.**
+  - Quét mã hiện trên máy tính bằng camera iPhone (Safari) và Android (Chrome).
+  - Quét bằng Zalo.
+  - Gửi ảnh tải về qua Zalo, lưu ảnh trên iPhone (HEIC nếu máy lưu như vậy) và nhập ảnh.
+  - Lặp lại thao tác ở màn ngang 568 × 320.
+- **Mong đợi.**
+  - Ba cách quét đều vào màn nhập PIN quán thử. Zalo có gợi ý QRP-R10.
+  - Nhập ảnh thành công, hoặc báo `PAIRING_IMAGE_UNREADABLE` đúng câu nếu ảnh không đọc được.
+  - Thao tác chính không cần cuộn ngang.
+  - Ghi model máy, phiên bản hệ điều hành và trình duyệt vào biên bản.
+- **Nơi hiện thực.** Biên bản thủ công, chưa chạy.
+
+### TC-QRP-20 — Gọi thẳng tầng dữ liệu
+Tích hợp SQL · QRP-R1, QRP-R5, QRP-R9 · UC-QRP-01, UC-QRP-03
+- **Thực hiện.**
+  - (a) `anon` gọi `permission_issue_pairing_code`.
+  - (b) JWT quán A không có header phiên nhân viên gọi RPC đó.
+  - (c) Thu ngân A gọi RPC đó.
+  - (d) Quản lý A2 gọi RPC đó.
+  - (e) Quản lý A1 gọi RPC đó.
+  - (f) JWT quán A kèm token phiên nhân viên của quán B gọi RPC đó.
+  - (g) `anon` và `authenticated` gọi `pairing_redeem_code`.
+  - (h) `anon` và `authenticated` `select` từ hai bảng `private`.
+- **Mong đợi.**
+  - (a), (g), (h) bị từ chối quyền thực thi hoặc truy cập.
+  - (b), (f) `EMPLOYEE_SESSION_REQUIRED`.
+  - (c), (d) `FORBIDDEN`.
+  - (e) Thành công, đúng 1 dòng mã với `issued_by` = Quản lý A1.
+  - Ngoài (e), không có dòng mã hay bản ghi đếm mới.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-21 — Không lộ và không đổi Store Key
+Tích hợp + E2E mock + staging · QRP-R3, QRP-R4, QRP-R5 · UC-QRP-02, UC-QRP-03
+- **Thực hiện.** Sau TC-QRP-04 và TC-QRP-05, đọc:
+  - bảng mã;
+  - mọi phản hồi mạng của luồng;
+  - `localStorage` và `sessionStorage`;
+  - log Edge Function của lượt chạy (phần staging);
+  - chữ trong ảnh PNG.
+
+  Sau đó ghép một máy khác bằng Store Key cũ.
+- **Mong đợi.**
+  - Bảng chỉ có `token_hash` 32 byte, khác `sha256` của key.
+  - Không nơi nào có chuỗi trong danh sách dò rò Store Key.
+  - Sau khi dùng, token không còn trong URL, storage hay log.
+  - Store Key cũ vẫn ghép được. `key_generation` không đổi.
+  - Phạm vi: chỉ các nơi do app và server kiểm soát. Lịch sử trình duyệt, app quét QR và clipboard của hệ điều hành nằm ngoài ca này (xem Rủi ro trong design.md).
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-22 — Cô lập giữa các quán
+Tích hợp SQL + mock · QRP-R5, QRP-R8 · UC-QRP-03
+- **Thực hiện.** Cấp mã từ phiên quán A và quán B, rồi đổi cả hai mã.
+- **Mong đợi.**
+  - Mỗi dòng mã có `store_id` đúng quán đã cấp.
+  - Mã A chỉ trả `storeId` của quán A, `storeNo` 12 và phiên quán A. Mã B chỉ trả quán B, 13 và phiên quán B.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-23 — Cờ tắt và phạm vi build
+E2E mock + đơn vị Edge + đơn vị script build · QRP-R11 · UC-QRP-03
+- **Thực hiện.**
+  - (a) Build không có `VITE_QR_PAIRING=1`, mở link mã. Mở Cài đặt và màn ghép.
+  - (b) Edge Function không có `POS_CAFE_QR_PAIRING_ENABLED=1`.
+  - (c) Gọi `previewBuildEnvironment` ở ba chế độ:
+    - (c1) Preview với cấu hình Preview hợp lệ;
+    - (c2) bản demo công khai, dùng đúng bộ biến của test hiện có ([project-preview.test.mjs dòng 149–159](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/project-preview.test.mjs#L149-L159));
+    - (c3) production thiếu bộ biến demo.
+- **Mong đợi.**
+  - (a) Thanh địa chỉ sạch, 0 yêu cầu `redeemPairingCode`. Không có `settings-section-pairing` và `pairing-import-button`.
+  - (b) Trả `PAIRING_UNAVAILABLE`.
+  - (c1) Có `VITE_QR_PAIRING=1`, không có `VITE_PUBLIC_APP_ORIGIN`.
+  - (c2) Trước QRP-T16: không có `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN`. Từ QRP-T16: có `VITE_QR_PAIRING=1` và `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`, giá trị trùng domain khai ở `scripts/project-public-demo.mjs`.
+  - (c3) Ném lỗi `BUILD`, như test hiện có ở [project-preview.test.mjs dòng 92–96](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/project-preview.test.mjs#L92-L96).
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-24 — Gợi ý trình duyệt nhúng
+Giao diện · QRP-R10 · UC-QRP-03
+- **Dữ liệu.** User agent chứa `Zalo`, user agent chứa `FBAV`, và user agent Chrome Android thường.
+- **Mong đợi.**
+  - Hai user agent đầu ghép thành công và màn PIN hiện "Bạn đang mở trong ứng dụng khác. Nếu lần sau mở POS Cafe bằng Chrome hoặc Safari, máy sẽ phải ghép lại."
+  - User agent thứ ba không hiện câu này.
+  - Thời điểm tới màn PIN không chờ thêm thao tác.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-25 — Thử magic link trên staging
+Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
+- **Tiền điều kiện.**
+  - Quyền của QRP-T01.
+  - Linh tự chạy script trong terminal của mình; AI không thấy khóa `service_role`.
+  - Linh chụp cấu hình Site URL và Redirect URLs trên dashboard trước khi chạy.
+- **Thực hiện.** Chỉ gọi `generateLink` cho email tài khoản của quán thử. Không gọi cho email không tồn tại.
+  - (a) Gọi `generateLink({ type: "magiclink" })` một lần, rồi `verifyOtp` bằng `hashed_token` trên client sạch. Đọc `permission_get_store_session`.
+  - (b) Gọi `generateLink` hai lần liên tiếp, rồi `verifyOtp` lần lượt bằng token của lần 1 và lần 2.
+  - (c) Ba lượt `generateLink` rồi `verifyOtp` chạy chồng nhau trong 1 giây.
+  - (d) Dùng lại `hashed_token` đã verify thành công.
+  - (e) Cuối spike, chạy `admin.signOut` cho mọi phiên đã cấp. Chụp lại cấu hình Site URL và Redirect URLs.
+- **Mong đợi.**
+  - (a) Có phiên với `user.id` = id quán thử, `storeNo` đúng. `properties.verification_type` = `magiclink`.
+  - (b), (c) Ghi rõ token nào verify được. Nếu token cũ bị thay, ghi để xác nhận cách thử lại một lần ở design.
+  - (d) Bị từ chối.
+  - Không có email gửi đi. Site URL và Redirect URLs không đổi giữa hai lần chụp.
+  - Ghi:
+    - kiểu `type` mà `verifyOtp` chấp nhận;
+    - định dạng `hashed_token`;
+    - hạn OTP của dự án;
+    - giới hạn tần suất quan sát được;
+    - access token ở (a) có claim `session_id`, và phiên đó có trong `auth.sessions`;
+    - kết quả các truy vấn chỉ đọc về quyền: Linh chạy trong SQL Editor của staging, lấy vai trò qua `pg_proc.proowner` của `public.permission_get_store_session`, rồi kiểm `has_schema_privilege(vai trò, 'auth', 'usage')`, `has_table_privilege(vai trò, 'auth.sessions', 'select')`, `rolbypassrls` của vai trò và `relrowsecurity` của `auth.sessions`;
+    - lỗi nếu có.
+- **Nơi hiện thực.** Biên bản spike, chưa chạy.
+
+### TC-QRP-26 — Ranh giới kiến trúc và gói tải
+Đơn vị + build · QRP-R6, QRP-R11 · không có use case
+- **Thực hiện.** Chạy test ranh giới kiến trúc hiện có, `npm run build`, đọc danh sách chunk.
+- **Mong đợi.**
+  - `src/domain`, `src/core`, `src/ports` không import `qrcode-generator`, `jsqr` hay adapter.
+  - `jsqr` nằm ở chunk tách riêng, không có trong chunk khởi động.
+  - Ghi kích thước hai chunk liên quan.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-27 — Hợp đồng cổng `/api/owner-otp`
+Đơn vị cổng · QRP-R5, QRP-R9, QRP-R11 · UC-QRP-03
+- **Thực hiện.** Dùng `fetchImpl` giả như bộ test cổng hiện có.
+  - (a) Edge trả 200 `{ ok: true, data: { tokenHash, storeNo: 12, email_otp: "...", action_link: "..." }, extra: 1 }`.
+  - (b) Edge trả lần lượt bốn cặp: 400 `PAIRING_CODE_INVALID`, 403 `PAIRING_STORE_SUSPENDED`, 429 `PAIRING_RATE_LIMITED`, 503 `PAIRING_UNAVAILABLE`.
+  - (c) Edge trả 409 `PAIRING_CODE_INVALID`, 400 `A_REQUEST_INVALID`, 200 thiếu `tokenHash`, 200 với `storeNo` lần lượt là `0`, `"12"`, `1.5`, 200 với `tokenHash` có ký tự ngoài mẫu, JSON hỏng, và ném exception.
+  - (d) Client gửi `{ action: "redeemPairingCode", token, extra: "x" }` kèm header `authorization` và `x-pos-employee-token`.
+  - (e) Môi trường có khóa demo công khai hợp lệ:
+    - (e1) client gửi `redeemPairingCode` như (d), Edge trả như (a); lặp lại khi thiếu `x-vercel-forwarded-for` và khi khóa ingress demo sai độ dài;
+    - (e2) gửi lần lượt sáu action đang bị chặn trên demo: `forgotStoreKey`, `confirmForgotStoreKeyReceipt`, `requestOwnerPinResetOtp`, `requestOwnershipTransferOtp`, `requestCurrentOwnerEmailOtp`, `requestNewOwnerEmailOtp`. Mỗi request phải hợp lệ để chỉ nhánh chặn demo trả 503: cùng env và cùng `x-vercel-forwarded-for` như (e3); `forgotStoreKey` có `receiptProtocol: 1`; `confirmForgotStoreKeyReceipt` có `receipt` đúng mẫu; action cần quyền quán có `authorization` dạng `Bearer` JWT; action cần phiên nhân viên có thêm `x-pos-employee-token` 43 ký tự. Đối chứng: gửi đúng sáu request đó với env Preview hợp lệ;
+    - (e3) gửi `requestCreateStoreOtp` và `requestRotateStoreKeyOtp` hợp lệ.
+  - (f) `token` dài 65 ký tự, và `token` là số.
+  - (g) Môi trường Preview không hợp lệ theo cùng điều kiện các action khác: thiếu `x-vercel-forwarded-for`, khóa ingress sai độ dài, `POS_PREVIEW_SUPABASE_URL` khác staging.
+- **Mong đợi.**
+  - (a) Cổng trả 200, phản hồi `deepEqual` `{ ok: true, data: { tokenHash, storeNo: 12 } }`.
+  - (b) Mỗi cặp được chuyển đúng HTTP và mã.
+  - (c) Mọi trường hợp thành 503 `PAIRING_UNAVAILABLE`.
+  - (d) Body gửi tới Edge đúng là `{"action":"redeemPairingCode","token":<token>}`. Không có header `authorization` hay `x-pos-employee-token`.
+  - (e1) Trước QRP-T16: mọi trường hợp trả 503 `PAIRING_UNAVAILABLE`, 0 lời gọi `fetchImpl`. Từ QRP-T16:
+    - môi trường hợp lệ: 1 lời gọi `fetchImpl`, header `apikey` là khóa demo, chữ ký HMAC tính bằng `POS_PUBLIC_DEMO_OTP_INGRESS_KEY`, body như (d), phản hồi như (a);
+    - thiếu IP hoặc khóa ingress demo sai độ dài: 503 `PAIRING_UNAVAILABLE`, 0 lời gọi `fetchImpl`.
+  - (e2) Ở cả hai giai đoạn, mỗi action trả 503 với `code` là `A_SEND_UNAVAILABLE`, và 0 lời gọi `fetchImpl`. Phép đối chứng trên env Preview: mỗi action có đúng 1 lời gọi `fetchImpl`, chứng minh request hợp lệ.
+  - (e3) Ở cả hai giai đoạn, mỗi action có đúng 1 lời gọi `fetchImpl`, với header `apikey` là khóa demo.
+  - (f) 400 `PAIRING_CODE_INVALID`, 0 lời gọi `fetchImpl`.
+  - (g) Mỗi trường hợp trả 503 `PAIRING_UNAVAILABLE`, 0 lời gọi `fetchImpl`.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-28 — Origin trong mã
+Giao diện + đơn vị core · QRP-R4, QRP-R6 · UC-QRP-01, UC-QRP-04
+- **Thực hiện.**
+  - (a) Build có `VITE_PUBLIC_APP_ORIGIN=https://pos.example.test`, mở app ở `http://localhost:4173`, mở panel và đọc QR.
+  - (b) Build không có biến này, làm như (a).
+  - (c) Trên build (a), nhập ảnh QR có origin `https://pos.example.test`, rồi ảnh QR có origin `http://localhost:4173`.
+- **Mong đợi.**
+  - (a) QR chứa `https://pos.example.test/#pair-token=<token>`.
+  - (b) QR chứa `http://localhost:4173/#pair-token=<token>`.
+  - (c) Cả hai ảnh đều được chấp nhận và có 1 yêu cầu `redeemPairingCode` mỗi ảnh.
+- **Nơi hiện thực.** Chưa viết.
+
+### TC-QRP-29 — Smoke trên domain chính sau phát hành
+Tích hợp domain chính, quán thử, thiết bị thật · QRP-R4, QRP-R5, QRP-R11 · UC-QRP-01, UC-QRP-03
+- **Tiền điều kiện.**
+  - Điều kiện chung cho ca staging. Quyền của QRP-T16.
+  - Linh đã phát hành commit của QRP-T16 lên `https://pos-cafe-azure.vercel.app`.
+  - Máy tính ghép quán thử trên domain chính, chủ quán thử đã nhập PIN. Điện thoại chưa ghép quán nào trên domain chính.
+- **Thực hiện.**
+  - (a) Mở phần ghép điện thoại trên máy tính. Đọc nội dung QR bằng app quét không tự mở link.
+  - (b) Quét mã bằng camera của điện thoại và mở link.
+  - (c) Trên điện thoại vừa ghép, chọn một nhân viên thử và nhập sai PIN tới khi thấy cảnh báo của change giới hạn PIN, chưa tới mức bị chặn. Sau đó nhập đúng PIN.
+- **Mong đợi.**
+  - (a) QR chứa `https://pos-cafe-azure.vercel.app/#pair-token=<token>` với token 43 ký tự. Biên bản che token.
+  - (b) Điện thoại vào màn nhập PIN của quán thử mà không gõ Store Key. Thanh địa chỉ là `https://pos-cafe-azure.vercel.app/`.
+  - (c) Cảnh báo hiện theo spec của change giới hạn PIN. Nhập đúng PIN thì vào được. Ca này chỉ xác nhận bộ đếm và cảnh báo hoạt động trên domain chính. Phần chặn 15 phút dựa vào biên bản của change giới hạn PIN trên staging, cùng database với domain chính.
+- **Dọn.** Gỡ ghép các máy thử, theo điều kiện chung.
+- **Nơi hiện thực.** Biên bản QRP-T16, chưa chạy.

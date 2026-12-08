@@ -1,0 +1,101 @@
+# Giới hạn số lần nhập sai PIN nhân viên
+
+Trạng thái ngày 07/12/2026: **mới có proposal, chưa viết đặc tả, chưa triển khai**. Linh nêu yêu cầu ngày 07/12/2026 trong phiên trao đổi với Claude Code về change [`add-qr-device-pairing`](../add-qr-device-pairing/proposal.md) (DEC-QRP-13 của change đó) và yêu cầu lưu thành phase riêng. Hiện trạng mã được đối chiếu ở `main@29852a5`. Sáu artifact còn lại viết khi Linh giao làm change này. Vị trí của change trong [roadmap](../../../docs/roadmap.md) chờ Linh chốt.
+
+## Why
+
+Nhân viên mở phiên làm việc bằng cách chọn tên rồi nhập PIN 6 chữ số. Hàm `permission_start_session` chỉ so PIN với giá trị băm và trả `INVALID_PIN` khi sai, không đếm số lần sai và không chặn ([owner-provisioning-suspension.sql dòng 118–127](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/owner-provisioning-suspension.sql#L118-L127)). Máy đã ghép quán đọc được danh sách nhân viên ([dòng 109–116](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/owner-provisioning-suspension.sql#L109-L116)). Vì vậy ai có một máy đã ghép đều có thể thử PIN không giới hạn, kể cả PIN chủ quán.
+
+Change `add-qr-device-pairing` làm việc ghép máy dễ hơn: ai có ảnh mã QR còn hạn đều ghép được máy trong 5 phút. Linh yêu cầu giới hạn thử sai PIN và lưu thành phase riêng. AI đề xuất làm phase này trước khi kiểm tính năng QR trên staging và trước khi phát hành; Linh xác nhận ở QRP-T00 của change QR.
+
+Tìm trong `supabase/` và `src/` ngày 06/12/2026 chỉ thấy cơ chế khóa cho mã OTP ([StoreKeyRotationPanel.tsx dòng 25](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/drawers/admin/StoreKeyRotationPanel.tsx#L25)), không có cho PIN.
+
+## What Changes
+
+- Server đếm số lần nhập sai PIN.
+- Khi đã sai quá 5 lần, màn nhập PIN hiện cảnh báo.
+- Lần sai thứ 10 làm việc đăng nhập bằng PIN bị chặn 15 phút.
+- Trong 15 phút bị chặn, server từ chối cả PIN đúng. Refresh trang, xóa dữ liệu web hay ghép lại máy đều không gỡ được chặn, vì trạng thái chặn nằm ở database chứ không ở trình duyệt.
+- Định dạng PIN giữ nguyên. Việc các hàm khác cũng so PIN có dùng chung giới hạn hay không là câu hỏi 5 bên dưới.
+
+## Capabilities
+
+### New Capabilities
+
+Không có.
+
+### Modified Capabilities
+
+- `employee-session`: requirement "Chọn nhân viên và xác minh PIN" thêm giới hạn thử sai, cảnh báo và thời gian chặn. Requirement "Bảo vệ PIN" giữ nguyên; việc đếm và chặn đều làm ở database.
+
+## Impact
+
+- **Server:** SQL ứng viên mới gồm nơi lưu số lần sai và giờ hết chặn; sửa `permission_start_session` để kiểm chặn trước khi so PIN, đếm khi sai và về 0 khi đúng; mã lỗi mới cho trạng thái bị chặn, kèm giờ hết chặn theo giờ server.
+- **Client:** màn nhập PIN (`PasscodeScreen`) hiện cảnh báo và thời gian còn bị chặn; adapter Supabase và mock.
+- **Tài liệu:** `docs/data-model.md`, `docs/features.md`, `docs/screens.md`, và baseline `openspec/specs/employee-session/spec.md` khi archive.
+- **Không đổi:** định dạng PIN, RLS các bảng hiện có, luồng ghép thiết bị.
+
+## Ngoài phạm vi
+
+AI đề xuất để các mục dưới đây ngoài phạm vi. Linh có thể đưa vào khi duyệt.
+
+- Giới hạn nhập PIN theo IP hoặc theo thiết bị.
+- Thông báo cho chủ quán khi có nhân viên bị chặn.
+- Đổi độ dài hoặc định dạng PIN.
+- Khóa vĩnh viễn hoặc buộc đặt lại PIN sau nhiều lần bị chặn.
+
+## Phụ thuộc
+
+- Bản đang có hiệu lực của `permission_start_session` trong `supabase/candidate/owner-provisioning-suspension.sql`, theo thứ tự áp candidate ở `scripts/owner-provisioning-bundle.mjs`.
+- `private.write_clock()` để lấy giờ server và tiêm giờ trong test ([014_write_identity_and_ledger.sql dòng 9–10](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/migrations/014_write_identity_and_ledger.sql#L9-L10)).
+- Change `add-qr-device-pairing` phụ thuộc change này ở QRP-T15 và QRP-T16. Change này không phụ thuộc change QR.
+
+## Ràng buộc cho bước viết đặc tả
+
+Rút từ đọc code ngày 07/12/2026:
+- Bước kiểm chặn và bước tăng bộ đếm phải nằm sau `private.permission_identity_lock` ([owner-provisioning-suspension.sql dòng 124](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/owner-provisioning-suspension.sql#L124)), trong cùng transaction. Lock này dẫn tới khóa theo quán bằng `pg_advisory_xact_lock` ([permission-identity.sql dòng 129–134](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/permission-identity.sql#L129-L134)), nên hai máy nhập sai cùng lúc không đếm thiếu.
+- Hàm hiện trả lỗi bằng `return private.permission_failure(...)`, không raise ([dòng 123 và 127](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/owner-provisioning-suspension.sql#L123-L127)). Lỗi PIN sai và lỗi đang bị chặn phải giữ cách trả này. Nếu raise, transaction rollback và lần tăng bộ đếm mất.
+- PIN sai định dạng bị trả `INVALID_PIN` trước khi khóa và tra nhân viên (dòng 123). Đặc tả phải nêu lần này có được đếm hay không.
+- Nếu tính chung lối tự đổi PIN (câu 5), chỉ đếm khi thật sự so PIN. Request gửi lại cùng `requestId` trả kết quả đã lưu trước bước so PIN ([permission-identity.sql dòng 270–277](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/permission-identity.sql#L270-L277)), nên không được đếm thêm.
+- Khoảng giữa lúc áp SQL và lúc phát hành giao diện mới phải được xử lý theo câu 7 bên dưới.
+
+## Câu hỏi phải chốt trước khi làm
+
+Các câu dưới đây không phụ thuộc nhau. Linh trả lời khi giao làm change này. Mỗi câu kèm khuyến nghị của AI.
+
+1. **Đếm số lần sai theo đâu?**
+   - **(a)** Theo từng nhân viên của quán. AI khuyến nghị cách này. Xóa dữ liệu web làm mất mọi thứ lưu trên trình duyệt và buộc máy ghép lại thành một phiên quán mới. Vì vậy chỉ trạng thái gắn với nhân viên trên server mới giữ được chặn như Linh yêu cầu. Với cách này, dò hết một PIN 6 chữ số mất khoảng 2,85 năm, trung bình khoảng 1,4 năm. Nếu dò song song N nhân viên, thời gian trung bình tới lần trúng đầu tiên ở một nhân viên bất kỳ khoảng 1.042/(N+1) ngày, ví dụ khoảng 95 ngày với 10 nhân viên. Đánh đổi: người có máy đã ghép có thể cố ý nhập sai 10 lần để chặn một nhân viên, kể cả chủ quán, trong 15 phút. Nhân viên khác vẫn đăng nhập được.
+   - **(b)** Theo cả quán: tổng 10 lần sai bất kỳ thì chặn mọi nhân viên. Tổng số lần thử của cả quán bị giới hạn, nên dò song song nhiều nhân viên không nhanh hơn. Đánh đổi: một người có thể làm cả quán ngừng đăng nhập 15 phút.
+2. **"Quá 5 lần sai" tính từ lần nào?**
+   - **(a)** Từ lần sai thứ 6, đúng nghĩa chữ "quá 5 lần". AI khuyến nghị cách này. Ví dụ sau lần sai thứ 6, màn PIN hiện "Bạn đã nhập sai 6 lần. Sai thêm 4 lần, đăng nhập bằng PIN sẽ bị chặn 15 phút."
+   - **(b)** Từ lần sai thứ 5.
+3. **Khi nào số lần sai về 0?** AI khuyến nghị: về 0 khi nhập đúng PIN và khi hết 15 phút chặn; không tự giảm theo thời gian. Phương án khác là chỉ đếm các lần sai trong một khoảng thời gian, ví dụ 24 giờ.
+4. **Có cho mở chặn sớm không?** AI khuyến nghị không có trong phase này: chặn chỉ hết khi đủ 15 phút. Nếu cho chủ quán mở chặn, cần quyết thêm ai được mở và xử lý thế nào khi chính chủ quán bị chặn.
+5. **Lần nhập sai khi tự đổi PIN có tính chung không?** Đọc code ngày 07/12/2026:
+   - `verify_employee_pin` ([011_void_paid_order.sql dòng 45–65](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/migrations/011_void_paid_order.sql#L45-L65)) bị thu quyền gọi ở [016_activate_write_protocol.sql dòng 264–268](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/migrations/016_activate_write_protocol.sql#L264-L268), và bị xóa khi kích hoạt quyền ([permission-activation-steps.mjs dòng 41–46](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/permission-activation-steps.mjs#L41-L46)).
+   - `start_employee_session` ([014_write_identity_and_ledger.sql dòng 211–218](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/migrations/014_write_identity_and_ledger.sql#L211-L218)) vẫn được cấp quyền cho `authenticated` và `anon` ở [016 dòng 269–278](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/migrations/016_activate_write_protocol.sql#L269-L278). Quyền này chỉ bị thu ở [permission-administration.sql dòng 315–321](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/permission-administration.sql#L315-L321), file thuộc gói kích hoạt quyền ([permission-activation-bundle.mjs dòng 7](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/permission-activation-bundle.mjs#L7)).
+   - Vì vậy hai hàm này chỉ hết là đường dò PIN khi gói kích hoạt quyền đã áp. Bước viết đặc tả kiểm trên staging gói này đã áp chưa và quyền gọi thực tế của hai hàm.
+   - Ngoài đăng nhập, chỉ còn `permission_change_own_pin` nhận PIN hiện tại làm bằng chứng, qua `private.permission_pin_change` ([permission-identity.sql dòng 279](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/permission-identity.sql#L279)). Lối này chỉ dành cho chủ quán: vai trò khác bị trả `FORBIDDEN` ([dòng 413](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/permission-identity.sql#L413)), và người gọi phải có phiên nhân viên của chính chủ quán.
+   - Các lệnh kiểm PIN mới trùng PIN cũ ([owner-provisioning-suspension.sql dòng 201](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/owner-provisioning-suspension.sql#L201), [permission-administration.sql dòng 185](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/permission-administration.sql#L185), [owner-forgot-pin.sql dòng 202](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/owner-forgot-pin.sql#L202)) cũng so với PIN hiện tại, nhưng không dùng để dò được, vì đoán sai là PIN bị đổi luôn.
+
+   AI khuyến nghị tính chung: một phiên của chủ quán bị bỏ quên trên máy quầy có thể bị dùng để dò PIN hiện tại của chủ quán qua lối đổi PIN, và đếm chung không thêm nhiều việc. Phương án khác là phase này chỉ áp cho đăng nhập, đúng câu chữ Linh nêu.
+6. **Màn hình khi bị chặn hiện gì?** AI khuyến nghị: hiện giờ hết chặn theo giờ server, hiển thị theo múi giờ quán, ví dụ "PIN của Thu ngân A đang bị chặn tới 15:20.", và tắt bàn phím PIN của nhân viên đó. Nếu chọn (a) ở câu 1, nhân viên khác vẫn chọn tên và nhập PIN được.
+7. **Phần server và phần giao diện ra theo thứ tự nào?** Bản demo trên domain chính dùng chung database staging. Màn PIN hiện chỉ có câu báo riêng cho `INVALID_PIN` và `AUTH_REQUIRED`; mã lỗi khác hiện thành câu báo chung ([PasscodeScreen.tsx dòng 77–81](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/screens/PasscodeScreen.tsx#L77-L81)).
+   - **(a)** Phát hành giao diện mới trước, giao diện này vẫn chạy đúng khi server chưa có giới hạn; sau đó mới áp SQL lên staging. AI khuyến nghị cách này, vì không có khoảng người dùng bị chặn mà không thấy giờ hết chặn.
+   - **(b)** Áp SQL trước rồi phát hành giao diện ngay sau. Trong khoảng chuyển tiếp, người dùng trên domain chính bị chặn nhưng chỉ thấy câu báo chung và không thấy cảnh báo sau 5 lần sai.
+
+## Quyết định đã chốt
+
+### DEC-PIN-01 — Giới hạn 10 lần sai, cảnh báo khi quá 5 lần, chặn 15 phút
+- Trạng thái: đã chấp nhận. Linh chốt ngày 07/12/2026 trong phiên trao đổi với Claude Code, khi trả lời Q-QRP-02 của change `add-qr-device-pairing`.
+- Nội dung Linh nêu:
+  - Giới hạn 10 lần nhập sai PIN.
+  - Có cảnh báo nếu quá 5 lần sai.
+  - Nhập sai lần thứ 10 thì chặn 15 phút.
+  - Trong 15 phút này người dùng không đăng nhập passcode được, dù refresh trang hoặc xóa dữ liệu trên web.
+- Hệ quả kỹ thuật do AI rút ra: trạng thái chặn phải được lưu và kiểm ở database, vì mọi thứ lưu trên trình duyệt đều mất khi xóa dữ liệu web.
+
+### DEC-PIN-02 — Làm thành phase riêng
+- Trạng thái: đã chấp nhận. Linh yêu cầu "phần này cần lưu lại làm phase riêng" ngày 07/12/2026.
+- Thứ tự so với change QR do AI đề xuất, Linh xác nhận hoặc sửa ở QRP-T00 của change QR. Linh trả lời Q-QRP-02 bằng yêu cầu giới hạn cụ thể, nên AI xếp theo phương án (a) của câu đó: phần server của change này áp trên staging trước QRP-T15; phần giao diện có trên domain chính trước hoặc cùng lượt với QRP-T16. Câu "lưu lại làm phase riêng" cũng có thể hiểu là để sau; khi đó change QR cần chấp nhận rủi ro theo phương án (b) của Q-QRP-02. Nguyên văn câu hỏi ghi ở DEC-QRP-13 của change QR.
+- Chưa chốt: vị trí trong `docs/roadmap.md`.
