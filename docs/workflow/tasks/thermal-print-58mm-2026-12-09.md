@@ -34,4 +34,8 @@ Bản ghi docs này được một subagent khác (R2) review riêng và kết l
 
 Ngày 09/12/2026, PR #75 đã merge thường vào `main@5aa6c44` sau khi CI bắt buộc của head `235ca85` đạt ở cả lượt pull request và lượt push. Cây tệp của commit merge trùng cây của `235ca85` đã review. CI push `main` trên `5aa6c44` đạt check bắt buộc, gồm build, unit, smoke và ui-audit. Sau đó nhánh nguồn `fix/thermal-print-58mm-20261209` được xoá trên GitHub và local. [PR #75](https://github.com/nguyentronglinh045/pos-cafe/pull/75) · [CI của PR](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/48252064226) · [CI push nhánh](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/48252062281) · [CI push main](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/48254787989) · [Nguồn CSS tại main@5aa6c44](https://github.com/nguyentronglinh045/pos-cafe/blob/5aa6c44a12e247de0a8e8f747e921d318c9fca1e/src/app/components/receiptPrintStyles.ts)
 
-Chưa phát hành bản demo Vercel cho thay đổi này.
+## Phát hành demo Vercel ngày 09/12/2026
+
+Linh yêu cầu deploy bản mới lên Vercel. Claude Code chạy workflow phát hành với nguồn `main@5aa6c44` và CI push `48254787989` lần chạy 1. Sau khi bước tiền kiểm đạt, Claude Code duyệt môi trường Production thay Linh qua GitHub CLI đã đăng nhập tài khoản `nguyentronglinh045`. Vercel báo `READY` cho `dpl_E5SzvR7FNr9A4QtViUBZnJeP6u5v` và xác nhận domain demo phục vụ đúng commit với Supabase staging. [Workflow phát hành](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/48258263374)
+
+Trang công khai và bundle `/assets/index-uyExI18f.js` trả HTTP 200. Bundle chứa CSS in nhiệt mới, gồm `.pos-print-frame-body`, luật cô lập Ctrl+P và `max-width: 48mm`. Trình duyệt tích hợp của Claude Code mở màn chào và đọc đúng nhãn **Phiên bản 0.1.0 · 5aa6c44**. Chưa in thử phiếu trên bản demo vì việc này cần ghép máy vào một quán trên staging. [POS Cafe](https://pos-cafe-azure.vercel.app/)
