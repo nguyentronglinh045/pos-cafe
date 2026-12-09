@@ -1,4 +1,3 @@
-import "./receiptPrint.css";
 import { RemakeThemeProvider } from "@/theme/RemakeThemeProvider";
 import { Printer, X } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState } from "react";
@@ -12,7 +11,7 @@ import { receiptToPrint } from "@/features/pos/orderFlow";
 import { usePorts } from "@/features/shared/portsContext";
 import { notifyUiError } from "../appErrors";
 import { PortalPopup } from "./PortalPopup";
-import { buildReceiptPrintDocumentHtml } from "./receiptPrintStyles";
+import { RECEIPT_PRINT_CSS, buildReceiptPrintDocumentHtml } from "./receiptPrintStyles";
 import { useDialogFocus } from "./useDialogFocus";
 import { useAppStore } from "../useAppStore";
 
@@ -317,6 +316,8 @@ function ReceiptPreviewContent() {
       zIndex={60}
       contentClassName="flex max-h-[92vh] w-[360px] flex-col overflow-hidden rounded-pos bg-pos-surface shadow-2xl"
     >
+      {/* Same stylesheet as the print iframe; mounted only while the preview is open. */}
+      <style data-receipt-print-css="true">{RECEIPT_PRINT_CSS}</style>
       <div data-print-hide="true" className="flex items-center justify-between gap-2 border-b border-pos-line px-4 py-3">
         <div className="text-sm font-extrabold text-pos-ink">
           {preview.variant === "receipt"

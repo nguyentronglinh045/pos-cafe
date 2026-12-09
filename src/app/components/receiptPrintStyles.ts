@@ -1,9 +1,16 @@
 /**
- * Dedicated thermal receipt & ticket print stylesheet (58mm / 48mm printable @ 203 DPI,
- * with automatic compatibility for 80mm / 72mm printable thermal printers).
+ * Thermal receipt & ticket stylesheet: the single source for both print paths
+ * (58mm / 48mm printable @ 203 DPI, with automatic compatibility for 80mm / 72mm printers).
  *
- * Used inside the isolated print <iframe> (`printDocElement`) so printing never inherits
- * low-contrast UI styles, monospace thin strokes, shadows, or 302px fixed width.
+ * - `buildReceiptPrintDocumentHtml` embeds it in the isolated print <iframe> (`printDocElement`).
+ * - `ReceiptPreviewContent` renders it in a <style> element while the receipt preview is open,
+ *   for the on-screen preview and for Ctrl+P on that preview.
+ *
+ * Because that <style> exists only while the preview is mounted, `@page { margin: 0 }` and the
+ * html/body print rules never apply when other screens of the app are printed.
+ *
+ * Kept as a TypeScript string rather than a .css file: Vitest replaces every CSS import
+ * (`?raw` included) with an empty string, which would leave the iframe unstyled under test.
  */
 export const RECEIPT_PRINT_CSS = `
 @page {
@@ -256,6 +263,7 @@ export const RECEIPT_PRINT_CSS = `
   padding-bottom: 0;
 }
 
+/* Body of the isolated print <iframe> document (see buildReceiptPrintDocumentHtml) */
 .pos-print-frame-body {
   margin: 0;
   padding: 0;
@@ -286,6 +294,43 @@ export const RECEIPT_PRINT_CSS = `
     print-color-adjust: exact !important;
   }
 
+  /* If user triggers Ctrl+P while ReceiptPreviewPopup is open, isolate ONLY the thermal receipt */
+  body:has([data-testid="receipt-preview"]) > *:not(#portals) {
+    display: none !important;
+  }
+
+  body:has([data-testid="receipt-preview"]) #portals > *:not([data-testid="receipt-preview"]) {
+    display: none !important;
+  }
+
+  [data-testid="receipt-preview"],
+  [data-testid="receipt-preview"] > div,
+  .pos-receipt-preview-scroll,
+  .pos-receipt-preview-frame {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  [data-print-hide="true"] {
+    display: none !important;
+  }
+
   .pos-receipt-paper,
   .pos-receipt-paper *,
   .pos-receipt-paper *::before,
@@ -308,11 +353,15 @@ export const RECEIPT_PRINT_CSS = `
     print-color-adjust: exact !important;
   }
 
-  /* Default thermal target: 58mm roll / 48mm usable printable area (PT-210 + POS58ENG @ 203 DPI) */
+  /* 58mm roll / 48mm usable area (PT-210 + Driver POS58ENG @ 203 DPI).
+     Centered horizontally: when the driver page is wider than the print head
+     (58mm page / 48mm head, 80mm page / 72mm head) the unprintable area is
+     usually split between both sides, and a left-aligned receipt could lose its
+     left edge. When the page equals the usable width, auto margins resolve to 0. */
   .pos-receipt-paper {
     width: 100% !important;
     max-width: 48mm !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     padding: 1mm 1mm 1.5mm !important;
     background: #ffffff !important;
     background-color: #ffffff !important;
@@ -391,7 +440,7 @@ export const RECEIPT_PRINT_CSS = `
   }
 }
 
-/* Automatic 80mm thermal printer compatibility (72mm usable area on 72mm-80mm driver pages) */
+/* Automatic 80mm thermal printer compatibility (72mm usable printable area) */
 @media print and (min-width: 68mm) and (max-width: 86mm) {
   .pos-receipt-paper:not([data-paper-width="58mm"]) {
     max-width: 72mm !important;

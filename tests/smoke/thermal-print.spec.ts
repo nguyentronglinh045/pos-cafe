@@ -92,22 +92,29 @@ async function assertThermalPrintFrameLayout(page: Page, iframeHtml: string, exp
     }
 
     // 2. Test 58mm full roll driver viewport (~219px @ 96dpi) -> capped at 48mm (~181.4px)
+    // The receipt is centered on pages wider than the print head, so the unprintable strips stay on both sides.
+    const paperBox = () =>
+      printPage.evaluate(() => {
+        const paper = document.querySelector<HTMLElement>('[data-testid="receipt-document"]')!;
+        const rect = paper.getBoundingClientRect();
+        const pageWidth = document.documentElement.clientWidth;
+        return { width: rect.width, left: rect.left, right: pageWidth - rect.right, scrollWidth: paper.scrollWidth, clientWidth: paper.clientWidth };
+      });
+
     await printPage.setViewportSize({ width: 219, height: 600 });
-    const widthOn58Roll = await printPage.evaluate(() =>
-      document.querySelector<HTMLElement>('[data-testid="receipt-document"]')!.getBoundingClientRect().width,
-    );
-    expect(widthOn58Roll).toBeLessThanOrEqual(182);
+    const metrics58 = await paperBox();
+    expect(metrics58.width).toBeLessThanOrEqual(182);
+    expect(metrics58.left).toBeGreaterThan(15);
+    expect(Math.abs(metrics58.left - metrics58.right)).toBeLessThanOrEqual(1);
 
     // 3. Test 80mm thermal printer viewport (80mm = ~302px @ 96dpi -> expands to 72mm = ~272.1px)
     await printPage.setViewportSize({ width: 302, height: 600 });
-    const metrics80 = await printPage.evaluate(() => {
-      const paper = document.querySelector<HTMLElement>('[data-testid="receipt-document"]')!;
-      const rect = paper.getBoundingClientRect();
-      return { width: rect.width, scrollWidth: paper.scrollWidth, clientWidth: paper.clientWidth };
-    });
+    const metrics80 = await paperBox();
     expect(metrics80.width).toBeGreaterThan(268);
     expect(metrics80.width).toBeLessThanOrEqual(273);
     expect(metrics80.scrollWidth).toBeLessThanOrEqual(metrics80.clientWidth + 1);
+    expect(metrics80.left).toBeGreaterThan(12);
+    expect(Math.abs(metrics80.left - metrics80.right)).toBeLessThanOrEqual(1);
   } finally {
     await printPage.close();
   }

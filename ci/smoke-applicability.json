@@ -11,7 +11,7 @@
   "phone-landscape|takeaway-checkout.spec.ts|105|reloading either takeaway screen drops the unconfirmed cart",
   "phone-landscape|takeaway-checkout.spec.ts|122|leaving either takeaway screen discards the cart and creates no paid order",
   "phone-landscape|takeaway-checkout.spec.ts|26|takeaway checkout preserves the cart on back and records one paid order",
-  "phone-landscape|thermal-print.spec.ts|116|kitchen ticket, provisional ticket, and payment receipt meet PT-210 48mm & 80mm @media print specs",
+  "phone-landscape|thermal-print.spec.ts|123|kitchen ticket, provisional ticket, and payment receipt meet PT-210 48mm & 80mm @media print specs",
   "portrait|permission-ui-closeout.spec.ts|20|employees rows remain selectable through ordinary scrolling",
   "portrait|permission-ui-closeout.spec.ts|40|payment selection and quantity controls stay accessible without paying",
   "portrait|pos-cafe.spec.ts|119|POS mock flow keeps primary actions visible on landscape viewports",
@@ -29,7 +29,7 @@
   "portrait|takeaway-checkout.spec.ts|105|reloading either takeaway screen drops the unconfirmed cart",
   "portrait|takeaway-checkout.spec.ts|122|leaving either takeaway screen discards the cart and creates no paid order",
   "portrait|takeaway-checkout.spec.ts|26|takeaway checkout preserves the cart on back and records one paid order",
-  "portrait|thermal-print.spec.ts|116|kitchen ticket, provisional ticket, and payment receipt meet PT-210 48mm & 80mm @media print specs",
+  "portrait|thermal-print.spec.ts|123|kitchen ticket, provisional ticket, and payment receipt meet PT-210 48mm & 80mm @media print specs",
   "small-landscape|permission-ui-closeout.spec.ts|86|portrait shows rotation guidance after login and restores POS on landscape",
   "small-landscape|pos-cafe.spec.ts|311|sample floor shows varied image decor across both areas",
   "small-landscape|pos-cafe.spec.ts|339|round tables stay visually circular in the editor and POS floor",
@@ -39,7 +39,7 @@
   "small-landscape|pos-cafe.spec.ts|92|portrait pre-login flow keeps primary actions reachable",
   "small-landscape|takeaway-checkout.spec.ts|105|reloading either takeaway screen drops the unconfirmed cart",
   "small-landscape|takeaway-checkout.spec.ts|122|leaving either takeaway screen discards the cart and creates no paid order",
-  "small-landscape|thermal-print.spec.ts|116|kitchen ticket, provisional ticket, and payment receipt meet PT-210 48mm & 80mm @media print specs",
+  "small-landscape|thermal-print.spec.ts|123|kitchen ticket, provisional ticket, and payment receipt meet PT-210 48mm & 80mm @media print specs",
   "tablet-landscape|permission-ui-closeout.spec.ts|86|portrait shows rotation guidance after login and restores POS on landscape",
   "tablet-landscape|pos-cafe.spec.ts|311|sample floor shows varied image decor across both areas",
   "tablet-landscape|pos-cafe.spec.ts|339|round tables stay visually circular in the editor and POS floor",
@@ -50,5 +50,5 @@
   "tablet-landscape|takeaway-checkout.spec.ts|105|reloading either takeaway screen drops the unconfirmed cart",
   "tablet-landscape|takeaway-checkout.spec.ts|122|leaving either takeaway screen discards the cart and creates no paid order",
   "tablet-landscape|takeaway-checkout.spec.ts|26|takeaway checkout preserves the cart on back and records one paid order",
-  "tablet-landscape|thermal-print.spec.ts|116|kitchen ticket, provisional ticket, and payment receipt meet PT-210 48mm & 80mm @media print specs"
+  "tablet-landscape|thermal-print.spec.ts|123|kitchen ticket, provisional ticket, and payment receipt meet PT-210 48mm & 80mm @media print specs"
 ]

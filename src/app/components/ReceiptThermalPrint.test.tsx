@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { PrintReceipt, PrintTicket } from "@/domain";
@@ -30,33 +28,41 @@ const SAMPLE_LINES: PrintTicket["lines"] = [
 ];
 
 describe("thermal print optimization (PT-210 / POS58ENG 58mm-48mm & 80mm)", () => {
+  it("uses one stylesheet for the print iframe and the Ctrl+P preview path", () => {
+    expect(RECEIPT_PRINT_CSS.trim().length).toBeGreaterThan(0);
+    expect(buildReceiptPrintDocumentHtml("<div></div>")).toContain(`<style>${RECEIPT_PRINT_CSS}</style>`);
+    // iframe body rule and Ctrl+P isolation rules live in the same source
+    expect(RECEIPT_PRINT_CSS).toContain(".pos-print-frame-body");
+    expect(RECEIPT_PRINT_CSS).toContain('body:has([data-testid="receipt-preview"])');
+    expect(RECEIPT_PRINT_CSS).toContain('[data-print-hide="true"]');
+  });
+
   it("applies pure #000000 black, opacity 1, Arial sans-serif, and required pt sizes/weights in @media print", () => {
-    const cssFile = readFileSync(join(process.cwd(), "src/app/components/receiptPrint.css"), "utf8");
+    const css = RECEIPT_PRINT_CSS;
 
-    for (const css of [RECEIPT_PRINT_CSS, cssFile]) {
-      expect(css).toContain("@page");
-      expect(css).toContain("margin: 0mm");
-      expect(css).toContain("@media print");
-      expect(css).toContain("color: #000000 !important");
-      expect(css).toContain("opacity: 1 !important");
-      expect(css).toContain('font-family: Arial, Helvetica, "Liberation Sans", sans-serif !important');
-      expect(css).toContain("font-size: 11pt !important");
-      expect(css).toContain("font-weight: 600 !important");
-      expect(css).toContain("font-size: 12pt !important");
-      expect(css).toContain("font-weight: 700 !important");
-      expect(css).toContain("font-size: 14pt !important");
-      expect(css).toContain("max-width: 48mm !important");
-      expect(css).toContain("max-width: 72mm !important");
-      expect(css).toContain("text-shadow: none !important");
-      expect(css).toContain("box-shadow: none !important");
-      expect(css).toContain("filter: none !important");
-      expect(css).toContain("transform: none !important");
-      expect(css).toContain("scale: none !important");
+    expect(css).toContain("@page");
+    expect(css).toContain("margin: 0mm");
+    expect(css).toContain("@media print");
+    expect(css).toContain("color: #000000 !important");
+    expect(css).toContain("opacity: 1 !important");
+    expect(css).toContain('font-family: Arial, Helvetica, "Liberation Sans", sans-serif !important');
+    expect(css).toContain("font-size: 11pt !important");
+    expect(css).toContain("font-weight: 600 !important");
+    expect(css).toContain("font-size: 12pt !important");
+    expect(css).toContain("font-weight: 700 !important");
+    expect(css).toContain("font-size: 14pt !important");
+    expect(css).toContain("max-width: 48mm !important");
+    expect(css).toContain("max-width: 72mm !important");
+    expect(css).toContain("margin: 0 auto !important");
+    expect(css).toContain("text-shadow: none !important");
+    expect(css).toContain("box-shadow: none !important");
+    expect(css).toContain("filter: none !important");
+    expect(css).toContain("transform: none !important");
+    expect(css).toContain("scale: none !important");
 
-      // Ensure no legacy gray colors remain in thermal receipt stylesheets
-      for (const grayHex of ["#111418", "#5b6470", "#b5bcc6", "#e3e8ef", "#374151", "#9aa3b0"]) {
-        expect(css.toLowerCase()).not.toContain(grayHex);
-      }
+    // Ensure no legacy gray colors remain in thermal receipt stylesheets
+    for (const grayHex of ["#111418", "#5b6470", "#b5bcc6", "#e3e8ef", "#374151", "#9aa3b0"]) {
+      expect(css.toLowerCase()).not.toContain(grayHex);
     }
   });
 
