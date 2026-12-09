@@ -19,7 +19,7 @@ interface ModifierPickerPopupProps {
 // Lựa chọn ban đầu: mỗi nhóm chọn-1 chọn sẵn giá trị đầu tiên (groups đã sắp theo sortOrder),
 // để món luôn có cấu hình rõ ràng (vd Size) khi bấm xác nhận ngay. Nhóm chọn-nhiều
 // (topping, thêm shot) thường tính thêm tiền nên không chọn sẵn.
-const initialModifierSelection =(groups: ItemModifierGroup[]): Record<string, number> =>
+const initialModifierSelection = (groups: ItemModifierGroup[]): Record<string, number> =>
   Object.fromEntries(
     groups
       .filter(({ group, values }) => group.selectType === "single" && values.length > 0)
@@ -34,14 +34,6 @@ export function ModifierPickerPopup({ menuItem, groups, onConfirm, onClose }: Mo
   useOrderDialogFocus('[data-testid="b02-modifier-dialog"]', onClose);
   // optionValueId -> số lượng (>=1 nghĩa là đang chọn).
   const [selected, setSelected] = useState<Record<string, number>>(() => initialModifierSelection(groups));
-
-  const groupOf = (optionValueId: string): string | undefined => {
-    for (const { values } of groups) {
-      const value = values.find((candidate) => candidate.id === optionValueId);
-      if (value) return value.optionGroupId;
-    }
-    return undefined;
-  };
 
   const toggleSingle = (groupId: string, valueId: string) => {
     setSelected((prev) => {
@@ -74,9 +66,13 @@ export function ModifierPickerPopup({ menuItem, groups, onConfirm, onClose }: Mo
     });
   };
 
-  const selections: ModifierSelection[] = Object.entries(selected)
-    .filter(([, quantity]) => quantity > 0)
-    .map(([optionValueId, quantity]) => ({ optionValueId, quantity, optionGroupId: groupOf(optionValueId) ?? "" }));
+  // Duyệt theo thứ tự nhóm/giá trị (không theo thứ tự chọn) để giỏ và phiếu bếp luôn ghi
+  // cùng một thứ tự, vd "Size L, Ít đá" kể cả khi đổi size sau khi đã chọn sẵn.
+  const selections: ModifierSelection[] = groups.flatMap(({ group, values }) =>
+    values
+      .filter((value) => (selected[value.id] ?? 0) > 0)
+      .map((value) => ({ optionValueId: value.id, quantity: selected[value.id], optionGroupId: group.id })),
+  );
 
   const valid = validateModifierSelection(
     groups.map((g) => g.group),
