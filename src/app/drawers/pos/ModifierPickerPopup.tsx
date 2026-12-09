@@ -16,13 +16,24 @@ interface ModifierPickerPopupProps {
   onClose: () => void;
 }
 
+// Lựa chọn ban đầu: mỗi nhóm chọn-1 chọn sẵn giá trị đầu tiên (groups đã sắp theo sortOrder),
+// để món luôn có cấu hình rõ ràng (vd Size) khi bấm xác nhận ngay. Nhóm chọn-nhiều
+// (topping, thêm shot) thường tính thêm tiền nên không chọn sẵn.
+const initialModifierSelection =(groups: ItemModifierGroup[]): Record<string, number> =>
+  Object.fromEntries(
+    groups
+      .filter(({ group, values }) => group.selectType === "single" && values.length > 0)
+      .map(({ values }) => [values[0].id, 1]),
+  );
+
 // Popup chọn tuỳ chọn (modifier) khi gọi một món có nhóm tuỳ chọn.
-// - Nhóm chọn-1: chọn tối đa 1 giá trị (số lượng luôn 1).
+// - Nhóm chọn-1: chọn đúng 1 giá trị, mặc định giá trị đầu tiên; nhóm không bắt buộc
+//   có thể bấm lại để bỏ chọn, nhóm bắt buộc thì không.
 // - Nhóm chọn-nhiều: tick nhiều giá trị, mỗi giá trị có số lượng riêng (mặc định 1).
 export function ModifierPickerPopup({ menuItem, groups, onConfirm, onClose }: ModifierPickerPopupProps) {
   useOrderDialogFocus('[data-testid="b02-modifier-dialog"]', onClose);
   // optionValueId -> số lượng (>=1 nghĩa là đang chọn).
-  const [selected, setSelected] = useState<Record<string, number>>({});
+  const [selected, setSelected] = useState<Record<string, number>>(() => initialModifierSelection(groups));
 
   const groupOf = (optionValueId: string): string | undefined => {
     for (const { values } of groups) {
@@ -36,8 +47,10 @@ export function ModifierPickerPopup({ menuItem, groups, onConfirm, onClose }: Mo
     setSelected((prev) => {
       const next = { ...prev };
       const wasSelected = (next[valueId] ?? 0) > 0;
-      // Bỏ mọi giá trị khác cùng nhóm (chọn-1).
       const group = groups.find((g) => g.group.id === groupId);
+      // Nhóm bắt buộc hoạt động như radio: bấm lại giá trị đang chọn không bỏ chọn.
+      if (wasSelected && group?.group.isRequired) return prev;
+      // Bỏ mọi giá trị khác cùng nhóm (chọn-1).
       group?.values.forEach((value) => delete next[value.id]);
       if (!wasSelected) next[valueId] = 1;
       return next;
