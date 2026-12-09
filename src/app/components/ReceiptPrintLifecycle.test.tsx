@@ -6,6 +6,7 @@ import { AppError } from "@/core/appError";
 import { activateCandidateUi, createCandidateRuntimeFixture } from "@/test/candidateRuntimeFixture";
 import { PortsContext } from "@/features/shared/portsContext";
 import { ReceiptPreviewPopup } from "./ReceiptPreview";
+import { RECEIPT_PRINT_CSS } from "./receiptPrintStyles";
 import { PermissionLifecycle } from "../PermissionLifecycle";
 import { useAppStore, type ReceiptPreview } from "../useAppStore";
 
@@ -68,6 +69,13 @@ test("TC-IDEM-051/core/print=positive a current authorized click prints exactly 
   await act(async () => { await vi.advanceTimersByTimeAsync(199); }); expect(f.print).not.toHaveBeenCalled();
   await act(async () => { await vi.advanceTimersByTimeAsync(1); }); expect(f.print).toHaveBeenCalledTimes(1);
   await act(async () => { await vi.advanceTimersByTimeAsync(800); }); expect(document.querySelectorAll("iframe")).toHaveLength(0);
+});
+test("receipt preview mounts the shared thermal print stylesheet only while it is open", async () => {
+  await fixture();
+  const style = document.querySelector("style[data-receipt-print-css]");
+  expect(style?.textContent).toBe(RECEIPT_PRINT_CSS);
+  act(() => useAppStore.getState().closeReceiptPreview());
+  expect(document.querySelector("style[data-receipt-print-css]")).toBeNull();
 });
 test("TC-IDEM-051/core/print=late_error a denial from a closed preview does not notify its replacement", async () => {
   const f = await fixture(); const error = vi.spyOn(toast, "error");
