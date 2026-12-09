@@ -16,28 +16,36 @@ interface ModifierPickerPopupProps {
   onClose: () => void;
 }
 
+// Lựa chọn ban đầu: nhóm chọn-1 chọn sẵn giá trị đầu tiên (values đã sắp theo sortOrder),
+// để món luôn có cấu hình rõ ràng (vd Size) khi bấm xác nhận ngay.
+// - Nhóm bắt buộc: luôn chọn sẵn, kể cả khi giá trị đầu có phụ thu (đằng nào cũng phải chọn).
+// - Nhóm không bắt buộc: chỉ chọn sẵn khi giá trị đầu 0đ, để không tự cộng tiền khách chưa yêu cầu.
+// - Nhóm chọn-nhiều (topping, thêm shot): không chọn sẵn.
+const initialModifierSelection = (groups: ItemModifierGroup[]): Record<string, number> =>
+  Object.fromEntries(
+    groups
+      .filter(({ group, values }) =>
+        group.selectType === "single" && values.length > 0 && (group.isRequired || values[0].priceDelta === 0))
+      .map(({ values }) => [values[0].id, 1]),
+  );
+
 // Popup chọn tuỳ chọn (modifier) khi gọi một món có nhóm tuỳ chọn.
-// - Nhóm chọn-1: chọn tối đa 1 giá trị (số lượng luôn 1).
+// - Nhóm chọn-1: chọn đúng 1 giá trị, chọn sẵn theo quy tắc ở trên; nhóm không bắt buộc
+//   có thể bấm lại để bỏ chọn, nhóm bắt buộc thì không.
 // - Nhóm chọn-nhiều: tick nhiều giá trị, mỗi giá trị có số lượng riêng (mặc định 1).
 export function ModifierPickerPopup({ menuItem, groups, onConfirm, onClose }: ModifierPickerPopupProps) {
   useOrderDialogFocus('[data-testid="b02-modifier-dialog"]', onClose);
   // optionValueId -> số lượng (>=1 nghĩa là đang chọn).
-  const [selected, setSelected] = useState<Record<string, number>>({});
-
-  const groupOf = (optionValueId: string): string | undefined => {
-    for (const { values } of groups) {
-      const value = values.find((candidate) => candidate.id === optionValueId);
-      if (value) return value.optionGroupId;
-    }
-    return undefined;
-  };
+  const [selected, setSelected] = useState<Record<string, number>>(() => initialModifierSelection(groups));
 
   const toggleSingle = (groupId: string, valueId: string) => {
     setSelected((prev) => {
       const next = { ...prev };
       const wasSelected = (next[valueId] ?? 0) > 0;
-      // Bỏ mọi giá trị khác cùng nhóm (chọn-1).
       const group = groups.find((g) => g.group.id === groupId);
+      // Nhóm bắt buộc hoạt động như radio: bấm lại giá trị đang chọn không bỏ chọn.
+      if (wasSelected && group?.group.isRequired) return prev;
+      // Bỏ mọi giá trị khác cùng nhóm (chọn-1).
       group?.values.forEach((value) => delete next[value.id]);
       if (!wasSelected) next[valueId] = 1;
       return next;
@@ -61,9 +69,13 @@ export function ModifierPickerPopup({ menuItem, groups, onConfirm, onClose }: Mo
     });
   };
 
-  const selections: ModifierSelection[] = Object.entries(selected)
-    .filter(([, quantity]) => quantity > 0)
-    .map(([optionValueId, quantity]) => ({ optionValueId, quantity, optionGroupId: groupOf(optionValueId) ?? "" }));
+  // Duyệt theo thứ tự nhóm/giá trị (không theo thứ tự chọn) để giỏ và phiếu bếp luôn ghi
+  // cùng một thứ tự, vd "Size L, Ít đá" kể cả khi đổi size sau khi đã chọn sẵn.
+  const selections: ModifierSelection[] = groups.flatMap(({ group, values }) =>
+    values
+      .filter((value) => (selected[value.id] ?? 0) > 0)
+      .map((value) => ({ optionValueId: value.id, quantity: selected[value.id], optionGroupId: group.id })),
+  );
 
   const valid = validateModifierSelection(
     groups.map((g) => g.group),
