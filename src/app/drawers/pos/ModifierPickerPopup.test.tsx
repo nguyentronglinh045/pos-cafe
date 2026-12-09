@@ -74,7 +74,7 @@ describe("ModifierPickerPopup", () => {
     expect(confirmedOptions(onConfirm)).toEqual([expect.objectContaining({ optionValueId: "ov-m" })]);
   });
 
-  it("includes the surcharge of a preselected first value in the subtotal", () => {
+  it("preselects a surcharged first value in a required group and shows it in the subtotal", () => {
     const paidFirst: ItemModifierGroup = {
       group: { id: "og-cup", name: "Ly", selectType: "single", isRequired: true, sortOrder: 1 },
       values: [{ id: "ov-cup-glass", optionGroupId: "og-cup", name: "Ly thuỷ tinh", priceDelta: 5000, sortOrder: 1 }],
@@ -83,6 +83,24 @@ describe("ModifierPickerPopup", () => {
 
     // Testing Library chuẩn hoá khoảng trắng không ngắt của Intl thành dấu cách.
     expect(screen.getByText(formatVnd(50_000).replace(/\s/g, " "))).toBeInTheDocument();
+  });
+
+  it("does not preselect a surcharged first value in an optional single-select group", () => {
+    const onConfirm = vi.fn();
+    const optionalPaidFirst: ItemModifierGroup = {
+      group: { id: "og-milk", name: "Sữa", selectType: "single", isRequired: false, sortOrder: 2 },
+      values: [
+        { id: "ov-milk-oat", optionGroupId: "og-milk", name: "Sữa yến mạch", priceDelta: 8000, sortOrder: 1 },
+        { id: "ov-milk-none", optionGroupId: "og-milk", name: "Không sữa", priceDelta: 0, sortOrder: 2 },
+      ],
+    };
+    render(<ModifierPickerPopup menuItem={menuItem} groups={[sizeGroup(false), optionalPaidFirst]} onConfirm={onConfirm} onClose={vi.fn()} />);
+
+    // Tạm tính giữ giá gốc: không tự cộng 8.000đ.
+    expect(screen.getByText(formatVnd(45_000).replace(/\s/g, " "), { selector: ".text-pos-primary" })).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("modifier-confirm"));
+
+    expect(confirmedOptions(onConfirm).map((option) => option.optionValueId)).toEqual(["ov-m"]);
   });
 
   it("keeps the default pick when tapping it again in a required single-select group", () => {

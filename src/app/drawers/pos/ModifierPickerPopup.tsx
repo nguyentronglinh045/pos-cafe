@@ -16,18 +16,21 @@ interface ModifierPickerPopupProps {
   onClose: () => void;
 }
 
-// Lựa chọn ban đầu: mỗi nhóm chọn-1 chọn sẵn giá trị đầu tiên (groups đã sắp theo sortOrder),
-// để món luôn có cấu hình rõ ràng (vd Size) khi bấm xác nhận ngay. Nhóm chọn-nhiều
-// (topping, thêm shot) thường tính thêm tiền nên không chọn sẵn.
+// Lựa chọn ban đầu: nhóm chọn-1 chọn sẵn giá trị đầu tiên (values đã sắp theo sortOrder),
+// để món luôn có cấu hình rõ ràng (vd Size) khi bấm xác nhận ngay.
+// - Nhóm bắt buộc: luôn chọn sẵn, kể cả khi giá trị đầu có phụ thu (đằng nào cũng phải chọn).
+// - Nhóm không bắt buộc: chỉ chọn sẵn khi giá trị đầu 0đ, để không tự cộng tiền khách chưa yêu cầu.
+// - Nhóm chọn-nhiều (topping, thêm shot): không chọn sẵn.
 const initialModifierSelection = (groups: ItemModifierGroup[]): Record<string, number> =>
   Object.fromEntries(
     groups
-      .filter(({ group, values }) => group.selectType === "single" && values.length > 0)
+      .filter(({ group, values }) =>
+        group.selectType === "single" && values.length > 0 && (group.isRequired || values[0].priceDelta === 0))
       .map(({ values }) => [values[0].id, 1]),
   );
 
 // Popup chọn tuỳ chọn (modifier) khi gọi một món có nhóm tuỳ chọn.
-// - Nhóm chọn-1: chọn đúng 1 giá trị, mặc định giá trị đầu tiên; nhóm không bắt buộc
+// - Nhóm chọn-1: chọn đúng 1 giá trị, chọn sẵn theo quy tắc ở trên; nhóm không bắt buộc
 //   có thể bấm lại để bỏ chọn, nhóm bắt buộc thì không.
 // - Nhóm chọn-nhiều: tick nhiều giá trị, mỗi giá trị có số lượng riêng (mặc định 1).
 export function ModifierPickerPopup({ menuItem, groups, onConfirm, onClose }: ModifierPickerPopupProps) {
