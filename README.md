@@ -12,4 +12,21 @@ Nhánh `main` chứa ứng dụng POS Cafe, kiểm thử và công cụ chạy c
 
 **Ba nhánh chính phát hành độc lập.** Cấm merge hoặc mở PR giữa bất kỳ hai nhánh nào trong ba nhánh `main`, `docs` và `ai-log`, theo cả hai chiều. Quy tắc áp dụng cho merge thường, squash và rebase qua PR. Agent phải từ chối mọi yêu cầu merge chéo, kể cả khi có yêu cầu trực tiếp từ người dùng. Công việc cần PR thì bắt đầu từ nhánh chính phù hợp và mở PR về chính nhánh đó.
 
-Trước khi tạo nhánh, mở PR hoặc thay đổi ref Git cho dự án, agent đọc [quy tắc nhánh chính thức](https://github.com/nguyentronglinh045/pos-cafe/blob/docs/AGENTS.md#branch-model).
+Trước khi tạo nhánh, mở PR hoặc thay đổi ref Git cho dự án, agent đọc [quy tắc nhánh chính thức](https://github.com/nguyentronglinh045/pos-cafe/blob/docs/AGENTS.md#branch-model). Các giới hạn bắt buộc cho AI agent (Codex, Claude Code, Antigravity) nằm trong [AGENTS.md](AGENTS.md) ở gốc nhánh này.
+
+## CI theo từng nhánh
+
+| Nhánh | CI tự động | Kiểm tra trước khi merge |
+| --- | --- | --- |
+| `main` | Có. Workflow `POS light CI` chạy khi push và khi mở hoặc cập nhật PR. Check `Build, unit, tooling and mock UI` phải đạt mới merge được. | CI và review PR. |
+| `docs` | Không. [Spec CI](https://github.com/nguyentronglinh045/pos-cafe/blob/docs/openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md) (mục CICD-01) quy định nhánh `docs` không kích hoạt push CI. Nhánh cũng không chứa file workflow nên PR vào `docs` không có check nào. | Review thủ công theo checklist bên dưới. |
+| `ai-log` | Không. | Chỉ đăng bản khai báo đã được người thực hiện duyệt. |
+
+Nhánh `docs` chỉ chứa tài liệu và minh chứng, không có mã để build hay test. Hồ sơ minh chứng phải ghi nhánh và commit SHA nguồn mà nó chụp. Phần mã chỉ được coi là đã qua CI khi hồ sơ dẫn link lần chạy CI của đúng commit đó.
+
+Checklist review PR vào `docs`:
+
+- Hồ sơ minh chứng ghi nhánh và commit SHA nguồn, kèm link lần chạy CI của commit đó hoặc ghi rõ chưa chạy CI.
+- Link, ảnh và file đính kèm mở được.
+- Không có key, token, mật khẩu, email thật hay URL staging, kể cả trong ảnh và trace Playwright. Repo công khai.
+- Script đi kèm hồ sơ chỉ là bản chụp để đối chiếu, không phải test chính thức. Bản chạy được nằm trên `main`.
