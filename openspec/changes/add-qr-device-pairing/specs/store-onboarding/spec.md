@@ -15,6 +15,7 @@ Mỗi mã SHALL gồm 32 byte ngẫu nhiên, chỉ được lưu dưới dạng 
 - mã QR;
 - dòng "Hết hạn lúc HH:MM" và thời gian còn lại, tính theo giờ server và hiển thị theo múi giờ của quán;
 - cảnh báo "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai."
+- dòng hướng dẫn "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR.", giống dòng hướng dẫn trong ảnh ở QRP-R3.
 
 #### Scenario: Quản lý được cấp quyền mở phần ghép điện thoại
 - **WHEN** quản lý có `settings.manage` được cấp thêm mở Cài đặt rồi chọn "Ghép điện thoại bằng QR"
@@ -30,15 +31,39 @@ Mỗi mã SHALL gồm 32 byte ngẫu nhiên, chỉ được lưu dưới dạng 
 
 ### Requirement: QRP-R2 — Tự làm mới có giới hạn
 
-Khi mã hết hạn, phần ghép điện thoại SHALL ẩn mã đã hết hạn và xử lý theo hai trường hợp:
-- Tab đang hiển thị: nếu lần thao tác gần nhất trong Cài đặt cách lúc đó chưa tới 30 phút thì tự lấy mã mới.
-- Tab bị ẩn: máy MUST NOT gọi tạo mã khi tab còn ẩn. Khi tab hiển thị lại, nếu lần thao tác gần nhất cách lúc đó chưa tới 30 phút thì tự lấy mã mới.
+Khi mã đang hiện còn 30 giây theo giờ server, phần ghép điện thoại SHALL xét làm mới theo hai trường hợp:
+- Tab đang hiển thị: nếu lần thao tác gần nhất trong Cài đặt cách lúc đó chưa tới 30 phút thì lấy mã mới và thay mã đang hiện.
+- Tab bị ẩn: máy MUST NOT gọi tạo mã khi tab còn ẩn. Khi tab hiển thị lại, nếu mã đang hiện còn không quá 30 giây hoặc đã hết hạn, và lần thao tác gần nhất cách lúc đó chưa tới 30 phút, thì lấy mã mới; nếu đã đủ 30 phút thì không lấy mã mới, giữ mã còn hạn tới khi hết hạn, và hiện nút "Hiện mã mới" khi mã đã hết hạn.
 
-Khi lần thao tác gần nhất đã cách từ 30 phút trở lên, máy SHALL dừng làm mới và hiện nút "Hiện mã mới". Đóng phần ghép hoặc Cài đặt MUST NOT gửi yêu cầu hủy mã; mã cũ tự hết hạn.
+Mã đã bị thay vẫn dùng được tới hết 300 giây của nó. Khi mã đang hiện hết hạn mà chưa có mã mới, phần ghép SHALL ẩn mã đó.
+
+Khi tới mốc làm mới mà lần thao tác gần nhất đã cách từ 30 phút trở lên, máy SHALL không lấy mã mới và giữ mã đang hiện tới khi hết hạn. Lúc mã hết hạn mà tab đang hiển thị, máy SHALL xét lại: lần thao tác gần nhất cách lúc đó chưa tới 30 phút thì lấy mã mới; nếu không thì dừng làm mới và hiện nút "Hiện mã mới". Lúc mã hết hạn mà tab bị ẩn, máy SHALL chỉ ẩn mã và để trường hợp tab bị ẩn ở trên quyết định khi tab hiển thị lại. Đóng phần ghép hoặc Cài đặt MUST NOT gửi yêu cầu hủy mã; mã cũ tự hết hạn.
+
+Phần ghép SHALL có tối đa một lời gọi tạo mã hoặc làm mới chưa bị hủy tại một thời điểm: tới mốc làm mới, lúc mã hết hạn hoặc lúc tab hiển thị lại mà lời gọi trước còn chạy thì máy MUST NOT gửi lời gọi mới, và khi lời gọi đó trả mã thì hiện mã đó. Lời gọi tạo mã hoặc làm mới không có kết quả trong 20 giây, tính cả bước lấy và làm mới phiên đăng nhập trước khi gửi, thì máy SHALL hủy lời gọi và xử lý như lời gọi lỗi. Sau khi lời gọi tạo mã hoặc làm mới lỗi, máy MUST NOT tự gọi lại; chỉ nút "Thử lại" gửi lời gọi mới. Khi chưa có mã để hiện mà đang chờ lời gọi, phần ghép SHALL hiện "Đang tạo mã QR…". Đóng phần ghép SHALL hủy lời gọi đang chạy và bỏ kết quả của nó; mở lại SHALL tạo mã bằng lời gọi mới.
+
+#### Scenario: Quét mã ở những giây cuối
+- **WHEN** mã đang hiện còn 30 giây, tab đang hiển thị và lần thao tác gần nhất trong Cài đặt cách đó chưa tới 30 phút
+- **THEN** máy hiện mã mới với "Còn 5:00", và điện thoại quét mã cũ trong 30 giây còn lại vẫn ghép được
 
 #### Scenario: Màn hình bỏ quên ở quầy
-- **WHEN** mã hết hạn lúc đã đủ 30 phút không có thao tác trong Cài đặt
-- **THEN** máy không gọi tạo mã nữa, chỉ hiện "Mã đã hết hạn và tạm dừng làm mới." cùng nút "Hiện mã mới"
+- **WHEN** mã đang hiện còn 30 giây lúc đã đủ 30 phút không có thao tác trong Cài đặt
+- **THEN** máy không gọi tạo mã nữa; khi mã hết hạn, máy chỉ hiện "Mã đã hết hạn và tạm dừng làm mới." cùng nút "Hiện mã mới"
+
+#### Scenario: Thao tác trước giờ hết hạn rồi ẩn tab
+- **WHEN** tới mốc làm mới máy giữ mã vì đã đủ 30 phút không thao tác, người dùng thao tác rồi ẩn tab trước giờ hết hạn, và tab hiển thị lại sau giờ hết hạn
+- **THEN** lúc mã hết hạn máy chỉ ẩn mã và không gọi tạo mã; khi tab hiển thị lại máy lấy mã mới ngay mà không cần bấm nút
+
+#### Scenario: Lời gọi làm mới chưa trả về lúc mã hết hạn
+- **WHEN** lời gọi làm mới gửi lúc mã còn 30 giây chưa trả về khi mã đó hết hạn
+- **THEN** máy ẩn mã đã hết hạn, hiện "Đang tạo mã QR…", không gửi lời gọi thứ hai, và hiện mã do lời gọi đó trả về
+
+#### Scenario: Lời gọi làm mới không trả về
+- **WHEN** lời gọi làm mới không trả về trong 20 giây
+- **THEN** máy ẩn mã, hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại", và không gửi lời gọi nào khác trước khi người dùng bấm nút
+
+#### Scenario: Lời gọi làm mới lỗi
+- **WHEN** lời gọi làm mới lỗi
+- **THEN** máy ẩn mã, hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại", và không tự gọi tạo mã lúc mã hết hạn hay lúc tab hiển thị lại
 
 ### Requirement: QRP-R3 — Sao chép và tải ảnh mã
 
@@ -65,7 +90,7 @@ Token MUST NOT được ghi vào localStorage, sessionStorage hay log của app 
 - chuyển hướng sang domain Supabase;
 - sửa Site URL hay Redirect URLs của Supabase Auth.
 
-Luồng nhập Store Key và Store Key của quán MUST giữ nguyên.
+Định dạng Store Key, cách kiểm key và Store Key của quán MUST giữ nguyên. Trong lượt ghép bằng key, màn ghép theo QRP-R5: tắt ô Store Key và các nút rời màn ghép và hiện nút "Tải lại ứng dụng" khi lượt chạy quá 30 giây.
 
 #### Scenario: Thanh địa chỉ sau khi mở link mã
 - **WHEN** điện thoại mở `<origin chính>/#pair-token=<token>`
@@ -73,30 +98,44 @@ Luồng nhập Store Key và Store Key của quán MUST giữ nguyên.
 
 ### Requirement: QRP-R5 — Ghép máy chưa ghép bằng link mã
 
-Trên máy mà kết quả phiên quán là chưa ghép, link mã hợp lệ SHALL đưa người dùng tới màn ghép thiết bị, hiện "Đang ghép máy bằng mã QR…" và tự đổi token lấy phiên đăng nhập của quán. Mỗi máy SHALL chỉ có một lượt đổi mã chạy tại một thời điểm.
+Trên máy mà kết quả phiên quán là chưa ghép, link mã hợp lệ SHALL đưa người dùng tới màn ghép thiết bị, hiện "Đang ghép máy bằng mã QR…" và tự đổi token lấy phiên đăng nhập của quán. Mỗi tab SHALL chỉ có một lượt ghép chạy tại một thời điểm, dù lượt đó dùng Store Key, link mã hay ảnh mã, kể cả lúc app đang đọc ảnh. Trong lượt ghép, màn ghép SHALL tắt ô Store Key, nút "Ghép thiết bị", nút "Nhập ảnh mã QR" và các nút rời màn ghép. Link mã mở thêm trong lúc này SHALL bị bỏ mà không gửi yêu cầu đổi mã. Lượt ghép chạy quá 30 giây mà chưa có kết quả thì màn ghép SHALL hiện "Mạng đang chậm. Bạn có thể đợi thêm, hoặc kiểm tra mạng rồi tải lại ứng dụng để thử lại." và nút "Tải lại ứng dụng"; "Quay lại" và các điều khiển khác vẫn tắt. Bấm nút này SHALL tải lại trang, nên trong tab không còn lượt ghép nào chạy. Lượt kết thúc trước đó thì nút SHALL ẩn và màn ghép xử lý kết quả như thường.
 
 Phản hồi của server MUST NOT chứa Store Key hay phần bí mật của key. Server MUST cấp phiên đúng tài khoản Auth của quán đã tạo mã. Sau khi có phiên, app SHALL kiểm số quán của phiên trùng số quán server trả về, rồi chuyển sang màn chọn nhân viên và nhập PIN như sau khi ghép bằng key.
 
 Token có trong fragment nhưng sai định dạng SHALL cho ra `PAIRING_CODE_INVALID` mà không có yêu cầu mạng.
 
+Ngoại lệ: khi máy chưa ghép và tab đang ở màn tạo quán, kể cả khi màn này vừa được khôi phục sau lúc tải lại trang, app SHALL bỏ token, giữ màn tạo quán và hiện "Tab này đang ở màn tạo quán nên chưa dùng được mã QR. Hãy rời màn tạo quán rồi quét lại mã, hoặc mở mã trong tab mới." App MUST NOT gửi yêu cầu đổi mã trong trường hợp này.
+
 #### Scenario: Nhân viên quét mã bằng camera điện thoại
 - **WHEN** điện thoại chưa ghép quét mã còn hạn của quán A bằng camera hệ thống
 - **THEN** điện thoại vào màn nhập PIN của quán A, hiện "Đã ghép thiết bị", và không có màn nào hiện Store Key
 
+#### Scenario: Mở link mã khi đang ghép bằng Store Key
+- **WHEN** máy chưa ghép đang chờ kết quả ghép bằng Store Key và link mã còn hạn được mở trong cùng tab
+- **THEN** app bỏ token, không gửi yêu cầu đổi mã, và lượt ghép bằng key chạy tiếp như cũ
+
+#### Scenario: Mạng treo trong lượt ghép
+- **WHEN** lượt ghép bằng link mã chạy quá 30 giây mà chưa có kết quả và người dùng bấm "Tải lại ứng dụng"
+- **THEN** lúc 30 giây màn ghép hiện "Mạng đang chậm. Bạn có thể đợi thêm, hoặc kiểm tra mạng rồi tải lại ứng dụng để thử lại." và nút "Tải lại ứng dụng", "Quay lại" vẫn tắt; bấm nút thì trang tải lại không có token trong địa chỉ, và kết quả của lượt cũ không hiện trên trang mới
+
 ### Requirement: QRP-R6 — Nhập ảnh mã trên màn ghép
 
-Màn ghép thiết bị SHALL có nút "Nhập ảnh mã QR". Nút chỉ bật khi kết quả phiên quán là chưa ghép. Người dùng chọn một ảnh PNG, JPEG, WebP, GIF hoặc BMP tối đa 10 MB và 40 triệu điểm ảnh. Số điểm ảnh MUST được kiểm từ header của file trước khi giải mã ảnh.
+Màn ghép thiết bị SHALL có nút "Nhập ảnh mã QR". Nút chỉ bật khi kết quả phiên quán là chưa ghép. Người dùng chọn một ảnh PNG, JPEG, WebP, GIF hoặc BMP tối đa 10 MB và 40 triệu điểm ảnh. Định dạng ảnh SHALL được xác định theo chữ ký ở đầu file, không theo kiểu MIME trình duyệt báo. Số điểm ảnh MUST được kiểm từ header của file trước khi giải mã ảnh.
 
 App SHALL đọc mã trong trình duyệt. Thư viện đọc ảnh MUST chỉ được tải khi người dùng bấm nút. App SHALL chỉ chấp nhận nội dung là link mã ghép có:
 - nội dung không dài quá 2048 ký tự;
 - origin trùng origin chính hoặc origin đang mở;
 - token đúng 43 ký tự base64url.
 
-App MUST NOT mở hay tải bất kỳ link nào đọc được từ ảnh. Token hợp lệ đi cùng đường đổi mã như QRP-R5.
+App MUST NOT mở hay tải bất kỳ link nào đọc được từ ảnh. Token hợp lệ đi cùng đường đổi mã như QRP-R5. Mọi lỗi ở bước tải thư viện, đọc file hay giải mã ảnh SHALL kết thúc lượt ghép. Lỗi tải thư viện đọc ảnh SHALL được báo riêng, không báo là ảnh không đọc được.
 
 #### Scenario: Ảnh chứa QR của trang khác
 - **WHEN** người dùng nhập ảnh có QR trỏ tới `https://example.com/khuyen-mai`
 - **THEN** app báo "Ảnh này không chứa mã ghép POS Cafe." và không có yêu cầu mạng nào tới địa chỉ đó
+
+#### Scenario: Ảnh nhận qua ứng dụng nhắn tin không có kiểu MIME
+- **WHEN** người dùng chọn một ảnh PNG chứa mã còn hạn mà trình duyệt báo kiểu MIME rỗng
+- **THEN** app vẫn đọc được mã và ghép máy
 
 ### Requirement: QRP-R7 — Máy đã ghép không dùng mã
 
@@ -127,7 +166,7 @@ Mọi trường hợp trên SHALL trả cùng một mã lỗi `PAIRING_CODE_INVA
 
 ### Requirement: QRP-R9 — Giới hạn đổi mã và dọn dữ liệu
 
-Server SHALL đếm yêu cầu đổi mã theo IP do cổng ký và được Edge Function xác minh. IPv4 đếm theo từng địa chỉ, IPv6 theo mạng /64.
+Server SHALL đếm yêu cầu đổi mã theo IP do cổng ký và được Edge Function xác minh. IPv4 đếm theo từng địa chỉ, kể cả IPv4 ghi ở dạng IPv6 ánh xạ (`::ffff:a.b.c.d`). IPv6 khác đếm theo mạng /64.
 
 Yêu cầu có token đúng định dạng SHALL được ghi một bản ghi đếm trước khi tra mã, trừ khi đã bị giới hạn. Nếu đã có 30 bản ghi trong 10 phút gần nhất, server SHALL trả `PAIRING_RATE_LIMITED` mà không tra mã và không ghi thêm. Cửa sổ 10 phút không tính bản ghi cách đúng 10 phút.
 
@@ -149,7 +188,7 @@ Nếu user agent cho thấy đang ở trình duyệt nhúng của Zalo, Facebook
 
 ### Requirement: QRP-R11 — Cờ bật tắt, bản mock và phạm vi phát hành
 
-Toàn bộ giao diện và lối xử lý link của tính năng SHALL chỉ bật khi build có `VITE_QR_PAIRING=1`. Khi tắt, link có `#pair-token=` SHALL vẫn được xóa khỏi thanh địa chỉ nhưng MUST NOT tạo yêu cầu mạng.
+Toàn bộ giao diện và lối xử lý link của tính năng SHALL chỉ bật khi build có `VITE_QR_PAIRING=1`. Khi tắt, link có `#pair-token=` SHALL vẫn được xóa khỏi thanh địa chỉ nhưng MUST NOT tạo yêu cầu mạng. Khi bật, dòng hướng dẫn của màn ghép, câu phụ của nút "Đã có quán" ở màn chào và thông báo khi máy mất phiên ghép SHALL nhắc thêm cách dùng mã QR, và dòng hướng dẫn của màn ghép SHALL hiện đủ câu, không bị cắt; khi tắt, ba câu này giữ như hiện nay.
 
 Action phía server SHALL chỉ chạy khi Edge Function có `POS_CAFE_QR_PAIRING_ENABLED=1`. Script build SHALL bật `VITE_QR_PAIRING` cho bản Preview và MUST NOT đặt `VITE_PUBLIC_APP_ORIGIN` cho bản Preview.
 

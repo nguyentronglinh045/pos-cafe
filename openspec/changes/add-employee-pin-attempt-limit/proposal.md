@@ -1,6 +1,6 @@
 # Giới hạn số lần nhập sai PIN nhân viên
 
-Trạng thái ngày 07/12/2026: **mới có proposal, chưa viết đặc tả, chưa triển khai**. Linh nêu yêu cầu ngày 07/12/2026 trong phiên trao đổi với Claude Code về change [`add-qr-device-pairing`](../add-qr-device-pairing/proposal.md) (DEC-QRP-13 của change đó) và yêu cầu lưu thành phase riêng. Hiện trạng mã được đối chiếu ở `main@29852a5`. Sáu artifact còn lại viết khi Linh giao làm change này. Vị trí của change trong [roadmap](../../../docs/roadmap.md) chờ Linh chốt.
+Trạng thái ngày 07/12/2026: **mới có proposal, chưa viết đặc tả, chưa triển khai**. Linh nêu yêu cầu ngày 07/12/2026 trong phiên trao đổi với Claude Code về change [`add-qr-device-pairing`](../add-qr-device-pairing/proposal.md) (DEC-QRP-13 của change đó) và yêu cầu lưu thành phase riêng. Hiện trạng mã được đối chiếu ở `main@29852a5`. Sáu artifact còn lại viết khi Linh giao làm change này. Vị trí của change trong [roadmap](../../../docs/roadmap.md) chờ Linh chốt. Ngày 08/12/2026 AI thêm câu hỏi 8 và 9 khi rà lại các trường hợp biên.
 
 ## Why
 
@@ -61,7 +61,7 @@ Rút từ đọc code ngày 07/12/2026:
 
 ## Câu hỏi phải chốt trước khi làm
 
-Các câu dưới đây không phụ thuộc nhau. Linh trả lời khi giao làm change này. Mỗi câu kèm khuyến nghị của AI.
+Các câu dưới đây không phụ thuộc nhau, trừ câu 8 có liên hệ với câu 4 như ghi ở câu 8. Linh trả lời khi giao làm change này. Mỗi câu kèm khuyến nghị của AI.
 
 1. **Đếm số lần sai theo đâu?**
    - **(a)** Theo từng nhân viên của quán. AI khuyến nghị cách này. Xóa dữ liệu web làm mất mọi thứ lưu trên trình duyệt và buộc máy ghép lại thành một phiên quán mới. Vì vậy chỉ trạng thái gắn với nhân viên trên server mới giữ được chặn như Linh yêu cầu. Với cách này, dò hết một PIN 6 chữ số mất khoảng 2,85 năm, trung bình khoảng 1,4 năm. Nếu dò song song N nhân viên, thời gian trung bình tới lần trúng đầu tiên ở một nhân viên bất kỳ khoảng 1.042/(N+1) ngày, ví dụ khoảng 95 ngày với 10 nhân viên. Đánh đổi: người có máy đã ghép có thể cố ý nhập sai 10 lần để chặn một nhân viên, kể cả chủ quán, trong 15 phút. Nhân viên khác vẫn đăng nhập được.
@@ -83,6 +83,12 @@ Các câu dưới đây không phụ thuộc nhau. Linh trả lời khi giao là
 7. **Phần server và phần giao diện ra theo thứ tự nào?** Bản demo trên domain chính dùng chung database staging. Màn PIN hiện chỉ có câu báo riêng cho `INVALID_PIN` và `AUTH_REQUIRED`; mã lỗi khác hiện thành câu báo chung ([PasscodeScreen.tsx dòng 77–81](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/screens/PasscodeScreen.tsx#L77-L81)).
    - **(a)** Phát hành giao diện mới trước, giao diện này vẫn chạy đúng khi server chưa có giới hạn; sau đó mới áp SQL lên staging. AI khuyến nghị cách này, vì không có khoảng người dùng bị chặn mà không thấy giờ hết chặn.
    - **(b)** Áp SQL trước rồi phát hành giao diện ngay sau. Trong khoảng chuyển tiếp, người dùng trên domain chính bị chặn nhưng chỉ thấy câu báo chung và không thấy cảnh báo sau 5 lần sai.
+8. **Đặt PIN mới có gỡ chặn không?** Đọc code ngày 08/12/2026, có hai lối trong app và một lối vận hành đặt PIN mới mà không cần PIN hiện tại: đặt PIN mới cho nhân viên trong phần quản trị nhân viên (`permission_admin_execute`, [permission-administration.sql dòng 185](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/permission-administration.sql#L185)), và chủ quán quên PIN thì đặt lại bằng mã OTP gửi email (`owner_verify_pin_reset_otp`, [owner-forgot-pin.sql dòng 150–210](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/owner-forgot-pin.sql#L150-L210)). Lối vận hành là người vận hành khôi phục chủ quán qua `private.permission_recover_owner`, chỉ gọi được bằng role `pos_owner_recovery`; lối này đặt PIN mới, bắt đổi PIN và thu mọi phiên ([permission-identity.sql dòng 286–291, 428–446](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/permission-identity.sql#L286-L446)).
+   - **(a)** Đặt PIN mới qua một trong ba lối này thì số lần sai về 0 và chặn được gỡ ngay, nhưng chỉ khi lối đó thật sự ghi PIN mới. Đặt lại bằng đúng PIN hiện tại trong phần quản trị trả `noop` ([permission-administration.sql dòng 184–195](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/permission-administration.sql#L184-L195)) và không gỡ chặn; nếu gỡ, người quản trị biết PIN có thể mở chặn mà không đổi PIN, trái lựa chọn "không" ở câu 4. Lối quên PIN đã từ chối PIN trùng. Lối vận hành luôn bắt đổi PIN ở lần đăng nhập sau nên được tính là đặt PIN mới. AI khuyến nghị cách này. Người dò PIN không biết PIN mới, nên gỡ chặn không giúp họ. Nếu không gỡ, chủ quán bị người khác cố ý chặn vẫn phải chờ đủ 15 phút dù đã chứng minh quyền qua email.
+   - **(b)** Đặt PIN mới không ảnh hưởng tới chặn.
+
+   Câu này khác câu 4: câu 4 hỏi có cho mở chặn mà không đổi PIN hay không. Nếu Linh chọn "không" ở câu 4, vẫn có thể chọn (a) ở câu này. Lối tự đổi PIN của chủ quán (`permission_change_own_pin`) cần PIN hiện tại nên không thuộc câu này. Nếu Linh chọn tính chung ở câu 5, AI khuyến nghị coi một lần tự đổi PIN thành công như một lần nhập đúng PIN theo câu 3, tức số lần sai về 0.
+9. **Phiên đang mở của nhân viên bị chặn có bị đóng không?** Nhân viên có thể đang đăng nhập trên một máy trong khi người khác nhập sai PIN của nhân viên đó trên máy khác. AI khuyến nghị giữ phiên đang mở: chặn chỉ áp cho lần đăng nhập mới. Nếu đóng phiên, người có máy đã ghép có thể cố ý nhập sai 10 lần để đẩy chủ quán ra khỏi phiên đang dùng. Phương án khác là đóng mọi phiên của nhân viên đó khi bị chặn.
 
 ## Quyết định đã chốt
 

@@ -41,7 +41,7 @@ Change [`add-qr-device-pairing`](../../../openspec/changes/add-qr-device-pairing
 - [Kế hoạch kiểm thử](../../../openspec/changes/add-qr-device-pairing/testplan.md): TC-QRP-01 đến TC-QRP-29.
 - [Truy vết](../../../openspec/changes/add-qr-device-pairing/traceability.md).
 - [Các bước thực hiện](../../../openspec/changes/add-qr-device-pairing/tasks.md): QRP-T00 đến QRP-T16.
-- Change mới [`add-employee-pin-attempt-limit`](../../../openspec/changes/add-employee-pin-attempt-limit/proposal.md): mới có proposal, ghi DEC-PIN-01, DEC-PIN-02, ràng buộc cho bước viết đặc tả và bảy câu hỏi chờ Linh.
+- Change mới [`add-employee-pin-attempt-limit`](../../../openspec/changes/add-employee-pin-attempt-limit/proposal.md): mới có proposal, ghi DEC-PIN-01, DEC-PIN-02, ràng buộc cho bước viết đặc tả và chín câu hỏi chờ Linh (câu 8 và 9 thêm ngày 08/12/2026).
 
 Tài liệu nền đã đọc: [chuẩn spec](../../../openspec/SPEC-STANDARD.md), [quy trình](../README.md), `docs/requirements.md` (FR-02, NFR-02), baseline `openspec/specs/store-onboarding/spec.md`.
 
@@ -51,7 +51,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 
 - Bộ spec là bản nháp, **chưa code**, chưa phát hành.
 - Tính năng này không thuộc kế hoạch G01–G10. Thứ tự làm do Linh quyết định khi duyệt QRP-T00.
-- `openspec validate add-qr-device-pairing --strict` đạt ở cả chín candidate. Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
+- `openspec validate add-qr-device-pairing --strict` đạt ở mọi candidate, từ vòng 1 tới vòng 20. Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
 - Review độc lập vòng spec (QRP-T14):
   - Vòng 1: cả hai reviewer `CHANGES_REQUESTED`.
   - Vòng 2: cả hai vẫn `CHANGES_REQUESTED`. Mọi finding chặn của vòng 1 đã đóng ở mức spec, nhưng bản sửa sinh finding chặn mới: reviewer A có A-17 đến A-22, reviewer B có B-18.
@@ -68,19 +68,35 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
   - Vòng 8, chỉ kiểm phần sửa theo bảng "Finding vòng 7": cả hai reviewer `APPROVE` trên manifest hai mươi ba file; mọi finding chặn của vòng 7 đã đóng. Còn sáu ghi chú không chặn: A-42 đến A-44, B-35 đến B-37. AI sửa theo bảng "Finding vòng 8" và gửi vòng 9 chỉ kiểm phần sửa.
   - Vòng 9, chỉ kiểm phần sửa theo bảng "Finding vòng 8": cả hai reviewer `APPROVE` trên cùng candidate, manifest hai mươi lăm file; sáu ghi chú vòng 8 đã đóng. **Cổng review spec QRP-T14 đạt trên candidate vòng 9.** Còn một ghi chú không chặn, A-45: danh sách chỗ phải sửa ở DEC-QRP-13 thiếu bốn vị trí. Danh sách này chỉ dùng khi Linh đổi thứ tự ở QRP-T00; khi đó AI bổ sung các vị trí đó và chạy lại review, như DEC-QRP-13 đã ghi.
   - Sau vòng 9, AI chỉ ghi kết quả review vào hồ sơ này và thêm hai file báo cáo vòng 9. Các artifact của hai change giữ nguyên hash trong manifest vòng 9.
+  - Ngày 08/12/2026, theo yêu cầu của Linh, AI rà lại toàn bộ spec để tìm sai sót, trường hợp biên và luồng chết trước khi code. AI sửa theo bảng "Rà trường hợp biên ngày 08/12/2026" và sửa luôn A-45. Artifact đổi nên **cổng review spec QRP-T14 phải đạt lại ở vòng 10**.
+  - Vòng 10: reviewer B `APPROVE`, kèm năm ghi chú không chặn B-38 đến B-42. Reviewer A `CHANGES_REQUESTED` với hai finding chặn: A-46 (câu báo ở màn tạo quán gọi nút "Quay lại" mà màn được khôi phục không có, và dòng tạo quán của bảng điều phối đứng trước dòng tạm ngưng và dòng đã ghép) và A-47 (câu dẫn code về cách dùng `Asia/Saigon` sai). Còn bảy ghi chú không chặn A-48 đến A-54. AI sửa theo bảng "Finding vòng 10" và gửi vòng 11 chỉ kiểm phần sửa.
+  - Vòng 11: reviewer A `APPROVE`, kèm bốn ghi chú không chặn A-55 đến A-58. Reviewer B `CHANGES_REQUESTED` với một finding chặn B-43: mất mạng ngay sau `verifyOtp` mở màn yêu cầu cập nhật, không ra `PAIRING_UNAVAILABLE` như design ghi, và ca kiểm không bác bỏ được hiện thực sai. B còn hai ghi chú không chặn B-44, B-45. Lượt review của B bị ngắt giữa chừng do giới hạn sử dụng và chạy tiếp trên cùng candidate. AI sửa theo bảng "Finding vòng 11" và gửi vòng 12 chỉ kiểm phần sửa.
+  - Vòng 12: cả hai reviewer `CHANGES_REQUESTED`. Reviewer A có một finding chặn A-59: bảng mã lỗi của design còn quy lỗi đọc phiên quán sau `verifyOtp`, kể cả lỗi mạng, về `PAIRING_UNAVAILABLE`. Reviewer B có một finding chặn B-46, reviewer A nêu cùng vấn đề ở A-61: lời gọi tạo mã bị treo làm panel trống, không còn nút nào, vì chưa có thời gian chờ. Còn lại là ghi chú không chặn. Khi sửa B-46, AI tìm thêm cùng loại lỗi ở yêu cầu đổi mã (E-15). AI sửa theo bảng "Finding vòng 12" và gửi vòng 13 chỉ kiểm phần sửa.
+  - Vòng 13: cả hai reviewer `CHANGES_REQUESTED`. Cả hai nêu cùng một finding chặn (A-64, B-50): hạn 20 giây của lời gọi tạo mã chưa bao bước supabase-js lấy và làm mới access token, nên panel vẫn có thể kẹt. Reviewer B còn một finding chặn B-51: mục Rủi ro ghi sai rằng luồng Store Key hiện có cũng tắt "Quay lại" trong lúc chờ, nên change bỏ mất lối ra khi mạng treo. Còn lại là ghi chú không chặn. Hai lượt review bị ngắt giữa chừng do giới hạn sử dụng và chạy tiếp trên cùng candidate. AI sửa theo bảng "Finding vòng 13" và gửi vòng 14 chỉ kiểm phần sửa.
+  - Vòng 14: reviewer A `APPROVE`, kèm ba ghi chú không chặn về lượt ghép bị bỏ sau 30 giây. Reviewer B `CHANGES_REQUESTED` với một finding chặn B-55: lượt ghép bị bỏ mà trang vẫn chạy thì lượt cũ chạy nền có thể đè trạng thái hoặc đăng xuất phiên của lượt sau, và spec chưa giới hạn nó. AI đổi cách thoát thành nút "Tải lại ứng dụng" theo bảng "Finding vòng 14" và gửi vòng 15 chỉ kiểm phần sửa.
+  - Vòng 15: cả hai reviewer `CHANGES_REQUESTED`; cả hai xác nhận nút "Tải lại ứng dụng" đóng được trường hợp lượt chạy nền. Reviewer A chặn ở A-69: spec R4 và proposal vẫn ghi luồng nhập Store Key giữ nguyên, trái với thay đổi trong lượt ghép bằng key. Reviewer B chặn ở B-56: TC-07 (f4) chưa bắt được bản không ẩn nút khi lượt lỗi, hay bản chỉ đổi màn mà không tải lại trang. AI sửa theo bảng "Finding vòng 15" và gửi vòng 16 chỉ kiểm phần sửa.
+  - Vòng 16: cả hai reviewer `CHANGES_REQUESTED` vì cùng một chỗ (A-69 còn mở, B-58): proposal và câu tóm tắt ở R4 bỏ sót việc tắt ô Store Key trong lượt ghép bằng key. Reviewer B thêm hai ghi chú không chặn về ca kiểm. AI sửa theo bảng "Finding vòng 16" và gửi vòng 17 chỉ kiểm phần sửa.
+  - Vòng 17: cả hai reviewer `APPROVE`, không còn finding chặn. Mỗi reviewer còn hai ghi chú không chặn về câu chữ ca kiểm, điểm điều khiển mock và lỗi bộ đọc ảnh. AI sửa theo bảng "Finding vòng 17" và gửi vòng 18 để xác nhận phần sửa không làm đổi kết luận.
+  - Vòng 18: cả hai reviewer `CHANGES_REQUESTED` vì cùng một chỗ (A-73, B-63): câu giải thích mới ở TC-07 (f4-f) gán sai câu lỗi "Store Key không đúng." cho trường hợp key sai của adapter Supabase. Ca kiểm vẫn đúng; reviewer B ghi sẽ giữ APPROVE nếu sửa câu này, reviewer A chỉ chặn ở câu này. AI sửa theo bảng "Finding vòng 18" và gửi vòng 19 để xác nhận.
+  - Vòng 19: cả hai reviewer `APPROVE`. Cả hai cùng ghi một chỗ không chặn (A-75, B-64): link tới `throwIfError` ở TC-07 (f4-f) trỏ dòng 27 thay vì dòng 28. Reviewer A thêm một ghi chú về câu chữ ở hồ sơ (A-76). AI sửa theo bảng "Finding vòng 19" và gửi vòng 20 để xác nhận.
+  - Vòng 20, chỉ kiểm phần sửa theo bảng "Finding vòng 19": cả hai reviewer `APPROVE` trên cùng candidate, manifest bốn mươi bảy file, không có finding mới. **Cổng review spec QRP-T14 đạt lại trên candidate vòng 20.**
+  - Sau vòng 20, AI chỉ ghi kết quả review vào hồ sơ này và thêm hai file báo cáo vòng 20. Các artifact của hai change giữ nguyên hash trong manifest vòng 20.
 - Duyệt spec không đồng nghĩa với cho phép áp SQL hay triển khai Edge Function lên staging. Nó cũng không cho phép phát hành demo. Mỗi việc cần Linh giao riêng. Phát hành lên domain chính là QRP-T16.
 
 **Việc chờ Linh.**
-- **DEC-QRP-11:** duyệt, sửa hoặc bỏ từng mục 11.1 đến 11.7. Mục 11.6 và 11.7 là quyết định hành vi khi đổi Store Key.
+- **DEC-QRP-11:** duyệt, sửa hoặc bỏ từng mục 11.1 đến 11.8. Mục 11.6 và 11.7 là quyết định hành vi khi đổi Store Key. Mục 11.8 (làm mới khi mã còn 30 giây) do AI thêm ngày 08/12/2026.
 - **DEC-QRP-12:** xác nhận cách hiểu "test ổn" là ba điều kiện để merge và phát hành QRP-T16, cùng cách làm AI cụ thể hóa.
-- **DEC-QRP-13:** xác nhận hoặc sửa thứ tự AI đề xuất: QRP-T15 chờ phần server của change giới hạn PIN áp trên staging; QRP-T16 chờ giới hạn PIN có hiệu lực. Chốt vị trí của change `add-employee-pin-attempt-limit` trong `docs/roadmap.md`. Bảy câu hỏi trong proposal của change đó trả lời khi giao làm.
+- **DEC-QRP-13:** xác nhận hoặc sửa thứ tự AI đề xuất: QRP-T15 chờ phần server của change giới hạn PIN áp trên staging; QRP-T16 chờ giới hạn PIN có hiệu lực. Chốt vị trí của change `add-employee-pin-attempt-limit` trong `docs/roadmap.md`. Chín câu hỏi trong proposal của change đó trả lời khi giao làm.
+- **Giới hạn lỗi mạng ở bước kiểm hợp đồng:** quét mã đúng lúc mạng chập chờn thì máy hiện màn yêu cầu cập nhật ứng dụng thay vì câu lỗi ghép; lối ra là "Tải lại ứng dụng". Luồng Store Key hiện có cũng vậy. AI giữ nguyên trong change này. Linh xác nhận giữ, hoặc giao sửa `requirePermissionContract` thành việc riêng.
+- **Mốc 30 giây khi mạng treo:** hiện nay ô Store Key, "Quay lại" và "Chưa có quán? Tạo quán mới" vẫn dùng được suốt lượt ghép bằng key. Change này tắt ô key và hai nút đó trong mọi lượt ghép để mỗi tab chỉ có một lượt, và nếu lượt chưa có kết quả sau 30 giây thì màn ghép báo mạng chậm và hiện nút "Tải lại ứng dụng". Tải lại trang dừng hẳn lượt cũ, nên không có lượt nào chạy nền. AI khuyến nghị cách này. Linh xác nhận, hoặc chọn giữ "Quay lại" bấm được như hiện nay; khi đó lượt bị bỏ vẫn chạy nền và có thể đè phiên của lượt sau, nên phải bổ sung quy tắc cho lượt chạy nền vào spec trước khi code.
 - **Q-QRP-01** chỉ hỏi nếu QRP-T01 thất bại.
 
 **Bước tiếp theo.**
-1. Linh duyệt QRP-T00: DEC-QRP-11, cách hiểu "test ổn" ở DEC-QRP-12, thứ tự ở DEC-QRP-13.
-2. Sau đó mới tới QRP-T01 nếu Linh giao phần staging.
-3. Trước QRP-T15: phần server của change giới hạn PIN đã áp trên staging, nếu Linh giữ thứ tự AI đề xuất.
-4. QRP-T16 khi đủ ba điều kiện ở DEC-QRP-12 và Linh giao việc merge và phát hành.
+1. Cổng review spec QRP-T14 đã đạt lại ở vòng 20, sau đợt rà trường hợp biên ngày 08/12/2026.
+2. Linh duyệt QRP-T00: DEC-QRP-11 (gồm mục 11.8 mới), cách hiểu "test ổn" ở DEC-QRP-12, thứ tự ở DEC-QRP-13, giới hạn lỗi mạng ở bước kiểm hợp đồng, và mốc 30 giây khi mạng treo.
+3. Sau đó mới tới QRP-T01 nếu Linh giao phần staging.
+4. Trước QRP-T15: phần server của change giới hạn PIN đã áp trên staging, nếu Linh giữ thứ tự AI đề xuất.
+5. QRP-T16 khi đủ ba điều kiện ở DEC-QRP-12 và Linh giao việc merge và phát hành.
 
 ## Xử lý review
 
@@ -94,6 +110,17 @@ Báo cáo nguyên văn:
 - Vòng 7: [reviewer A](qr-device-pairing-2026-12-06/review-r7-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r7-b.md). Kiểm phần thay đổi theo câu trả lời của Linh ngày 07/12/2026. Candidate là manifest SHA-256 của hai mươi mốt file, ghi trong hai báo cáo.
 - Vòng 8: [reviewer A](qr-device-pairing-2026-12-06/review-r8-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r8-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 7". Candidate là manifest SHA-256 của hai mươi ba file, ghi trong hai báo cáo.
 - Vòng 9: [reviewer A](qr-device-pairing-2026-12-06/review-r9-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r9-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 8". Candidate là manifest SHA-256 của hai mươi lăm file, ghi trong hai báo cáo.
+- Vòng 10: [reviewer A](qr-device-pairing-2026-12-06/review-r10-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r10-b.md). Kiểm phần sửa theo bảng "Rà trường hợp biên ngày 08/12/2026" và tự tìm thêm trường hợp biên trên toàn bộ spec. Candidate là manifest SHA-256 của hai mươi bảy file, ghi trong hai báo cáo.
+- Vòng 11: [reviewer A](qr-device-pairing-2026-12-06/review-r11-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r11-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 10". Candidate là manifest SHA-256 của hai mươi chín file, ghi trong hai báo cáo. Lượt của reviewer B bị ngắt do giới hạn sử dụng và chạy tiếp trên cùng candidate.
+- Vòng 12: [reviewer A](qr-device-pairing-2026-12-06/review-r12-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r12-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 11". Candidate là manifest SHA-256 của ba mươi mốt file, ghi trong hai báo cáo.
+- Vòng 13: [reviewer A](qr-device-pairing-2026-12-06/review-r13-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r13-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 12". Candidate là manifest SHA-256 của ba mươi ba file, ghi trong hai báo cáo. Cả hai lượt bị ngắt do giới hạn sử dụng và chạy tiếp trên cùng candidate.
+- Vòng 14: [reviewer A](qr-device-pairing-2026-12-06/review-r14-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r14-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 13". Candidate là manifest SHA-256 của ba mươi lăm file, ghi trong hai báo cáo.
+- Vòng 15: [reviewer A](qr-device-pairing-2026-12-06/review-r15-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r15-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 14". Candidate là manifest SHA-256 của ba mươi bảy file, ghi trong hai báo cáo.
+- Vòng 16: [reviewer A](qr-device-pairing-2026-12-06/review-r16-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r16-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 15". Candidate là manifest SHA-256 của ba mươi chín file, ghi trong hai báo cáo.
+- Vòng 17: [reviewer A](qr-device-pairing-2026-12-06/review-r17-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r17-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 16". Candidate là manifest SHA-256 của bốn mươi mốt file, ghi trong hai báo cáo.
+- Vòng 18: [reviewer A](qr-device-pairing-2026-12-06/review-r18-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r18-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 17". Candidate là manifest SHA-256 của bốn mươi ba file, ghi trong hai báo cáo.
+- Vòng 19: [reviewer A](qr-device-pairing-2026-12-06/review-r19-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r19-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 18". Candidate là manifest SHA-256 của bốn mươi lăm file, ghi trong hai báo cáo.
+- Vòng 20: [reviewer A](qr-device-pairing-2026-12-06/review-r20-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r20-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 19". Candidate là manifest SHA-256 của bốn mươi bảy file, ghi trong hai báo cáo.
 
 ### Finding vòng 1
 
@@ -235,5 +262,147 @@ Cả hai reviewer `APPROVE` ở vòng 9. Ghi chú dưới đây không chặn v�
 | Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 9 | Reviewer xác nhận |
 |---|---|---|---|
 | A-45 Danh sách "chỗ phải sửa nếu Linh làm QR trước" ở DEC-QRP-13 còn thiếu bốn vị trí: DEC-QRP-03, mục Phụ thuộc của proposal, ghi chú R11 trong traceability, và proposal PIN (Why, dòng phụ thuộc, DEC-PIN-02) | Chưa sửa trong candidate cuối. Danh sách chỉ dùng khi Linh đổi thứ tự ở QRP-T00. Khi đó AI sửa mọi chỗ dẫn DEC-QRP-13 hoặc nêu thứ tự so với change giới hạn PIN, gồm bốn vị trí này, rồi chạy lại review | proposal DEC-QRP-13 | Còn mở, không chặn |
+
+### Rà trường hợp biên ngày 08/12/2026
+
+Linh yêu cầu kiểm kỹ lại spec trước khi code để tránh sai sót, trường hợp biên và luồng chết hoặc hiếm gặp. AI rà lại bảy artifact, đối chiếu code tại `main@29852a5`, và sửa các điểm dưới đây. Hai reviewer kiểm ở vòng 10.
+
+| Mục | Trường hợp | Thay đổi | Vị trí | Reviewer xác nhận |
+|---|---|---|---|---|
+| E-01 | Ghép bằng key và bằng mã chạy chồng nhau: đang ghép bằng key mà mở link mã thì app chạy thêm lượt đổi mã; "Quay lại" và "Tạo quán mới" vẫn bấm được giữa lượt | Một lượt ghép tại một thời điểm cho key, link và ảnh; tắt điều khiển trong lượt | spec R5; UC-03, UC-04; design bảng đối chiếu, bảng điều phối; tasks T07, T11; TC-07 (f) | A, B: đóng ở vòng 10; ghi chú B-41 |
+| E-02 | Câu lỗi trên màn ghép mời "thử lại" nhưng không còn gì để thử lại, vì token đã bị xóa | Đổi thành "Chưa ghép được máy lúc này. Hãy quét lại mã QR hoặc nhập lại ảnh mã." | UC-03; design Mã lỗi mới; TC-12 | A, B: đóng ở vòng 10 |
+| E-03 | Quét mã ở những giây cuối: lượt đổi mã tới server sau giờ hết hạn và bị báo mã không còn hiệu lực | Làm mới khi mã còn 30 giây; mã cũ dùng được tới hết 300 giây. Thêm mục 11.8, chờ Linh chốt | proposal DEC-QRP-03, DEC-QRP-11; spec R2; UC-01; design Panel; tasks T00, T09; TC-03, TC-18 | A, B: đóng ở vòng 10; ghi chú A-51 |
+| E-04 | IP dạng IPv6 ánh xạ IPv4 (`::ffff:a.b.c.d`) bị gom theo /64, nên mọi IPv4 ở dạng này dùng chung một bộ đếm | Đổi về IPv4 trước khi đếm | spec R9; design RPC đổi mã bước 1; proposal 11.4; TC-17 bước 9 | A, B: đóng ở vòng 10 |
+| E-05 | Ảnh nhận qua ứng dụng nhắn tin có thể có MIME rỗng hoặc sai nên bị từ chối dù đúng định dạng | Nhận định dạng theo chữ ký đầu file | spec R6; UC-04; design `src/core`, Nhập ảnh; tasks T11; TC-13 (q) | A, B: đóng ở vòng 10 |
+| E-06 | Mở link mã khi tab đang ở màn tạo quán mà không phải vừa khôi phục: luồng mã kéo người dùng khỏi lượt tạo quán dở dang. Khi vừa khôi phục: token bị bỏ không báo | Áp cho mọi lúc tab ở màn tạo quán, có thông báo, xét sau bước khôi phục. Sau vòng 10 là dòng 6 của bảng điều phối | spec R5; UC-03, UC-05; design bảng điều phối; tasks T07; TC-14 (h1)–(h4) | B: đóng ở vòng 10. A: còn mở, xem A-46 |
+| E-07 | Màn ghép và thông báo mất phiên chỉ nhắc Store Key, nên nhân viên không có key không biết có lối mã QR | Khi bật cờ, hai câu nhắc thêm mã QR | spec R11; design bảng đối chiếu; tasks T07; TC-23 (a), (d) | A, B: đóng ở vòng 10; ghi chú A-48 |
+| E-08 | App quét QR hoặc trình duyệt nhúng có thể bỏ phần `#…`; điện thoại chỉ thấy màn chào, không có hướng dẫn | Panel có dòng hướng dẫn giống ảnh; ghi rủi ro; TC-19 ghi hành vi của Zalo | spec R1; UC-01; design Panel, Rủi ro; tasks T08; TC-01, TC-19 | A, B: đóng ở vòng 10; ghi chú A-48, B-39 |
+| E-09 | `verifyOtp` thành công nhưng đọc phiên quán lỗi thì máy giữ một phiên chưa được kiểm số quán | Adapter đăng xuất cục bộ rồi báo `PAIRING_UNAVAILABLE` | UC-03; design `src/adapters/supabase`, ánh xạ adapter; tasks T06; TC-12 (h) | A, B: đóng ở vòng 10; ghi chú A-49, B-38 |
+| E-10 | Ảnh có nhiều mã QR; ảnh tải ở bản Preview này nhập ở bản Preview khác | Ghi giới hạn; ca trên Preview dùng một URL cho mọi máy | UC-04; design Nhập ảnh, Rủi ro; testplan điều kiện chung | A, B: đóng ở vòng 10 |
+| E-11 | Tên quán dài tràn ảnh; số quán từ 10000 trở lên; cài đặt quán chưa tải hoặc múi giờ không hợp lệ; cách làm tròn giờ phút | Tên tối đa 2 dòng; số quán đệm tối thiểu 4 chữ số; chỉ tạo mã khi cài đặt quán đã tải; múi giờ lỗi dùng `Asia/Saigon`; giờ phút bỏ giây | UC-01, UC-02; design Panel, Ảnh PNG; tasks T08, T10; TC-03, TC-05 | A: còn mở, xem A-47. B: đóng, ghi chú B-42 |
+| E-12 | Sau khi đổi key, máy khác đang mở panel vẫn hiện mã đã mất hiệu lực tới mốc làm mới | Ghi rủi ro | design Rủi ro | A, B: đóng ở vòng 10 |
+| E-13 | Trong lúc tắt nhanh tính năng, panel vẫn hiện mã nhưng điện thoại không ghép được | Ghi lối ghép bằng Store Key | design Rủi ro | A, B: đóng ở vòng 10 |
+| E-14 | Proposal giới hạn PIN chưa hỏi việc đặt PIN mới có gỡ chặn không, và phiên đang mở của nhân viên bị chặn | Thêm câu hỏi 8 và 9 kèm khuyến nghị | proposal PIN | A, B: đóng ở vòng 10; ghi chú A-52, B-40 |
+| A-45 | Ghi chú vòng 9 | Viết lại danh sách ở DEC-QRP-13: cách tìm và mọi vị trí đã biết, gồm bốn vị trí còn thiếu | proposal DEC-QRP-13 | A, B: đóng ở vòng 10 |
+
+### Finding vòng 10
+
+Reviewer B `APPROVE`, reviewer A `CHANGES_REQUESTED`. AI sửa mọi finding và ghi chú dưới đây, rồi gửi vòng 11 chỉ kiểm phần sửa.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 11 | Reviewer xác nhận |
+|---|---|---|---|
+| A-46 (chặn) Câu báo ở màn tạo quán gọi nút "Quay lại" mà màn được khôi phục không có; dòng tạo quán đứng trước dòng tạm ngưng và dòng đã ghép, trái UC-05 và QRP-R7 | Câu báo mới không gọi tên nút: "Tab này đang ở màn tạo quán nên chưa dùng được mã QR. Hãy rời màn tạo quán rồi quét lại mã, hoặc mở mã trong tab mới." Dòng tạo quán chuyển xuống dòng 6, sau dòng tạm ngưng và dòng đã ghép, nên chỉ áp cho máy chưa ghép. Design ghi vì sao gợi ý mở mã trong tab mới. TC-14 (h2) rời màn bằng "Trang đầu"; thêm (h3) quán tạm ngưng và (h4) máy đã ghép | spec R5; UC-03; design bảng điều phối; TC-14; traceability R5 | A: đóng ở vòng 11 |
+| A-47 (chặn), B-42 Câu "như cách đọc cài đặt quán hiện có" sai, vì mapper chỉ thay giá trị rỗng | Ghi đúng hành vi của mapper. Panel tự kiểm múi giờ bằng `Intl.DateTimeFormat`; dùng `Asia/Saigon` khi không hợp lệ là lựa chọn của AI. Thêm ca đơn vị `Mars/Base` ở TC-16 | design Panel; UC-01; TC-16 | A, B: đóng ở vòng 11 |
+| A-48 Câu nhắc mã QR trên màn ghép bị cắt; màn chào chưa nhắc mã QR; nhãn "Ghép thiết bị" trong dòng hướng dẫn không khớp nút "Đã có quán" | Dòng hướng dẫn màn ghép xuống dòng khi bật cờ. Câu phụ nút "Đã có quán" nhắc ảnh mã QR. Dòng hướng dẫn đổi thành "… → Đã có quán → Nhập ảnh mã QR". Thông báo chung của `AUTH_REQUIRED` giữ nguyên. TC-23 (d) kiểm đủ câu ở khung 375 × 812 | spec R1, R11; UC-01, UC-02; design bảng đối chiếu, Panel; tasks T07; TC-01, TC-23; traceability R11 | A: đóng phần nội dung ở vòng 11; phần kiểm còn mở, xem A-55 |
+| A-49 Đăng xuất ở E-09 làm máy không tới được màn yêu cầu cập nhật | Giữ mã `WRITE_PROTOCOL_UNSUPPORTED` và mở màn cập nhật; thêm TC-12 (h3) | UC-03; design ánh xạ adapter; tasks T06, T07; TC-12; traceability mã lỗi | A: đóng ở vòng 11. Nhánh mất mạng còn mô tả sai, xem B-43 |
+| A-50 Chưa có cách xử lý khi tải thư viện đọc ảnh lỗi; lượt ghép có thể treo | Mọi lỗi ở bước tải thư viện, đọc file hay giải mã ảnh kết thúc lượt ghép. Mã mới `PAIRING_IMAGE_READER_UNAVAILABLE` với câu riêng. Thêm TC-13 (r) | spec R6; UC-04; design Client, Nhập ảnh, Mã lỗi mới; tasks T02, T11; traceability | A: đóng ở vòng 11 |
+| A-51 Thao tác giữa mốc làm mới và giờ hết hạn bị bỏ qua; luồng ngoại lệ UC-02 còn theo mô hình cũ | Lúc mã hết hạn, máy xét lại thời gian không thao tác; thêm TC-18 (a'''). UC-02 ghi ảnh dùng mã đang hiện lúc bấm nút | spec R2; UC-01, UC-02; design Panel; TC-18; traceability R2 | A: đóng ở vòng 11; ghi chú mới A-56 |
+| A-52 Câu 8 proposal PIN cần nói rõ PIN thật sự đổi | Chỉ gỡ chặn khi lối đặt PIN thật sự ghi PIN mới; kết quả `noop` không gỡ | proposal PIN câu 8 | A: đóng ở vòng 11 |
+| A-53 TC-23 (d) chưa chạy được trên mock như đang viết | Ghi là test thành phần, gắn `onStoreSessionLost` vào port mock như permissionUi.test.tsx | TC-23 (d) | A: đóng về câu chữ ở vòng 11; xem A-55 |
+| A-54 Bước tiếp theo thiếu bước review | Thêm bước 1: cổng QRP-T14 đạt lại | hồ sơ Bước tiếp theo | A: đóng ở vòng 11 |
+| B-38 Đăng xuất cục bộ ở E-09 có thể không xóa phiên khi mất mạng | Đăng xuất theo cách của `signOutLocally`; ghi trạng thái khi đăng xuất cũng lỗi và lối ra bằng "Quay lại"; thêm TC-12 (h2) | design ánh xạ adapter; UC-03; TC-12; tasks T06; traceability R5 | B: đóng phần vòng 10 nêu ở vòng 11; nhánh mất mạng còn mô tả sai, xem B-43 |
+| B-39 Tiêu chí đạt của TC-19 có thể khóa QRP-T15 và không bắt được lỗi nhập ảnh trên iPhone | Thêm lối quyết định khi chỉ Zalo bỏ phần `#…`; ảnh lưu từ Zalo trên iPhone phải nhập được; `accept` giữ đúng năm kiểu | TC-19; design Nhập ảnh | B: đóng ở vòng 11 |
+| B-40 Câu 8 proposal PIN thiếu lối khôi phục chủ quán của người vận hành | Thêm lối vận hành `permission_recover_owner`; ghi cách tính lối tự đổi PIN | proposal PIN câu 8 | B: đóng ở vòng 11 |
+| B-41 "Mỗi máy một lượt ghép" thực chất là mỗi tab | Đổi thành mỗi tab; ghi rủi ro nhiều tab cùng ghép | spec R5; UC-03; design Client, Rủi ro; traceability R5 | B: đóng ở vòng 11; ghi chú mới B-45 |
+
+### Finding vòng 11
+
+Reviewer A `APPROVE`, reviewer B `CHANGES_REQUESTED`. AI sửa finding chặn B-43 và các ghi chú dưới đây, rồi gửi vòng 12 chỉ kiểm phần sửa.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 12 | Reviewer xác nhận |
+|---|---|---|---|
+| B-43 (chặn) Mất mạng ngay sau `verifyOtp` ra màn yêu cầu cập nhật chứ không ra `PAIRING_UNAVAILABLE`, vì `requirePermissionContract` đổi mọi lỗi, kể cả lỗi mạng, thành `WRITE_PROTOCOL_UNSUPPORTED`; TC-12 (h), (h2) không bác bỏ được hiện thực sai | Design và UC-03 ghi đúng hai nhánh: lỗi ở bước kiểm hợp đồng, kể cả lỗi mạng, mở màn yêu cầu cập nhật với lối ra "Tải lại ứng dụng"; lỗi khác báo `PAIRING_UNAVAILABLE`. Ghi giới hạn sẵn có này vào mục Rủi ro; change không sửa `requirePermissionContract`. TC-12 (h) và (h4) dùng `SupabaseAuthRepo` thật với fetch giả lập; (h2) nêu mạng đã có lại lúc làm mới query; thêm (h4) | design ánh xạ adapter, Rủi ro; UC-03; TC-12; tasks T06; traceability R5 | B: đóng ở vòng 12. A: mục ánh xạ đúng; bảng mã lỗi còn sót, xem A-59 |
+| B-44 Tab bị ẩn lúc mã hết hạn: luật xét lại lúc hết hạn và luật tab hiện lại cho hai kết quả | Xét lại lúc hết hạn chỉ áp khi tab đang hiển thị; tab bị ẩn thì chỉ ẩn mã và để luật tab hiện lại quyết định. Thêm kịch bản ở R2 và TC-18 (b''') | spec R2; UC-01; design Panel; TC-18; traceability R2 | A, B: đóng ở vòng 12 |
+| B-45 Rủi ro nhiều tab thiếu kết quả cả hai tab cùng báo thành công | Ghi kết quả này; diễn đạt lại thành: mỗi lượt chỉ báo thành công khi phiên lúc kiểm đúng số quán, sau đó mọi tab dùng phiên ghép sau cùng | design Rủi ro | A, B: đóng ở vòng 12 |
+| A-55 Phép kiểm "không bị cắt" ở TC-23 (d) luôn đạt trên jsdom | TC-23 (d) chỉ kiểm nội dung chữ. Thêm TC-23 (e): E2E mock ở khung 375 × 812 trên server smoke riêng có cờ bật | TC-23; tasks T07; traceability R11 | A: đóng ở vòng 12. B: cần nêu cách chạy, xem B-47 |
+| A-56 Xét lại lúc hết hạn có thể tự gọi lại sau lỗi, hoặc gọi chồng khi lời gọi làm mới còn treo | Tối đa một lời gọi tạo mã hoặc làm mới tại một thời điểm; trạng thái lỗi không tự gọi ở mốc nào, chỉ nút "Thử lại". Thêm kịch bản ở R2; TC-18 (d) kiểm cả lúc hết hạn và lúc tab hiện lại; thêm (e) lời gọi treo | spec R2; UC-01; design Panel; TC-18; traceability R2 | A: đóng phần nội dung ở vòng 12, xem A-60, A-61. B: luật mới sinh luồng chết, xem B-46 |
+| A-57 Câu báo `PAIRING_IMAGE_READER_UNAVAILABLE` cho phép thử lại mà không tải lại trang | Đổi câu thành "Chưa tải được bộ đọc ảnh. Hãy kiểm tra mạng rồi tải lại trang để thử lại."; design ghi lý do | design Nhập ảnh, Mã lỗi mới; UC-04; TC-13 (r) | A, B: đóng ở vòng 12 |
+| A-58 Dòng LandingScreen trong bảng đối chiếu vẫn ghi "Không sửa" | Ghi không sửa điều hướng, còn câu phụ ở dòng 31–32 đổi khi bật cờ | design bảng đối chiếu | A, B: đóng ở vòng 12 |
+
+### Finding vòng 12
+
+Cả hai reviewer `CHANGES_REQUESTED`. AI sửa hai finding chặn, một lỗi cùng loại AI tự phát hiện và các ghi chú dưới đây, rồi gửi vòng 13 chỉ kiểm phần sửa.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 13 | Reviewer xác nhận |
+|---|---|---|---|
+| A-59 (chặn) Bảng mã lỗi của design vẫn quy lỗi đọc phiên quán sau `verifyOtp`, kể cả lỗi mạng, về `PAIRING_UNAVAILABLE`, trái mục Ánh xạ trong adapter | Bảng mã lỗi ghi lỗi ở bước kiểm hợp đồng, kể cả lỗi mạng, giữ `WRITE_PROTOCOL_UNSUPPORTED`; dòng module adapter dẫn cả hai mục | design Ranh giới, Mã lỗi mới | A, B: đóng ở vòng 13 |
+| B-46 (chặn), A-61 Lời gọi tạo mã hoặc làm mới bị treo làm panel trống, không còn nút; "timeout" không có giá trị và không có ca kiểm | Thời gian chờ 20 giây ở adapter cho RPC tạo mã; hết thì xử lý như lỗi, có nút "Thử lại". Câu "Đang tạo mã QR…" khi đang chờ mà chưa có mã. Đóng panel thì bỏ kết quả lời gọi đang chạy. TC-18 (e) đổi sang lời gọi lúc tab hiện lại để thời gian giữ dưới 20 giây; thêm (f), (f'), (g) | spec R2; UC-01; design Ranh giới, Panel; tasks T06, T09; TC-18; traceability R2 | A, B: đóng phần giao diện ở vòng 13; hạn chờ chưa bao bước lấy access token, xem A-64, B-50 |
+| E-15 (AI tự phát hiện khi sửa B-46) Yêu cầu đổi mã POST `/api/owner-otp` không có thời gian chờ ở client; treo thì lượt ghép không kết thúc và mọi nút trên màn ghép bị tắt | Thời gian chờ 20 giây, dài hơn timeout 15 giây của cổng; hết thì `PAIRING_UNAVAILABLE`, không tự chạy lại. `verifyOtp` và `getStoreSession` không nhận signal nên ghi rủi ro, giống luồng Store Key hiện có. Thêm TC-12 (i) | design Ranh giới, Rủi ro; UC-03; tasks T06; TC-12; traceability R5 | A: khớp ở vòng 13. B: đóng phần POST; câu so với luồng Store Key sai, xem B-51 |
+| A-60 TC-18 (d) không phân biệt được hiện thực bỏ quên điều kiện trạng thái lỗi, vì lúc mã hết hạn tab đang ẩn | Tách (d1) tab hiển thị suốt ca và (d2) ẩn rồi hiện lại tab | TC-18; traceability R2 | A, B: đóng ở vòng 13 |
+| A-62 Câu "Sau mọi lỗi … màn ghép vẫn mở" chưa đúng cho lần làm mới query sau đó | Đổi thành "Ngay sau mọi lỗi …" và nêu đường hiện có khi lần làm mới query lỗi | UC-03 | A, B: đóng ở vòng 13 |
+| A-63 Giới hạn "mất mạng ra màn yêu cầu cập nhật" chưa có trong việc chờ Linh | Design ghi AI giữ nguyên theo đề xuất của AI review vòng 11, chờ Linh xác nhận; thêm vào QRP-T00, Việc chờ Linh và Bước tiếp theo | design Rủi ro; tasks T00; hồ sơ Việc chờ Linh, Bước tiếp theo | A, B: đóng ở vòng 13 |
+| B-47 TC-23 (e) chưa nêu cách tách server smoke riêng | Ghi config Playwright riêng như `playwright.owner-create.config.ts`, `testDir` riêng, chạy tuần tự vì cùng cổng; nhắc cập nhật hash nếu thêm script | TC-23; tasks T07 | A, B: đóng ở vòng 13 |
+| B-48 Dòng module adapter còn ghi `signOut({ scope: "local" })` | Đổi thành đăng xuất cục bộ theo cách của `signOutLocally` | design Ranh giới | A, B: đóng ở vòng 13 |
+| B-49 Câu `navigator.onLine` chưa đúng cách TanStack Query theo dõi mạng; TC-12 (h4) chưa nêu đặt lại store trong bộ nhớ | Đổi thành sự kiện `offline` và `online` qua `onlineManager`. (h4) đặt lại `useAppStore`, `usePermissionSession`, tạo `QueryClient` mới, giữ nguyên storage | design Ánh xạ trong adapter; TC-12 | A, B: đóng ở vòng 13 |
+
+### Finding vòng 13
+
+Cả hai reviewer `CHANGES_REQUESTED`. AI sửa hai finding chặn và các ghi chú dưới đây, rồi gửi vòng 14 chỉ kiểm phần sửa.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 14 | Reviewer xác nhận |
+|---|---|---|---|
+| A-64 (chặn), B-50 (chặn) Hạn 20 giây chỉ gắn vào fetch của RPC, không bao bước supabase-js lấy và làm mới access token trước đó; câu "lời gọi làm mới luôn kết thúc trước khi mã cũ hết hạn" sai; TC-18 (f) không bác bỏ được hiện thực sai | Hạn tính cho cả lời gọi `issueCode` bằng `AbortController`, `setTimeout` và `Promise.race` như `createEmailChangePort`; kết quả về muộn bị bỏ. TC-18 (f) thêm biến thể `auth.getSession` treo và trả về muộn | spec R2; design Ranh giới, Panel; tasks T06; TC-18 | A, B: đóng ở vòng 14 |
+| B-51 (chặn) Mục Rủi ro ghi sai rằng luồng Store Key hiện có cũng tắt nút trong lúc chờ; thật ra "Quay lại" vẫn bấm được, nên change bỏ mất lối ra khi mạng treo | Sửa câu rủi ro cho đúng code. Thêm mốc 30 giây: lượt ghép chưa có kết quả thì hiện câu mạng chậm và bật lại "Quay lại" để bỏ lượt; kết quả về muộn không hiện thông báo, thành công thì app theo điều hướng hiện có. Đây là lựa chọn của AI, thêm vào việc chờ Linh. Thêm TC-07 (f4) | spec R5; UC-03; design Client, Rủi ro; tasks T00, T07; TC-07; traceability R5; hồ sơ Việc chờ Linh, Bước tiếp theo | A: đóng ở vòng 14. B: đóng câu rủi ro; cách bỏ lượt khi trang vẫn chạy sinh B-55, xem bảng vòng 14 |
+| A-65, B-53 Đóng rồi mở lại panel khi lời gọi cũ còn chạy tạo hai lời gọi cùng lúc; TC-18 (g) không bắt được bản dùng lại lời gọi cũ | Đóng panel thì hủy lời gọi qua signal truyền vào `issueCode`; luật là một lời gọi chưa bị hủy tại một thời điểm; mở lại dùng lời gọi mới. Thêm TC-18 (g') | spec R2; UC-01; design Ranh giới, Panel; tasks T06, T09; TC-18; traceability R2 | A, B: đóng ở vòng 14 |
+| B-52 Câu "tối đa hai mã của cùng panel còn hiệu lực" không còn đúng khi lời gọi bị hủy đã được server chạy xong | Đổi thành tối đa hai mã được panel hiện hoặc vừa thay; ghi mã của lời gọi bị hủy còn hiệu lực nhưng không ai thấy token | design Panel | A, B: đóng ở vòng 14 |
+| B-54 Đồng hồ giả của vitest không điều khiển được `AbortSignal.timeout` | Dùng `AbortController` và `setTimeout` cho cả hai hạn 20 giây; TC-12 (i) và TC-18 (f) kiểm mốc 19 999 ms và 20 000 ms | design Ranh giới; tasks T06; TC-12; TC-18 | A, B: đóng ở vòng 14 |
+
+### Finding vòng 14
+
+Reviewer A `APPROVE`, reviewer B `CHANGES_REQUESTED`. AI sửa finding chặn và các ghi chú dưới đây, rồi gửi vòng 15 chỉ kiểm phần sửa.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 15 | Reviewer xác nhận |
+|---|---|---|---|
+| B-55 (chặn), A-66, A-67, A-68 Lượt ghép bị bỏ sau 30 giây vẫn chạy nền: có thể đè trạng thái hoặc đăng xuất phiên của lượt sau, tự chạy lại hoặc gửi yêu cầu đổi mã sau khi đã bỏ, kể cả lượt bằng ảnh đang tải bộ đọc mã; thành công muộn khi người dùng đã quay lại màn ghép thì màn không báo gì; lỗi muộn vẫn mở màn yêu cầu cập nhật | Bỏ cách bỏ lượt mà trang vẫn chạy. "Quay lại" tắt suốt lượt; sau 30 giây màn ghép hiện nút "Tải lại ứng dụng" gọi `window.location.reload()` như `CompatibilityUpdateGate`. Tải lại trang dừng lượt phía trình duyệt nên không còn lượt chạy nền. Ghi rủi ro phiên đã ghi trước lúc tải lại. TC-07 (f4) kiểm lượt bằng link, key, ảnh và lượt kết thúc trước khi bấm. Đây là lựa chọn của AI; việc chờ Linh và QRP-T00 đổi theo | spec R5; UC-03, UC-04; design Client, Rủi ro; tasks T00, T07; TC-07; traceability R5; hồ sơ Việc chờ Linh | A, B: đóng ở vòng 15. A: câu "giữ nguyên" ở spec R4 và proposal chưa sửa theo, xem A-69. B: ca kiểm chưa bắt bản không ẩn nút hoặc không tải lại trang, xem B-56 |
+| Ghi chú của A và B: dòng ghi chú điều phối trong hai báo cáo vòng 13 ghi ngày 08/12/2026, còn lượt review kết thúc ngày 09/12/2026 | Sửa ngày trong dòng ghi chú điều phối | review-r13-a.md, review-r13-b.md | A, B: đóng ở vòng 15 |
+
+### Finding vòng 15
+
+Cả hai reviewer `CHANGES_REQUESTED`. AI sửa hai finding chặn và các ghi chú dưới đây, rồi gửi vòng 16 chỉ kiểm phần sửa.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 16 | Reviewer xác nhận |
+|---|---|---|---|
+| A-69 (chặn) Spec R4 và proposal vẫn ghi luồng nhập Store Key giữ nguyên, trong khi R5, design và QRP-T00 đổi cách màn ghép cư xử trong lượt ghép bằng key | R4 chỉ giữ nguyên định dạng key, cách kiểm key và Store Key của quán, và dẫn sang QRP-R5 cho lượt ghép bằng key. Proposal ghi rõ hai điểm đổi: tắt "Quay lại" và "Chưa có quán? Tạo quán mới" trong lượt, nút tải lại sau 30 giây, chờ Linh ở QRP-T00. QRP-T00 và việc chờ Linh nêu cả hai nút | spec R4; proposal Impact; tasks T00; hồ sơ Việc chờ Linh | A: phần spec R4 đóng ở vòng 16; proposal còn thiếu ô Store Key, xem bảng vòng 16. B: như A, xem B-58 |
+| B-56 (chặn) TC-07 (f4) không bắt được bản không ẩn nút khi lượt lỗi sau 30 giây, hay bản chỉ đổi màn về màn chào mà không tải lại trang | Thêm (f4-e): lượt lỗi lúc 31 giây thì nút và câu mạng chậm biến mất, câu lỗi hiện, các điều khiển bật lại. (f4-a), (f4-b), (f4-c) xác nhận tải lại bằng biến đánh dấu trên `window` và sự kiện `load`; (f4-a) cho mock trả thành công lúc 40 giây và kiểm lúc 41 giây app vẫn ở màn chào | TC-07 | A, B: đóng ở vòng 16. B: ca kiểm ẩn nút chỉ phủ lượt bằng link, xem B-59 |
+| A-70 Bấm "Tải lại ứng dụng" khi mạng vẫn treo đưa người dùng ra trang lỗi của trình duyệt | Câu báo đổi thành "Mạng đang chậm. Bạn có thể đợi thêm, hoặc kiểm tra mạng rồi tải lại ứng dụng để thử lại."; ghi rủi ro ở design. Không thêm ca kiểm tự động | spec R5; UC-03; design Client, Rủi ro; tasks T07; TC-07 | A, B: đóng ở vòng 16 |
+| B-57 UC-03 nói trang mới luôn vào màn nhập PIN khi phiên đã được ghi, trong khi app có thể mở màn tạo quán dở dang, màn tạm ngưng hoặc màn yêu cầu cập nhật | Sửa thành "đi theo điều hướng hiện có, thường là màn nhập PIN", giống design | UC-03 | A, B: đóng ở vòng 16 |
+
+### Finding vòng 16
+
+Cả hai reviewer `CHANGES_REQUESTED`. AI sửa finding chặn và các ghi chú dưới đây, rồi gửi vòng 17 chỉ kiểm phần sửa.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 17 | Reviewer xác nhận |
+|---|---|---|---|
+| A-69 (còn mở, chặn), B-58 (chặn) Proposal và câu tóm tắt ở spec R4 bỏ sót việc tắt ô Store Key trong lượt ghép bằng key; hiện nay ô này chỉ tắt khi `rePairingStore` | Proposal, câu tóm tắt ở R4, QRP-T00 và việc chờ Linh thêm ô Store Key vào danh sách thay đổi của luồng key | spec R4; proposal Impact; tasks T00; hồ sơ Việc chờ Linh | A, B: đóng ở vòng 17 |
+| B-59 TC-07 chỉ kiểm việc ẩn nút khi lượt bằng link lỗi; lượt bằng key và lượt bằng ảnh lỗi sau 30 giây chưa có ca | Thêm (f4-f) lượt key lỗi và (f4-g) lượt ảnh lỗi lúc 31 giây, cùng kỳ vọng như (f4-e). T07 ghi câu mạng chậm và nút suy ra từ trạng thái lượt dùng chung cho key, link và ảnh | tasks T07; TC-07 | A, B: đóng ở vòng 17. A: chỗ hiện câu lỗi của (f4-f) đọc được hai cách, xem A-71, B-62 |
+| B-60 Chưa ghi cách test E2E giữ, trả kết quả và đếm lời gọi của mock trong bộ nhớ, nhất là qua lần tải lại trang | QRP-T04 thêm điểm điều khiển chỉ dành cho test ở chế độ mock: kế hoạch giữ hoặc trả kết quả theo giờ giả và nhật ký lời gọi, nạp lại bằng `page.addInitScript` sau mỗi lần tải; design ghi ở dòng mock | design Ranh giới; tasks T04 | A, B: đóng ở vòng 17. B: nên ghi điều kiện bật và nội dung nhật ký, xem B-61 |
+
+### Finding vòng 17
+
+Cả hai reviewer `APPROVE`. AI sửa các ghi chú không chặn dưới đây, rồi gửi vòng 18 để xác nhận.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 18 | Reviewer xác nhận |
+|---|---|---|---|
+| A-71, B-62 (f4-f) chưa nêu lỗi mock trả về, và câu "như (f4-e)" có thể làm người viết test tìm câu lỗi của lượt key trong `pairing-status` | (f4-f) nêu lỗi mock báo; câu giải thích viết ở vòng này gán sai lỗi cho trường hợp key sai, đã sửa theo góp ý vòng 18, trong candidate vòng 19, xem A-73, B-63; câu lỗi hiện ở helperText của ô "Store Key" như hiện nay, `pairing-status` chỉ cần không còn câu mạng chậm | TC-07 | A, B: đóng ở vòng 18; câu giải thích về adapter Supabase sai, xem A-73, B-63 |
+| A-72 Lỗi bộ đọc ảnh bảo người dùng tải lại trang đúng lúc nút "Tải lại ứng dụng" ẩn đi | Giữ hành vi, ghi giới hạn ở design: lỗi này kết thúc lượt nên nút ẩn hoặc chưa từng hiện, người dùng tải lại bằng nút của trình duyệt; luồng hiếm gặp | design mục nhập ảnh | A, B: đóng ở vòng 18. A: chưa ghi người chọn, xem A-74 |
+| B-61 Điểm điều khiển mock chưa ghi điều kiện bật, nên có thể có trên bản Preview chế độ mock; nhật ký chưa ghi nội dung, trong khi TC-07 (e), (f3) cần biết yêu cầu mang token nào | QRP-T04 ghi điểm này chỉ bật khi `import.meta.env.DEV` và chế độ mock như `ownerCreateFixture`; nhật ký ghi tên hàm và số thứ tự token trong kế hoạch test, không ghi token thô. Design ghi theo | design Ranh giới; tasks T04 | A, B: đóng ở vòng 18 |
+
+### Finding vòng 18
+
+Cả hai reviewer `CHANGES_REQUESTED` vì cùng một câu giải thích sai về code. AI sửa các mục dưới đây, rồi gửi vòng 19 để xác nhận.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 19 | Reviewer xác nhận |
+|---|---|---|---|
+| A-73 (chặn), B-63 (chặn) TC-07 (f4-f) gọi "Store Key không đúng." là lỗi của adapter Supabase khi key sai và dẫn authRepo.ts dòng 34; thật ra key sai dừng ở dòng 27–28 với câu "Phiên cửa hàng không hợp lệ.", còn dòng 34 là nhánh phiên lệch số quán | Mock của (f4-f) báo `AppError("AUTH_REQUIRED", "Phiên cửa hàng không hợp lệ.")`, dẫn authRepo.ts dòng 28 và errors.ts dòng 8, 59; candidate vòng 19 ghi nhầm dòng 27, sửa theo A-75, B-64. Kỳ vọng của ca không đổi. Ô tương ứng ở bảng vòng 17 ghi rõ câu cũ sai | TC-07; hồ sơ bảng Finding vòng 17 | A, B: đóng ở vòng 19; số dòng dẫn lệch một dòng, xem A-75, B-64 |
+| A-74 Giới hạn mới về lỗi bộ đọc ảnh chưa ghi ai chọn | Ghi đây là lựa chọn của AI ngày 09/12/2026 khi xử lý góp ý của AI review vòng 17 | design mục nhập ảnh | A, B: đóng ở vòng 19 |
+
+### Finding vòng 19
+
+Cả hai reviewer `APPROVE`. AI sửa các ghi chú không chặn dưới đây, rồi gửi vòng 20 để xác nhận.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 20 | Reviewer xác nhận |
+|---|---|---|---|
+| A-75, B-64 Link tới `throwIfError` ở TC-07 (f4-f) trỏ authRepo.ts dòng 27; tại `29852a5` lệnh này ở dòng 28 vì file bắt đầu bằng một dòng trống | Đổi link thành dòng 28 ở testplan và ở ô tương ứng của bảng vòng 18 | TC-07; hồ sơ bảng Finding vòng 18 | A, B: đóng ở vòng 20 |
+| A-76 Hồ sơ ghi "đã sửa ở vòng 18" trong khi bản sửa nằm ở candidate vòng 19, và ghi cả hai reviewer giữ APPROVE trong khi chỉ reviewer B nói vậy | Sửa hai câu: ô ở bảng vòng 17 ghi "theo góp ý vòng 18, trong candidate vòng 19"; tóm tắt vòng 18 ghi đúng lời từng reviewer | hồ sơ Trạng thái, bảng Finding vòng 17 | A, B: đóng ở vòng 20 |
 
 Rủi ro ghi nhận khi đọc code: chưa thấy giới hạn số lần nhập sai PIN nhân viên. Việc này nằm ngoài phạm vi change. Ngày 07/12/2026 Linh yêu cầu làm phase riêng; AI ghi thành change `add-employee-pin-attempt-limit` (DEC-QRP-13).

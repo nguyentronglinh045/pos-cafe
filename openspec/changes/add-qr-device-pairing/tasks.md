@@ -11,9 +11,11 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Input:** bảy artifact của change này và [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 - **Output:**
   - Quyết định duyệt, hoặc yêu cầu sửa, ghi vào proposal kèm ngày.
-  - Linh chốt, sửa hoặc bỏ từng mục 11.1 đến 11.7 của DEC-QRP-11, nhất là 11.6 và 11.7 về đổi key.
+  - Linh chốt, sửa hoặc bỏ từng mục 11.1 đến 11.8 của DEC-QRP-11, nhất là 11.6 và 11.7 về đổi key.
   - Linh xác nhận hoặc sửa cách hiểu "test ổn" ở DEC-QRP-12.
   - Linh xác nhận hoặc sửa thứ tự ở DEC-QRP-13: QRP-T15 chờ phần server của change giới hạn PIN áp trên staging; QRP-T16 chờ giới hạn PIN có hiệu lực.
+  - Linh xác nhận giữ giới hạn "lỗi mạng ở bước kiểm hợp đồng mở màn yêu cầu cập nhật" (design mục Rủi ro), hoặc giao sửa `requirePermissionContract` thành việc riêng.
+  - Linh xác nhận: trong lượt ghép, kể cả bằng Store Key, ô Store Key, "Quay lại" và "Chưa có quán? Tạo quán mới" bị tắt (hiện nay vẫn dùng được trong lúc chờ), và lượt chạy quá 30 giây thì hiện nút "Tải lại ứng dụng" (design mục Client). Hoặc chọn giữ "Quay lại" bấm được như hiện nay; khi đó lượt bị bỏ vẫn chạy nền, nên phải bổ sung quy tắc cho lượt chạy nền vào spec trước khi code.
   - Phạm vi được giao: code cục bộ, áp lên staging, triển khai Preview.
 - **Điều kiện bắt đầu:** review độc lập của bộ spec đã `APPROVE` (QRP-T14 vòng spec).
 - **Cách kiểm:** không áp dụng.
@@ -51,7 +53,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Output:**
   - `src/core/pairingLink.ts` gồm `buildPairingLink`, `parsePairingLink` (có giới hạn 2048 ký tự), `readPairingFragment`, kiểm token và tính giờ hết hạn có bù lệch.
   - `src/core/imageDimensions.ts` gồm `readImageDimensions`.
-  - Chín mã `PAIRING_*` thêm vào `AppErrorCode`, cùng câu thông báo.
+  - Mười mã `PAIRING_*` thêm vào `AppErrorCode`, cùng câu thông báo.
   - Unit test.
 - **Điều kiện bắt đầu:** QRP-T00.
 - **Cách kiểm:** unit test phủ:
@@ -87,6 +89,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Output:**
   - `src/ports/devicePairing.ts` và `devicePairing?` trong `AppPorts`.
   - Port mock có đồng hồ tiêm được.
+  - Điểm điều khiển chỉ dành cho test, chỉ bật khi `import.meta.env.DEV` và chế độ mock, theo mẫu `ownerCreateFixture` ([runtimePorts.ts dòng 114](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/runtimePorts.ts#L114)); bản build, kể cả Preview chế độ mock, không có điểm này. Điểm này gồm kế hoạch giữ hoặc trả kết quả cho `redeemCode` và `pairStore` theo giờ giả, và nhật ký lời gọi ghép. Port mock được dựng lại mỗi lần tải trang ([runtimePorts.ts dòng 70–75](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/runtimePorts.ts#L70-L75)), nên test nạp kế hoạch bằng `page.addInitScript` để kế hoạch có lại sau mỗi lần tải; nhật ký bắt đầu từ 0 trên mỗi trang, và số yêu cầu ghép của TC-QRP-07 (f4) được đọc trên trang mới. Mỗi dòng nhật ký ghi tên hàm và số thứ tự của token trong kế hoạch test, không ghi token thô, đủ để TC-QRP-07 (e), (f3) kiểm yêu cầu mang token nào.
   - `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN` trong `runtimePorts.ts`.
   - Trong `scripts/project-preview.mjs`, chỉ đặt `VITE_QR_PAIRING=1` ở chế độ Preview. **Chưa đặt `VITE_PUBLIC_APP_ORIGIN` ở chế độ nào**; Preview dùng origin đang mở. Chế độ demo được bật ở QRP-T16.
   - Test công cụ build đã có cập nhật theo.
@@ -114,37 +117,43 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Input:** QRP-T04, QRP-T05.
 - **Output:**
   - `src/adapters/supabase/devicePairingPort.ts`, gồm việc tự thử lại một lần khi `verifyOtp` lỗi.
+  - Hạn 20 giây cho cả lời gọi `issueCode`, kể cả bước lấy access token, và cho POST `/api/owner-otp`, bằng `AbortController` và `setTimeout`; hết hạn thì báo `PAIRING_UNAVAILABLE`. `issueCode` nhận signal từ panel để hủy khi đóng panel.
   - Ánh xạ lỗi theo design.md, gồm HTTP 401 hoặc `42501` thành `AUTH_REQUIRED`.
   - `pairStoreByCodeForSession` kiểm lại phiên quán trước khi đổi mã, cùng mutation làm mới các query như ghép bằng key.
 - **Điều kiện bắt đầu:** QRP-T04 và QRP-T05 xong.
 - **Cách kiểm:** unit test adapter:
   - thành công;
-  - lệch `storeNo`, có `signOut` cục bộ;
+  - lệch `storeNo`, hoặc đọc phiên quán lỗi sau `verifyOtp`, có `signOut` cục bộ;
   - lỗi mạng;
   - ánh xạ mã lỗi;
   - TC-QRP-07 (c), (d);
-  - TC-QRP-12 (d);
+  - TC-QRP-12 (d), (h), (h2), (h3), (h4), (i);
+  - TC-QRP-18 (f);
   - TC-QRP-14 (e).
 
 ## QRP-T07 — Nhận link và màn ghép
 - **Input:** UC-QRP-03, UC-QRP-05, QRP-R4, QRP-R5, QRP-R7, QRP-R10.
 - **Output:**
   - Module `pairingLinkInbox`: đọc fragment khi tải trang và khi có `hashchange`, xóa fragment ngay.
-  - Điều phối trong `App` theo bảng ở design.md, xét đúng thứ tự từ trên xuống, gồm chỉ một lượt đổi mã tại một thời điểm.
+  - Điều phối trong `App` theo bảng ở design.md, xét đúng thứ tự từ trên xuống và chỉ sau bước khôi phục luồng tạo quán.
+  - Một lượt ghép tại một thời điểm, dùng chung cho key, link và ảnh. Trong lượt ghép tắt ô key, "Ghép thiết bị", "Quay lại" và "Chưa có quán? Tạo quán mới". Lượt chạy quá 30 giây thì hiện "Mạng đang chậm. Bạn có thể đợi thêm, hoặc kiểm tra mạng rồi tải lại ứng dụng để thử lại." và nút "Tải lại ứng dụng" (`pairing-reload-button`) gọi `window.location.reload()`; lượt kết thúc thì nút ẩn. Câu mạng chậm và nút suy ra từ trạng thái lượt dùng chung cho key, link và ảnh, không đặt riêng trong từng nhánh.
+  - Khi bật cờ, đổi dòng hướng dẫn của màn ghép và cho dòng này xuống dòng, đổi câu phụ của nút "Đã có quán" ở màn chào và thông báo mất phiên.
+  - Lượt đổi mã gặp `WRITE_PROTOCOL_UNSUPPORTED` thì mở màn yêu cầu cập nhật ứng dụng.
   - Trạng thái "Đang ghép máy bằng mã QR…" ở `pairing-status`.
   - Hiển thị mọi mã lỗi đổi mã trên màn ghép.
   - Thông báo `PAIRING_ALREADY_PAIRED`.
   - Gợi ý trình duyệt nhúng ở màn PIN.
 - **Điều kiện bắt đầu:** QRP-T04 cho bản mock; QRP-T06 cho bản Supabase.
 - **Cách kiểm:**
-  - TC-QRP-04 (mock), TC-QRP-07 (a), (e), TC-QRP-08 (giao diện), TC-QRP-10 (a, giao diện), TC-QRP-11 (phần client), TC-QRP-14, TC-QRP-21 (phần URL, storage và phản hồi mạng trên mock), TC-QRP-23 (a), TC-QRP-24.
+  - TC-QRP-04 (mock), TC-QRP-07 (a), (e), (f1), (f4), TC-QRP-08 (giao diện), TC-QRP-10 (a, giao diện), TC-QRP-11 (phần client), TC-QRP-14, TC-QRP-21 (phần URL, storage và phản hồi mạng trên mock), TC-QRP-23 (a), (d), (e), TC-QRP-24.
   - Hồi quy luồng nhập Store Key ở smoke hiện có.
+  - TC-QRP-23 (e) chạy bằng config Playwright riêng có `testDir` riêng và `VITE_QR_PAIRING=1`, tuần tự với smoke mặc định vì cùng cổng; smoke hiện có vẫn chạy với cờ tắt. Nếu thêm script vào `package.json`, cập nhật hash theo đầu file này.
 
 ## QRP-T08 — Panel Cài đặt: hiển thị
 - **Input:** UC-QRP-01, QRP-R1.
 - **Output:**
   - Mục `pairing` cho `settings.manage`, nút mục `settings-section-pairing`.
-  - `PairingQrPanel` có `pairing-qr-image`, `pairing-expires-at`, `pairing-countdown`, `pairing-warning`, `pairing-panel-status`. Giờ theo múi giờ quán.
+  - `PairingQrPanel` có `pairing-qr-image`, `pairing-expires-at`, `pairing-countdown`, `pairing-warning`, `pairing-instructions`, `pairing-panel-status`. Giờ theo múi giờ quán, giờ phút bỏ giây; múi giờ không hợp lệ thì dùng `Asia/Saigon`. Chỉ gọi tạo mã khi cài đặt quán đã tải xong.
   - Ánh xạ lỗi tạo mã với câu thông báo theo ngữ cảnh Cài đặt.
 - **Cài thư viện:** trước khi cài `qrcode-generator` 2.0.4, báo tên, nơi cài, ổ đĩa và dung lượng: khoảng 0,56 MB giải nén, không kéo theo gói nào. Cập nhật hash của `package.json` và `package-lock.json` trong `ci/release-policy.json` trong cùng PR.
 - **Điều kiện bắt đầu:** QRP-T04.
@@ -152,7 +161,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 
 ## QRP-T09 — Panel Cài đặt: làm mới và dừng
 - **Input:** QRP-R2.
-- **Output:** làm mới khi hết hạn, theo dõi thao tác và trạng thái hiển thị của tab, nút `pairing-show-new`.
+- **Output:** làm mới khi mã còn 30 giây và giữ mã cũ tới hết hạn, theo dõi thao tác và trạng thái hiển thị của tab, nút `pairing-show-new`. Một lời gọi tại một thời điểm, trạng thái lỗi không tự gọi, câu "Đang tạo mã QR…" khi đang chờ mà chưa có mã, hủy lời gọi và bỏ kết quả khi đóng panel.
 - **Điều kiện bắt đầu:** QRP-T08.
 - **Cách kiểm:** TC-QRP-03 (phần giao diện), TC-QRP-18.
 
@@ -160,7 +169,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Input:** UC-QRP-02, QRP-R3.
 - **Output:**
   - Hàm vẽ PNG 720 × 960 chờ `document.fonts.ready`, QR ít nhất 480 × 480 px.
-  - Tên file theo giờ hết hạn của quán.
+  - Tên file theo số quán, thêm số 0 cho đủ ít nhất 4 chữ số, và giờ hết hạn của quán. Tên quán tối đa 2 dòng, phần dư thay bằng “…”.
   - Nút `pairing-copy-image` và `pairing-download-image`, thông báo khi không sao chép được.
 - **Điều kiện bắt đầu:** QRP-T08.
 - **Cách kiểm:**
@@ -172,12 +181,13 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Input:** UC-QRP-04, QRP-R6.
 - **Output:**
   - `pairing-import-button` và `pairing-import-input` chỉ trên `store-pairing-screen`. Nút chỉ bật khi query phiên quán trả kết quả chưa ghép.
-  - Kiểm dung lượng, MIME và số điểm ảnh theo header trước khi giải mã, thu ảnh về 1600 px.
+  - Kiểm dung lượng, định dạng theo chữ ký đầu file và số điểm ảnh theo header trước khi giải mã, thu ảnh về 1600 px.
+  - Nút và input tắt trong lượt ghép, dùng chung trạng thái lượt ghép của QRP-T07. Mọi lỗi ở bước tải thư viện, đọc file hay giải mã ảnh kết thúc lượt ghép; lỗi tải `jsqr` báo `PAIRING_IMAGE_READER_UNAVAILABLE`.
   - `jsqr` nạp bằng `import()`.
 - **Cài thư viện:** trước khi cài `jsqr` 1.4.0, báo dung lượng: khoảng 0,28 MB giải nén, không kéo theo gói nào. Cập nhật hash của `package.json` và `package-lock.json` trong `ci/release-policy.json` trong cùng PR.
 - **Điều kiện bắt đầu:** QRP-T07.
 - **Cách kiểm:**
-  - TC-QRP-05, 13, 14 (d), 26, 28 (c).
+  - TC-QRP-05, 07 (f2), (f3), 13, 14 (d), 26, 28 (c).
   - Build xác nhận `jsqr` ở chunk riêng. Ghi kích thước chunk.
 
 ## QRP-T12 — Cập nhật tài liệu nhánh docs
