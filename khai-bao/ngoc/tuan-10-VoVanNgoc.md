@@ -1,0 +1,11 @@
+# Khai báo sử dụng AI — Võ Văn Ngọc — Tuần 10
+
+### AI-T10-NGOC-01 — Rà soát và tối ưu CSS in nhiệt 58 mm / 48 mm (PT-210, POS58ENG) và 80 mm cho các loại phiếu POS, mở PR #75
+
+**Yêu cầu đã giao**
+
+Sau khi kiểm thử phần cứng trên máy in nhiệt PT-210 (Driver POS58ENG, khổ giấy 58 mm, vùng in hữu dụng 48 mm, 203 DPI) xác nhận Self-test và Notepad rõ nét nhưng hóa đơn và phiếu bếp in từ Chrome bị mờ, chữ nhỏ và nét mảnh, Ngọc giao Antigravity rà soát toàn bộ mã nguồn in ấn của POS Cafe và tối ưu CSS `@media print`. Ngọc chốt yêu cầu chữ đen tuyệt đối `#000000` (`opacity: 1`), phông `Arial` hoặc `sans-serif` hỗ trợ tiếng Việt (nội dung 11pt/600, tiêu đề 12pt/700, tổng tiền 14pt/700), vừa khít vùng in 48 mm ở tỷ lệ Chrome 100%, bỏ toàn bộ màu xám/bóng mờ/thu phóng, áp dụng cho hóa đơn thanh toán, phiếu gửi bếp và phiếu tạm tính, tương thích cả khổ 58 mm và 80 mm, giữ nguyên dữ liệu và nghiệp vụ thanh toán, chạy kiểm thử hồi quy và không tự đánh dấu kiểm thử in vật lý là PASS khi chưa có xác nhận từ người trực tiếp dùng máy in. Sau khi mở bản chạy local để kiểm thử, Ngọc yêu cầu tuân thủ quy tắc ba nhánh độc lập, xác nhận chỉ push với tác giả `24tx610002-VoVanNgoc` và tạo PR về `main`.
+
+**AI đã làm**
+
+Antigravity (Gemini 4 Carbon) xác định nguyên nhân bản in mờ do `ReceiptDocument` cố định bề rộng `302px` (khổ 80 mm) kèm mã màu xám inline và phông monospace mảnh khiến Chrome co trang hoặc driver trộn điểm ảnh halftone. Antigravity tách và cập nhật bộ style in nhiệt cho cả ba loại phiếu (`receipt`, `kitchen`, `ticket`) trong `ReceiptPreview.tsx` và `receiptPrintStyles.ts`, bổ sung kiểm thử Vitest `ReceiptThermalPrint.test.tsx` và Playwright `thermal-print.spec.ts`, cập nhật `ci/smoke-applicability.json` và mã băm SHA-256 trong `ci/release-policy.json` (sau khi bước rà soát độc lập phát hiện thiếu cập nhật hash chặn CI). Antigravity chạy vượt qua toàn bộ bộ kiểm thử (`npm run build`, 127 tệp Vitest, Playwright smoke và `ui-audit`), khởi chạy máy chủ local để Ngọc kiểm thử, tạo commit `aef9dad` trên nhánh `fix/thermal-print-58mm-20261209` và mở PR #75 về nhánh `main`. [PR #75](https://github.com/nguyentronglinh045/pos-cafe/pull/75) · [Commit hợp nhất `5aa6c44`](https://github.com/nguyentronglinh045/pos-cafe/commit/5aa6c44a12e247de0a8e8f747e921d318c9fca1e)
