@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { newOwnerRequestId, ownerCreateOtpMessage, parseOwnerCreateForm } from "@/core/ownerCreateInput";
 import type { CreateLookupStatus, CreateStoreOtpReceipt, OwnerCreateForm, RequestCreateStoreOtp } from "@/domain/ownerCreate";
 import type { IStoreProvisioningPort } from "@/ports/storeProvisioning";
+import { copyText } from "../copyText";
 import { useAppStore } from "../useAppStore";
 import { AsideItem, FrameHeading, OwnerCreateFrame } from "./OwnerCreateFrame";
 import { useOwnerCreateCloseout } from "./useOwnerCreateCloseout";
@@ -192,12 +193,9 @@ export function OwnerCreateRequestScreen({ port }: { port: IStoreProvisioningPor
 
   async function copyStoreKey() {
     if (!closeout.storeKey) return;
-    try {
-      await navigator.clipboard.writeText(closeout.storeKey);
-      setCopyMessage("Đã sao chép Store Key.");
-    } catch {
-      setCopyMessage("Chưa sao chép được. Hãy chọn và sao chép Store Key bên trên.");
-    }
+    setCopyMessage(await copyText(closeout.storeKey)
+      ? "Đã sao chép Store Key."
+      : "Chưa sao chép được. Hãy chọn và sao chép Store Key bên trên.");
   }
 
   const leaveLookup = (destination: "landing" | "storePairing") => {
