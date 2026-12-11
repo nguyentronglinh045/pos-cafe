@@ -4,6 +4,8 @@ Ngày 01/12/2026, Linh giao thực hiện luồng Đổi email độc lập theo
 
 Ngày 03/12/2026, Linh chốt mục 14.7b theo bằng chứng staging và loopback đã ghi. [Phạm vi nghiệm thu và các nhánh còn thiếu bằng chứng](#chot-147b-20261203)
 
+Ngày 11/12/2026, các ca loopback TC-OWNER-60 và TC-OWNER-63(d) cùng hai bộ contract Chuyển quyền và Đổi email được chạy lại trên `main@f8470e6` và đều đạt; hai nhánh staging tương ứng vẫn mở. [Kết quả chạy lại](#chay-lai-tuan-10-20261211)
+
 ## Mốc nguồn
 
 | Nguồn đã xác minh trên GitHub | Mốc |
@@ -423,3 +425,22 @@ Linh giao chạy tự động hai ca trên fixture cô lập. Runner dùng Edge 
 | TC-OWNER-63(d) · Tạo quán bằng địa chỉ trước đổi | Sau lần đổi của A/B tới địa chỉ của chủ đã rời quán C, Edge tiếp nhận OTP tạo quán từ địa chỉ cũ của A/B và trả `created`. PostgreSQL ghi đúng một quán mới dưới ID chủ mới và phiên chủ mới đăng nhập được. Danh tính chủ hiện hành của A/B/C và các tham chiếu trong audit trước đó giữ nguyên. |
 
 Runner, log và hậu kiểm được giữ local theo tên `followup-receipt-and-reenrollment-loopback-20261203.test.mjs`, `followup-loopback-two-cases-20261203-142402.log` và `followup-loopback-two-cases-20261203-postcheck.json`.
+
+<a id="chay-lai-tuan-10-20261211"></a>
+
+## Chạy lại các ca loopback trên `main@f8470e6` ngày 11/12/2026
+
+Linh giao chạy trước các ca tự động không cần hộp thư thật hoặc thông tin đăng nhập quán thử. Lượt này dùng mã nguồn `main@f8470e6fa1878a69803d0b0967a105863faf5972`, PostgreSQL 16.15 trên loopback và Edge handler của dự án. Ba DB fixture mới được tạo bằng `tests/contracts/ownerProvisioning.setup.local.mjs`, sau đó nạp tám candidate theo thứ tự ở mục [Tái hiện và giới hạn nghiệm thu](#tái-hiện-và-giới-hạn-nghiệm-thu). Luồng tạo user Auth và gửi thư dùng mô phỏng trong fixture.
+
+| Bộ kiểm | Kết quả |
+| --- | --- |
+| Runner ngày 03/12 cho TC-OWNER-60 và TC-OWNER-63(d), chỉ đổi đường import và tên DB | 2/2 đạt. Chủ cũ tra được biên nhận "đã đổi" cho 2 quán. Sau Chuyển quyền thật, chủ mới qua được một thao tác dành cho chủ, còn cùng mã tra còn hạn của chủ cũ trả `state: unavailable`. Tạo quán bằng địa chỉ trước đổi trả `created`, quán mới thuộc ID chủ mới, ID chủ và audit cũ của A/B/C giữ nguyên. |
+| `tests/contracts/ownershipTransfer.local.test.mjs` | 7 ca con, 8/8 khi tính cả suite. |
+| `tests/contracts/ownerEmailChange.local.test.mjs` | 19 ca con, 20/20 khi tính cả suite, gồm ca "old enrollment OTP cannot reserve a shop; fresh enrollment uses a new owner identity" và ca biên nhận 24 giờ theo chủ. |
+| `tests/smoke/owner-email-change.spec.ts` và `tests/smoke/ownership-transfer.spec.ts` trên dữ liệu mock | 10/10 đạt trên năm viewport. |
+
+Lần chạy đầu của runner và bộ Chuyển quyền thất bại vì DB fixture mới chỉ có phần setup, chưa nạp tám candidate. Đầu ra test lúc chạy báo Edge trả HTTP 503 và kiểm quyền thấy 0/7 RPC Chuyển quyền dành cho `service_role`. Log test của lượt này không được giữ; log PostgreSQL ghi lỗi hàm chưa tồn tại. Sau khi nạp đủ theo thứ tự trên, cả hai bộ đạt. Server PostgreSQL đã dừng sau lượt chạy.
+
+Phạm vi CI: runner và hai bộ contract loopback không thuộc workflow `POS light CI`, nên chỉ có kết quả local. Hai spec smoke mock nằm trong bước smoke của CI và đã đạt trong [CI push `main`](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/48339056986) trên đúng `f8470e6`. Lượt local dùng `node_modules` có sẵn trên máy, trong đó Playwright 1.62.1 khác bản ghi trong lockfile của ref.
+
+Kết quả này xác nhận lại bằng chứng loopback của hai ca trên `main@f8470e6`. Hai nhánh staging trong bảng [Nhánh còn thiếu bằng chứng](#nhánh-còn-thiếu-bằng-chứng) vẫn mở: phiên chủ mới tra biên nhận của chủ trước trên staging và lượt tạo quán bằng địa chỉ trước đổi trên staging. Hai ca này cần hộp thư nhận OTP thật và thông tin ghép quán thử do Linh cung cấp. Runner và log được giữ local theo tên `followup-week10-20261211.test.mjs`, `followup-week10-20261211.log`, `transfer-contract-20261211.log`, `email-contract-20261211.log` và `pg-week10-20261211.log`.
