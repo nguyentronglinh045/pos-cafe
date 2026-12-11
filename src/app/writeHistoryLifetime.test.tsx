@@ -139,3 +139,36 @@ test("TC-IDEM-053/core/history=void/transition=reopen_confirmation/result=late_e
   await act(async () => releases.forEach(release => release()));
   await waitFor(() => expect(screen.getByTestId("history-void-confirm")).toBeEnabled());
 });
+async function copyWith(clipboard: unknown, execResult: boolean) {
+  const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard"); const originalExec = document.execCommand;
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: clipboard });
+  const execCommand = vi.fn(() => execResult); document.execCommand = execCommand;
+  try {
+    const f = await fixture(); const success = vi.spyOn(toast, "success"); const error = vi.spyOn(toast, "error");
+    fireEvent.click(screen.getByRole("button", { name: "Sao chép mã đơn" }));
+    await waitFor(() => expect(success.mock.calls.length + error.mock.calls.length).toBe(1));
+    return { f, success, error, execCommand };
+  } finally {
+    if (originalClipboard) Object.defineProperty(navigator, "clipboard", originalClipboard);
+    else delete (navigator as { clipboard?: unknown }).clipboard;
+    document.execCommand = originalExec;
+  }
+}
+test("history copy order number confirms only after the Clipboard API writes", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  const { f, success, error, execCommand } = await copyWith({ writeText }, false);
+  expect(writeText).toHaveBeenCalledWith(`#${f.paid.orderNo}`); expect(execCommand).not.toHaveBeenCalled();
+  expect(success).toHaveBeenCalledWith(`Đã sao chép #${f.paid.orderNo}`); expect(error).not.toHaveBeenCalled();
+});
+test("history copy order number falls back to the copy command when clipboard write is denied", async () => {
+  const writeText = vi.fn().mockRejectedValue(new DOMException("denied", "NotAllowedError"));
+  const { f, success, error, execCommand } = await copyWith({ writeText }, true);
+  expect(execCommand).toHaveBeenCalledWith("copy");
+  expect(success).toHaveBeenCalledWith(`Đã sao chép #${f.paid.orderNo}`); expect(error).not.toHaveBeenCalled();
+});
+test("history copy order number reports failure when no copy path succeeds", async () => {
+  const writeText = vi.fn().mockRejectedValue(new DOMException("denied", "NotAllowedError"));
+  const { f, success, error } = await copyWith({ writeText }, false);
+  expect(success).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalledWith(`Chưa sao chép được #${f.paid.orderNo}. Hãy ghi lại mã đơn.`);
+});

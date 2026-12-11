@@ -28,6 +28,7 @@ import { notifyUiError, toToastError } from "../../appErrors";
 import { PortalDrawer } from "../../components/PortalDrawer";
 import { PortalPopup } from "../../components/PortalPopup";
 import { WriteAttemptNotice } from "../pos/WriteAttemptNotice";
+import { copyText } from "../../copyText";
 import { useWriteAttempt } from "@/features/pos/useWriteAttempt";
 import { OrderHistoryDetailPane } from "./OrderHistoryDetailPane";
 import { OrderHistoryListPane } from "./OrderHistoryListPane";
@@ -172,11 +173,11 @@ export function OrderHistoryDrawer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [historyQuery.data, statusFilter, orderTypeFilter]);
 
-  const copyOrderNo = () => {
+  const copyOrderNo = async () => {
     if (!selected) return;
     const text = `#${selected.orderNo}`;
-    void navigator.clipboard?.writeText(text);
-    toast.success(`Đã sao chép ${text}`);
+    if (await copyText(text)) toast.success(`Đã sao chép ${text}`);
+    else toast.error(`Chưa sao chép được ${text}. Hãy ghi lại mã đơn.`);
   };
 
   const permissionPorts = usePermissionPorts();
