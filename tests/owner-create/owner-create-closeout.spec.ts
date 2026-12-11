@@ -139,3 +139,23 @@ test("F5 sau Xác nhận chỉ tra mã cũ, cho rời màn và giữ mã tới k
   expect(await saved()).toBeNull();
   await expect(page.getByTestId("owner-create-email")).toHaveValue("");
 });
+
+test("Sao chép Store Key vẫn chạy khi trình duyệt từ chối quyền ghi Clipboard API", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read"]);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      configurable: true,
+      value: () => Promise.reject(new DOMException("Write permission denied.", "NotAllowedError")),
+    });
+  });
+  await openAndSend(page);
+  await page.getByTestId("owner-create-otp").fill("012345");
+  await page.getByTestId("owner-create-verify").click();
+  const keyDisplay = page.getByTestId("owner-created-store-key");
+  await expect(keyDisplay).toHaveText(/^\d+-[A-Z0-9]{32}$/);
+  const storeKey = (await keyDisplay.textContent())!;
+  await page.getByTestId("owner-copy-store-key").click();
+  await expect(page.getByText("Đã sao chép Store Key.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(storeKey);
+  await expect(page.getByTestId("owner-copy-store-key")).toBeFocused();
+});

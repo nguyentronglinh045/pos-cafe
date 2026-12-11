@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { newOwnerRequestId } from "@/core/ownerCreateInput";
 import { sessionHasPermission, usePermissionSession } from "@/features/shared/permissionSession";
 import type { IOwnerRecoveryPort, RotationConfirmation, RotationError, RotationOtpRequest, RotationStatus } from "@/ports/ownerRecovery";
+import { copyText } from "../../copyText";
 import { useRotatedStorePairing } from "../../useRotatedStorePairing";
 
 const otpPattern = /^[0-9]{6}$/;
@@ -262,12 +263,9 @@ export function StoreKeyRotationPanel({ port, storeName, pendingOtp, setPendingO
 
   async function copy() {
     if (!storeKey || !stillOwner()) return;
-    try {
-      await navigator.clipboard.writeText(storeKey);
-      if (stillOwner()) setCopyNotice("Đã sao chép Store Key.");
-    } catch {
-      if (stillOwner()) setCopyNotice("Không tự sao chép được. Bạn có thể chọn và sao chép key bên trên.");
-    }
+    const copied = await copyText(storeKey);
+    if (!stillOwner()) return;
+    setCopyNotice(copied ? "Đã sao chép Store Key." : "Không tự sao chép được. Bạn có thể chọn và sao chép key bên trên.");
   }
 
   if (storeKey) return (
