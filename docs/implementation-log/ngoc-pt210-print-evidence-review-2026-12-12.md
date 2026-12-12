@@ -25,3 +25,11 @@
 ## Giới hạn
 
 Không chạy app, test hay máy in; không kiểm lại quyền tài khoản qua mạng. Review xác nhận gói minh chứng đã chuẩn bị, không thay quyết định về đích công bố. Reviewer không sửa/commit/push/deploy. [Handoff](../workflow/tasks/ngoc-pt210-print-evidence-2026-12-12.md).
+
+## Review đổi tên nhánh trước công bố
+
+Reviewer `review_ngoc_week10`: **APPROVE** candidate `d1cef090a068363de154db2575904cea842b6c63`, không có finding.
+
+Delta `5195751..d1cef09` chỉ sửa hai dòng handoff: tên nhánh và quyền công bố người dùng đã xác nhận. Tên phẳng `ngoc-pt210-print-evidence-20261212` hợp lệ, không còn xung đột prefix với docs. Nhánh vẫn dựa trên docs tại `20aa9c3`, đích dự kiến docs, không cross-merge main. Ảnh/README/nội dung đã duyệt không đổi; author/committer vẫn đúng Ngọc, working tree sạch.
+
+Review local, không truy cập mạng hay push. Quyền hiện có gồm push và mở PR vào docs, chưa gồm merge. Bổ sung đoạn này chỉ ghi metadata kết quả review.
