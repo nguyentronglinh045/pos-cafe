@@ -33,3 +33,7 @@ Reviewer `review_ngoc_week10`: **APPROVE** candidate `d1cef090a068363de154db2575
 Delta `5195751..d1cef09` chỉ sửa hai dòng handoff: tên nhánh và quyền công bố người dùng đã xác nhận. Tên phẳng `ngoc-pt210-print-evidence-20261212` hợp lệ, không còn xung đột prefix với docs. Nhánh vẫn dựa trên docs tại `20aa9c3`, đích dự kiến docs, không cross-merge main. Ảnh/README/nội dung đã duyệt không đổi; author/committer vẫn đúng Ngọc, working tree sạch.
 
 Review local, không truy cập mạng hay push. Quyền hiện có gồm push và mở PR vào docs, chưa gồm merge. Bổ sung đoạn này chỉ ghi metadata kết quả review.
+
+## Biên nhận công bố
+
+Sau xác nhận của người dùng, agent chính đã push `ngoc-pt210-print-evidence-20261212` và mở [PR #86](https://github.com/nguyentronglinh045/pos-cafe/pull/86) bằng `24tx610002-VoVanNgoc`, đích docs, head công bố đầu `b4111ec67766dc9e7d5b57665ec1f5f5afca2644`. API xác nhận open và merged=false; phần mô tả liên kết #75. Đoạn này chỉ ghi metadata công bố thực tế, không đổi ảnh/nội dung đã review hoặc nhận reviewer đã tự kiểm remote.
