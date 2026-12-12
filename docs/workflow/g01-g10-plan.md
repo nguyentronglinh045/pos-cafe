@@ -1,5 +1,7 @@
 # Kế hoạch kỹ thuật G01–G10 của POS Cafe
 
+Ngày 12/12/2026, [hồ sơ chạy tay Owner Create của Lâm](tasks/lam-owner-create-chay-tay-2026-12-12.md) bổ sung quan sát luồng chính qua email thật trên laptop và máy tính bảng cảm ứng. Hồ sơ ghi phiên bản hiển thị `0.1.0 · 6f17840`. Ca OTP hết hạn và gửi lại, mã sai đủ sáu số và ghép ở phiên độc lập vẫn chưa chạy. Kết quả này bổ sung bằng chứng cho G05/T06 trong phạm vi luồng đã quan sát.
+
 Cập nhật **29/11/2026** với [PR #61 Quên PIN chủ quán và nghiệm thu TC-OWNER-56 trên staging](tasks/t08-quen-pin-chu-quan-2026-11-29.md#nghiệm-thu-tc-owner-56). Bản ngày 28/11 ghi [CI sau merge bốn PR kiểm thử T08](tasks/g01-g10-t08-session-review-2026-11-24.md#ci-main-64fcc84-20261128) và [quyết định nghiệm thu 12.9](tasks/g01-g10-t08-session-review-2026-11-24.md#chot-129-pham-vi-da-kiem-20261127). Ngày 19/11, PR #37 vào `main` và CI sau merge đạt 18/18 bước. Ngày 18/11 đã đóng gói bản vá SQL/Edge và hồ sơ các lượt kiểm T06 trên staging. Mốc T02 ngày 02/11 dựa trên mã nguồn `28a3dc54a846463ba150d50ab323658d6ed1372c` và tài liệu đầu vào `991652224afcd125065d92ad0d657abf289f1842`. T04 cập nhật ngày 08/11. Các hồ sơ được dẫn lưu yêu cầu chi tiết và minh chứng theo từng task.
 
 <a id="next"></a>
