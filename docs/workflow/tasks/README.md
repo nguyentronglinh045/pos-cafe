@@ -1,5 +1,7 @@
 # Chỉ mục công việc
 
+- [Hồ sơ chạy tay Owner Create của Lâm ngày 12/12/2026](lam-owner-create-chay-tay-2026-12-12.md)
+
 - [In nhiệt 58mm/80mm cho phiếu POS — PR #75](thermal-print-58mm-2026-12-09.md)
 
 - [Gói chạy lại Owner Create của Lâm — tuần 9, đính chính hồ sơ PR #74](lam-owner-create-week09-2026-12-05.md)
