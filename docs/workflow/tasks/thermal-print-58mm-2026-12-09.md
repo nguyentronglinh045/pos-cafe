@@ -39,3 +39,7 @@ Ngày 09/12/2026, PR #75 đã merge thường vào `main@5aa6c44` sau khi CI b�
 Linh yêu cầu deploy bản mới lên Vercel. Claude Code chạy workflow phát hành với nguồn `main@5aa6c44` và CI push `48254787989` lần chạy 1. Sau khi bước tiền kiểm đạt, Claude Code duyệt môi trường Production thay Linh qua GitHub CLI đã đăng nhập tài khoản `nguyentronglinh045`. Vercel báo `READY` cho `dpl_E5SzvR7FNr9A4QtViUBZnJeP6u5v` và xác nhận domain demo phục vụ đúng commit với Supabase staging. [Workflow phát hành](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/48258263374)
 
 Trang công khai và bundle `/assets/index-uyExI18f.js` trả HTTP 200. Bundle chứa CSS in nhiệt mới, gồm `.pos-print-frame-body`, luật cô lập Ctrl+P và `max-width: 48mm`. Trình duyệt tích hợp của Claude Code mở màn chào và đọc đúng nhãn **Phiên bản 0.1.0 · 5aa6c44**. Chưa in thử phiếu trên bản demo vì việc này cần ghép máy vào một quán trên staging. [POS Cafe](https://pos-cafe-azure.vercel.app/)
+
+## Ảnh minh chứng Ngọc bổ sung ngày 12/12/2026
+
+Ngọc cung cấp [hai ảnh bản in](../../../ngoctuan10/anh%20bill%20may%20in/README.md) và xác nhận đã in bằng Goojprt PT-210. Ảnh thể hiện hóa đơn thanh toán và phiếu gửi bếp; giữ nguyên file gốc, có SHA-256 để đối chiếu. Đây là phần bổ sung sau hồ sơ 09/12, không thay đổi giới hạn đã ghi ở mốc cũ. Ảnh chưa kèm commit ứng dụng, phiên bản trình duyệt hoặc cấu hình driver của lượt in; không nhận có lượt kiểm tự động mới trong task đóng gói này. [Bàn giao gói ảnh](ngoc-pt210-print-evidence-2026-12-12.md).
