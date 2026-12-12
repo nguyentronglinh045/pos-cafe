@@ -1,12 +1,12 @@
 # Giới hạn số lần nhập sai PIN nhân viên
 
-Trạng thái ngày 07/12/2026: **mới có proposal, chưa viết đặc tả, chưa triển khai**. Linh nêu yêu cầu ngày 07/12/2026 trong phiên trao đổi với Claude Code về change [`add-qr-device-pairing`](../add-qr-device-pairing/proposal.md) (DEC-QRP-13 của change đó) và yêu cầu lưu thành phase riêng. Hiện trạng mã được đối chiếu ở `main@29852a5`. Sáu artifact còn lại viết khi Linh giao làm change này. Vị trí của change trong [roadmap](../../../docs/roadmap.md) chờ Linh chốt. Ngày 08/12/2026 AI thêm câu hỏi 8 và 9 khi rà lại các trường hợp biên.
+Trạng thái ngày 12/12/2026: **mới có proposal, chưa viết đặc tả, chưa triển khai**. Linh nêu yêu cầu ngày 07/12/2026 trong phiên trao đổi với Claude Code về change [`add-qr-device-pairing`](../add-qr-device-pairing/proposal.md) (DEC-QRP-13 của change đó) và yêu cầu lưu thành phase riêng. Hiện trạng mã được đối chiếu ở `main@29852a5`. Sáu artifact còn lại viết khi Linh giao làm change này. Ngày 12/12/2026 Linh chọn làm change QR trước, change này làm sau, và đồng ý xếp change này vào nhóm G10 của [roadmap](../../../docs/roadmap.md), sau change QR. Ngày 08/12/2026 AI thêm câu hỏi 8 và 9 khi rà lại các trường hợp biên.
 
 ## Why
 
 Nhân viên mở phiên làm việc bằng cách chọn tên rồi nhập PIN 6 chữ số. Hàm `permission_start_session` chỉ so PIN với giá trị băm và trả `INVALID_PIN` khi sai, không đếm số lần sai và không chặn ([owner-provisioning-suspension.sql dòng 118–127](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/owner-provisioning-suspension.sql#L118-L127)). Máy đã ghép quán đọc được danh sách nhân viên ([dòng 109–116](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/owner-provisioning-suspension.sql#L109-L116)). Vì vậy ai có một máy đã ghép đều có thể thử PIN không giới hạn, kể cả PIN chủ quán.
 
-Change `add-qr-device-pairing` làm việc ghép máy dễ hơn: ai có ảnh mã QR còn hạn đều ghép được máy trong 5 phút. Linh yêu cầu giới hạn thử sai PIN và lưu thành phase riêng. AI đề xuất làm phase này trước khi kiểm tính năng QR trên staging và trước khi phát hành; Linh xác nhận ở QRP-T00 của change QR.
+Change `add-qr-device-pairing` làm việc ghép máy dễ hơn: ai có ảnh mã QR còn hạn đều ghép được máy trong 5 phút. Linh yêu cầu giới hạn thử sai PIN và lưu thành phase riêng. AI đề xuất làm phase này trước khi kiểm tính năng QR trên staging và trước khi phát hành. Ngày 12/12/2026 Linh chọn làm QR trước, phase này làm sau, với lời dặn "chỉ cần note lại và không quên là được" (DEC-QRP-13 của change QR).
 
 Tìm trong `supabase/` và `src/` ngày 06/12/2026 chỉ thấy cơ chế khóa cho mã OTP ([StoreKeyRotationPanel.tsx dòng 25](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/drawers/admin/StoreKeyRotationPanel.tsx#L25)), không có cho PIN.
 
@@ -48,7 +48,7 @@ AI đề xuất để các mục dưới đây ngoài phạm vi. Linh có thể 
 
 - Bản đang có hiệu lực của `permission_start_session` trong `supabase/candidate/owner-provisioning-suspension.sql`, theo thứ tự áp candidate ở `scripts/owner-provisioning-bundle.mjs`.
 - `private.write_clock()` để lấy giờ server và tiêm giờ trong test ([014_write_identity_and_ledger.sql dòng 9–10](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/migrations/014_write_identity_and_ledger.sql#L9-L10)).
-- Change `add-qr-device-pairing` phụ thuộc change này ở QRP-T15 và QRP-T16. Change này không phụ thuộc change QR.
+- Không phụ thuộc change `add-qr-device-pairing`. Từ ngày 12/12/2026 change QR cũng không còn chờ change này (DEC-QRP-13 của change QR).
 
 ## Ràng buộc cho bước viết đặc tả
 
@@ -103,5 +103,5 @@ Các câu dưới đây không phụ thuộc nhau, trừ câu 8 có liên hệ v
 
 ### DEC-PIN-02 — Làm thành phase riêng
 - Trạng thái: đã chấp nhận. Linh yêu cầu "phần này cần lưu lại làm phase riêng" ngày 07/12/2026.
-- Thứ tự so với change QR do AI đề xuất, Linh xác nhận hoặc sửa ở QRP-T00 của change QR. Linh trả lời Q-QRP-02 bằng yêu cầu giới hạn cụ thể, nên AI xếp theo phương án (a) của câu đó: phần server của change này áp trên staging trước QRP-T15; phần giao diện có trên domain chính trước hoặc cùng lượt với QRP-T16. Câu "lưu lại làm phase riêng" cũng có thể hiểu là để sau; khi đó change QR cần chấp nhận rủi ro theo phương án (b) của Q-QRP-02. Nguyên văn câu hỏi ghi ở DEC-QRP-13 của change QR.
-- Chưa chốt: vị trí trong `docs/roadmap.md`.
+- Thứ tự so với change QR: ngày 12/12/2026 Linh chọn làm change QR trước, change này làm sau: "ưu tiên làm phần QR này, phần giới hạn pin sẽ làm sau vì nó không quá quan trọng vào lúc này. chỉ cần note lại và không quên là được". Change QR ghi việc chấp nhận rủi ro trong khoảng chờ ở DEC-QRP-13. Đề xuất ngày 07/12/2026 của AI, xếp theo phương án (a) của Q-QRP-02 để phần server của change này áp trên staging trước QRP-T15, không được chọn. Nguyên văn Q-QRP-02 ghi ở DEC-QRP-13 của change QR.
+- Vị trí trong `docs/roadmap.md`: nhóm G10, sau change QR. Linh trả lời "ok" cho khuyến nghị nhóm G10 ngày 12/12/2026; thứ tự sau change QR suy từ câu trả lời về thứ tự cùng ngày.

@@ -19,7 +19,8 @@
 
 **Điều kiện chung cho ca staging và thiết bị thật** (TC-04, 09, 19, 21 phần staging, 25, 29):
 - Chỉ dùng quán thử trên staging có email chủ gắn thẻ `+`. Không dùng quán thật.
-- TC-25 chạy theo quyền của QRP-T01. TC-29 chạy theo quyền của QRP-T16, trên domain chính. Các ca còn lại chạy theo quyền của QRP-T15, sau khi phần server của change giới hạn thử sai PIN đã áp trên staging, theo thứ tự ở DEC-QRP-13.
+- TC-25 chạy theo quyền của QRP-T01. TC-29 chạy theo quyền của QRP-T16, trên domain chính. Các ca còn lại chạy theo quyền của QRP-T15. Không ca nào chờ change giới hạn thử sai PIN, theo DEC-QRP-13.
+- Thứ tự người chạy, theo Linh ngày 12/12/2026 (DEC-QRP-14 mục 12): ở mỗi task, ca tự động (đơn vị, thành phần, tích hợp SQL, E2E mock) do AI viết và chạy trước. Ca staging và thiết bị thật chạy sau khi vòng AI đạt và bản đã triển khai lên Preview dùng staging (QRP-T15) hoặc domain chính (QRP-T16). Bước cần secret hoặc token thật do Linh chạy; thao tác trên máy thật do các thành viên khác của nhóm làm.
 - Bản Preview build có `VITE_QR_PAIRING=1`, Edge Function có `POS_CAFE_QR_PAIRING_ENABLED=1`. Ghi commit, URL bản Preview đã che, người chạy và ngày. TC-29 dùng bản demo đã phát hành ở QRP-T16 và ghi commit đã phát hành thay cho URL Preview. Mọi máy trong một ca dùng cùng một URL Preview, vì ảnh mã chỉ nhập được trên origin chính hoặc origin đang mở.
 - Không ghi Store Key, mã ghép (token trong link mã QR), PIN nhân viên thử, access token, refresh token hay token phiên nhân viên vào biên bản, hồ sơ, commit hay chat. Linh giữ key mới của quán thử trong trình quản lý mật khẩu. Lời gọi cần token thật do Linh chạy trong terminal của mình; AI chỉ đọc kết quả đã che.
 - Dọn sau khi chạy:
@@ -58,12 +59,12 @@ Giao diện · QRP-R1 · UC-QRP-01
 ### TC-QRP-03 — Tự làm mới và dọn mã hết hạn
 Giao diện + mock + tích hợp SQL · QRP-R2, QRP-R8, QRP-R9 · UC-QRP-01
 - **Thực hiện.**
-  - (a) Mở panel lúc T0, có thao tác ở T0+4 phút. Tab đang hiển thị. Tua đồng hồ tới T0+269 giây, rồi tới T0+270 giây.
-  - (b) Sau khi panel đã thay mã, đổi mã cấp lúc T0 ở T0+299 giây.
-  - (c) Phần SQL: quán A có mã cấp lúc T0 và một mã hết hạn lúc T0−1 giây; quán B có một mã hết hạn. Gọi tạo mã cho quán A lúc T0+270 giây.
+  - (a) Mở panel lúc T0 = 15:00:00, có thao tác ở T0+4 phút. Tab đang hiển thị. Tua đồng hồ tới T0+299,999 giây, rồi tới T0+300 giây.
+  - (b) Đổi mã cấp lúc T0 ở T0+299 giây, trước khi panel lấy mã mới.
+  - (c) Phần SQL: quán A có mã cấp lúc T0 và một mã hết hạn lúc T0−1 giây; quán B có một mã hết hạn. Gọi tạo mã cho quán A lúc T0+100 giây.
 - **Mong đợi.**
-  - (a) Lúc T0+269 giây chưa có lời gọi tạo mã. Lúc T0+270 giây có đúng 1 lời gọi tạo mã mới. Panel hiện token khác token cũ, "Hết hạn lúc 15:09" (giờ hết hạn thật là 15:09:30, giờ phút bỏ giây) và "Còn 5:00".
-  - (b) Thành công, vì mã cũ chưa tới giờ hết hạn.
+  - (a) Tới T0+299,999 giây chỉ có lời gọi tạo mã lúc mở panel, và panel vẫn hiện mã cấp lúc T0. Lúc T0+300 giây panel ẩn mã đó và có đúng 1 lời gọi tạo mã mới. Panel hiện token khác token cũ, "Hết hạn lúc 15:10" và "Còn 5:00".
+  - (b) Thành công, vì mã chưa tới giờ hết hạn.
   - (c) Sau lời gọi, quán A không còn dòng mã nào có `expires_at ≤` giờ server. Mã cấp lúc T0 vẫn còn. Mã hết hạn của quán B không bị xóa.
 - **Nơi hiện thực.** Chưa viết.
 
@@ -105,35 +106,66 @@ Giao diện · QRP-R3 · UC-QRP-02
 - **Nơi hiện thực.** Chưa viết.
 
 ### TC-QRP-07 — Một mã cho nhiều máy
-Tích hợp SQL + mock + đơn vị adapter + E2E mock · QRP-R1, QRP-R4, QRP-R5 · UC-QRP-03
+Tích hợp SQL + mock + đơn vị Edge + thành phần + E2E mock · QRP-R1, QRP-R4, QRP-R5 · UC-QRP-03
 - **Thực hiện.**
   - (a) Ba hồ sơ trình duyệt chưa ghép, ba IP khác nhau, đổi cùng một token lúc T0+10, T0+20, T0+30 giây.
   - (b) Phần SQL: ba lời gọi đổi cùng một token chạy song song trong ba kết nối.
-  - (c) Đơn vị adapter: `verifyOtp` lỗi ở lần đầu và thành công ở lần sau.
-  - (d) Đơn vị adapter: `verifyOtp` lỗi cả hai lần.
+  - (c) Đơn vị Edge: mock `pairing_redeem_code` trả `storeNo` = 7 và `keyGeneration` = 3. `verifyOtp` của client riêng lỗi ở lần đầu và thành công ở lần sau.
+  - (d) Đơn vị Edge: `verifyOtp` lỗi cả hai lần.
   - (e) E2E mock: máy chưa ghép mở link mã quán A. Trong lúc lượt đổi mã đầu chưa xong, đổi `location.hash` sang một link mã hợp lệ khác.
   - (f) E2E mock, máy chưa ghép đang ở màn ghép:
     - (f1) nhập Store Key đúng của quán B rồi bấm "Ghép thiết bị". Trong lúc lượt ghép bằng key chưa xong, đổi `location.hash` sang link mã hợp lệ của quán A;
-    - (f2) mở link mã quán A. Trong lúc lượt đổi mã chưa xong, kiểm trạng thái các điều khiển của màn ghép;
+    - (f2) mở link mã quán A. Trong lúc lượt đổi mã chưa xong, kiểm trạng thái các điều khiển của màn ghép, rồi gõ Store Key đúng của quán B vào ô key và nhấn Enter;
     - (f3) chọn ảnh mã quán A ở `pairing-import-input`. Trong lúc app đang đọc ảnh, đổi `location.hash` sang một link mã hợp lệ khác.
-    - (f4) đồng hồ giả, bảy biến thể: (f4-a) mở link mã quán A, mock giữ lượt đổi mã tới 40 giây rồi trả thành công; (f4-b) nhập Store Key quán B rồi bấm "Ghép thiết bị", mock giữ lượt không trả về; (f4-c) chọn ảnh mã quán A trong lúc request tải chunk `jsqr` bị `page.route` giữ không trả về; (f4-d) như (f4-a) nhưng mock trả thành công lúc 31 giây; (f4-e) như (f4-a) nhưng mock trả `PAIRING_UNAVAILABLE` lúc 31 giây; (f4-f) như (f4-b) nhưng lúc 31 giây mock `pairStore` báo `AppError("AUTH_REQUIRED", "Phiên cửa hàng không hợp lệ.")`, giống adapter Supabase khi đăng nhập bằng key thất bại: `throwIfError(error, "AUTH_REQUIRED")` ở [authRepo.ts dòng 28](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/authRepo.ts#L28) dùng câu mặc định của `AUTH_REQUIRED` ([errors.ts dòng 8, 59](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/errors.ts#L8-L59)); (f4-g) như (f4-c) nhưng gọi `route.abort()` cho request `jsqr` lúc 31 giây. Ở (f4-a), (f4-b), (f4-c), đặt `window.__qrpBeforeReload = true` rồi bấm "Tải lại ứng dụng" lúc 30 giây; ở (f4-a) chạy đồng hồ tiếp tới mốc 41 giây. Ở (f4-d) tới (f4-g) không bấm.
+    - (f4) bỏ lượt ghép, bảy biến thể. Ở (f4-a), (f4-b), (f4-c), (f4-g), đặt `window.__qrpBeforeReload = true` trước khi bấm nút: (f4-a) mở link mã quán A, mock giữ lượt đổi mã không trả về, bấm "Quay lại"; (f4-b) nhập Store Key quán B rồi bấm "Ghép thiết bị", mock giữ `pairStore` không trả về, bấm "Chưa có quán? Tạo quán mới"; (f4-c) chọn ảnh mã quán A trong lúc request tải chunk `jsqr` bị `page.route` giữ không trả về, bấm "Quay lại"; (f4-d) mở link mã quán A, mock trả `PAIRING_UNAVAILABLE`, sau đó bấm "Quay lại"; (f4-e) nhập Store Key quán B rồi bấm "Ghép thiết bị", mock `pairStore` báo `AppError("AUTH_REQUIRED", "Phiên cửa hàng không hợp lệ.")`, giống adapter Supabase khi đăng nhập bằng key thất bại: `throwIfError(error, "AUTH_REQUIRED")` ở [authRepo.ts dòng 28](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/authRepo.ts#L28) dùng câu mặc định của `AUTH_REQUIRED` ([errors.ts dòng 8, 59](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/errors.ts#L8-L59)), sau đó bấm "Chưa có quán? Tạo quán mới"; (f4-f) như (f4-c) nhưng gọi `route.abort()` cho request `jsqr`, sau đó bấm "Quay lại"; (f4-g) như (f4-b), và `page.addInitScript` làm `sessionStorage.setItem` ném lỗi.
+  - (f5) Thành phần, Vitest với jsdom: client Supabase thật tạo bằng `createSupabaseBrowserClient` với fetch giả lập, `SupabaseAuthRepo` thật, `localStorage` của jsdom. Phiên ngoài là phiên do tab khác ghi: test ghi thẳng vào `localStorage` sau khi tạo client, dưới khóa mặc định `sb-<project-ref>-auth-token` tính từ URL của test theo công thức của supabase-js. Trước mỗi ca, test mở một `BroadcastChannel` cùng tên với khóa đó để nghe, và đăng ký một subscriber `onAuthStateChange` trên client. Tin qua kênh được giao không đồng bộ, nên ngay trước khi gọi `abandonPairingAttempt()`, test chờ tới khi kênh nghe nhận đủ số tin mà phần trước lúc bấm phát ra rồi chốt mốc đếm; sau bước cuối của ca, test chờ 100 ms rồi mới kiểm.
+    - (f5-a) Storage trống. Gọi `beginPairingAttempt()`, rồi `pairStore` bằng key quán A. Fetch giả lập trả phiên cho `POST /auth/v1/token?grant_type=password` và giữ lời gọi `permission_get_store_session` không trả về. Gọi `abandonPairingAttempt()`, rồi cho lời gọi đang giữ trả phiên quán A.
+    - (f5-b) Ghi phiên ngoài P của quán B. Gọi `beginPairingAttempt()`, rồi `pairStore` bằng key quán C; fetch giả lập giữ `POST /auth/v1/token?grant_type=password`. Gọi `abandonPairingAttempt()`, rồi cho lời gọi đang giữ trả phiên của quán C.
+    - (f5-c) Ghi phiên ngoài P. Gọi `beginPairingAttempt()`, rồi `client.auth.refreshSession()`; fetch giả lập trả cặp token mới mang cùng `session_id` với P. Sau đó gọi `abandonPairingAttempt()`.
+    - (f5-d) Storage trống. Gọi `beginPairingAttempt()`, rồi `pairStore` bằng key quán A; fetch giả lập trả phiên cho `POST /auth/v1/token?grant_type=password` và giữ `permission_get_store_session`. Sau đó ghi phiên ngoài của quán C, như tab khác vừa ghép xong. Gọi `abandonPairingAttempt()`.
+    - (f5-e) Ghi phiên ngoài P. Không gọi `beginPairingAttempt()`. Gọi `abandonPairingAttempt()`.
+    - (f5-f) Storage trống. Gọi `beginPairingAttempt()`, rồi `redeemCode` của `devicePairingPort`; cổng giả trả cặp token, fetch giả lập giữ `GET /auth/v1/user` của `setSession`. Gọi `abandonPairingAttempt()`, rồi cho `GET /auth/v1/user` trả người dùng của quán A.
+    - (f5-g) Như (f5-d), nhưng thay cho phiên của quán C, test ghi thẳng phiên của lượt với cặp token mới cùng `session_id`, như tab khác vừa làm mới phiên đó. Gọi `abandonPairingAttempt()`.
+    - (f5-h) Như (f5-f), nhưng cổng giả giữ phản hồi qua lúc bấm: gọi `abandonPairingAttempt()` rồi mới cho cổng trả cặp token.
+  - (f6) Thành phần: màn ghép và `App` với port mock có nhật ký lời gọi, hàm tải lại giả lập tiêm vào như `CompatibilityUpdateGate`.
+    - (f6-a) Lần lượt bắt đầu ba lượt ghép: bằng key, bằng link và bằng ảnh. Lượt bằng key và link bị port mock giữ không trả về; lượt bằng ảnh bị giữ ở bước tải bộ đọc ảnh. Trong mỗi lượt, bấm "Quay lại", rồi cho bước đang giữ trả về thành công; ở lượt bằng ảnh, bộ đọc ảnh tải xong và đọc ra token hợp lệ.
+    - (f6-b) Không có lượt nào chạy: bấm "Quay lại", rồi ở một lần render khác bấm "Chưa có quán? Tạo quán mới".
+    - (f6-c) sessionStorage có `pos-cafe:pairing-target` là `createStore`. Render `App`; mock giữ lần đọc phiên quán đầu tiên. Người dùng bấm "Đã có quán" để sang màn ghép, rồi lần đọc trả chưa ghép.
+  - (g) Đơn vị Edge: `pairing_redeem_code` trả `ok: true` với dữ liệu sai, bốn biến thể: thiếu `keyGeneration`; `keyGeneration` là `null`; `keyGeneration` là chuỗi `"3"`; `storeId` không phải UUID.
+  - (h) Đơn vị Edge: `pairing_redeem_code` trả `keyGeneration` = 0, và `verifyOtp` thành công ngay lần đầu.
+  - (i) Đơn vị Edge: `verifyOtp` lần đầu lỗi với HTTP status 429.
 - **Mong đợi.**
   - (a) Cả ba vào quán A. `redeem_count` = 3.
   - (b) Cả ba trả `ok: true`. `redeem_count` = 3.
-  - (c) Có đúng 2 yêu cầu `redeemPairingCode`, kết quả thành công.
-  - (d) Có đúng 2 yêu cầu, kết quả `PAIRING_UNAVAILABLE`, không còn phiên.
+  - (c) Đúng 1 lời gọi `pairing_redeem_code`, 2 lời gọi `generateLink`, 2 lời gọi `verifyOtp` và 1 lời gọi `pairing_confirm_session`. Lời gọi `pairing_confirm_session` mang đúng `storeId` và `keyGeneration` = 3 mà `pairing_redeem_code` trả. Phản hồi `ok: true` có `accessToken`, `refreshToken` và `storeNo` = 7.
+  - (d) Đúng 2 lời gọi `generateLink`, 2 lời gọi `verifyOtp` và 0 lời gọi `pairing_confirm_session`. Phản hồi `PAIRING_UNAVAILABLE`, không có token.
   - (e) Có đúng 1 yêu cầu `redeemPairingCode`, mang token đầu. Thanh địa chỉ sạch sau cả hai lần đổi fragment. Máy vào quán A.
   - (f1) 0 yêu cầu `redeemPairingCode`. Máy vào quán B bằng key. Thanh địa chỉ sạch.
-  - (f2) Ô Store Key, nút "Ghép thiết bị", `pairing-import-button`, "Quay lại" và "Chưa có quán? Tạo quán mới" đều bị tắt.
+  - (f2) Nút "Ghép thiết bị" và `pairing-import-button` bị tắt. Ô Store Key, "Quay lại" và "Chưa có quán? Tạo quán mới" vẫn bật. Nhấn Enter không gọi `pairStore`, và có đúng 1 yêu cầu `redeemPairingCode`.
   - (f3) Có đúng 1 yêu cầu `redeemPairingCode`, mang token đọc từ ảnh. Thanh địa chỉ sạch.
-  - (f4) Ở (f4-a), (f4-b), (f4-c): lúc 29,999 giây chưa có `pairing-reload-button` và "Quay lại" còn tắt. Lúc 30 giây `pairing-status` hiện "Mạng đang chậm. Bạn có thể đợi thêm, hoặc kiểm tra mạng rồi tải lại ứng dụng để thử lại." và `pairing-reload-button` hiện với chữ "Tải lại ứng dụng"; "Quay lại", ô Store Key, "Ghép thiết bị", `pairing-import-button` và "Chưa có quán? Tạo quán mới" vẫn tắt. Bấm nút thì có sự kiện `load` mới và `window.__qrpBeforeReload` không còn, tức trang đã tải lại; địa chỉ không có `#`, app hiện màn chào, không có "Đã ghép thiết bị" và trang mới không gửi yêu cầu ghép nào. Ở (f4-a), lúc 41 giây app vẫn ở màn chào. Ở (f4-d): nút hiện lúc 30 giây; lúc 31 giây nút ẩn và màn ghép hiện "Đã ghép thiết bị" như luồng thành công thường. Ở (f4-e): nút hiện lúc 30 giây; lúc 31 giây `pairing-reload-button` không còn, `pairing-status` không còn câu mạng chậm mà hiện câu lỗi của `PAIRING_UNAVAILABLE`, và "Quay lại", ô Store Key, "Ghép thiết bị", `pairing-import-button`, "Chưa có quán? Tạo quán mới" bật lại. Ở (f4-f), (f4-g): như (f4-e), trừ câu lỗi. Ở (f4-f), `pairing-status` không còn câu mạng chậm, còn câu lỗi của luồng key hiện ở helperText của ô "Store Key" như hiện nay, qua `toToastError` ([StorePairingScreen.tsx dòng 45–47, 85](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/screens/StorePairingScreen.tsx#L45-L85)). Ở (f4-g), `pairing-status` hiện câu lỗi của `PAIRING_IMAGE_READER_UNAVAILABLE`.
+  - (f4) Ở (f4-a), (f4-b), (f4-c), (f4-g): không có hộp thoại hỏi lại; có sự kiện `load` mới và `window.__qrpBeforeReload` không còn, tức trang đã tải lại. Địa chỉ không có `#`. Trang mới không gửi yêu cầu ghép nào, không hiện "Đã ghép thiết bị" và không mở màn nhập PIN. Ở (f4-a), (f4-c), (f4-g) app hiện màn chào; ở (f4-b) app hiện màn tạo quán. Ở (f4-a), (f4-b), (f4-c), (f4-g), nhật ký mock của trang mới không có `unpairStore`, và sau khi màn đích hiện, sessionStorage không còn `pos-cafe:pairing-target`. Ở (f4-d), (f4-e), (f4-f): lượt ghép đã kết thúc trước khi bấm, nên không tải lại trang (`window.__qrpBeforeReload` vẫn còn nếu đặt) và không ghi màn đích. "Ghép thiết bị" và `pairing-import-button` bật lại sau lỗi. Ở (f4-d), trước khi bấm, `pairing-status` hiện câu lỗi của `PAIRING_UNAVAILABLE`; bấm thì app hiện màn chào. Ở (f4-e), câu lỗi của luồng key hiện ở helperText của ô "Store Key" như hiện nay, qua `toToastError` ([StorePairingScreen.tsx dòng 45–47, 85](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/screens/StorePairingScreen.tsx#L45-L85)); bấm thì app hiện màn tạo quán. Ở (f4-f), `pairing-status` hiện câu lỗi của `PAIRING_IMAGE_READER_UNAVAILABLE`; bấm thì app hiện màn chào.
+  - (f5-a) Ngay sau `abandonPairingAttempt()`, `localStorage` không còn khóa phiên. Cuối ca vẫn không còn khóa phiên.
+  - (f5-b) Cuối ca, giá trị khóa phiên trong `localStorage` giống hệt P. Không có `POST /auth/v1/logout`.
+  - (f5-c) Cuối ca, `localStorage` giữ phiên P với cặp token sau lần làm mới.
+  - (f5-d) Cuối ca, giá trị khóa phiên giống hệt phiên của quán C mà test đã ghi.
+  - (f5-e) `localStorage` giữ nguyên P.
+  - (f5-f) Ngay sau `abandonPairingAttempt()` và cuối ca, `localStorage` không có khóa phiên. Không có `POST /auth/v1/logout`.
+  - (f5-g) Ngay sau `abandonPairingAttempt()`, `localStorage` không còn khóa phiên.
+  - (f5-h) 0 lời gọi `GET /auth/v1/user`. `localStorage` không có khóa phiên. Không có `POST /auth/v1/logout`.
+  - (f5) Ở mọi ca, `abandonPairingAttempt()` không gửi yêu cầu mạng nào. Sau lời gọi đó: `client.auth.getSession()` trả phiên rỗng; số tin kênh nghe nhận không tăng so với mốc đã chốt; subscriber đã đăng ký không được gọi lần nào; mọi lần supabase-js gọi `setItem` hay `removeItem` không làm đổi `localStorage`.
+  - (f6-a) Ở mỗi lượt, `beginPairingAttempt` được gọi đúng 1 lần, trước mọi bước khác của lượt (`pairStore`, `redeemCode` hoặc tải bộ đọc ảnh). Khi bấm, `abandonPairingAttempt` được gọi đúng 1 lần, trước hàm tải lại; sessionStorage có `pos-cafe:pairing-target` là `landing`; hàm tải lại được gọi đúng 1 lần. Lớp che "Đang tải lại…" hiện, có z-index lớn hơn container của `Toaster`, và chỉ có một nút "Tải lại"; bấm nút này gọi hàm tải lại thêm 1 lần. Sau khi bước đang giữ trả về: không có "Đã ghép thiết bị" và màn hình không đổi; ở lượt bằng ảnh, 0 lời gọi `redeemCode`.
+  - (f6-b) Không gọi `abandonPairingAttempt` hay hàm tải lại; app chuyển màn như hiện nay.
+  - (f6-c) App ở màn ghép, không mở màn tạo quán. sessionStorage không còn `pos-cafe:pairing-target`.
+  - (g) 0 lời gọi `generateLink`. Phản hồi `PAIRING_UNAVAILABLE`, không có token.
+  - (h) 1 lời gọi `generateLink`, 1 lời gọi `verifyOtp`; lời gọi `pairing_confirm_session` mang `keyGeneration` = 0. Phản hồi `ok: true`.
+  - (i) 1 lời gọi `generateLink`, 1 lời gọi `verifyOtp`, 0 lời gọi `pairing_confirm_session`. Phản hồi `PAIRING_UNAVAILABLE`, không có token.
   - Việc Auth có thay token khi nhiều máy quét cùng lúc hay không được đo ở TC-QRP-25.
 - **Nơi hiện thực.** Chưa viết.
 
 ## Luồng ngoại lệ
 
 ### TC-QRP-08 — Mã đã quá hạn
-Tích hợp SQL + E2E mock · QRP-R8 · UC-QRP-03
+Tích hợp SQL + E2E mock · QRP-R2, QRP-R8 · UC-QRP-03
 - **Thực hiện.** Đổi mã cấp lúc T0 vào lúc T0+301 giây.
 - **Mong đợi.**
   - Phản hồi `PAIRING_CODE_INVALID`.
@@ -143,7 +175,7 @@ Tích hợp SQL + E2E mock · QRP-R8 · UC-QRP-03
 - **Nơi hiện thực.** Chưa viết.
 
 ### TC-QRP-09 — Đổi Store Key
-Tích hợp SQL + staging · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
+Tích hợp SQL + staging · QRP-R1, QRP-R5, QRP-R8 · UC-QRP-01, UC-QRP-03
 - **Thực hiện.**
   - (a) Cấp mã lúc T0. Lượt đổi key chuyển sang `applied` lúc T0+30 giây. Đổi mã lúc T0+60 giây.
   - (b) Cấp mã lúc T0. Tạo lượt đổi key `pending`. Harness dùng bảng giả `auth.sessions` như ở (c). Đổi mã, rồi gọi RPC tạo mã trong hai trạng thái:
@@ -163,12 +195,30 @@ Tích hợp SQL + staging · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
     - sau `applied`, Linh chạy script trong terminal của mình: thử làm mới phiên của D1, rồi gọi thẳng RPC tạo mã qua HTTP bằng access token còn hạn và token phiên nhân viên của D1. Script đọc HTTP status và body thô, không dùng bảng đổi mã lỗi của app, và chỉ in HTTP status, trường `ok` và mã lỗi. Nếu tạo mã hoặc làm mới phiên thành công trái mong đợi, script chỉ in "có mã mới" hoặc "làm mới thành công", không in `data.token`, access token hay refresh token. Token chỉ nằm trong biến môi trường của lượt chạy, không ghi ra file hay chat;
     - Linh chạy truy vấn chỉ đọc trong SQL Editor của staging, đếm dòng `auth.sessions` của tài khoản quán thử có `created_at` trước `applied_at` của lượt đổi. Truy vấn không cần token;
     - Chủ A nhập PIN trên D2 và tạo mã ngay qua panel.
+  - (e) Phần SQL, gọi `pairing_confirm_session` bằng vai trò `service_role`. Không ca nào ghi dòng nào.
+    - (e1) quán A `active`, không có lượt đổi key, `p_key_generation` bằng thế hệ hiện tại;
+    - (e2) quán A có lượt đổi key `pending`;
+    - (e3) lượt đổi key đã `applied`, `p_key_generation` là thế hệ trước lượt đổi;
+    - (e4) lượt đổi key đã `completed`, `p_key_generation` bằng thế hệ hiện tại;
+    - (e5) quán A tạm ngưng, không có lượt đổi key;
+    - (e6) `p_store` không tồn tại;
+    - (e7) gọi bằng vai trò `authenticated` và `anon`;
+    - (e8) quán A `active`, không có lượt đổi key, `p_key_generation` là null;
+    - (e9) lượt đổi key đã `applied`, chưa `completed`, `p_key_generation` bằng thế hệ hiện tại.
+  - (f) Phần SQL, hai kết nối, dùng harness của [ownerStoreKeyRotation.local.test.mjs](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/tests/contracts/ownerStoreKeyRotation.local.test.mjs) để gọi `private.owner_begin_store_key_rotation`:
+    - (f1) kết nối 1 mở giao dịch, bắt đầu lượt đổi key cho quán A và chưa commit. Kết nối 2 gọi `pairing_confirm_session` cho quán A. Sau đó kết nối 1 commit;
+    - (f2) kết nối 1 mở giao dịch, gọi `pairing_confirm_session` cho quán A và chưa commit. Kết nối 2 bắt đầu lượt đổi key cho quán A. Sau đó kết nối 1 commit.
+  - (g) Phần SQL: lượt đổi key của quán A đã `applied`, chưa `completed`. Cấp mã với thế hệ hiện tại, rồi đổi mã.
 - **Mong đợi.**
   - (a) `PAIRING_CODE_INVALID`, không có phiên mới. Key mới vẫn ghép được bằng ô nhập.
   - (b) Đổi mã trả `PAIRING_CODE_INVALID`. Ở cả (b1) và (b2), tạo mã trả `PAIRING_ROTATION_PENDING`, không trả `AUTH_REQUIRED`; panel hiện "Lượt đổi Store Key đang được xử lý. Tạm thời chưa tạo được mã QR." Không có dòng mã mới, `redeem_count` không đổi.
   - (c1), (c2), (c4), (c5), (c6) `AUTH_REQUIRED`, không có dòng mã mới. (c6) không gây lỗi ép kiểu `22P02`.
   - (c3) thành công, có 1 dòng mã với thế hệ key mới.
   - (d) Làm mới phiên D1 thất bại. Số dòng `auth.sessions` của quán thử tạo trước `applied_at` là 0. RPC tạo mã bằng token của D1 trả HTTP 200 với body có mã `AUTH_REQUIRED`, không có dòng mã mới. HTTP 401 nghĩa là access token đã hết hạn trước khi tới bước kiểm phiên: ca chưa đạt và phải chạy lại. D2 tạo được mã, không gặp `AUTH_REQUIRED`. Biên bản chỉ ghi mã kết quả và HTTP status, không ghi token.
+  - (e1), (e4), (e9) `{ ok: true }`. (e2), (e3), (e6), (e8) `PAIRING_CODE_INVALID`. (e5) `PAIRING_STORE_SUSPENDED`. (e7) bị từ chối quyền execute. Số dòng `store_pairing_codes`, `store_pairing_attempts` và `store_key_rotations` không đổi.
+  - (f1) Lời gọi của kết nối 2 chờ tới khi kết nối 1 commit, rồi trả `PAIRING_CODE_INVALID`.
+  - (f2) Lượt đổi key của kết nối 2 chờ tới khi kết nối 1 commit. Kết nối 1 nhận `{ ok: true }`.
+  - (g) Đổi mã trả `ok: true` với `keyGeneration` bằng thế hệ hiện tại.
   - Phần staging chạy (a) và (d), trên quán thử.
 - **Nơi hiện thực.** Chưa viết.
 
@@ -203,7 +253,7 @@ Tích hợp SQL + giao diện · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
 - **Nơi hiện thực.** Chưa viết.
 
 ### TC-QRP-12 — Lỗi ingress, lỗi cấp phiên và lệch số quán
-Đơn vị Edge + đơn vị adapter + thành phần · QRP-R5, QRP-R9, QRP-R11 · UC-QRP-03
+Đơn vị Edge + đơn vị adapter + thành phần · QRP-R5, QRP-R8, QRP-R9, QRP-R11 · UC-QRP-03
 - **Thực hiện.**
   - Ingress, mỗi ca dùng token hợp lệ còn hạn:
     - (c1) thiếu cả ba header ingress;
@@ -216,25 +266,36 @@ Tích hợp SQL + giao diện · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
     - (b) giả lập timeout 12 giây;
     - (f) `generateLink` trả `user.id` khác `storeId`;
     - (g) `generateLink` trả `verification_type` khác `magiclink`.
+    - (j) `verifyOtp` ở Edge trả phiên có `user.id` khác `storeId`.
+    - (k) `pairing_confirm_session` trả `PAIRING_CODE_INVALID`.
+    - (k2) `pairing_confirm_session` trả `PAIRING_STORE_SUSPENDED`.
+    - (l) `pairing_confirm_session` lỗi hoặc quá thời gian chờ.
+    - (m) Như (k), và `admin.signOut` cũng lỗi.
   - Client:
-    - (d) `verifyOtp` thành công nhưng phiên có `storeNo` = 13 trong khi server trả 12.
-    - (h) `SupabaseAuthRepo` thật với fetch giả lập: `verifyOtp` thành công, `permission_get_contract` đạt, `permission_get_store_session` lỗi mạng.
+    - (d) `setSession` thành công nhưng phiên có `storeNo` = 13 trong khi server trả 12.
+    - (h) `SupabaseAuthRepo` thật với fetch giả lập: `setSession` thành công, `permission_get_contract` đạt, `permission_get_store_session` lỗi mạng.
     - (h2) Như (h), và yêu cầu đăng xuất `/logout` cũng lỗi mạng. Lúc mutation làm mới query phiên quán thì mạng đã có lại. Sau đó người dùng bấm "Quay lại".
-    - (h3) `verifyOtp` thành công nhưng `permission_get_contract` trả phiên bản hợp đồng khác, nên `getStoreSession` ném `WRITE_PROTOCOL_UNSUPPORTED`.
-    - (h4) `SupabaseAuthRepo` thật với fetch giả lập: `verifyOtp` thành công, `permission_get_contract` lỗi mạng, yêu cầu đăng xuất `/logout` cũng lỗi mạng. Sau đó dựng lại app như sau khi bấm "Tải lại ứng dụng": mạng đã có lại, đặt lại các store trong bộ nhớ (`useAppStore`, `usePermissionSession`) và tạo `QueryClient` mới, giữ nguyên localStorage và sessionStorage.
+    - (h3) `setSession` thành công nhưng `permission_get_contract` trả phiên bản hợp đồng khác, nên `getStoreSession` ném `WRITE_PROTOCOL_UNSUPPORTED`.
+    - (h4) `SupabaseAuthRepo` thật với fetch giả lập: `setSession` thành công, `permission_get_contract` lỗi mạng, yêu cầu đăng xuất `/logout` cũng lỗi mạng. Sau đó dựng lại app như sau khi bấm "Tải lại ứng dụng" của màn yêu cầu cập nhật: mạng đã có lại, đặt lại các store trong bộ nhớ (`useAppStore`, `usePermissionSession`) và tạo `QueryClient` mới, giữ nguyên localStorage và sessionStorage.
     - (i) Đơn vị adapter, đồng hồ giả: POST `/api/owner-otp` không bao giờ trả về.
+    - (n) `SupabaseAuthRepo` thật với fetch giả lập: cổng trả cặp token, `GET /auth/v1/user` của `setSession` lỗi mạng. Access token giả có `exp` sau giờ của đồng hồ giả ít nhất 1 giờ, để `setSession` đi qua `GET /auth/v1/user` thay vì làm mới phiên.
   - Cờ:
     - (e) cờ server tắt.
 - **Mong đợi.**
-  - Mọi trường hợp, trừ (h3) và (h4), trả `PAIRING_UNAVAILABLE`, điện thoại hiện "Chưa ghép được máy lúc này. Hãy quét lại mã QR hoặc nhập lại ảnh mã."
+  - Mọi trường hợp, trừ (h3), (h4), (k), (k2) và (m), trả `PAIRING_UNAVAILABLE`, điện thoại hiện "Chưa ghép được máy lúc này. Hãy quét lại mã QR hoặc nhập lại ảnh mã."
   - (c1)–(c5) và (e): 0 lời gọi RPC, 0 bản ghi đếm.
-  - (a), (b), (f), (g): đúng 1 lời gọi RPC. Không trả `tokenHash` nào.
-  - (d), (h) gọi đăng xuất cục bộ trước khi báo, và cuối ca không còn phiên.
+  - (a), (b), (f), (g): đúng 1 lời gọi `pairing_redeem_code`, 0 lời gọi `verifyOtp` và `pairing_confirm_session`. Không trả token nào.
+  - (j): đúng 1 lời gọi `admin.signOut(access_token, "local")` cho phiên đó, 0 lời gọi `pairing_confirm_session`. Không trả token nào.
+  - (k): HTTP 400 `PAIRING_CODE_INVALID`; (k2): HTTP 403 `PAIRING_STORE_SUSPENDED`. Cả hai có đúng 1 lời gọi `admin.signOut(access_token, "local")` trước khi trả và không trả token. Điện thoại hiện câu của mã lỗi đó, 0 lời gọi `setSession`.
+  - (l): đúng 1 lời gọi `admin.signOut`, không trả token.
+  - (m): vẫn trả HTTP 400 `PAIRING_CODE_INVALID`, không trả token.
+  - (n): storage không có phiên, 0 lời gọi `permission_get_store_session`.
+  - (d), (h), (n) gọi đăng xuất cục bộ trước khi báo, và cuối ca không còn phiên.
   - (h2) Vẫn báo `PAIRING_UNAVAILABLE` đúng câu. Query phiên quán được làm mới và trả phiên quán A. Màn ghép đứng yên; sau khi bấm "Quay lại", app vào màn nhập PIN của quán A. Không có màn nào kẹt mà không có lối ra.
   - (h3) Có đăng xuất cục bộ, adapter giữ mã `WRITE_PROTOCOL_UNSUPPORTED`, app mở màn yêu cầu cập nhật ứng dụng và không hiện câu "Hãy quét lại mã QR…".
   - (h4) Có gọi đăng xuất cục bộ. Adapter trả `WRITE_PROTOCOL_UNSUPPORTED`, app mở màn yêu cầu cập nhật ứng dụng và không hiện câu "Hãy quét lại mã QR…". Sau khi dựng lại app, màn yêu cầu cập nhật không còn và app vào màn nhập PIN của quán A.
-  - (i) Lúc 19 999 ms request chưa bị hủy. Lúc 20 000 ms request bị hủy qua signal và adapter báo `PAIRING_UNAVAILABLE`. 0 lời gọi `verifyOtp`, adapter không tự chạy lại lượt đổi mã, không có phiên.
-  - Log không chứa token, `tokenHash`, email hay `action_link`.
+  - (i) Lúc 19 999 ms request chưa bị hủy. Lúc 20 000 ms request bị hủy qua signal và adapter báo `PAIRING_UNAVAILABLE`. 0 lời gọi `setSession`, adapter không tự chạy lại lượt đổi mã, không có phiên.
+  - Log của Edge và của cổng không chứa token ghép, `hashed_token`, access token, refresh token, email hay `action_link`.
 - **Nơi hiện thực.** Chưa viết.
 
 ### TC-QRP-13 — Ảnh không dùng được
@@ -264,7 +325,7 @@ Giao diện · QRP-R6 · UC-QRP-04
   - (g), (i), (j), (m), (n), (o), (p): 0 lời gọi `createImageBitmap`.
   - (k): bước phân tích URL không được gọi (kiểm bằng spy).
   - (f), (h), (q): được đọc và có đúng 1 yêu cầu `redeemPairingCode`.
-  - (r) `PAIRING_IMAGE_READER_UNAVAILABLE`, "Chưa tải được bộ đọc ảnh. Hãy kiểm tra mạng rồi tải lại trang để thử lại." 0 yêu cầu `redeemPairingCode`. Lượt ghép kết thúc: ô Store Key, "Ghép thiết bị", `pairing-import-button` và "Quay lại" bật lại.
+  - (r) `PAIRING_IMAGE_READER_UNAVAILABLE`, "Chưa tải được bộ đọc ảnh. Hãy kiểm tra mạng rồi tải lại trang để thử lại." 0 yêu cầu `redeemPairingCode`. Lượt ghép kết thúc: "Ghép thiết bị" và `pairing-import-button` bật lại; ô Store Key và "Quay lại" vẫn bật, như suốt lượt ghép.
   - (l) Trả đúng rộng và cao của từng ảnh mẫu, không giải mã ảnh. (p) ở mức đơn vị: `readImageDimensions` trả `null`.
 - **Nơi hiện thực.** Chưa viết.
 
@@ -359,41 +420,39 @@ Tích hợp SQL · QRP-R9 · UC-QRP-03
 ### TC-QRP-18 — Dừng làm mới
 Giao diện + mock + đơn vị adapter · QRP-R2 · UC-QRP-01
 
-Mock cấp mã ngay khi được gọi, trừ ca (e), (f'), (g), (g'), nên mốc làm mới của mã thứ k là T0 + 270k giây.
+Mock cấp mã ngay khi được gọi, trừ ca (e), (f'), (g), (g'). Khi tab hiển thị suốt ca và có làm mới, mã thứ k (k từ 0) được cấp lúc T0 + 300k giây và hết hạn lúc T0 + 300(k+1) giây.
 - **Thực hiện.**
   - (a) Mở panel lúc T0, thao tác cuối lúc T0, không thao tác thêm. Tab hiển thị suốt ca. Tua đồng hồ tới T0+40 phút.
-  - (a') Như (a) nhưng thao tác cuối lúc T0+90 giây. Xét mốc T0+1890 giây.
-  - (a'') Như (a') nhưng thao tác cuối lúc T0+90,001 giây.
-  - (a''') Như (a), thêm một thao tác lúc T0+31:45, sau mốc T0+31:30 và trước giờ hết hạn T0+32:00.
+  - (a') Như (a) nhưng thao tác cuối lúc T0+0,001 giây. Xét mốc T0+1800 giây.
+  - (a'') Như (a), thêm một thao tác lúc T0+31:00, sau khi đã dừng làm mới.
   - (b) Thao tác cuối lúc T0+3 phút. Ẩn tab lúc T0+4 phút, hiện lại lúc T0+7 phút.
   - (b') Thao tác cuối lúc T0+3 phút. Ẩn tab lúc T0+4 phút, hiện lại lúc T0+40 phút.
   - (b'') Thao tác cuối lúc T0+3 phút. Ẩn tab lúc T0+4 phút, hiện lại lúc T0+285 giây, khi mã cấp lúc T0 còn 15 giây.
-  - (b''') Như (a), thêm một thao tác lúc T0+31:40, ẩn tab lúc T0+31:50 và hiện lại lúc T0+33:00.
   - (c) Đóng panel lúc T0+1 phút.
-  - (d1) Thao tác cuối lúc T0+3 phút. Tab hiển thị suốt ca. Lời gọi làm mới lúc T0+270 giây gặp lỗi mạng.
-  - (d2) Như (d1), nhưng ẩn tab lúc T0+280 giây và hiện lại lúc T0+310 giây.
-  - (e) Thao tác cuối lúc T0+3 phút. Ẩn tab lúc T0+4 phút, hiện lại lúc T0+285 giây, khi mã cấp lúc T0 còn 15 giây. Mock giữ lời gọi lúc tab hiện lại tới T0+303 giây mới trả mã.
+  - (d1) Thao tác cuối lúc T0+3 phút. Tab hiển thị suốt ca. Lời gọi làm mới lúc T0+300 giây gặp lỗi mạng. Thêm một thao tác lúc T0+320 giây.
+  - (d2) Như (d1), nhưng ẩn tab lúc T0+310 giây và hiện lại lúc T0+330 giây.
+  - (e) Thao tác cuối lúc T0+3 phút. Tab hiển thị. Mock giữ lời gọi làm mới lúc T0+300 giây tới T0+303 giây mới trả mã. Ẩn tab lúc T0+301 giây và hiện lại lúc T0+302 giây.
   - (f) Đơn vị adapter Supabase, đồng hồ giả của vitest, ba biến thể: (f-a) fetch của RPC `permission_issue_pairing_code` không bao giờ trả về; (f-b) `auth.getSession` không bao giờ trả về, như khi làm mới phiên bị treo; (f-c) `auth.getSession` trả về sau 25 giây.
-  - (f') Thao tác cuối lúc T0+3 phút. Tab hiển thị suốt ca. Mock giữ lời gọi làm mới lúc T0+270 giây rồi trả `PAIRING_UNAVAILABLE` lúc T0+290 giây, như adapter khi hết thời gian chờ.
+  - (f') Thao tác cuối lúc T0+3 phút. Tab hiển thị suốt ca. Mock giữ lời gọi làm mới lúc T0+300 giây rồi trả `PAIRING_UNAVAILABLE` lúc T0+320 giây, như adapter khi hết thời gian chờ.
   - (g) Mock giữ lời gọi tạo mã đầu tiên. Mở panel lúc T0, đóng panel lúc T0+5 giây, mock trả mã lúc T0+8 giây, mở lại panel lúc T0+10 giây.
   - (g') Mock giữ lời gọi tạo mã đầu tiên tới T0+8 giây và cho lời gọi thứ hai trả mã lúc T0+9 giây. Mở panel lúc T0, đóng lúc T0+5 giây, mở lại lúc T0+6 giây.
+  - (h) Thao tác mỗi 10 giây từ T0 tới T0+290 giây. Ẩn tab lúc T0+100 giây và hiện lại lúc T0+110 giây.
 - **Mong đợi.**
-  - (a) Có 6 lời gọi làm mới, lúc T0+270k giây với k từ 1 đến 6, tức từ T0+4:30 đến T0+27:00. Lúc T0+31:30, khi đã đủ 30 phút không thao tác, không có lời gọi. Mã cấp lúc T0+27:00 vẫn hiện tới T0+32:00, rồi màn hiện "Mã đã hết hạn và tạm dừng làm mới." và `pairing-show-new`. Bấm nút thì có 1 lời gọi.
-  - (a') Lúc T0+1890 giây không có lời gọi, vì lần thao tác cuối cách đúng 30 phút.
-  - (a'') Lúc T0+1890 giây có 1 lời gọi làm mới.
-  - (a''') Lúc T0+31:30 không có lời gọi. Lúc T0+32:00 có 1 lời gọi làm mới, không hiện `pairing-show-new`.
-  - (b) Không có lời gọi khi tab ẩn. Mã cũ bị ẩn lúc T0+5 phút. Có 1 lời gọi khi tab hiện lại, không cần bấm nút.
+  - (a) Có 5 lời gọi làm mới, lúc T0+300k giây với k từ 1 đến 5, tức từ T0+5:00 đến T0+25:00. Lúc T0+30:00, khi mã cấp lúc T0+25:00 hết hạn và đã đủ 30 phút không thao tác, không có lời gọi; màn ẩn mã, hiện "Mã đã hết hạn và tạm dừng làm mới." và `pairing-show-new`. Bấm nút thì có 1 lời gọi.
+  - (a') Lúc T0+1800 giây có 1 lời gọi làm mới, vì lần thao tác cuối cách chưa tới 30 phút.
+  - (a'') Thao tác lúc T0+31:00 không tạo lời gọi. Tới T0+40 phút có 0 lời gọi sau mốc T0+30:00, và màn vẫn hiện `pairing-show-new`.
+  - (b) Không có lời gọi khi tab ẩn. Mã cấp lúc T0 bị ẩn lúc T0+5 phút. Có 1 lời gọi khi tab hiện lại, không cần bấm nút.
   - (b') Không có lời gọi khi tab ẩn và khi tab hiện lại. Màn hiện `pairing-show-new`.
-  - (b'') Có 1 lời gọi ngay khi tab hiện lại. Mã cấp lúc T0 vẫn đổi được tới T0+299,999 giây.
-  - (b''') Lúc T0+31:30 và T0+32:00 không có lời gọi; mã cấp lúc T0+27:00 bị ẩn lúc T0+32:00. Có 1 lời gọi ngay khi tab hiện lại lúc T0+33:00, không cần bấm nút.
-  - (c) 0 lời gọi hủy, mã cũ vẫn đổi được tới T0+299,999 giây.
-  - (d1) Panel ẩn QR, hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại", và không tự gọi lại: từ sau lời gọi lỗi tới T0+310 giây, kể cả lúc T0+300 giây khi mã cấp lúc T0 hết hạn trong lúc tab đang hiển thị, có 0 lời gọi. Bấm "Thử lại" thì có 1 lời gọi.
-  - (d2) Như (d1); lúc tab hiện lại lúc T0+310 giây cũng có 0 lời gọi.
-  - (e) Lúc T0+300 giây mã cấp lúc T0 bị ẩn, `pairing-panel-status` hiện "Đang tạo mã QR…", và không có lời gọi thứ hai. Lúc T0+303 giây panel hiện mã do lời gọi đó trả về. Từ T0+285 tới T0+303 giây chỉ có 1 lời gọi.
+  - (b'') Lúc tab hiện lại không có lời gọi và mã cấp lúc T0 vẫn hiện. Lúc T0+300 giây có 1 lời gọi.
+  - (c) 0 lời gọi hủy, mã cũ vẫn đổi được tới T0+299,999 giây. Sau khi đóng panel có 0 lời gọi tạo mã.
+  - (d1) Lúc T0+300 giây panel ẩn mã cấp lúc T0. Sau lời gọi lỗi, panel hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại", và không tự gọi lại: từ sau lời gọi lỗi tới T0+340 giây, kể cả lúc thao tác ở T0+320 giây, có 0 lời gọi. Bấm "Thử lại" thì có 1 lời gọi.
+  - (d2) Như (d1); lúc tab hiện lại lúc T0+330 giây cũng có 0 lời gọi.
+  - (e) Lúc T0+300 giây mã cấp lúc T0 bị ẩn và `pairing-panel-status` hiện "Đang tạo mã QR…". Lúc tab hiện lại không có lời gọi thứ hai. Lúc T0+303 giây panel hiện mã do lời gọi đó trả về. Từ T0+300 tới T0+303 giây chỉ có 1 lời gọi.
   - (f) Cả ba biến thể: lúc 19 999 ms `issueCode` chưa có kết quả; lúc 20 000 ms `issueCode` báo `PAIRING_UNAVAILABLE` và signal truyền vào `.abortSignal` đã bị hủy. Ở (f-c), fetch RPC gửi sau mốc 20 giây, nếu có, mang signal đã hủy, và kết quả về muộn không được dùng.
-  - (f') Từ T0+270 tới T0+290 giây chỉ có 1 lời gọi và mã cấp lúc T0 vẫn hiện. Lúc T0+290 giây panel ẩn QR, hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại". Lúc T0+300 giây có 0 lời gọi. Bấm "Thử lại" thì có 1 lời gọi.
+  - (f') Từ T0+300 tới T0+320 giây chỉ có 1 lời gọi, panel không hiện mã cấp lúc T0 và `pairing-panel-status` hiện "Đang tạo mã QR…". Lúc T0+320 giây panel hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại". Tới T0+340 giây có 0 lời gọi. Bấm "Thử lại" thì có 1 lời gọi.
   - (g) Từ T0 tới T0+5 giây panel hiện "Đang tạo mã QR…". Mã trả lúc T0+8 giây không được hiện ở đâu. Mở lại lúc T0+10 giây có 1 lời gọi tạo mã mới, và panel hiện mã của lời gọi đó.
   - (g') Lúc T0+5 giây signal của lời gọi đầu bị hủy. Mở lại có đúng 1 lời gọi mới lúc T0+6 giây. Từ T0+6 tới T0+9 giây chỉ có một lời gọi chưa bị hủy. Panel chỉ hiện mã của lời gọi mới; kết quả của lời gọi đầu, nếu mock vẫn trả lúc T0+8 giây, không được hiện.
+  - (h) Từ T0 tới T0+299,999 giây chỉ có lời gọi tạo mã lúc mở panel, kể cả lúc tab hiện lại, và panel hiện cùng một token. Lúc T0+300 giây có 1 lời gọi.
 - **Nơi hiện thực.** Chưa viết.
 
 ## Quyền, bảo mật và thiết bị thật
@@ -497,21 +556,24 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
   - Linh tự chạy script trong terminal của mình; AI không thấy khóa `service_role`.
   - Linh chụp cấu hình Site URL và Redirect URLs trên dashboard trước khi chạy.
 - **Thực hiện.** Chỉ gọi `generateLink` cho email tài khoản của quán thử. Không gọi cho email không tồn tại.
-  - (a) Gọi `generateLink({ type: "magiclink" })` một lần, rồi `verifyOtp` bằng `hashed_token` trên client sạch. Đọc `permission_get_store_session`.
+  - (a) Gọi `generateLink({ type: "magiclink" })` một lần, rồi `verifyOtp` bằng `hashed_token` trên client không lưu phiên, cấu hình như client riêng của Edge. Dùng cặp access token và refresh token nhận được để gọi `setSession` trên một client khác, đọc `permission_get_store_session`, rồi gọi `refreshSession` trên client đó.
   - (b) Gọi `generateLink` hai lần liên tiếp, rồi `verifyOtp` lần lượt bằng token của lần 1 và lần 2.
   - (c) Ba lượt `generateLink` rồi `verifyOtp` chạy chồng nhau trong 1 giây.
   - (d) Dùng lại `hashed_token` đã verify thành công.
+  - (f) Tạo hai phiên P1 và P2 như (a). Gọi `admin.signOut(access token của P1, "local")` bằng client không lưu phiên, rồi thử làm mới P1 và P2.
   - (e) Cuối spike, chạy `admin.signOut` cho mọi phiên đã cấp. Chụp lại cấu hình Site URL và Redirect URLs.
 - **Mong đợi.**
-  - (a) Có phiên với `user.id` = id quán thử, `storeNo` đúng. `properties.verification_type` = `magiclink`.
-  - (b), (c) Ghi rõ token nào verify được. Nếu token cũ bị thay, ghi để xác nhận cách thử lại một lần ở design.
+  - (a) Có phiên với `user.id` = id quán thử, `storeNo` đúng. `properties.verification_type` = `magiclink`. `setSession` trên client khác thành công, đọc được phiên quán, và `refreshSession` thành công.
+  - (b), (c) Ghi rõ token nào verify được. Nếu token cũ bị thay, ghi để xác nhận cách thử lại một lần trong Edge Function ở design.
+  - (f) P1 không làm mới được. P2 làm mới được.
   - (d) Bị từ chối.
   - Không có email gửi đi. Site URL và Redirect URLs không đổi giữa hai lần chụp.
   - Ghi:
     - kiểu `type` mà `verifyOtp` chấp nhận;
     - định dạng `hashed_token`;
+    - định dạng refresh token, gồm độ dài và bộ ký tự, không ghi giá trị;
     - hạn OTP của dự án;
-    - giới hạn tần suất quan sát được;
+    - giới hạn tần suất quan sát được, và cấu hình giới hạn tần suất verify của Auth trên dashboard;
     - access token ở (a) có claim `session_id`, và phiên đó có trong `auth.sessions`;
     - kết quả các truy vấn chỉ đọc về quyền: Linh chạy trong SQL Editor của staging, lấy vai trò qua `pg_proc.proowner` của `public.permission_get_store_session`, rồi kiểm `has_schema_privilege(vai trò, 'auth', 'usage')`, `has_table_privilege(vai trò, 'auth.sessions', 'select')`, `rolbypassrls` của vai trò và `relrowsecurity` của `auth.sessions`;
     - lỗi nếu có.
@@ -529,9 +591,9 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
 ### TC-QRP-27 — Hợp đồng cổng `/api/owner-otp`
 Đơn vị cổng · QRP-R5, QRP-R9, QRP-R11 · UC-QRP-03
 - **Thực hiện.** Dùng `fetchImpl` giả như bộ test cổng hiện có.
-  - (a) Edge trả 200 `{ ok: true, data: { tokenHash, storeNo: 12, email_otp: "...", action_link: "..." }, extra: 1 }`.
+  - (a) Edge trả 200 `{ ok: true, data: { accessToken, refreshToken, storeNo: 12, tokenHash: "...", email_otp: "...", action_link: "..." }, extra: 1 }`, với `accessToken` gồm ba phần base64url và `refreshToken` đúng mẫu.
   - (b) Edge trả lần lượt bốn cặp: 400 `PAIRING_CODE_INVALID`, 403 `PAIRING_STORE_SUSPENDED`, 429 `PAIRING_RATE_LIMITED`, 503 `PAIRING_UNAVAILABLE`.
-  - (c) Edge trả 409 `PAIRING_CODE_INVALID`, 400 `A_REQUEST_INVALID`, 200 thiếu `tokenHash`, 200 với `storeNo` lần lượt là `0`, `"12"`, `1.5`, 200 với `tokenHash` có ký tự ngoài mẫu, JSON hỏng, và ném exception.
+  - (c) Edge trả 409 `PAIRING_CODE_INVALID`, 400 `A_REQUEST_INVALID`, 200 thiếu `accessToken`, 200 thiếu `refreshToken`, 200 với `storeNo` lần lượt là `0`, `"12"`, `1.5`, 200 với `accessToken` chỉ có hai phần, 200 với `accessToken` ba phần mà một phần rỗng, 200 với `accessToken` ba phần chứa ký tự ngoài base64url như `+`, 200 với `accessToken` dài 4097 ký tự, 200 với `refreshToken` có ký tự ngoài mẫu, JSON hỏng, và ném exception.
   - (d) Client gửi `{ action: "redeemPairingCode", token, extra: "x" }` kèm header `authorization` và `x-pos-employee-token`.
   - (e) Môi trường có khóa demo công khai hợp lệ:
     - (e1) client gửi `redeemPairingCode` như (d), Edge trả như (a); lặp lại khi thiếu `x-vercel-forwarded-for` và khi khóa ingress demo sai độ dài;
@@ -540,7 +602,7 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
   - (f) `token` dài 65 ký tự, và `token` là số.
   - (g) Môi trường Preview không hợp lệ theo cùng điều kiện các action khác: thiếu `x-vercel-forwarded-for`, khóa ingress sai độ dài, `POS_PREVIEW_SUPABASE_URL` khác staging.
 - **Mong đợi.**
-  - (a) Cổng trả 200, phản hồi `deepEqual` `{ ok: true, data: { tokenHash, storeNo: 12 } }`.
+  - (a) Cổng trả 200 có header `Cache-Control: no-store`, phản hồi `deepEqual` `{ ok: true, data: { accessToken, refreshToken, storeNo: 12 } }`. Console của cổng không chứa giá trị `accessToken` hay `refreshToken`.
   - (b) Mỗi cặp được chuyển đúng HTTP và mã.
   - (c) Mọi trường hợp thành 503 `PAIRING_UNAVAILABLE`.
   - (d) Body gửi tới Edge đúng là `{"action":"redeemPairingCode","token":<token>}`. Không có header `authorization` hay `x-pos-employee-token`.
@@ -574,10 +636,9 @@ Tích hợp domain chính, quán thử, thiết bị thật · QRP-R4, QRP-R5, Q
 - **Thực hiện.**
   - (a) Mở phần ghép điện thoại trên máy tính. Đọc nội dung QR bằng app quét không tự mở link.
   - (b) Quét mã bằng camera của điện thoại và mở link.
-  - (c) Trên điện thoại vừa ghép, chọn một nhân viên thử và nhập sai PIN tới khi thấy cảnh báo của change giới hạn PIN, chưa tới mức bị chặn. Sau đó nhập đúng PIN.
+  - Ca này không kiểm giới hạn thử sai PIN. Change giới hạn PIN làm sau change này, và Linh chấp nhận rủi ro trong khoảng chờ ngày 12/12/2026 (DEC-QRP-13).
 - **Mong đợi.**
   - (a) QR chứa `https://pos-cafe-azure.vercel.app/#pair-token=<token>` với token 43 ký tự. Biên bản che token.
   - (b) Điện thoại vào màn nhập PIN của quán thử mà không gõ Store Key. Thanh địa chỉ là `https://pos-cafe-azure.vercel.app/`.
-  - (c) Cảnh báo hiện theo spec của change giới hạn PIN. Nhập đúng PIN thì vào được. Ca này chỉ xác nhận bộ đếm và cảnh báo hoạt động trên domain chính. Phần chặn 15 phút dựa vào biên bản của change giới hạn PIN trên staging, cùng database với domain chính.
 - **Dọn.** Gỡ ghép các máy thử, theo điều kiện chung.
 - **Nơi hiện thực.** Biên bản QRP-T16, chưa chạy.

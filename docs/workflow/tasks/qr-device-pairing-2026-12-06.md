@@ -30,28 +30,37 @@ Ngày 07/12/2026, Linh trả lời tiếp:
 - DEC-QRP-11 cần nêu rõ hơn.
 - Giới hạn 10 lần nhập sai PIN: có cảnh báo nếu quá 5 lần sai, nhập sai lần thứ 10 thì chặn 15 phút. Trong 15 phút đó không đăng nhập passcode được, dù refresh trang hay xóa dữ liệu web. Phần này lưu làm phase riêng (DEC-QRP-13).
 
+Ngày 12/12/2026, sau vòng review 20, Linh trả lời mười hai câu chốt AI liệt kê (DEC-QRP-14) và yêu cầu cập nhật spec trước, chưa push. Tóm tắt:
+
+- Chấp nhận các mục 11.1 đến 11.7 của DEC-QRP-11. Trường hợp ngưỡng theo IP chặn nhầm nhiều quán dùng chung mạng được Linh coi là cực hiếm và bỏ qua.
+- Đồng ý chặn tạo và đổi mã khi quán đang đổi Store Key, kèm yêu cầu xác định chính xác thế nào là quán đang đổi Store Key.
+- Bỏ mục 11.8: mã chỉ tạo một lần và đợi tới khi hết hạn, vì người dùng có thể đã lưu ảnh mã.
+- Giữ các nút của luồng Store Key như hiện nay, nhưng tránh để lượt ghép chạy nền; nếu cần thì tải lại trang tự động. Linh dặn điểm này cần cân nhắc kĩ hơn.
+- Làm change QR trước. Giới hạn thử sai PIN làm sau, chỉ cần ghi lại và không quên.
+- AI kiểm trước. Các thành viên khác kiểm tay sau khi qua vòng AI và bản đã triển khai.
+
 ## Đặc tả
 
 Change [`add-qr-device-pairing`](../../../openspec/changes/add-qr-device-pairing/proposal.md) gồm đủ bảy artifact. Đối chiếu code tại `main@29852a5`, docs nền tại `971a1ca`.
 
-- [Proposal](../../../openspec/changes/add-qr-device-pairing/proposal.md): quyết định DEC-QRP-01 đến DEC-QRP-10 (06/12/2026), DEC-QRP-12 và DEC-QRP-13 (07/12/2026), đề xuất DEC-QRP-11 chờ Linh chốt, câu hỏi có điều kiện Q-QRP-01, phạm vi ngoài.
+- [Proposal](../../../openspec/changes/add-qr-device-pairing/proposal.md): quyết định DEC-QRP-01 đến DEC-QRP-10 (06/12/2026), DEC-QRP-12 và DEC-QRP-13 (07/12/2026), DEC-QRP-11 do AI đề xuất và Linh chốt ngày 12/12/2026, DEC-QRP-14 (mười hai câu chốt ngày 12/12/2026), câu hỏi có điều kiện Q-QRP-01, phạm vi ngoài.
 - [Spec](../../../openspec/changes/add-qr-device-pairing/specs/store-onboarding/spec.md): QRP-R1 đến QRP-R11.
 - [Use case](../../../openspec/changes/add-qr-device-pairing/usecases.md): UC-QRP-01 đến UC-QRP-05.
 - [Thiết kế](../../../openspec/changes/add-qr-device-pairing/design.md): bảng, RPC, action Edge Function, hợp đồng cổng, port, mã lỗi.
 - [Kế hoạch kiểm thử](../../../openspec/changes/add-qr-device-pairing/testplan.md): TC-QRP-01 đến TC-QRP-29.
 - [Truy vết](../../../openspec/changes/add-qr-device-pairing/traceability.md).
 - [Các bước thực hiện](../../../openspec/changes/add-qr-device-pairing/tasks.md): QRP-T00 đến QRP-T16.
-- Change mới [`add-employee-pin-attempt-limit`](../../../openspec/changes/add-employee-pin-attempt-limit/proposal.md): mới có proposal, ghi DEC-PIN-01, DEC-PIN-02, ràng buộc cho bước viết đặc tả và chín câu hỏi chờ Linh (câu 8 và 9 thêm ngày 08/12/2026).
+- Change mới [`add-employee-pin-attempt-limit`](../../../openspec/changes/add-employee-pin-attempt-limit/proposal.md): mới có proposal, ghi DEC-PIN-01, DEC-PIN-02, ràng buộc cho bước viết đặc tả và chín câu hỏi chờ Linh (câu 8 và 9 thêm ngày 08/12/2026). Linh chọn làm change này sau change QR ngày 12/12/2026.
 
 Tài liệu nền đã đọc: [chuẩn spec](../../../openspec/SPEC-STANDARD.md), [quy trình](../README.md), `docs/requirements.md` (FR-02, NFR-02), baseline `openspec/specs/store-onboarding/spec.md`.
 
-Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP-10). Cách này còn phụ thuộc lần thử trên staging (QRP-T01). Nếu thử không đạt, AI phải hỏi lại Linh theo Q-QRP-01 trước khi làm tiếp.
+Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP-10). Từ ngày 12/12/2026, Edge Function tự đổi magic link lấy phiên và kiểm lại quán trước khi trả phiên; cách làm này chờ Linh xác nhận ở QRP-T00. Cách cấp phiên còn phụ thuộc lần thử trên staging (QRP-T01). Nếu thử không đạt, AI phải hỏi lại Linh theo Q-QRP-01 trước khi làm tiếp.
 
 ## Trạng thái
 
 - Bộ spec là bản nháp, **chưa code**, chưa phát hành.
-- Tính năng này không thuộc kế hoạch G01–G10. Thứ tự làm do Linh quyết định khi duyệt QRP-T00.
-- `openspec validate add-qr-device-pairing --strict` đạt ở mọi candidate, từ vòng 1 tới vòng 20. Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
+- Tính năng này không thuộc bảng G01–G10. Ngày 12/12/2026 Linh chọn làm change này trước change giới hạn PIN; `docs/roadmap.md` có mục ghi thứ tự hai change.
+- `openspec validate add-qr-device-pairing --strict` đạt ở mọi candidate, từ vòng 1 tới vòng 24. Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
 - Review độc lập vòng spec (QRP-T14):
   - Vòng 1: cả hai reviewer `CHANGES_REQUESTED`.
   - Vòng 2: cả hai vẫn `CHANGES_REQUESTED`. Mọi finding chặn của vòng 1 đã đóng ở mức spec, nhưng bản sửa sinh finding chặn mới: reviewer A có A-17 đến A-22, reviewer B có B-18.
@@ -81,22 +90,32 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
   - Vòng 19: cả hai reviewer `APPROVE`. Cả hai cùng ghi một chỗ không chặn (A-75, B-64): link tới `throwIfError` ở TC-07 (f4-f) trỏ dòng 27 thay vì dòng 28. Reviewer A thêm một ghi chú về câu chữ ở hồ sơ (A-76). AI sửa theo bảng "Finding vòng 19" và gửi vòng 20 để xác nhận.
   - Vòng 20, chỉ kiểm phần sửa theo bảng "Finding vòng 19": cả hai reviewer `APPROVE` trên cùng candidate, manifest bốn mươi bảy file, không có finding mới. **Cổng review spec QRP-T14 đạt lại trên candidate vòng 20.**
   - Sau vòng 20, AI chỉ ghi kết quả review vào hồ sơ này và thêm hai file báo cáo vòng 20. Các artifact của hai change giữ nguyên hash trong manifest vòng 20.
-- Duyệt spec không đồng nghĩa với cho phép áp SQL hay triển khai Edge Function lên staging. Nó cũng không cho phép phát hành demo. Mỗi việc cần Linh giao riêng. Phát hành lên domain chính là QRP-T16.
+  - Ngày 12/12/2026, Linh trả lời mười hai câu chốt (DEC-QRP-14). AI sửa spec theo bảng "Thay đổi vòng 21". Khi đối chiếu code để trả lời câu hỏi về cách xác định quán đang đổi Store Key, AI tìm thấy một lỗi của chính bản spec: design ghi khe giữa bước đổi mã và bước cấp phiên chỉ vài trăm mili giây, nhưng điện thoại giữ được token đăng nhập tới hết hạn OTP, nên phiên tạo muộn có thể sống qua lượt đổi key. AI đổi cách cấp phiên để đóng khe này. Artifact đổi nên **cổng review spec QRP-T14 phải đạt lại từ vòng 21**.
+  - Vòng 21: cả hai reviewer `CHANGES_REQUESTED`. Reviewer A chặn ở A-78: bước dọn ở trang mới có thể gỡ phiên mà tab khác ghép sau đó, và ảnh hưởng này chưa có trong các điểm chờ Linh xác nhận. Reviewer B chặn ở B-65, bước kiểm thế hệ key chưa có ca kiểm bắt được hiện thực truyền null, và ở B-66, chưa định nghĩa khi bước dọn lỗi trong hàm ghép. Cả hai xác nhận lập luận đóng khe giữa đổi mã và cấp phiên đúng với code. AI đổi cách bỏ lượt ghép sang gỡ phiên ngay lúc bấm, sửa theo bảng "Finding vòng 21", rồi gửi vòng 22.
+  - Vòng 22: reviewer A `APPROVE` kèm ba ghi chú không chặn; reviewer B `CHANGES_REQUESTED`, chặn ở B-71: lớp bọc chặn storage nhưng trang cũ vẫn phát sự kiện đăng nhập và đăng xuất sang tab khác qua BroadcastChannel, nên tab khác vẫn có thể bị đưa về màn ghép. Các finding A-77 đến A-79 và B-65 đến B-70 đã đóng. AI sửa theo bảng "Finding vòng 22", rồi gửi vòng 23.
+  - Vòng 23: cả hai reviewer `APPROVE`, không còn finding chặn. Các finding vòng 22 đã đóng; B-72 được reviewer B chấp nhận giải trình. Hai reviewer ghi năm ghi chú không chặn về câu chữ R5 và DEC-QRP-14, tập W khi không đọc được claim, lượt bằng mã nhận token sau lúc bấm và cách đếm tin của ca kiểm. AI sửa theo bảng "Finding vòng 23" và gửi vòng 24 để xác nhận.
+  - Vòng 24, chỉ kiểm phần sửa theo bảng "Finding vòng 23": cả hai reviewer `APPROVE` trên cùng candidate, manifest năm mươi sáu file. Năm mục của bảng vòng 23 đã đóng. Hai reviewer ghi ba ghi chú mới, đều không chặn (bảng "Ghi chú vòng 24"). Cả hai lượt review bị ngắt vì giới hạn sử dụng, rồi chạy tiếp trên cùng candidate. **Cổng review spec QRP-T14 đạt lại trên candidate vòng 24.**
+  - Sau vòng 24, AI chỉ ghi kết quả review vào hồ sơ này và thêm hai file báo cáo vòng 24. Các artifact của hai change giữ nguyên hash trong manifest vòng 24. Ba ghi chú không chặn của vòng 24 chưa được sửa vào artifact.
+- Duyệt spec không đồng nghĩa với cho phép áp SQL hay triển khai Edge Function lên staging. Nó cũng không cho phép phát hành demo. Ngày 12/12/2026 Linh giao phạm vi (DEC-QRP-14 mục 11): code cục bộ và QRP-T01 sau khi duyệt spec; áp staging và triển khai Preview sau khi vòng code đạt. Phát hành lên domain chính là QRP-T16 và cần Linh giao riêng.
 
 **Việc chờ Linh.**
-- **DEC-QRP-11:** duyệt, sửa hoặc bỏ từng mục 11.1 đến 11.8. Mục 11.6 và 11.7 là quyết định hành vi khi đổi Store Key. Mục 11.8 (làm mới khi mã còn 30 giây) do AI thêm ngày 08/12/2026.
-- **DEC-QRP-12:** xác nhận cách hiểu "test ổn" là ba điều kiện để merge và phát hành QRP-T16, cùng cách làm AI cụ thể hóa.
-- **DEC-QRP-13:** xác nhận hoặc sửa thứ tự AI đề xuất: QRP-T15 chờ phần server của change giới hạn PIN áp trên staging; QRP-T16 chờ giới hạn PIN có hiệu lực. Chốt vị trí của change `add-employee-pin-attempt-limit` trong `docs/roadmap.md`. Chín câu hỏi trong proposal của change đó trả lời khi giao làm.
-- **Giới hạn lỗi mạng ở bước kiểm hợp đồng:** quét mã đúng lúc mạng chập chờn thì máy hiện màn yêu cầu cập nhật ứng dụng thay vì câu lỗi ghép; lối ra là "Tải lại ứng dụng". Luồng Store Key hiện có cũng vậy. AI giữ nguyên trong change này. Linh xác nhận giữ, hoặc giao sửa `requirePermissionContract` thành việc riêng.
-- **Mốc 30 giây khi mạng treo:** hiện nay ô Store Key, "Quay lại" và "Chưa có quán? Tạo quán mới" vẫn dùng được suốt lượt ghép bằng key. Change này tắt ô key và hai nút đó trong mọi lượt ghép để mỗi tab chỉ có một lượt, và nếu lượt chưa có kết quả sau 30 giây thì màn ghép báo mạng chậm và hiện nút "Tải lại ứng dụng". Tải lại trang dừng hẳn lượt cũ, nên không có lượt nào chạy nền. AI khuyến nghị cách này. Linh xác nhận, hoặc chọn giữ "Quay lại" bấm được như hiện nay; khi đó lượt bị bỏ vẫn chạy nền và có thể đè phiên của lượt sau, nên phải bổ sung quy tắc cho lượt chạy nền vào spec trước khi code.
+- **Năm điểm AI cụ thể hóa ở cuối DEC-QRP-14**, chờ Linh xác nhận ở QRP-T00:
+  - Edge Function tạo phiên, kiểm lại quán bằng RPC `pairing_confirm_session` rồi mới trả phiên; điện thoại gọi `setSession`. Lý do: định nghĩa quán đang đổi Store Key ở DEC-QRP-11 mục 11.7 chỉ đủ khi phiên không thể được tạo sau bước kiểm.
+  - Bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép chưa xong thì app gỡ ngay phiên mà trang đó đã ghi, không cho trang ghi tiếp hay phát sự kiện phiên sang tab khác, che giao diện bằng lớp có nút "Tải lại", rồi tải lại trang, không hỏi. Phiên do tab khác ghép được giữ. Rủi ro còn lại: lần làm mới phiên của tab khác đang chạy đúng lúc bấm bị bỏ, và tab kia có thể phải ghép lại. Câu mạng chậm và nút "Tải lại ứng dụng" sau 30 giây bị bỏ.
+  - Change giới hạn PIN thuộc nhóm G10, đứng sau change QR.
+  - Thứ tự kiểm: AI chạy ca tự động trước; các thành viên khác kiểm tay trên máy thật sau khi bản đã triển khai; bước cần secret hoặc token thật do Linh làm.
+  - Phạm vi rủi ro được chấp nhận ở DEC-QRP-13 do AI ghi theo phương án (b), vì Linh không nêu phạm vi: từ QRP-T15 trên bản Preview và từ QRP-T16 trên domain chính, cho mọi quán dùng database staging, gồm cả PIN chủ quán.
+- **Duyệt bộ spec** sau khi cổng review đạt lại.
+- **Change `add-employee-pin-attempt-limit`:** làm sau change QR, có mục trong `docs/roadmap.md`. Chín câu hỏi trong proposal của change đó trả lời khi giao làm. Rủi ro trong khoảng chờ đã ghi ở DEC-QRP-13.
 - **Q-QRP-01** chỉ hỏi nếu QRP-T01 thất bại.
 
 **Bước tiếp theo.**
-1. Cổng review spec QRP-T14 đã đạt lại ở vòng 20, sau đợt rà trường hợp biên ngày 08/12/2026.
-2. Linh duyệt QRP-T00: DEC-QRP-11 (gồm mục 11.8 mới), cách hiểu "test ổn" ở DEC-QRP-12, thứ tự ở DEC-QRP-13, giới hạn lỗi mạng ở bước kiểm hợp đồng, và mốc 30 giây khi mạng treo.
-3. Sau đó mới tới QRP-T01 nếu Linh giao phần staging.
-4. Trước QRP-T15: phần server của change giới hạn PIN đã áp trên staging, nếu Linh giữ thứ tự AI đề xuất.
-5. QRP-T16 khi đủ ba điều kiện ở DEC-QRP-12 và Linh giao việc merge và phát hành.
+1. Cổng review spec QRP-T14 đạt lại ở vòng 24. Linh chọn cách xử lý ba ghi chú không chặn ở bảng "Ghi chú vòng 24": sửa trước khi push, kèm một vòng review xác nhận, hoặc giao cho bước code.
+2. Linh xác nhận năm điểm ở cuối DEC-QRP-14 và duyệt QRP-T00.
+3. Code cục bộ theo thứ tự trong tasks.md, cùng QRP-T01 do Linh chạy.
+4. Sau khi vòng code QRP-T14 đạt: QRP-T15 trên staging và Preview.
+5. QRP-T16 khi đủ các điều kiện ở DEC-QRP-12 và Linh giao việc merge và phát hành.
+6. Sau change QR: change giới hạn thử sai PIN.
 
 ## Xử lý review
 
@@ -121,6 +140,10 @@ Báo cáo nguyên văn:
 - Vòng 18: [reviewer A](qr-device-pairing-2026-12-06/review-r18-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r18-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 17". Candidate là manifest SHA-256 của bốn mươi ba file, ghi trong hai báo cáo.
 - Vòng 19: [reviewer A](qr-device-pairing-2026-12-06/review-r19-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r19-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 18". Candidate là manifest SHA-256 của bốn mươi lăm file, ghi trong hai báo cáo.
 - Vòng 20: [reviewer A](qr-device-pairing-2026-12-06/review-r20-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r20-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 19". Candidate là manifest SHA-256 của bốn mươi bảy file, ghi trong hai báo cáo.
+- Vòng 21: [reviewer A](qr-device-pairing-2026-12-06/review-r21-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r21-b.md). Kiểm toàn bộ phần sửa theo bảng "Thay đổi vòng 21". Candidate là manifest SHA-256 của năm mươi file, ghi trong hai báo cáo. Cả hai lượt review bị ngắt vì giới hạn sử dụng, rồi chạy tiếp trên cùng candidate.
+- Vòng 22: [reviewer A](qr-device-pairing-2026-12-06/review-r22-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r22-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 21". Candidate là manifest SHA-256 của năm mươi hai file, ghi trong hai báo cáo.
+- Vòng 23: [reviewer A](qr-device-pairing-2026-12-06/review-r23-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r23-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 22". Candidate là manifest SHA-256 của năm mươi bốn file, ghi trong hai báo cáo.
+- Vòng 24: [reviewer A](qr-device-pairing-2026-12-06/review-r24-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r24-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 23". Candidate là manifest SHA-256 của năm mươi sáu file, ghi trong hai báo cáo.
 
 ### Finding vòng 1
 
@@ -405,4 +428,73 @@ Cả hai reviewer `APPROVE`. AI sửa các ghi chú không chặn dưới đây,
 | A-75, B-64 Link tới `throwIfError` ở TC-07 (f4-f) trỏ authRepo.ts dòng 27; tại `29852a5` lệnh này ở dòng 28 vì file bắt đầu bằng một dòng trống | Đổi link thành dòng 28 ở testplan và ở ô tương ứng của bảng vòng 18 | TC-07; hồ sơ bảng Finding vòng 18 | A, B: đóng ở vòng 20 |
 | A-76 Hồ sơ ghi "đã sửa ở vòng 18" trong khi bản sửa nằm ở candidate vòng 19, và ghi cả hai reviewer giữ APPROVE trong khi chỉ reviewer B nói vậy | Sửa hai câu: ô ở bảng vòng 17 ghi "theo góp ý vòng 18, trong candidate vòng 19"; tóm tắt vòng 18 ghi đúng lời từng reviewer | hồ sơ Trạng thái, bảng Finding vòng 17 | A, B: đóng ở vòng 20 |
 
-Rủi ro ghi nhận khi đọc code: chưa thấy giới hạn số lần nhập sai PIN nhân viên. Việc này nằm ngoài phạm vi change. Ngày 07/12/2026 Linh yêu cầu làm phase riêng; AI ghi thành change `add-employee-pin-attempt-limit` (DEC-QRP-13).
+### Thay đổi vòng 21
+
+Theo mười hai câu Linh trả lời ngày 12/12/2026 (DEC-QRP-14). Số ở cột đầu là số câu trong chat.
+
+| Câu | Thay đổi | Vị trí trong candidate vòng 21 |
+|---|---|---|
+| 1. Thông số 11.1 đến 11.5, ngưỡng theo IP | Ghi Linh chấp nhận và trích lời Linh về trường hợp chặn nhầm. Bỏ câu "cần điều chỉnh nếu đo thấy chặn nhầm" | proposal DEC-QRP-11 mục 11.4; design Rủi ro |
+| 2. Mục 11.6 | Ghi Linh chấp nhận | proposal DEC-QRP-11 |
+| 3. Mục 11.7 | Định nghĩa quán đang đổi Store Key: có dòng `pending` trong `private.store_key_rotations`, đọc trong lúc giữ khóa dòng quán, là khóa mà mọi bước chuyển của lượt đổi key cũng lấy. Sửa lỗi khe giữa đổi mã và cấp phiên: Edge Function đổi magic link lấy phiên bằng client riêng, kiểm lại bằng RPC mới `pairing_confirm_session`, thu hồi phiên khi không đạt; điện thoại gọi `setSession`; cổng chuyển cặp token thay cho `tokenHash`. Thêm rủi ro phiên không ai giữ và giới hạn verify của Auth | proposal What Changes, Impact, DEC-QRP-10, mục 11.7, Phụ thuộc; spec R1, R5, R8; design Đối chiếu, Ranh giới, Dữ liệu và SQL, Edge Function, Cổng, Client, Mã lỗi, Phương án, Rủi ro; UC-03; TC-07 (c), (d), TC-09 (e), (f), TC-12, TC-25, TC-27; traceability; tasks T01, T03, T05, T06 |
+| 4. Mục 11.8 | Bỏ làm mới sớm. Mã đang hiện giữ tới giờ hết hạn rồi mới lấy mã mới. Viết lại R2, quy tắc làm mới ở design, TC-03 và TC-18 trên mốc 300 giây; thêm ca quét mã ở những giây cuối | proposal DEC-QRP-03, mục 11.8; spec R2; design Client, Rủi ro; UC-01; TC-03, TC-08, TC-18; traceability; tasks T09 |
+| 5. Ba lựa chọn nhỏ | Ghi Linh đồng ý thời gian chờ 20 giây, múi giờ dự phòng `Asia/Saigon` và việc dùng nút tải lại của trình duyệt khi không tải được bộ đọc ảnh | design Ranh giới, Client; UC-01 |
+| 6. Luồng Store Key trong lượt ghép | Giữ các nút như hiện nay; chỉ tắt "Ghép thiết bị" và "Nhập ảnh mã QR", Enter không mở lượt mới. Bấm "Quay lại" hoặc "Tạo quán mới" khi lượt chưa xong thì ghi dấu bỏ lượt và tải lại trang; trang mới gỡ phiên của lượt cũ trước khi đọc phiên quán. Bỏ câu mạng chậm và nút tải lại sau 30 giây | proposal What Changes; spec R4, R5; design Đối chiếu, Client, Rủi ro; UC-03, UC-04; TC-07 (f2), (f4), (f5), TC-12 (h4), TC-13 (r); traceability; tasks T04, T06, T07 |
+| 7. Lỗi mạng ở bước kiểm hợp đồng | Ghi Linh đồng ý giữ | design Rủi ro |
+| 8. "Test ổn" | Ghi Linh xác nhận. Bỏ điều kiện 2 về giới hạn PIN vì câu 9 | proposal DEC-QRP-12 |
+| 9. Thứ tự so với change giới hạn PIN | Ghi phương án (b): làm QR trước, chấp nhận rủi ro bằng văn bản, kèm phạm vi rủi ro, hệ quả và cách không quên. Bỏ điều kiện PIN ở QRP-T15, QRP-T16 và TC-29 (c) | proposal DEC-QRP-03, DEC-QRP-12, DEC-QRP-13, What Changes, Impact, Phụ thuộc; spec R11; design Rủi ro; testplan điều kiện chung, TC-29; traceability R11; tasks T15, T16; proposal change giới hạn PIN |
+| 10. Vị trí change giới hạn PIN | Xếp vào nhóm G10, sau change QR | proposal DEC-QRP-13; proposal change giới hạn PIN DEC-PIN-02; `docs/roadmap.md` |
+| 11. Phạm vi giao | Ghi phạm vi: code cục bộ và QRP-T01 sau khi duyệt spec; staging và Preview sau khi review code | tasks đầu file, T00, T01, T15 |
+| 12. Người kiểm | AI chạy ca tự động trước; các thành viên khác kiểm tay sau khi bản đã triển khai; bước cần secret do Linh | testplan điều kiện chung; tasks T15, T16 |
+| Tổng hợp | DEC-QRP-14 ghi nguyên văn mười hai câu trả lời và bốn điểm AI cụ thể hóa chờ Linh xác nhận | proposal DEC-QRP-14, Câu hỏi phải chốt; tasks T00; hồ sơ này |
+
+### Finding vòng 21
+
+Cả hai reviewer `CHANGES_REQUESTED`. AI sửa các mục dưới đây, rồi gửi vòng 22.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 22 | Reviewer xác nhận |
+|---|---|---|---|
+| A-78 (chặn), B-68 Bước dọn ở trang mới chạy tới khi gỡ được, nên có thể gỡ phiên mà tab khác ghép sau đó, kể cả nhiều phút sau; ảnh hưởng này chưa có trong các điểm chờ Linh xác nhận. Màn đích có thể mở muộn khi người dùng đã sang màn khác | Đổi cách bỏ lượt: gỡ phiên ngay lúc bấm bằng lớp bọc storage của client Supabase, chỉ gỡ phiên có `session_id` khác lúc bắt đầu lượt, rồi coi storage là trống với trang cũ; trang mới không gỡ phiên nào. Màn đích chỉ mở khi app còn ở màn chào. Ghi ảnh hưởng tới tab khác vào điểm 2 của DEC-QRP-14 và mục Rủi ro | proposal What Changes, DEC-QRP-14; spec R5; design Đối chiếu, Ranh giới, Client, Rủi ro; UC-03, UC-04; TC-07 (f4)–(f6); traceability; tasks T00, T04, T06, T07; hồ sơ Việc chờ Linh | A: A-78 đóng ở vòng 22. B: B-68 đóng phần storage và màn đích ở vòng 22; phần sự kiện gửi sang tab khác chuyển sang B-71 |
+| B-66 (chặn) Chưa định nghĩa khi bước dọn lỗi trong hàm ghép; hiện thực nuốt lỗi sẽ ghép tiếp rồi bị gỡ ở lần đọc sau | Bỏ bước dọn cần gọi mạng. Gỡ phiên lúc bấm chỉ thao tác trên storage, và hàm ghép không gỡ phiên trước khi ghép | spec R5; design Đối chiếu, Client; tasks T06 | B: đóng ở vòng 22 |
+| B-67 Spec ghi không điều kiện rằng máy không vào màn nhập PIN, còn design chấp nhận vào màn nhập PIN khi không ghi được dấu vào sessionStorage | Gỡ phiên không còn phụ thuộc sessionStorage. Không ghi được màn đích thì trang mới ở màn chào | spec R5; design Client, Rủi ro; TC-07 (f4-g) | B: đóng ở vòng 22 |
+| B-65 (chặn) Bước kiểm thế hệ key không có ca kiểm bắt được hiện thực truyền null hoặc truyền sai giá trị | RPC kiểm lại trả `PAIRING_CODE_INVALID` khi tham số null. Edge kiểm kiểu của `storeId`, `storeNo`, `keyGeneration` sau bước đổi mã; `keyGeneration` được phép là 0. Thêm TC-09 (e8), TC-07 (g), (h); TC-07 (c) kiểm giá trị truyền cho bước kiểm lại | design RPC kiểm lại, Edge bước 4; TC-07, TC-09; traceability; tasks T03, T05 | B: đóng ở vòng 22 |
+| B-69 Bộ đếm verify của Auth dùng chung cho mọi quán; thử lại khi Auth trả 429 làm tốn gấp đôi | Không thử lại khi `verifyOtp` lỗi 429. Ghi rủi ro từ chối dịch vụ chéo quán. Thêm TC-07 (i) | design Edge bước 7, Rủi ro; TC-07 | B: đóng ở vòng 22 |
+| B-70 Ba ca kiểm còn lọt hiện thực sai | TC-27 (c) thêm `accessToken` có phần rỗng và có ký tự ngoài base64url. TC-12 (n) ghi `exp` của access token giả. Thêm TC-09 (e9), (g) cho lượt đổi key đã `applied` | TC-09, TC-12, TC-27; traceability; tasks T03 | B: đóng ở vòng 22 |
+| A-77 DEC-QRP-13 ghi phạm vi rủi ro như thể Linh đã nêu, trong khi Linh không nêu phạm vi; bảng DEC-QRP-14 chưa ghi điều kiện thứ hai của câu 8 phụ thuộc câu 9 | Ghi rõ AI đặt phạm vi theo phương án (b); thêm điểm 5 "đọc lại phạm vi rủi ro" vào danh sách chờ Linh; thêm vế phụ thuộc câu 9 vào dòng 8 | proposal DEC-QRP-13, DEC-QRP-14, Câu hỏi phải chốt; tasks T00; hồ sơ Việc chờ Linh | A: đóng ở vòng 22 |
+| A-79 Hồ sơ tóm tắt câu 6 bỏ ý Linh dặn cần cân nhắc kĩ hơn | Thêm ý này | hồ sơ đầu file | A: đóng ở vòng 22 |
+
+### Finding vòng 22
+
+Reviewer A `APPROVE`, reviewer B `CHANGES_REQUESTED`. AI sửa các mục dưới đây, rồi gửi vòng 23.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 23 | Reviewer xác nhận |
+|---|---|---|---|
+| B-71 (chặn), A-82 Lớp bọc chặn storage nhưng không chặn BroadcastChannel: phản hồi về muộn của lượt đã bỏ vẫn phát `SIGNED_IN` rồi `SIGNED_OUT`, tab khác mất token nhân viên và bị đưa về màn ghép, trái với R5 và scenario "Tab khác đã ghép từ trước" | `abandonPairingAttempt()` gọi thêm `client.auth.dispose()`, đóng kênh trước khi phản hồi nào được xử lý. Viết lại R5: sau bước gỡ, trang cũ không ghi, không xóa phiên, không phát sự kiện phiên, không gửi yêu cầu mang phiên; kết quả về sau của lượt không hiện thông báo hay chuyển màn; R5 dẫn tới giới hạn ở mục Rủi ro. Scenario đổi thành phản hồi của lượt treo về sau khi bấm. (f5) kiểm kênh nghe nhận 0 tin nhắn và subscriber không được gọi | spec R5; design Client, Rủi ro; proposal DEC-QRP-14 điểm 2; TC-07 (f5); traceability; tasks T06 | A: A-82 đóng ở vòng 23. B: B-71 đóng ở vòng 23 |
+| A-80 Lượt treo lâu thì phiên mà tab khác ghép trong lúc đó vẫn bị gỡ | Nhận đề xuất: lớp bọc ghi nhận `session_id` mới mà chính trang ghi; bỏ lượt chỉ gỡ phiên có `session_id` đó. Phiên do tab khác ghép, trước hay trong lúc lượt chạy, được giữ. Thêm scenario "Tab khác ghép trong lúc lượt treo"; (f5-d) đổi mong đợi thành giữ phiên của quán C; thêm (f5-g) cho phiên của lượt đã được tab khác làm mới | spec R5; design Client, Rủi ro; proposal What Changes, DEC-QRP-14 điểm 2; UC-03; TC-07 (f5); traceability; tasks T06; hồ sơ Việc chờ Linh | A: đóng ở vòng 23 |
+| B-72 Lần làm mới phiên của tab khác đang chạy đúng lúc bấm bị bỏ, tab kia có thể phải ghép lại | Không theo đề xuất cho ghi khi `session_id` trùng: auth-js 2.108.1 bỏ kết quả làm mới ngay trong commit guard của `_callRefreshToken`, vì lần đọc storage sau khi gọi mạng trả rỗng, nên lệnh ghi không tới lớp bọc. Muốn giữ kết quả thì trang cũ phải đọc thấy phiên của tab khác, và khi đó trang cũ gửi được yêu cầu mang phiên đó, kể cả đăng xuất. Ghi thành giới hạn ở mục Rủi ro; R5 dẫn tới; điểm 2 của DEC-QRP-14 nêu để Linh xác nhận | spec R5; design Rủi ro; proposal DEC-QRP-14 điểm 2; hồ sơ Việc chờ Linh | B: chấp nhận giải trình ở vòng 23 |
+| B-73 Lớp che không có nút, tải lại treo thì kẹt; kết quả về muộn vẫn hiện "Đã ghép thiết bị" và có thể nổi trên lớp che | Lớp che nằm trên `Toaster`, có nút "Tải lại". Lượt đã bỏ không gửi thêm yêu cầu ghép; kết quả về sau không hiện toast, không chuyển màn, không làm mới query. (f6-a) kiểm các điểm này | spec R5; design Client, Rủi ro; UC-03, UC-04; TC-07 (f6); traceability; tasks T07 | B: đóng ở vòng 23 |
+| A-81 Ba khe ở TC-07 (f5): chưa ghi khóa lưu phiên; chưa ghi thời điểm ghi phiên lưu từ trước; chưa có ca cho đường `setSession` của luồng QR | Phiên ngoài được ghi thẳng vào `localStorage` dưới khóa mặc định tính theo công thức của supabase-js, sau khi tạo client. Thêm (f5-f) cho `redeemCode` với `GET /auth/v1/user` bị giữ qua lúc bấm | TC-07 (f5) | A: đóng ở vòng 23 |
+
+### Finding vòng 23
+
+Cả hai reviewer `APPROVE`. AI sửa các ghi chú không chặn dưới đây, rồi gửi vòng 24 để xác nhận.
+
+| Finding | Thay đổi hoặc giải trình | Vị trí trong candidate vòng 24 | Reviewer xác nhận |
+|---|---|---|---|
+| A-83 Cụm "chặn … và báo sự kiện phiên sang tab khác" đọc được thành hai việc, ngược với R5 | Đổi thành "không cho … ghi phiên hay phát sự kiện phiên sang tab khác". Điểm 2 của DEC-QRP-14 thêm vế: phiên bị gỡ khỏi trình duyệt không được thu hồi trên server | proposal What Changes, DEC-QRP-14 điểm 2; UC-03; hồ sơ Việc chờ Linh | A, B: đóng ở vòng 24 |
+| A-84 R5 dùng chữ "ghi" cho cả phiên của trang và phiên của tab khác, nên ca phiên của trang được tab khác làm mới khớp cả hai vế | Vế đầu: phiên do trang tạo và ghi, kể cả khi tab khác đã làm mới; vế sau: phiên mà tab khác tạo bằng lượt ghép của tab đó | spec R5 | A, B: đóng ở vòng 24 |
+| B-74 Quy tắc claim rỗng chưa phân biệt storage trống với phiên có claim rỗng; cơ chế W phụ thuộc claim `session_id` | Ghi rõ storage trống tính là khác, phiên mới không đọc được claim luôn thêm giá trị rỗng vào W, và lúc bỏ lượt giá trị rỗng cũng được so. QRP-T01: token không có `session_id` thì xem lại lớp bọc trước QRP-T06 | design Client bước 1; tasks T01 | A, B: đóng ở vòng 24 |
+| B-75 Lượt bằng mã nhận cặp token sau lúc bấm vẫn gọi `setSession`, lệch với câu "không gửi thêm yêu cầu ghép" | `redeemCode` dừng trước `setSession` khi lớp bọc đã bỏ lượt. R5 ghi lượt bị bỏ không gửi yêu cầu nhận phiên. Thêm (f5-h) | spec R5; design Ranh giới, Client; TC-07 (f5-h); traceability; tasks T06 | A, B: đóng ở vòng 24 |
+| A-85 Tin BroadcastChannel giao không đồng bộ, nên tin phát trước lúc bấm có thể bị đếm sau lúc bấm | Test chờ kênh nhận đủ tin của phần trước lúc bấm rồi chốt mốc; mong đợi là số tin không tăng so với mốc, kiểm sau khi chờ 100 ms | TC-07 (f5) | A, B: đóng ở vòng 24 |
+
+### Ghi chú vòng 24
+
+Cả hai reviewer `APPROVE`. Ba ghi chú dưới đây không chặn. AI chưa sửa chúng vào artifact, để giữ đúng candidate đã được duyệt. Linh chọn sửa trước khi push, kèm một vòng review xác nhận, hoặc giao cho bước code.
+
+| Ghi chú | Nội dung | Hướng xử lý đề xuất | Trạng thái |
+|---|---|---|---|
+| A-86 | Ở TC-07 (f5), test ghi phiên ngoài sau khi tạo client, nhưng `initialize()` của auth-js chạy bất đồng bộ. Nếu nó đọc storage sau lúc test ghi, nó phát `SIGNED_IN`, nên số tin trước lúc bấm có thể là 0 hoặc 1 và test có thể treo hoặc chốt mốc sai | Chờ `client.auth.initialize()` xong rồi mới ghi phiên ngoài | mở |
+| A-87 | Mục "Phiên không ai giữ" chưa nêu trường hợp app nhận cặp token sau lúc bỏ lượt và không dùng, có từ khi sửa B-75 | Thêm vế này vào design mục Rủi ro; câu ở điểm 2 của DEC-QRP-14 nói chung cho phiên của lượt bị bỏ, đã ghi vào trình duyệt hay chưa | mở |
+| B-76 | `setSession` chờ `initialize()` của client. Nếu cổng trả token trước lúc bấm mà `initialize()` chưa xong, `GET /auth/v1/user` có thể được gửi sau lúc bấm, trái với câu "không gửi yêu cầu nhận phiên" của R5. Không có rủi ro bảo mật | Trong `redeemCode`, chờ `client.auth.initialize()` xong rồi mới kiểm cờ bỏ lượt; thêm một biến thể của TC-07 (f5-h) | mở |
+
+Rủi ro ghi nhận khi đọc code: chưa thấy giới hạn số lần nhập sai PIN nhân viên. Việc này nằm ngoài phạm vi change. Ngày 07/12/2026 Linh yêu cầu làm phase riêng; AI ghi thành change `add-employee-pin-attempt-limit` (DEC-QRP-13). Ngày 12/12/2026 Linh chọn làm change đó sau change QR và chấp nhận rủi ro trong khoảng chờ.

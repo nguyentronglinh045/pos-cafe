@@ -1,8 +1,8 @@
 # Các bước thực hiện ghép điện thoại bằng mã QR
 
-Trạng thái ngày 07/12/2026: mọi task **chưa làm**. Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
+Trạng thái ngày 12/12/2026: mọi task **chưa làm**. Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
 
-Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên staging, cũng không cho phát hành demo. Tính năng bật trên bản Preview từ QRP-T04 và QRP-T05. Phát hành lên domain chính là QRP-T16, theo DEC-QRP-12; Linh giao riêng và tự chạy workflow phát hành.
+Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên staging, cũng không cho phát hành demo. Ngày 12/12/2026 Linh trả lời "ok" cho phạm vi giao (DEC-QRP-14 mục 11): sau khi duyệt spec, làm code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt. Tính năng bật trên bản Preview từ QRP-T04 và QRP-T05. Phát hành lên domain chính là QRP-T16, theo DEC-QRP-12; Linh giao riêng và tự chạy workflow phát hành.
 
 `ci/release-policy.json` ghim hash của mọi file trong `trustedFiles`. Change này sửa `package.json`, `package-lock.json`, `scripts/project-preview.mjs`, `ui-audit/config.json`, `api/owner-otp.js` và `scripts/project-public-demo.mjs` ([dòng 19–20, 27, 31, 75–76](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/ci/release-policy.json#L19-L76)). Deploy Preview và phát hành dừng ở bước kiểm file khi hash lệch. Mọi task sửa một file có trong `trustedFiles` phải cập nhật hash trong cùng PR; theo kế hoạch hiện tại là QRP-T04, T05, T08, T11, T13, T16. Linh review phần thay đổi hash như một thay đổi về độ tin cậy phát hành.
 
@@ -11,12 +11,8 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Input:** bảy artifact của change này và [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 - **Output:**
   - Quyết định duyệt, hoặc yêu cầu sửa, ghi vào proposal kèm ngày.
-  - Linh chốt, sửa hoặc bỏ từng mục 11.1 đến 11.8 của DEC-QRP-11, nhất là 11.6 và 11.7 về đổi key.
-  - Linh xác nhận hoặc sửa cách hiểu "test ổn" ở DEC-QRP-12.
-  - Linh xác nhận hoặc sửa thứ tự ở DEC-QRP-13: QRP-T15 chờ phần server của change giới hạn PIN áp trên staging; QRP-T16 chờ giới hạn PIN có hiệu lực.
-  - Linh xác nhận giữ giới hạn "lỗi mạng ở bước kiểm hợp đồng mở màn yêu cầu cập nhật" (design mục Rủi ro), hoặc giao sửa `requirePermissionContract` thành việc riêng.
-  - Linh xác nhận: trong lượt ghép, kể cả bằng Store Key, ô Store Key, "Quay lại" và "Chưa có quán? Tạo quán mới" bị tắt (hiện nay vẫn dùng được trong lúc chờ), và lượt chạy quá 30 giây thì hiện nút "Tải lại ứng dụng" (design mục Client). Hoặc chọn giữ "Quay lại" bấm được như hiện nay; khi đó lượt bị bỏ vẫn chạy nền, nên phải bổ sung quy tắc cho lượt chạy nền vào spec trước khi code.
-  - Phạm vi được giao: code cục bộ, áp lên staging, triển khai Preview.
+  - Đã có ngày 12/12/2026 (DEC-QRP-14): Linh chấp nhận 11.1 đến 11.7 và bỏ 11.8 của DEC-QRP-11; xác nhận cách hiểu "test ổn" ở DEC-QRP-12; chọn làm change QR trước change giới hạn PIN (DEC-QRP-13); giữ giới hạn "lỗi mạng ở bước kiểm hợp đồng mở màn yêu cầu cập nhật" (design mục Rủi ro); chọn giữ các nút của luồng Store Key như hiện nay, kèm yêu cầu tránh chạy nền; giao phạm vi như đầu file này.
+  - Còn chờ Linh: xác nhận năm điểm AI cụ thể hóa ở cuối DEC-QRP-14, gồm Edge Function tạo phiên và kiểm lại trước khi trả, gỡ phiên của lượt bị bỏ ngay lúc bấm kèm tải lại trang tự động và ảnh hưởng tới tab khác, vị trí change giới hạn PIN trong roadmap, thứ tự người kiểm, và phạm vi rủi ro ở DEC-QRP-13; rồi duyệt bộ spec.
 - **Điều kiện bắt đầu:** review độc lập của bộ spec đã `APPROVE` (QRP-T14 vòng spec).
 - **Cách kiểm:** không áp dụng.
 
@@ -29,6 +25,9 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
     - kết quả từng ca;
     - kiểu `type` của `verifyOtp`;
     - định dạng `hashed_token`;
+    - `verifyOtp` trên client không lưu phiên trả cặp token dùng được với `setSession` trên client khác và làm mới được; `admin.signOut(access_token, "local")` chỉ thu hồi đúng phiên đó;
+    - định dạng refresh token, không ghi giá trị;
+    - cấu hình giới hạn tần suất verify của Auth;
     - hạn OTP;
     - việc token bị thay khi gọi liên tiếp;
     - giới hạn tần suất;
@@ -36,17 +35,17 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
     - hai ảnh chụp cấu hình Site URL và Redirect URLs;
     - xác nhận không có email gửi đi.
 - **Phạm vi và quyền:**
-  - Cần Linh cho phép riêng trước khi chạy.
+  - Linh giao QRP-T01 cùng phạm vi code cục bộ ngày 12/12/2026 (DEC-QRP-14 mục 11); việc giao có hiệu lực khi QRP-T00 duyệt xong. Linh chọn lúc chạy.
   - **Linh tự chạy script trong terminal của mình với khóa `service_role` của staging.** Không dán khóa vào chat. AI chỉ viết script và đọc kết quả Linh chuyển lại sau khi đã che token.
   - Linh tự đọc cấu hình Auth trên dashboard.
   - Linh tự chạy các truy vấn chỉ đọc về quyền trong SQL Editor của staging. Với cấu hình API mặc định của Supabase, script dùng khóa `service_role` qua REST không đọc được schema `auth`.
   - Chỉ gọi `generateLink` cho email tài khoản của quán thử.
   - Cuối spike chạy `admin.signOut` cho các phiên đã cấp.
 - **Không thuộc phần này:** sửa Edge Function, áp SQL.
-- **Điều kiện bắt đầu:** QRP-T00 có giao phần staging.
+- **Điều kiện bắt đầu:** QRP-T00 đã duyệt.
 - **Cách kiểm:** TC-QRP-25.
 - **Nếu thất bại:** dừng QRP-T05, QRP-T06 và hỏi Linh theo Q-QRP-01, kèm kết quả.
-- **Tài liệu cần cập nhật:** hồ sơ task. Nếu kết quả khác giả định thì cập nhật mục Edge Function và Cổng trong design.md trước QRP-T05. Nếu không có `session_id`, hoặc vai trò chủ sở hữu hàm không đọc được dòng của `auth.sessions`, chuyển bước 4 của RPC tạo mã sang phương án dự phòng ở design, sửa spec và ca kiểm, rồi chạy lại review phần này trước QRP-T03.
+- **Tài liệu cần cập nhật:** hồ sơ task. Nếu kết quả khác giả định, gồm việc cặp token từ `verifyOtp` phía server không dùng được với `setSession`, thì cập nhật mục Edge Function và Cổng trong design.md trước QRP-T05. Nếu không có `session_id`, hoặc vai trò chủ sở hữu hàm không đọc được dòng của `auth.sessions`, chuyển bước 4 của RPC tạo mã sang phương án dự phòng ở design, sửa spec và ca kiểm, rồi chạy lại review phần này trước QRP-T03. Access token không có claim `session_id` thì cũng xem lại lớp bọc storage ở design mục Client trước QRP-T06, vì tập W dựa vào claim này.
 
 ## QRP-T02 — Hàm thuần cho link mã và mã lỗi
 - **Input:** design.md mục Ranh giới, Client và Mã lỗi mới.
@@ -69,7 +68,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 ## QRP-T03 — SQL ứng viên
 - **Input:** design.md mục Dữ liệu và SQL.
 - **Output:**
-  - `supabase/candidate/store-pairing-code.sql`: hai bảng, khóa ngoại ghép, RLS, revoke, hai RPC, grant.
+  - `supabase/candidate/store-pairing-code.sql`: hai bảng, khóa ngoại ghép, RLS, revoke, ba RPC (tạo mã, đổi mã, kiểm lại trước khi trả phiên), grant.
   - Bảng giả `auth.sessions` trong harness test hợp đồng, cạnh bảng giả `auth.users` hiện có. Claim của JWT giả đặt qua `request.jwt.claims`; RPC đọc claim theo cách này, không dùng `auth.jwt()`.
   - Mục trong file kê thứ tự áp candidate.
   - Test hợp đồng SQL.
@@ -80,7 +79,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Điều kiện bắt đầu:** QRP-T00.
 - **Cách kiểm:** test SQL cho phần dữ liệu của các ca, dùng giờ tiêm qua `private.write_clock()`:
   - TC-QRP-01, 03 (dọn mã), 07 (b);
-  - TC-QRP-08, 09 (a)–(c), 10, 11, 16, 17;
+  - TC-QRP-08, 09 (a)–(c), (e)–(g), 10, 11, 16, 17;
   - TC-QRP-20, 21 (phần bảng mã), 22.
 - **Tài liệu cần cập nhật:** `docs/data-model.md` (QRP-T12).
 
@@ -88,8 +87,9 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Input:** design.md mục Ranh giới Ports and Adapters.
 - **Output:**
   - `src/ports/devicePairing.ts` và `devicePairing?` trong `AppPorts`.
+  - `beginPairingAttempt()` và `abandonPairingAttempt()` trong `IAuthRepo`; bản mock chỉ ghi nhật ký lời gọi.
   - Port mock có đồng hồ tiêm được.
-  - Điểm điều khiển chỉ dành cho test, chỉ bật khi `import.meta.env.DEV` và chế độ mock, theo mẫu `ownerCreateFixture` ([runtimePorts.ts dòng 114](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/runtimePorts.ts#L114)); bản build, kể cả Preview chế độ mock, không có điểm này. Điểm này gồm kế hoạch giữ hoặc trả kết quả cho `redeemCode` và `pairStore` theo giờ giả, và nhật ký lời gọi ghép. Port mock được dựng lại mỗi lần tải trang ([runtimePorts.ts dòng 70–75](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/runtimePorts.ts#L70-L75)), nên test nạp kế hoạch bằng `page.addInitScript` để kế hoạch có lại sau mỗi lần tải; nhật ký bắt đầu từ 0 trên mỗi trang, và số yêu cầu ghép của TC-QRP-07 (f4) được đọc trên trang mới. Mỗi dòng nhật ký ghi tên hàm và số thứ tự của token trong kế hoạch test, không ghi token thô, đủ để TC-QRP-07 (e), (f3) kiểm yêu cầu mang token nào.
+  - Điểm điều khiển chỉ dành cho test, chỉ bật khi `import.meta.env.DEV` và chế độ mock, theo mẫu `ownerCreateFixture` ([runtimePorts.ts dòng 114](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/runtimePorts.ts#L114)); bản build, kể cả Preview chế độ mock, không có điểm này. Điểm này gồm kế hoạch giữ hoặc trả kết quả cho `redeemCode` và `pairStore` theo giờ giả, và nhật ký lời gọi ghép, gồm cả `beginPairingAttempt`, `abandonPairingAttempt`, `unpairStore` và `getStoreSession`, để TC-QRP-07 (f4) kiểm trang mới không gỡ phiên và TC-QRP-07 (f6) kiểm thứ tự lời gọi khi bỏ lượt. Port mock được dựng lại mỗi lần tải trang ([runtimePorts.ts dòng 70–75](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/runtimePorts.ts#L70-L75)), nên test nạp kế hoạch bằng `page.addInitScript` để kế hoạch có lại sau mỗi lần tải; nhật ký bắt đầu từ 0 trên mỗi trang, và số yêu cầu ghép của TC-QRP-07 (f4) được đọc trên trang mới. Mỗi dòng nhật ký ghi tên hàm và số thứ tự của token trong kế hoạch test, không ghi token thô, đủ để TC-QRP-07 (e), (f3) kiểm yêu cầu mang token nào.
   - `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN` trong `runtimePorts.ts`.
   - Trong `scripts/project-preview.mjs`, chỉ đặt `VITE_QR_PAIRING=1` ở chế độ Preview. **Chưa đặt `VITE_PUBLIC_APP_ORIGIN` ở chế độ nào**; Preview dùng origin đang mở. Chế độ demo được bật ở QRP-T16.
   - Test công cụ build đã có cập nhật theo.
@@ -104,30 +104,31 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 ## QRP-T05 — Action Edge Function và cổng
 - **Input:** design.md mục Edge Function và Cổng, kết quả QRP-T01.
 - **Output:**
-  - Action `redeemPairingCode` sau cờ `POS_CAFE_QR_PAIRING_ENABLED`, client Auth admin có `boundedFetch`, bốn mã `PAIRING_*` trong tập `errors`.
+  - Action `redeemPairingCode` sau cờ `POS_CAFE_QR_PAIRING_ENABLED`, client Auth admin có `boundedFetch`, client riêng bằng `SUPABASE_ANON_KEY` cho `verifyOtp` và thu hồi phiên, lời gọi `pairing_confirm_session`, bốn mã `PAIRING_*` trong tập `errors`.
   - Nhánh `redeemPairingCode` trong `api/owner-otp.js` theo bảng hợp đồng. Có chặn trên demo; QRP-T16 bỏ chặn.
   - Test đơn vị Edge và cổng theo bộ hiện có.
   - Hash mới của `api/owner-otp.js` trong `ci/release-policy.json`.
 - **Điều kiện bắt đầu:** QRP-T01 thành công, QRP-T03.
 - **Cách kiểm:**
-  - TC-QRP-11 (phần Edge), TC-QRP-12 (phần Edge), TC-QRP-23 (b), TC-QRP-27, với (e1) theo mong đợi trước QRP-T16.
-  - Kiểm log không chứa token, `tokenHash`, email hay `action_link`.
+  - TC-QRP-07 (c), (d), (g)–(i), TC-QRP-11 (phần Edge), TC-QRP-12 (phần Edge, gồm (j)–(m)), TC-QRP-23 (b), TC-QRP-27, với (e1) theo mong đợi trước QRP-T16.
+  - Kiểm log của Edge và cổng không chứa token ghép, `hashed_token`, access token, refresh token, email hay `action_link`.
 
 ## QRP-T06 — Adapter Supabase và luồng phiên
 - **Input:** QRP-T04, QRP-T05.
 - **Output:**
-  - `src/adapters/supabase/devicePairingPort.ts`, gồm việc tự thử lại một lần khi `verifyOtp` lỗi.
+  - `src/adapters/supabase/devicePairingPort.ts`: gọi `setSession` bằng cặp token server trả, không tự thử lại; `setSession` lỗi thì đăng xuất cục bộ và báo `PAIRING_UNAVAILABLE`.
+  - Lớp bọc storage của client Supabase, cùng `beginPairingAttempt` và `abandonPairingAttempt` của `SupabaseAuthRepo` (design mục Client): giữ khóa lưu phiên mặc định; ghi nhận `session_id` mới mà trang ghi; bỏ lượt thì xóa phiên có `session_id` do trang ghi, coi storage là trống với trang đó và gọi `client.auth.dispose()`; `redeemCode` dừng trước `setSession` khi lớp bọc đã bỏ lượt.
   - Hạn 20 giây cho cả lời gọi `issueCode`, kể cả bước lấy access token, và cho POST `/api/owner-otp`, bằng `AbortController` và `setTimeout`; hết hạn thì báo `PAIRING_UNAVAILABLE`. `issueCode` nhận signal từ panel để hủy khi đóng panel.
   - Ánh xạ lỗi theo design.md, gồm HTTP 401 hoặc `42501` thành `AUTH_REQUIRED`.
   - `pairStoreByCodeForSession` kiểm lại phiên quán trước khi đổi mã, cùng mutation làm mới các query như ghép bằng key.
 - **Điều kiện bắt đầu:** QRP-T04 và QRP-T05 xong.
 - **Cách kiểm:** unit test adapter:
   - thành công;
-  - lệch `storeNo`, hoặc đọc phiên quán lỗi sau `verifyOtp`, có `signOut` cục bộ;
+  - lệch `storeNo`, `setSession` lỗi, hoặc đọc phiên quán lỗi sau `setSession`, có `signOut` cục bộ;
   - lỗi mạng;
   - ánh xạ mã lỗi;
-  - TC-QRP-07 (c), (d);
-  - TC-QRP-12 (d), (h), (h2), (h3), (h4), (i);
+  - TC-QRP-07 (f5);
+  - TC-QRP-12 (d), (h), (h2), (h3), (h4), (i), (n);
   - TC-QRP-18 (f);
   - TC-QRP-14 (e).
 
@@ -136,7 +137,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Output:**
   - Module `pairingLinkInbox`: đọc fragment khi tải trang và khi có `hashchange`, xóa fragment ngay.
   - Điều phối trong `App` theo bảng ở design.md, xét đúng thứ tự từ trên xuống và chỉ sau bước khôi phục luồng tạo quán.
-  - Một lượt ghép tại một thời điểm, dùng chung cho key, link và ảnh. Trong lượt ghép tắt ô key, "Ghép thiết bị", "Quay lại" và "Chưa có quán? Tạo quán mới". Lượt chạy quá 30 giây thì hiện "Mạng đang chậm. Bạn có thể đợi thêm, hoặc kiểm tra mạng rồi tải lại ứng dụng để thử lại." và nút "Tải lại ứng dụng" (`pairing-reload-button`) gọi `window.location.reload()`; lượt kết thúc thì nút ẩn. Câu mạng chậm và nút suy ra từ trạng thái lượt dùng chung cho key, link và ảnh, không đặt riêng trong từng nhánh.
+  - Một lượt ghép tại một thời điểm, dùng chung cho key, link và ảnh. Trong lượt ghép tắt "Ghép thiết bị" và "Nhập ảnh mã QR"; Enter trong ô key không bắt đầu lượt mới; ô key, "Quay lại" và "Chưa có quán? Tạo quán mới" giữ như hiện nay. Lượt bắt đầu thì gọi `beginPairingAttempt()`. Bấm "Quay lại" hoặc "Tạo quán mới" khi lượt chưa có kết quả thì gọi `abandonPairingAttempt()`, ghi màn đích, hiện lớp che "Đang tải lại…" nằm trên `Toaster`, có nút "Tải lại", rồi gọi `window.location.reload()`; kết quả về sau của lượt đã bỏ không hiện toast, không chuyển màn và không làm mới query; lượt bằng ảnh đã bỏ không gọi `redeemCode`; ở trang mới, lần đọc phiên quán đầu tiên trả chưa ghép mà app còn ở màn chào thì mở màn đích (design mục Client). Trạng thái lượt dùng chung cho key, link và ảnh, không đặt riêng trong từng nhánh.
   - Khi bật cờ, đổi dòng hướng dẫn của màn ghép và cho dòng này xuống dòng, đổi câu phụ của nút "Đã có quán" ở màn chào và thông báo mất phiên.
   - Lượt đổi mã gặp `WRITE_PROTOCOL_UNSUPPORTED` thì mở màn yêu cầu cập nhật ứng dụng.
   - Trạng thái "Đang ghép máy bằng mã QR…" ở `pairing-status`.
@@ -145,7 +146,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Gợi ý trình duyệt nhúng ở màn PIN.
 - **Điều kiện bắt đầu:** QRP-T04 cho bản mock; QRP-T06 cho bản Supabase.
 - **Cách kiểm:**
-  - TC-QRP-04 (mock), TC-QRP-07 (a), (e), (f1), (f4), TC-QRP-08 (giao diện), TC-QRP-10 (a, giao diện), TC-QRP-11 (phần client), TC-QRP-14, TC-QRP-21 (phần URL, storage và phản hồi mạng trên mock), TC-QRP-23 (a), (d), (e), TC-QRP-24.
+  - TC-QRP-04 (mock), TC-QRP-07 (a), (e), (f1), (f4), (f6), TC-QRP-08 (giao diện), TC-QRP-10 (a, giao diện), TC-QRP-11 (phần client), TC-QRP-14, TC-QRP-21 (phần URL, storage và phản hồi mạng trên mock), TC-QRP-23 (a), (d), (e), TC-QRP-24.
   - Hồi quy luồng nhập Store Key ở smoke hiện có.
   - TC-QRP-23 (e) chạy bằng config Playwright riêng có `testDir` riêng và `VITE_QR_PAIRING=1`, tuần tự với smoke mặc định vì cùng cổng; smoke hiện có vẫn chạy với cờ tắt. Nếu thêm script vào `package.json`, cập nhật hash theo đầu file này.
 
@@ -161,7 +162,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 
 ## QRP-T09 — Panel Cài đặt: làm mới và dừng
 - **Input:** QRP-R2.
-- **Output:** làm mới khi mã còn 30 giây và giữ mã cũ tới hết hạn, theo dõi thao tác và trạng thái hiển thị của tab, nút `pairing-show-new`. Một lời gọi tại một thời điểm, trạng thái lỗi không tự gọi, câu "Đang tạo mã QR…" khi đang chờ mà chưa có mã, hủy lời gọi và bỏ kết quả khi đóng panel.
+- **Output:** giữ mã đang hiện tới giờ hết hạn rồi mới lấy mã mới, theo dõi thao tác và trạng thái hiển thị của tab, nút `pairing-show-new`. Một lời gọi tại một thời điểm, trạng thái lỗi không tự gọi, câu "Đang tạo mã QR…" khi đang chờ mà chưa có mã, hủy lời gọi và bỏ kết quả khi đóng panel.
 - **Điều kiện bắt đầu:** QRP-T08.
 - **Cách kiểm:** TC-QRP-03 (phần giao diện), TC-QRP-18.
 
@@ -224,19 +225,20 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Preview bật cờ.
   - Biên bản TC-QRP-04, 09 (a), (d), 19, 21 trên quán thử.
 - **Phạm vi và quyền:**
-  - Cần Linh giao riêng việc áp lên staging và triển khai Preview.
+  - Linh giao việc áp lên staging và triển khai Preview ngày 12/12/2026 (DEC-QRP-14 mục 11), chạy sau khi vòng code QRP-T14 đạt. Bước cần secret hoặc token thật do Linh làm.
+  - Thứ tự người chạy theo điều kiện chung của testplan: ca tự động do AI chạy trước; ca trên máy thật do các thành viên khác của nhóm làm sau khi bản Preview đã triển khai.
   - Không phát hành lên domain chính trong task này. Việc đó làm ở QRP-T16.
   - TC-QRP-09 (d) đổi Store Key của quán thử. Linh tự thao tác đổi key, giữ key mới trong trình quản lý mật khẩu, và tự chạy lời gọi cần token thật trong terminal của mình. Không ghi Store Key hay token vào biên bản, hồ sơ, commit hay chat.
 - **Điều kiện bắt đầu:**
-  - Phần server của change `add-employee-pin-attempt-limit` đã áp trên staging, theo thứ tự AI đề xuất ở DEC-QRP-13 và Linh xác nhận ở QRP-T00.
+  - Vòng code QRP-T14 đã `APPROVE`. Không chờ change `add-employee-pin-attempt-limit`, theo DEC-QRP-13.
   - Điện thoại mở được bản Preview, không bị màn đăng nhập của Vercel chặn. Nếu bị chặn thì hỏi Linh cách xử lý, không tự tắt bảo vệ.
 - **Cách kiểm:**
   - Theo điều kiện chung cho ca staging trong testplan.
-  - Ghi model và phiên bản thiết bị, commit, môi trường, kết quả từng ca. Ca nào chưa chạy thì ghi chưa chạy.
+  - Ghi model và phiên bản thiết bị, commit, môi trường, người chạy, kết quả từng ca. Ca nào chưa chạy thì ghi chưa chạy.
   - Dọn theo testplan.
 
 ## QRP-T16 — Phát hành lên domain chính
-- **Input:** DEC-QRP-12, biên bản QRP-T15, change `add-employee-pin-attempt-limit`.
+- **Input:** DEC-QRP-12, DEC-QRP-13, biên bản QRP-T15.
 - **Output:**
   - Một PR code nhỏ trên nhánh topic:
     - `previewBuildEnvironment` ở chế độ demo đặt `VITE_QR_PAIRING=1` và `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`. Export hằng `domain` của `scripts/project-public-demo.mjs` (module có guard entry ở [dòng 129–131](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/project-public-demo.mjs#L129-L131), nên import không chạy phát hành); test so giá trị build với hằng này, không đọc text của file.
@@ -248,13 +250,13 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Phạm vi và quyền:**
   - Cần Linh giao riêng việc merge và phát hành. Duyệt QRP-T00 không tự cho phép phát hành.
   - Chỉ dùng quán thử. Không ghi Store Key, mã ghép, PIN hay token vào biên bản, hồ sơ, commit hay chat.
+  - TC-QRP-29 trên máy thật do các thành viên khác của nhóm làm sau khi Linh phát hành, theo điều kiện chung của testplan.
 - **Điều kiện bắt đầu:**
   - Vòng code QRP-T14 đã `APPROVE` cho candidate code của QRP-T02 đến QRP-T13.
   - QRP-T15 đạt mọi ca trong biên bản. Ca chưa chạy tính là chưa đạt.
-  - Phần server của change `add-employee-pin-attempt-limit` đã áp trên staging, và biên bản kiểm của change đó trên staging đạt, gồm ca chặn 15 phút.
+  - Không chờ change `add-employee-pin-attempt-limit`. Linh chấp nhận rủi ro PIN chưa có giới hạn trên domain chính ngày 12/12/2026 (DEC-QRP-13).
 - **Điều kiện merge PR và phát hành:**
   - Review PR này `APPROVE`.
-  - Phần giao diện của change giới hạn PIN đã có trên domain chính, hoặc được merge để phát hành cùng lượt.
   - Linh xác nhận khóa ingress của bản demo cùng giá trị với khóa ingress của Edge Function trên staging, theo điều kiện cấu hình ở mục Cổng của design. Không ghi giá trị khóa ra đâu.
   - Linh sẵn sàng phát hành ngay sau khi merge. Không merge PR QRP-T16 khi chưa sẵn sàng phát hành: sau khi PR vào `main`, mọi lượt phát hành sau đó, kể cả vì lý do khác, đều bật QR trên domain chính.
 - **Cách kiểm:**

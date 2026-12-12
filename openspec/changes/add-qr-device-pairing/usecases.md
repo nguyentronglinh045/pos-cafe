@@ -23,14 +23,15 @@ Ký hiệu: QRP-R là requirement trong [spec](specs/store-onboarding/spec.md). 
 2. Máy gọi RPC tạo mã. Server kiểm phiên nhân viên, quyền, trạng thái quán, lượt đổi key đang chạy, rồi phiên Auth của máy còn tồn tại. Sau đó server xóa mã hết hạn của quán rồi tạo mã mới.
 3. Máy vẽ QR của link `<origin chính>/#pair-token=<token>`, kèm "Hết hạn lúc HH:MM" và "Còn m:ss" theo giờ server.
 4. Máy hiện cảnh báo "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai." và dòng hướng dẫn "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR."
-5. Khi mã đang hiện còn 30 giây theo giờ server, nếu tab đang hiển thị và lần thao tác gần nhất trong Cài đặt cách lúc đó chưa tới 30 phút, máy quay lại bước 2 và thay mã đang hiện bằng mã mới. Mã cũ vẫn dùng được tới hết hạn của nó.
+5. Máy giữ nguyên mã đang hiện tới giờ hết hạn theo giờ server. Lúc mã hết hạn, máy ẩn mã đó; nếu tab đang hiển thị và lần thao tác gần nhất trong Cài đặt cách lúc đó chưa tới 30 phút, máy quay lại bước 2.
 
 **Luồng thay thế.**
-- **Tab bị ẩn lúc mã còn 30 giây:** máy không gọi server khi tab còn ẩn, và ẩn mã khi mã hết hạn. Khi tab hiển thị lại, nếu mã đang hiện còn không quá 30 giây hoặc đã hết hạn, và lần thao tác gần nhất cách lúc đó chưa tới 30 phút, thì máy tự quay lại bước 2. Nếu đã đủ 30 phút thì máy không lấy mã mới: mã còn hạn thì làm như nhánh dưới, mã đã hết hạn thì máy hiện "Mã đã hết hạn và tạm dừng làm mới." cùng nút "Hiện mã mới".
-- **Đã đủ 30 phút không thao tác lúc mã còn 30 giây:** máy không lấy mã mới. Mã đang hiện giữ tới khi hết hạn. Lúc hết hạn mà tab đang hiển thị: nếu trong 30 giây đó người dùng đã thao tác thì máy quay lại bước 2; nếu không thì máy ẩn mã và hiện "Mã đã hết hạn và tạm dừng làm mới." cùng nút "Hiện mã mới". Lúc hết hạn mà tab bị ẩn: máy chỉ ẩn mã, và khi tab hiển thị lại thì làm như nhánh tab bị ẩn ở trên. Bấm nút thì tính lại từ bước 2.
-- **Lời gọi tạo mã hoặc làm mới chưa trả về:** mỗi lúc chỉ có một lời gọi chưa bị hủy. Mốc nào tới trong lúc lời gọi còn chạy thì máy không gửi thêm. Mã đang hiện hết hạn trong lúc chờ thì bị ẩn. Khi chưa có mã để hiện mà đang chờ, panel hiện "Đang tạo mã QR…". Lời gọi trả mã thì máy hiện mã đó; không trả về trong 20 giây thì máy xử lý như lời gọi lỗi.
-- **Lời gọi làm mới lỗi:** máy xử lý như lỗi tạo mã ở bảng dưới, và không tự gọi lại lúc mã hết hạn hay lúc tab hiển thị lại. Chỉ nút "Thử lại" gửi lời gọi mới.
-- **Cài đặt quán chưa tải xong:** máy chờ có tên quán và múi giờ rồi mới làm bước 2. Múi giờ không hợp lệ thì panel dùng `Asia/Saigon`; đây là lựa chọn của AI, cùng giá trị mà app dùng khi múi giờ rỗng.
+- **Tab bị ẩn lúc mã hết hạn:** máy không gọi server khi tab còn ẩn và chỉ ẩn mã. Khi tab hiển thị lại, nếu lần thao tác gần nhất cách lúc đó chưa tới 30 phút thì máy tự quay lại bước 2; nếu đã đủ 30 phút thì máy hiện "Mã đã hết hạn và tạm dừng làm mới." cùng nút "Hiện mã mới". Tab hiển thị lại khi mã còn hạn thì máy không làm gì.
+- **Đã đủ 30 phút không thao tác lúc mã hết hạn:** máy ẩn mã và hiện "Mã đã hết hạn và tạm dừng làm mới." cùng nút "Hiện mã mới". Sau đó thao tác mới hay việc tab hiển thị lại đều không tự lấy mã; bấm nút thì tính lại từ bước 2.
+- **Lời gọi tạo mã hoặc làm mới chưa trả về:** mỗi lúc chỉ có một lời gọi chưa bị hủy. Mốc nào tới trong lúc lời gọi còn chạy thì máy không gửi thêm. Khi chưa có mã để hiện mà đang chờ, panel hiện "Đang tạo mã QR…". Lời gọi trả mã thì máy hiện mã đó; không trả về trong 20 giây thì máy xử lý như lời gọi lỗi.
+- **Lời gọi làm mới lỗi:** máy xử lý như lỗi tạo mã ở bảng dưới, và không tự gọi lại lúc tab hiển thị lại. Chỉ nút "Thử lại" gửi lời gọi mới.
+- **Quét mã ở những giây cuối:** yêu cầu đổi mã tới server lúc mã đã hết hạn thì điện thoại nhận `PAIRING_CODE_INVALID` (UC-QRP-03); người dùng quét lại mã mới. Linh chấp nhận giới hạn này khi bỏ mục 11.8 ngày 12/12/2026.
+- **Cài đặt quán chưa tải xong:** máy chờ có tên quán và múi giờ rồi mới làm bước 2. Múi giờ không hợp lệ thì panel dùng `Asia/Saigon`; đây là lựa chọn của AI, cùng giá trị mà app dùng khi múi giờ rỗng, Linh đồng ý ngày 12/12/2026.
 - **Đóng phần ghép hoặc Cài đặt:** không gọi server, mã cũ tự hết hạn. Lời gọi đang chạy bị hủy và kết quả của nó bị bỏ; mở lại thì máy làm lại từ bước 2 bằng lời gọi mới.
 
 **Luồng ngoại lệ.**
@@ -59,7 +60,7 @@ Mọi nhánh ngoại lệ đều không hiện QR và không tạo mã. Với `A
 - Chỉ người có quyền hiệu lực `settings.manage` thấy và tạo được mã, không phụ thuộc vai trò. Gọi thẳng RPC khi thiếu quyền thì bị từ chối.
 - Giờ hết hạn đúng bằng giờ cấp cộng 5 phút theo server, kể cả khi đồng hồ máy lệch 10 phút.
 - Mã được làm mới đúng điều kiện tab hiển thị và dưới 30 phút không thao tác.
-- Mã mới hiện khi mã cũ còn 30 giây; mã cũ vẫn đổi được tới hết hạn.
+- Mã đang hiện không bị thay trước giờ hết hạn; mã mới chỉ được lấy sau khi mã cũ hết hạn.
 
 **Truy vết.** QRP-R1, QRP-R2, QRP-R4, QRP-R8, QRP-R9, QRP-R11.
 
@@ -89,7 +90,7 @@ Mọi nhánh ngoại lệ đều không hiện QR và không tạo mã. Với `A
 - **Bấm "Sao chép ảnh":** máy ghi ảnh vào clipboard và hiện "Đã sao chép ảnh mã QR."
 - **Trình duyệt không cho ghi ảnh vào clipboard:** máy hiện "Không sao chép được ảnh. Hãy bấm Tải ảnh." Nút "Tải ảnh" vẫn dùng được. Đây là luồng thay thế, không phải lỗi nghiệp vụ, nên không có mã lỗi.
 
-**Luồng ngoại lệ.** Ảnh luôn vẽ theo mã đang hiện lúc bấm nút. Nếu mã bị thay trong lúc vẽ, ảnh vẫn dùng mã cũ, vì mã cũ còn hiệu lực tới hết 300 giây và giờ hết hạn in trong ảnh là của mã cũ. Khi mã đang hiện đã hết hạn mà chưa có mã mới, máy tắt hai nút. Không có mã lỗi riêng.
+**Luồng ngoại lệ.** Ảnh luôn vẽ theo mã đang hiện lúc bấm nút. Nếu mã hết hạn trong lúc vẽ, ảnh vẫn dùng mã đó và in giờ hết hạn của mã đó. Khi mã đang hiện đã hết hạn mà chưa có mã mới, máy tắt hai nút. Không có mã lỗi riêng.
 
 | Đầu ra | Nội dung |
 |---|---|
@@ -125,15 +126,17 @@ Mọi nhánh ngoại lệ đều không hiện QR và không tạo mã. Với `A
 3. App chờ kết quả phiên quán. Máy chưa ghép thì app chuyển sang màn ghép và hiện "Đang ghép máy bằng mã QR…".
 4. App kiểm lại máy chưa có phiên quán, rồi gửi `{ action: "redeemPairingCode", token }` tới `/api/owner-otp`.
 5. Server kiểm IP đã ký và giới hạn. Server tìm mã theo hash, kiểm hạn, thế hệ key, lượt đổi key đang chạy và trạng thái quán, rồi tăng số lần dùng.
-6. Server lấy `token_hash` đăng nhập dùng một lần cho đúng tài khoản Auth của quán và trả `{ tokenHash, storeNo }`. Phản hồi không chứa key.
-7. App gọi `verifyOtp`, đọc phiên quán và kiểm `storeNo` trùng. Sau đó app hiện "Đã ghép thiết bị" và chuyển sang màn chọn nhân viên.
+6. Server lấy token đăng nhập dùng một lần cho đúng tài khoản Auth của quán và đổi ngay thành phiên. Server kiểm lại quán không có lượt đổi key đang chạy, thế hệ key không đổi so với bước 5 và quán còn hoạt động, rồi trả `{ accessToken, refreshToken, storeNo }`. Phản hồi không chứa key; token đăng nhập dùng một lần không rời server.
+7. App gọi `setSession` bằng cặp token, đọc phiên quán và kiểm `storeNo` trùng. Sau đó app hiện "Đã ghép thiết bị" và chuyển sang màn chọn nhân viên.
 
 **Luồng thay thế.**
 - **Mở link trong trình duyệt của Zalo, Facebook, Messenger hoặc Instagram:** sau bước 7, màn PIN hiện gợi ý ở QRP-R10. Việc ghép không bị chặn.
 - **Máy đã ghép:** chuyển sang UC-QRP-05.
 - **Build tắt cờ:** app chỉ làm bước 2, không gửi yêu cầu nào.
-- **`verifyOtp` lỗi lần đầu:** app tự làm lại từ bước 4 đúng một lần.
-- **Đang có một lượt ghép khác trong tab**, bằng Store Key, link mã hoặc ảnh mã, kể cả lúc đang đọc ảnh: link mới bị bỏ, không có thông báo. Trong lượt ghép, ô Store Key, nút "Ghép thiết bị", "Nhập ảnh mã QR", "Quay lại" và "Chưa có quán? Tạo quán mới" bị tắt. Lượt ghép chạy quá 30 giây mà chưa có kết quả thì màn ghép hiện "Mạng đang chậm. Bạn có thể đợi thêm, hoặc kiểm tra mạng rồi tải lại ứng dụng để thử lại." và nút "Tải lại ứng dụng"; "Quay lại" vẫn tắt. Bấm nút thì trang tải lại và lượt cũ dừng phía trình duyệt. Nếu phiên đã được ghi trước lúc tải lại thì trang mới đi theo điều hướng hiện có, thường là màn nhập PIN; nếu chưa thì người dùng quét lại mã còn hạn.
+- **Server chưa đổi được token đăng nhập ở lần đầu:** server tự lấy token mới và thử lại đúng một lần trong bước 6. App không gửi lại yêu cầu.
+- **Lượt đổi Store Key bắt đầu sau bước 5:** nếu lượt đó đã bắt đầu lúc server kiểm lại ở bước 6, server thu hồi phiên vừa tạo và trả `PAIRING_CODE_INVALID`. Nếu lượt đó bắt đầu sau bước kiểm lại, lượt đổi key xóa phiên của máy như mọi máy đã ghép khác; máy dùng tiếp tới khi phiên hết hạn rồi phải ghép lại.
+- **Đang có một lượt ghép khác trong tab**, bằng Store Key, link mã hoặc ảnh mã, kể cả lúc đang đọc ảnh: link mới bị bỏ, không có thông báo. Trong lượt ghép, nút "Ghép thiết bị" và "Nhập ảnh mã QR" bị tắt; ô Store Key, "Quay lại" và "Chưa có quán? Tạo quán mới" vẫn dùng được.
+- **Bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép chưa có kết quả**, ví dụ khi mạng treo: app gỡ phiên quán mà trang đã ghi trong lúc ghép, không cho trang hiện tại ghi phiên hay phát sự kiện phiên sang tab khác, che giao diện bằng một lớp có nút "Tải lại", rồi tải lại trang ngay, không hỏi lại. Kết quả về muộn của lượt cũ bị bỏ qua: không có thông báo, không chuyển màn. Trang mới mở màn chào hoặc màn tạo quán, theo nút đã bấm, và không vào màn nhập PIN. Phiên do tab khác ghép, trước hay trong lúc lượt chạy, không bị gỡ. Muốn ghép tiếp, người dùng quét lại mã còn hạn.
 - **Tab đang ở màn tạo quán**, kể cả khi màn này vừa được khôi phục sau lúc tải lại trang, và máy chưa ghép: app bỏ token, giữ màn tạo quán và hiện "Tab này đang ở màn tạo quán nên chưa dùng được mã QR. Hãy rời màn tạo quán rồi quét lại mã, hoặc mở mã trong tab mới." Không có yêu cầu đổi mã. Đây là luồng thay thế nên không có mã lỗi.
 - **Query phiên quán lỗi:** app bỏ token và chỉ hiện lỗi sẵn có của query, không thêm thông báo.
 
@@ -141,11 +144,11 @@ Mọi nhánh ngoại lệ đều không hiện QR và không tạo mã. Với `A
 
 | Mã lỗi | Khi nào | Thông báo |
 |---|---|---|
-| `PAIRING_CODE_INVALID` | Token sai định dạng hoặc có tham số thừa (không gửi yêu cầu), không tồn tại, đã tới giờ hết hạn, key đã đổi hoặc đang đổi | "Mã QR đã hết hạn hoặc không còn hiệu lực. Nhờ quản lý mở mã mới trong Cài đặt." |
-| `PAIRING_STORE_SUSPENDED` | Quán của mã đang tạm ngưng | "Quán đang tạm ngưng nên chưa ghép được máy." |
+| `PAIRING_CODE_INVALID` | Token sai định dạng hoặc có tham số thừa (không gửi yêu cầu), không tồn tại, đã tới giờ hết hạn, key đã đổi hoặc đang đổi, kể cả lượt đổi key bắt đầu trước khi server kiểm lại ở bước 6 | "Mã QR đã hết hạn hoặc không còn hiệu lực. Nhờ quản lý mở mã mới trong Cài đặt." |
+| `PAIRING_STORE_SUSPENDED` | Quán của mã đang tạm ngưng, kể cả khi quán chuyển sang tạm ngưng trước khi server kiểm lại ở bước 6 | "Quán đang tạm ngưng nên chưa ghép được máy." |
 | `PAIRING_RATE_LIMITED` | IP đã có 30 yêu cầu trong 10 phút | "Thử quá nhiều lần. Vui lòng đợi vài phút rồi quét lại." |
-| `WRITE_PROTOCOL_UNSUPPORTED` (mã có sẵn) | Sau khi `verifyOtp` thành công, bước kiểm hợp đồng khi đọc phiên quán lỗi: bản app cũ hơn hợp đồng server, hoặc lỗi mạng ở bước này (giới hạn sẵn có của `requirePermissionContract`). App cố gắng đăng xuất phiên vừa nhận | Mở màn yêu cầu cập nhật ứng dụng như luồng hiện có; lối ra là nút "Tải lại ứng dụng". Nếu đăng xuất cũng lỗi vì mất mạng, sau khi tải lại có mạng app vào màn nhập PIN của đúng quán đã tạo mã |
-| `PAIRING_UNAVAILABLE` | Mạng, yêu cầu đổi mã không trả về trong 20 giây, IP đã ký không hợp lệ, `verifyOtp` lỗi hai lần, đọc phiên quán lỗi vì lý do khác sau khi `verifyOtp` thành công hoặc `storeNo` không khớp (hai trường hợp này app cố gắng đăng xuất phiên vừa nhận trước khi báo; nếu đăng xuất cũng lỗi vì mất mạng thì phiên còn lại là của đúng quán đã tạo mã, và khi mạng có lại, bấm "Quay lại" sẽ vào màn nhập PIN của quán đó), mã lỗi lạ | "Chưa ghép được máy lúc này. Hãy quét lại mã QR hoặc nhập lại ảnh mã." |
+| `WRITE_PROTOCOL_UNSUPPORTED` (mã có sẵn) | Sau khi `setSession` thành công, bước kiểm hợp đồng khi đọc phiên quán lỗi: bản app cũ hơn hợp đồng server, hoặc lỗi mạng ở bước này (giới hạn sẵn có của `requirePermissionContract`). App cố gắng đăng xuất phiên vừa nhận | Mở màn yêu cầu cập nhật ứng dụng như luồng hiện có; lối ra là nút "Tải lại ứng dụng". Nếu đăng xuất cũng lỗi vì mất mạng, sau khi tải lại có mạng app vào màn nhập PIN của đúng quán đã tạo mã |
+| `PAIRING_UNAVAILABLE` | Mạng, yêu cầu đổi mã không trả về trong 20 giây, IP đã ký không hợp lệ, server không đổi được token đăng nhập sau hai lần, bước kiểm lại của server lỗi, `setSession` lỗi, đọc phiên quán lỗi vì lý do khác sau khi `setSession` thành công hoặc `storeNo` không khớp (ba trường hợp này app cố gắng đăng xuất phiên vừa nhận trước khi báo; nếu đăng xuất cũng lỗi vì mất mạng thì phiên còn lại là của đúng quán đã tạo mã, và khi mạng có lại, bấm "Quay lại" sẽ vào màn nhập PIN của quán đó), mã lỗi lạ | "Chưa ghép được máy lúc này. Hãy quét lại mã QR hoặc nhập lại ảnh mã." |
 
 Ngay sau mọi lỗi, trừ `WRITE_PROTOCOL_UNSUPPORTED`, màn ghép vẫn mở. Ô nhập Store Key và nút "Nhập ảnh mã QR" vẫn dùng được. Nếu lần làm mới query phiên quán sau đó lỗi thì app theo đường hiện có: lỗi ở bước kiểm hợp đồng mở màn yêu cầu cập nhật, lỗi khác hiện toast và về màn chào (design mục Ánh xạ trong adapter).
 
@@ -186,8 +189,8 @@ Ngay sau mọi lỗi, trừ `WRITE_PROTOCOL_UNSUPPORTED`, màn ghép vẫn mở.
 - **Người dùng hủy hộp chọn ảnh:** màn ghép giữ nguyên, không có thông báo.
 - **Query phiên quán chưa xong:** nút tắt.
 - **Đang có một lượt ghép khác**, ví dụ đang ghép bằng Store Key: nút tắt.
-- **Lượt ghép bằng ảnh chạy quá 30 giây**, kể cả lúc đang tải bộ đọc mã hoặc đọc ảnh: màn ghép hiện nút "Tải lại ứng dụng" như UC-QRP-03.
-- **Lỗi ở bước tải thư viện, đọc file hay giải mã ảnh:** lượt ghép kết thúc, các điều khiển của màn ghép bật lại.
+- **Bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép bằng ảnh chưa có kết quả**, kể cả lúc đang tải bộ đọc mã hoặc đọc ảnh: app bỏ lượt và tải lại trang như UC-QRP-03. Lượt chưa tới bước đổi mã thì chưa ghi phiên nào; app đọc xong ảnh sau lúc bấm thì không gửi yêu cầu đổi mã.
+- **Lỗi ở bước tải thư viện, đọc file hay giải mã ảnh:** lượt ghép kết thúc, nút "Ghép thiết bị" và "Nhập ảnh mã QR" bật lại.
 - **Ảnh có nhiều mã QR:** bộ đọc chỉ lấy một mã. Nếu mã lấy được không phải mã ghép thì app báo `PAIRING_IMAGE_NOT_POS`; người dùng cắt ảnh chỉ còn mã ghép rồi nhập lại.
 - **Máy có phiên quán trong lúc đang ở màn ghép**, ví dụ vừa ghép bằng key ở tab khác: nút tắt và màn ghép giữ nguyên. App không tự chuyển màn, giống hiện trạng ([App.tsx dòng 65](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/App.tsx#L65)).
 
