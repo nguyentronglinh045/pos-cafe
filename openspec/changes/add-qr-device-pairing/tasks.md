@@ -7,12 +7,13 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 `ci/release-policy.json` ghim hash của mọi file trong `trustedFiles`. Change này sửa `package.json`, `package-lock.json`, `scripts/project-preview.mjs`, `ui-audit/config.json`, `api/owner-otp.js` và `scripts/project-public-demo.mjs` ([dòng 19–20, 27, 31, 75–76](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/ci/release-policy.json#L19-L76)). Deploy Preview và phát hành dừng ở bước kiểm file khi hash lệch. Mọi task sửa một file có trong `trustedFiles` phải cập nhật hash trong cùng PR; theo kế hoạch hiện tại là QRP-T04, T05, T08, T11, T13, T16. Linh review phần thay đổi hash như một thay đổi về độ tin cậy phát hành.
 
 ## QRP-T00 — Linh duyệt bộ spec và giao triển khai
-- **Trạng thái:** chờ Linh.
+- **Trạng thái:** chờ Linh duyệt bộ spec.
 - **Input:** bảy artifact của change này và [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 - **Output:**
   - Quyết định duyệt, hoặc yêu cầu sửa, ghi vào proposal kèm ngày.
   - Đã có ngày 12/12/2026 (DEC-QRP-14): Linh chấp nhận 11.1 đến 11.7 và bỏ 11.8 của DEC-QRP-11; xác nhận cách hiểu "test ổn" ở DEC-QRP-12; chọn làm change QR trước change giới hạn PIN (DEC-QRP-13); giữ giới hạn "lỗi mạng ở bước kiểm hợp đồng mở màn yêu cầu cập nhật" (design mục Rủi ro); chọn giữ các nút của luồng Store Key như hiện nay, kèm yêu cầu tránh chạy nền; giao phạm vi như đầu file này.
-  - Còn chờ Linh: xác nhận năm điểm AI cụ thể hóa ở cuối DEC-QRP-14, gồm Edge Function tạo phiên và kiểm lại trước khi trả, gỡ phiên của lượt bị bỏ ngay lúc bấm kèm tải lại trang tự động và ảnh hưởng tới tab khác, vị trí change giới hạn PIN trong roadmap, thứ tự người kiểm, và phạm vi rủi ro ở DEC-QRP-13; rồi duyệt bộ spec.
+  - Đã có ngày 12/12/2026 (lượt 9, "Đồng ý cả 5"): Linh xác nhận năm điểm AI cụ thể hóa ở cuối DEC-QRP-14, gồm Edge Function tạo phiên và kiểm lại trước khi trả, gỡ phiên của lượt bị bỏ ngay lúc bấm kèm tải lại trang tự động và ảnh hưởng tới tab khác, vị trí change giới hạn PIN trong roadmap, thứ tự người kiểm, và phạm vi rủi ro ở DEC-QRP-13.
+  - Còn chờ Linh: duyệt bộ spec.
 - **Điều kiện bắt đầu:** review độc lập của bộ spec đã `APPROVE` (QRP-T14 vòng spec).
 - **Cách kiểm:** không áp dụng.
 
@@ -117,7 +118,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Input:** QRP-T04, QRP-T05.
 - **Output:**
   - `src/adapters/supabase/devicePairingPort.ts`: gọi `setSession` bằng cặp token server trả, không tự thử lại; `setSession` lỗi thì đăng xuất cục bộ và báo `PAIRING_UNAVAILABLE`.
-  - Lớp bọc storage của client Supabase, cùng `beginPairingAttempt` và `abandonPairingAttempt` của `SupabaseAuthRepo` (design mục Client): giữ khóa lưu phiên mặc định; ghi nhận `session_id` mới mà trang ghi; bỏ lượt thì xóa phiên có `session_id` do trang ghi, coi storage là trống với trang đó và gọi `client.auth.dispose()`; `redeemCode` dừng trước `setSession` khi lớp bọc đã bỏ lượt.
+  - Lớp bọc storage của client Supabase, cùng `beginPairingAttempt` và `abandonPairingAttempt` của `SupabaseAuthRepo` (design mục Client): giữ khóa lưu phiên mặc định; ghi nhận `session_id` mới mà trang ghi; bỏ lượt thì xóa phiên có `session_id` do trang ghi, coi storage là trống với trang đó và gọi `client.auth.dispose()`; `redeemCode` chờ `client.auth.initialize()` rồi mới kiểm lượt đã bỏ, và dừng trước `setSession` khi lượt đã bỏ.
   - Hạn 20 giây cho cả lời gọi `issueCode`, kể cả bước lấy access token, và cho POST `/api/owner-otp`, bằng `AbortController` và `setTimeout`; hết hạn thì báo `PAIRING_UNAVAILABLE`. `issueCode` nhận signal từ panel để hủy khi đóng panel.
   - Ánh xạ lỗi theo design.md, gồm HTTP 401 hoặc `42501` thành `AUTH_REQUIRED`.
   - `pairStoreByCodeForSession` kiểm lại phiên quán trước khi đổi mã, cùng mutation làm mới các query như ghép bằng key.
