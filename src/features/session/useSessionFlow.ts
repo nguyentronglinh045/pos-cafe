@@ -45,8 +45,10 @@ export const usePairStoreMutation = () => {
   return useMutation({
     retry: false,
     networkMode: "always",
-    mutationFn: (storeKey: string) => pairStoreForSession(ports, storeKey),
-    onSuccess: () => {
+    mutationFn: ({ storeKey }: { storeKey: string; isAbandoned?: () => boolean }) => pairStoreForSession(ports, storeKey),
+    onSuccess: (_session, { isAbandoned }) => {
+      // An abandoned pairing attempt refreshes nothing (add-qr-device-pairing, design section Client).
+      if (isAbandoned?.()) return;
       void queryClient.invalidateQueries({ queryKey: sessionQueryKeys.storeSession });
       void queryClient.invalidateQueries({ queryKey: sessionQueryKeys.employees });
     },

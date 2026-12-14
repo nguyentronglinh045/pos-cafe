@@ -56,3 +56,14 @@ export const isPairingIssueErrorCode = (value: unknown): value is PairingIssueEr
 
 export const pairingIssueError = (code: PairingIssueErrorCode, cause?: unknown): AppError =>
   new AppError(code, pairingIssueMessages[code], cause);
+
+/** Trạng thái `pairing-status` khi đang đổi mã (UC-QRP-03 bước 3). */
+export const PAIRING_REDEEMING_MESSAGE = "Đang ghép máy bằng mã QR…";
+/** Dòng 6 của bảng điều phối: tab đang ở màn tạo quán. */
+export const PAIRING_CREATE_STORE_TAB_MESSAGE =
+  "Tab này đang ở màn tạo quán nên chưa dùng được mã QR. Hãy rời màn tạo quán rồi quét lại mã, hoặc mở mã trong tab mới.";
+/** Gợi ý sau khi ghép trong trình duyệt nhúng (QRP-R10). */
+export const PAIRING_EMBEDDED_BROWSER_HINT =
+  "Bạn đang mở trong ứng dụng khác. Nếu lần sau mở POS Cafe bằng Chrome hoặc Safari, máy sẽ phải ghép lại.";
+const embeddedBrowserPattern = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram/i;
+export const isEmbeddedBrowser = (userAgent: string): boolean => embeddedBrowserPattern.test(userAgent);
