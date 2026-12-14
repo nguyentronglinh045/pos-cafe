@@ -36,7 +36,7 @@ Staging đã kiểm hai vòng OTP tạo quán qua Protected Preview, ghép và v
 
 ## Hai change ngoài bảng G01–G10 — 12/12/2026
 
-- [`add-qr-device-pairing`](../openspec/changes/add-qr-device-pairing/proposal.md): ghép điện thoại bằng mã QR. Đặc tả chờ Linh duyệt ở QRP-T00, chưa code. Linh chọn làm change này trước change giới hạn PIN và giao code cục bộ cùng spike staging QRP-T01; áp staging và Preview giao sau khi review code.
+- [`add-qr-device-pairing`](../openspec/changes/add-qr-device-pairing/proposal.md): ghép điện thoại bằng mã QR. Linh duyệt đặc tả ngày 14/12/2026; code cục bộ bắt đầu cùng ngày. Linh chọn làm change này trước change giới hạn PIN và giao code cục bộ cùng spike staging QRP-T01; áp staging và Preview giao sau khi review code.
 - [`add-employee-pin-attempt-limit`](../openspec/changes/add-employee-pin-attempt-limit/proposal.md): giới hạn thử sai PIN nhân viên, xếp vào nhóm G10, làm sau change QR. Linh dặn: "chỉ cần note lại và không quên là được". Change này mới có proposal; các câu hỏi trong đó trả lời khi giao làm.
 
 Thứ tự hai change do Linh chốt ngày 12/12/2026, ghi ở DEC-QRP-13 và DEC-QRP-14 trong proposal của change QR.

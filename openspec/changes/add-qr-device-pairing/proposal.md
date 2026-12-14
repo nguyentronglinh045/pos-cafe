@@ -1,6 +1,6 @@
 # Ghép điện thoại vào quán bằng mã QR
 
-Trạng thái ngày 12/12/2026: **đặc tả chờ duyệt, chưa triển khai**. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
+Trạng thái ngày 14/12/2026: **đặc tả đã duyệt; code cục bộ bắt đầu cùng ngày, chưa phát hành**. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 
 ## Why
 
@@ -224,7 +224,7 @@ DEC-QRP-01 đến DEC-QRP-10 do Linh chốt ngày 06/12/2026 trong phiên trao �
 Mã lỗi mới khai trong [design.md](design.md#mã-lỗi-mới).
 
 ### DEC-QRP-12 — Phát hành lên domain chính khi kiểm ổn
-- Trạng thái: đã chấp nhận. Linh đưa việc phát hành vào change này ở lượt 7 và trả lời "ok" cho cách hiểu "test ổn" ở lượt 8 (DEC-QRP-14 mục 8). Cách làm cụ thể do AI đề xuất và nằm trong bộ spec chờ Linh duyệt ở QRP-T00.
+- Trạng thái: đã chấp nhận. Linh đưa việc phát hành vào change này ở lượt 7 và trả lời "ok" cho cách hiểu "test ổn" ở lượt 8 (DEC-QRP-14 mục 8). Cách làm cụ thể do AI đề xuất, và Linh duyệt cùng bộ spec ngày 14/12/2026 (DEC-QRP-15).
 - Câu hỏi trong proposal bản ngày 06/12/2026, nguyên văn:
 
   > **Q-QRP-03 (chặn QRP-T00):** DEC-QRP-07 mục 1 đã chốt QR luôn trỏ về domain chính `pos-cafe-azure.vercel.app`. AI đề xuất change này chỉ bật tính năng trên bản Preview, còn bật trên domain chính để một task phát hành riêng sau Q-QRP-02. Linh chọn:
@@ -299,15 +299,23 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
 4. **Mục 12.** AI hiểu "test first" là AI kiểm trước: ở mỗi task, ca kiểm tự động do AI viết và chạy trước. Các thành viên khác của nhóm kiểm tay trên máy thật sau khi vòng AI đạt và bản đã triển khai lên Preview dùng staging hoặc lên domain chính. Bước cần secret hoặc token thật vẫn do Linh làm, như đã ghi ở QRP-T01, QRP-T15 và QRP-T16.
 5. **Mục 9.** Linh không nêu phạm vi của rủi ro được chấp nhận. AI ghi phạm vi ở DEC-QRP-13: từ QRP-T15 trên bản Preview và từ QRP-T16 trên domain chính, gồm cả PIN chủ quán, cho mọi quán dùng database staging, kể cả quán do người khác tạo trên bản demo công khai. Linh xác nhận phạm vi này ở lượt 9.
 
+### DEC-QRP-15 — Duyệt bộ spec ngày 14/12/2026
+
+- Trạng thái: đã chấp nhận.
+- Ngày 14/12/2026, sau khi cổng review spec QRP-T14 đạt ở vòng 27, Linh hỏi còn phần nào cần Linh quyết định. AI liệt kê các việc còn chờ, trong đó có duyệt bộ spec ở QRP-T00. AI nêu rằng duyệt nghĩa là chấp nhận cả các phần AI đề xuất chưa có câu hỏi riêng, ví dụ giới hạn khi hai tab ghép hai quán cùng lúc, và rằng duyệt không cho phép áp lên staging hay phát hành. Linh trả lời "Duyệt, giao code".
+- Bộ spec được duyệt là bảy artifact của candidate vòng 27, có ở commit `438099c` của nhánh `docs-qr-device-pairing-20261206`. Phần ghi việc duyệt chỉ đổi dòng trạng thái và câu ghi người chấp nhận, thêm DEC-QRP-15, quy tắc đối chiếu lại mã và bước hỏi lại Linh trước khi ghi lên staging; không đổi yêu cầu, thiết kế hay ca kiểm.
+- Phạm vi giao code giữ như DEC-QRP-14 mục 11: code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt. Khi liệt kê, AI viết rằng áp staging và phát hành đều cần Linh giao riêng sau; với áp staging và Preview, câu này lệch với mục 11. AI giữ phạm vi của mục 11 và hỏi lại Linh trước bước ghi đầu tiên lên staging ở QRP-T15. QRP-T16 vẫn do Linh giao riêng.
+- AI ghi thêm: hiện trạng mã của bộ spec được đối chiếu ở `main@29852a5`. Ngày 14/12/2026 `origin/main` đã ở `6f17840`, với 22 file đã đổi; trong đó spec trích `ci/release-policy.json`, `src/app/drawers/admin/StoreKeyRotationPanel.tsx` và `src/app/screens/OwnerCreateRequestScreen.tsx`, ngoài ra `AGENTS.md` cũng đổi. Khi code trên nhánh tách từ `main` mới, mỗi task đối chiếu lại các file và dòng mà spec trích; khẳng định nào của spec không còn đúng thì dừng phần đó và báo, không tự sửa yêu cầu.
+
 ## Câu hỏi phải chốt
 
-Còn một câu hỏi có điều kiện. Năm điểm AI cụ thể hóa ở cuối DEC-QRP-14 đã được Linh xác nhận ngày 12/12/2026. Ở QRP-T00, Linh còn duyệt bộ spec trước khi giao triển khai.
+Còn một câu hỏi có điều kiện. Năm điểm AI cụ thể hóa ở cuối DEC-QRP-14 đã được Linh xác nhận ngày 12/12/2026. Linh duyệt bộ spec ở QRP-T00 ngày 14/12/2026 (DEC-QRP-15).
 
 - **Q-QRP-01 (có điều kiện):** nếu QRP-T01 cho thấy magic link không dùng được với tài khoản quán, chọn cách cấp phiên nào? Chỉ hỏi khi spike thất bại, kèm kết quả đo.
 
 Q-QRP-02 và Q-QRP-03 đã được Linh trả lời ngày 07/12/2026. Nguyên văn hai câu hỏi và câu trả lời ghi ở DEC-QRP-13 và DEC-QRP-12. Mười hai câu chốt ngày 12/12/2026 ghi ở DEC-QRP-14.
 
-Duyệt bộ spec và giao triển khai vẫn là quyết định của Linh. Việc duyệt spec không tự cho phép phát hành hay đổi dữ liệu staging ngoài quán thử.
+Việc duyệt spec ngày 14/12/2026 không tự cho phép phát hành hay đổi dữ liệu staging ngoài quán thử.
 
 ## Ngoài phạm vi
 

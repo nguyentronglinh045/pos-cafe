@@ -58,9 +58,9 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 
 ## Trạng thái
 
-- Bộ spec là bản nháp, **chưa code**, chưa phát hành.
+- Bộ spec đã được Linh duyệt ngày 14/12/2026 (DEC-QRP-15). Code cục bộ bắt đầu cùng ngày ở một phiên Claude Code riêng, trên nhánh `feat/qr-device-pairing-20261214`, chưa xong; chưa phát hành.
 - Tính năng này không thuộc bảng G01–G10. Ngày 12/12/2026 Linh chọn làm change này trước change giới hạn PIN; `docs/roadmap.md` có mục ghi thứ tự hai change.
-- `openspec validate add-qr-device-pairing --strict` đạt ở mọi candidate, từ vòng 1 tới vòng 27. Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
+- `openspec validate add-qr-device-pairing --strict` đạt ở mọi candidate, từ vòng 1 tới vòng 29. Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
 - Review độc lập vòng spec (QRP-T14):
   - Vòng 1: cả hai reviewer `CHANGES_REQUESTED`.
   - Vòng 2: cả hai vẫn `CHANGES_REQUESTED`. Mọi finding chặn của vòng 1 đã đóng ở mức spec, nhưng bản sửa sinh finding chặn mới: reviewer A có A-17 đến A-22, reviewer B có B-18.
@@ -102,7 +102,10 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
   - Vòng 26, chỉ kiểm phần sửa theo bảng "Finding vòng 25": cả hai reviewer `APPROVE` trên cùng candidate, manifest năm mươi tám file; mọi mục của bảng vòng 25 đã đóng. Hai reviewer ghi ba ghi chú không chặn về ca kiểm (f5-f), việc đọc lại khóa mặc định của auth-js và câu chữ "bộ spec Linh duyệt". Linh đã yêu cầu ghi rõ ba ghi chú vòng 24 vào spec vì spec là đầu vào của code; AI áp dụng cùng cách cho các ghi chú vòng 26, sửa theo bảng "Finding vòng 26" và gửi vòng 27 để xác nhận.
   - Vòng 27, chỉ kiểm phần sửa theo bảng "Finding vòng 26": cả hai reviewer `APPROVE` trên cùng candidate, manifest sáu mươi file; ba mục của bảng vòng 26 đã đóng. Reviewer B không có finding mới. Reviewer A ghi A-92, không chặn: hồ sơ ghi như thể Linh yêu cầu ghi rõ cả các ghi chú vòng 26 vào spec, trong khi yêu cầu của Linh chỉ nói về ba ghi chú vòng 24. **Cổng review spec QRP-T14 đạt lại trên candidate vòng 27.**
   - Sau vòng 27, AI ghi kết quả review vào hồ sơ này, thêm hai file báo cáo vòng 27, và sửa hai câu của hồ sơ theo câu đề xuất của reviewer A ở A-92 (bảng "Ghi chú vòng 27"). Không chạy thêm vòng review vì chỉ hồ sơ thay đổi. Các artifact của hai change giữ nguyên hash trong manifest vòng 27.
-- Duyệt spec không đồng nghĩa với cho phép áp SQL hay triển khai Edge Function lên staging. Nó cũng không cho phép phát hành demo. Ngày 12/12/2026 Linh giao phạm vi (DEC-QRP-14 mục 11): code cục bộ và QRP-T01 sau khi duyệt spec; áp staging và triển khai Preview sau khi vòng code đạt. Phát hành lên domain chính là QRP-T16 và cần Linh giao riêng.
+  - Ngày 14/12/2026 Linh duyệt bộ spec (DEC-QRP-15). AI ghi việc duyệt vào proposal, design, tasks, `docs/roadmap.md`, chỉ mục hồ sơ và hồ sơ này; chỉ đổi dòng trạng thái và câu ghi người chấp nhận, thêm DEC-QRP-15, quy tắc đối chiếu lại mã và bước hỏi lại Linh trước khi ghi lên staging; không đổi yêu cầu, thiết kế hay ca kiểm. Vòng 28 và 29 chỉ kiểm phần ghi này, do reviewer A (nghiệp vụ và đối chiếu lời Linh) làm, vì không có thay đổi kỹ thuật.
+  - Vòng 28: reviewer A `CHANGES_REQUESTED` với hai finding chặn (A-93, A-94) và hai ghi chú (A-95, A-96); AI sửa theo bảng "Finding vòng 28" và gửi vòng 29.
+  - Vòng 29: reviewer A `APPROVE`; bốn mục vòng 28 đã đóng. Hai ghi chú không chặn (A-97, A-98) về câu chữ: AI sửa theo đúng câu reviewer đề xuất, không chạy thêm vòng vì không đổi nội dung (bảng "Ghi chú vòng 29"). Cùng lúc, AI đổi "chưa có kết quả" ở dòng trạng thái đầu mục thành "chưa xong", vì phiên code đã có commit đầu tiên trên nhánh `feat/qr-device-pairing-20261214`.
+- Duyệt spec không đồng nghĩa với cho phép áp SQL hay triển khai Edge Function lên staging. Nó cũng không cho phép phát hành demo. Ngày 12/12/2026 Linh giao phạm vi (DEC-QRP-14 mục 11): code cục bộ và QRP-T01 sau khi duyệt spec; áp staging và triển khai Preview sau khi vòng code đạt; trước bước ghi đầu tiên lên staging, AI hỏi lại Linh và phải được Linh đồng ý (DEC-QRP-15). Phát hành lên domain chính là QRP-T16 và cần Linh giao riêng.
 
 **Linh đã xác nhận ngày 12/12/2026.** Năm điểm AI cụ thể hóa ở cuối DEC-QRP-14. Linh hỏi năm điểm này có cần Linh quyết định không; AI giải thích lại từng điểm kèm khuyến nghị đồng ý, và Linh trả lời "Đồng ý cả 5":
 - Edge Function tạo phiên, kiểm lại quán bằng RPC `pairing_confirm_session` rồi mới trả phiên; điện thoại gọi `setSession`. Lý do: định nghĩa quán đang đổi Store Key ở DEC-QRP-11 mục 11.7 chỉ đủ khi phiên không thể được tạo sau bước kiểm.
@@ -111,16 +114,19 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 - Thứ tự kiểm: AI chạy ca tự động trước; các thành viên khác kiểm tay trên máy thật sau khi bản đã triển khai; bước cần secret hoặc token thật do Linh làm.
 - Phạm vi rủi ro được chấp nhận ở DEC-QRP-13 do AI ghi theo phương án (b), vì Linh không nêu phạm vi: từ QRP-T15 trên bản Preview và từ QRP-T16 trên domain chính, cho mọi quán dùng database staging, gồm cả PIN chủ quán.
 
+**Linh duyệt bộ spec ngày 14/12/2026.** Linh hỏi còn phần nào cần Linh quyết định. AI liệt kê các việc còn chờ, trong đó có duyệt bộ spec ở QRP-T00, và nêu rằng duyệt nghĩa là chấp nhận cả các phần AI đề xuất chưa có câu hỏi riêng. Linh trả lời "Duyệt, giao code". Bộ được duyệt là candidate vòng 27, ở commit `438099c`. Ghi ở DEC-QRP-15 và QRP-T00, kèm một câu AI viết lệch với DEC-QRP-14 mục 11 về việc áp staging.
+
 **Việc chờ Linh.**
-- **Duyệt bộ spec** sau khi cổng review đạt lại.
+- **Push nhánh `docs-qr-device-pairing-20261206` và mở PR vào `docs`:** AI hỏi ngày 14/12/2026, Linh chưa trả lời.
+- **Môi trường PostgreSQL cục bộ cho QRP-T03:** phiên code báo ngày 14/12/2026 máy chưa có PostgreSQL, Docker hay WSL và Smart App Control đang bật; theo QRP-T03, chờ Linh cho phép trước khi cài.
 - **Change `add-employee-pin-attempt-limit`:** làm sau change QR, có mục trong `docs/roadmap.md`. Chín câu hỏi trong proposal của change đó trả lời khi giao làm. Rủi ro trong khoảng chờ đã ghi ở DEC-QRP-13.
 - **Q-QRP-01** chỉ hỏi nếu QRP-T01 thất bại.
 
 **Bước tiếp theo.**
 1. Cổng review spec QRP-T14 đạt lại ở vòng 27.
-2. Linh duyệt bộ spec ở QRP-T00.
+2. Linh duyệt bộ spec ở QRP-T00 ngày 14/12/2026.
 3. Code cục bộ theo thứ tự trong tasks.md, cùng QRP-T01 do Linh chạy.
-4. Sau khi vòng code QRP-T14 đạt: QRP-T15 trên staging và Preview.
+4. Sau khi vòng code QRP-T14 đạt và Linh đồng ý khi AI hỏi lại (DEC-QRP-15): QRP-T15 trên staging và Preview.
 5. QRP-T16 khi đủ các điều kiện ở DEC-QRP-12 và Linh giao việc merge và phát hành.
 6. Sau change QR: change giới hạn thử sai PIN.
 
@@ -154,6 +160,8 @@ Báo cáo nguyên văn:
 - Vòng 25: [reviewer A](qr-device-pairing-2026-12-06/review-r25-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r25-b.md). Kiểm phần sửa ba ghi chú vòng 24 và phần ghi xác nhận năm điểm. Candidate là manifest SHA-256 của năm mươi sáu file, ghi trong hai báo cáo.
 - Vòng 26: [reviewer A](qr-device-pairing-2026-12-06/review-r26-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r26-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 25". Candidate là manifest SHA-256 của năm mươi tám file, ghi trong hai báo cáo.
 - Vòng 27: [reviewer A](qr-device-pairing-2026-12-06/review-r27-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-r27-b.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 26". Candidate là manifest SHA-256 của sáu mươi file, ghi trong hai báo cáo.
+- Vòng 28: [reviewer A](qr-device-pairing-2026-12-06/review-r28-a.md). Chỉ kiểm phần ghi việc Linh duyệt bộ spec. Candidate là manifest SHA-256 của sáu mươi ba file, ghi trong báo cáo.
+- Vòng 29: [reviewer A](qr-device-pairing-2026-12-06/review-r29-a.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 28". Candidate là manifest SHA-256 của sáu mươi tư file, ghi trong báo cáo.
 
 ### Finding vòng 1
 
@@ -545,5 +553,21 @@ Cả hai reviewer `APPROVE`. Ba ghi chú dưới đây không chặn. Linh đã 
 | Ghi chú | Nội dung | Xử lý |
 |---|---|---|
 | A-92 | Hồ sơ gắn việc sửa ghi chú vòng 26 với yêu cầu của Linh, trong khi yêu cầu đó chỉ nói về ba ghi chú vòng 24 | AI sửa sau vòng 27 theo câu đề xuất của reviewer A, ở dòng Trạng thái vòng 26 và câu dẫn bảng "Finding vòng 26": Linh yêu cầu cho ba ghi chú vòng 24, AI áp dụng cùng cách cho các ghi chú vòng 26 |
+
+### Finding vòng 28
+
+| Finding | Nội dung | Xử lý | Xác nhận |
+|---|---|---|---|
+| A-93 (chặn) | Bước hỏi lại Linh trước khi ghi lên staging chỉ có ở DEC-QRP-15, chưa có ở QRP-T15 | Thêm vào điều kiện bắt đầu của QRP-T15, đầu tasks.md, mục phạm vi và Bước tiếp theo 4 của hồ sơ | A: đóng ở vòng 29 |
+| A-94 (chặn) | Hồ sơ còn ghi bộ spec là bản nháp | Ghi bộ spec đã được Linh duyệt ngày 14/12/2026; cùng lúc ghi code cục bộ đã bắt đầu ở phiên riêng | A: đóng ở vòng 29 |
+| A-95 | Danh sách file đổi trên `main` đọc như đầy đủ | Ghi 22 file đã đổi, nêu riêng ba file spec trích và `AGENTS.md` | A: đóng ở vòng 29 |
+| A-96 | Câu "chỉ đổi dòng trạng thái" hẹp hơn phần sửa thật | Ghi đủ các loại thay đổi ở DEC-QRP-15 và hồ sơ | A: đóng ở vòng 29 |
+
+### Ghi chú vòng 29
+
+| Ghi chú | Nội dung | Xử lý |
+|---|---|---|
+| A-97 | Cụm "trước bước ghi đầu tiên lên staging" lặp hai lần trong mục phạm vi của hồ sơ | AI sửa theo câu reviewer đề xuất |
+| A-98 | Dòng trạng thái của proposal chưa ghi code cục bộ đã bắt đầu | AI sửa theo câu reviewer đề xuất: "đặc tả đã duyệt; code cục bộ bắt đầu cùng ngày, chưa phát hành" |
 
 Rủi ro ghi nhận khi đọc code: chưa thấy giới hạn số lần nhập sai PIN nhân viên. Việc này nằm ngoài phạm vi change. Ngày 07/12/2026 Linh yêu cầu làm phase riêng; AI ghi thành change `add-employee-pin-attempt-limit` (DEC-QRP-13). Ngày 12/12/2026 Linh chọn làm change đó sau change QR và chấp nhận rủi ro trong khoảng chờ.

@@ -1,19 +1,20 @@
 # Các bước thực hiện ghép điện thoại bằng mã QR
 
-Trạng thái ngày 12/12/2026: mọi task **chưa làm**. Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
+Trạng thái ngày 14/12/2026: QRP-T00 xong; code cục bộ bắt đầu cùng ngày, các task khác **chưa xong**. Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
 
-Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên staging, cũng không cho phát hành demo. Ngày 12/12/2026 Linh trả lời "ok" cho phạm vi giao (DEC-QRP-14 mục 11): sau khi duyệt spec, làm code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt. Tính năng bật trên bản Preview từ QRP-T04 và QRP-T05. Phát hành lên domain chính là QRP-T16, theo DEC-QRP-12; Linh giao riêng và tự chạy workflow phát hành.
+Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên staging, cũng không cho phát hành demo. Ngày 12/12/2026 Linh trả lời "ok" cho phạm vi giao (DEC-QRP-14 mục 11): sau khi duyệt spec, làm code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt, và sau khi AI hỏi lại Linh và được Linh đồng ý trước bước ghi đầu tiên lên staging (DEC-QRP-15). Tính năng bật trên bản Preview từ QRP-T04 và QRP-T05. Phát hành lên domain chính là QRP-T16, theo DEC-QRP-12; Linh giao riêng và tự chạy workflow phát hành.
 
 `ci/release-policy.json` ghim hash của mọi file trong `trustedFiles`. Change này sửa `package.json`, `package-lock.json`, `scripts/project-preview.mjs`, `ui-audit/config.json`, `api/owner-otp.js` và `scripts/project-public-demo.mjs` ([dòng 19–20, 27, 31, 75–76](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/ci/release-policy.json#L19-L76)). Deploy Preview và phát hành dừng ở bước kiểm file khi hash lệch. Mọi task sửa một file có trong `trustedFiles` phải cập nhật hash trong cùng PR; theo kế hoạch hiện tại là QRP-T04, T05, T08, T11, T13, T16. Linh review phần thay đổi hash như một thay đổi về độ tin cậy phát hành.
 
 ## QRP-T00 — Linh duyệt bộ spec và giao triển khai
-- **Trạng thái:** chờ Linh duyệt bộ spec.
+- **Trạng thái:** xong ngày 14/12/2026.
 - **Input:** bảy artifact của change này và [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 - **Output:**
   - Quyết định duyệt, hoặc yêu cầu sửa, ghi vào proposal kèm ngày.
   - Đã có ngày 12/12/2026 (DEC-QRP-14): Linh chấp nhận 11.1 đến 11.7 và bỏ 11.8 của DEC-QRP-11; xác nhận cách hiểu "test ổn" ở DEC-QRP-12; chọn làm change QR trước change giới hạn PIN (DEC-QRP-13); giữ giới hạn "lỗi mạng ở bước kiểm hợp đồng mở màn yêu cầu cập nhật" (design mục Rủi ro); chọn giữ các nút của luồng Store Key như hiện nay, kèm yêu cầu tránh chạy nền; giao phạm vi như đầu file này.
   - Đã có ngày 12/12/2026 (lượt 9, "Đồng ý cả 5"): Linh xác nhận năm điểm AI cụ thể hóa ở cuối DEC-QRP-14, gồm Edge Function tạo phiên và kiểm lại trước khi trả, gỡ phiên của lượt bị bỏ ngay lúc bấm kèm tải lại trang tự động và ảnh hưởng tới tab khác, vị trí change giới hạn PIN trong roadmap, thứ tự người kiểm, và phạm vi rủi ro ở DEC-QRP-13.
-  - Còn chờ Linh: duyệt bộ spec.
+  - Ngày 14/12/2026 Linh duyệt bộ spec, trả lời "Duyệt, giao code" (DEC-QRP-15). Bộ được duyệt là bảy artifact của candidate vòng 27, có ở commit `438099c`.
+  - Hiện trạng mã được đối chiếu ở `main@29852a5`. Khi code trên nhánh tách từ `main` mới, mỗi task đối chiếu lại các file và dòng mà spec trích; khẳng định nào không còn đúng thì dừng phần đó và báo, không tự sửa yêu cầu (DEC-QRP-15).
 - **Điều kiện bắt đầu:** review độc lập của bộ spec đã `APPROVE` (QRP-T14 vòng spec).
 - **Cách kiểm:** không áp dụng.
 
@@ -36,7 +37,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
     - hai ảnh chụp cấu hình Site URL và Redirect URLs;
     - xác nhận không có email gửi đi.
 - **Phạm vi và quyền:**
-  - Linh giao QRP-T01 cùng phạm vi code cục bộ ngày 12/12/2026 (DEC-QRP-14 mục 11); việc giao có hiệu lực khi QRP-T00 duyệt xong. Linh chọn lúc chạy.
+  - Linh giao QRP-T01 cùng phạm vi code cục bộ ngày 12/12/2026 (DEC-QRP-14 mục 11); việc giao có hiệu lực từ ngày 14/12/2026, khi Linh duyệt bộ spec ở QRP-T00. Linh chọn lúc chạy.
   - **Linh tự chạy script trong terminal của mình với khóa `service_role` của staging.** Không dán khóa vào chat. AI chỉ viết script và đọc kết quả Linh chuyển lại sau khi đã che token.
   - Linh tự đọc cấu hình Auth trên dashboard.
   - Linh tự chạy các truy vấn chỉ đọc về quyền trong SQL Editor của staging. Với cấu hình API mặc định của Supabase, script dùng khóa `service_role` qua REST không đọc được schema `auth`.
@@ -232,6 +233,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - TC-QRP-09 (d) đổi Store Key của quán thử. Linh tự thao tác đổi key, giữ key mới trong trình quản lý mật khẩu, và tự chạy lời gọi cần token thật trong terminal của mình. Không ghi Store Key hay token vào biên bản, hồ sơ, commit hay chat.
 - **Điều kiện bắt đầu:**
   - Vòng code QRP-T14 đã `APPROVE`. Không chờ change `add-employee-pin-attempt-limit`, theo DEC-QRP-13.
+  - AI hỏi lại Linh và được Linh đồng ý trước bước ghi đầu tiên lên staging (DEC-QRP-15).
   - Điện thoại mở được bản Preview, không bị màn đăng nhập của Vercel chặn. Nếu bị chặn thì hỏi Linh cách xử lý, không tự tắt bảo vệ.
 - **Cách kiểm:**
   - Theo điều kiện chung cho ca staging trong testplan.
