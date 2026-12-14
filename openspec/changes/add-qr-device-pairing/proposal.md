@@ -307,6 +307,17 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
 - Phạm vi giao code giữ như DEC-QRP-14 mục 11: code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt. Khi liệt kê, AI viết rằng áp staging và phát hành đều cần Linh giao riêng sau; với áp staging và Preview, câu này lệch với mục 11. AI giữ phạm vi của mục 11 và hỏi lại Linh trước bước ghi đầu tiên lên staging ở QRP-T15. QRP-T16 vẫn do Linh giao riêng.
 - AI ghi thêm: hiện trạng mã của bộ spec được đối chiếu ở `main@29852a5`. Ngày 14/12/2026 `origin/main` đã ở `6f17840`, với 22 file đã đổi; trong đó spec trích `ci/release-policy.json`, `src/app/drawers/admin/StoreKeyRotationPanel.tsx` và `src/app/screens/OwnerCreateRequestScreen.tsx`, ngoài ra `AGENTS.md` cũng đổi. Khi code trên nhánh tách từ `main` mới, mỗi task đối chiếu lại các file và dòng mà spec trích; khẳng định nào của spec không còn đúng thì dừng phần đó và báo, không tự sửa yêu cầu.
 
+### DEC-QRP-16 — Môi trường PostgreSQL cục bộ cho QRP-T03
+
+- Trạng thái: đã chấp nhận.
+- Ngày 14/12/2026, phiên code báo máy chưa có PostgreSQL, Docker hay WSL, và Smart App Control đang bật. Phiên code đưa ba phương án: (a) AI cài PGlite, tức PostgreSQL biên dịch sang WASM chạy trong Node, vào thư mục tạm trên ổ C, khoảng 15–30 MB, không thêm vào `package.json`, nhưng chỉ có một kết nối; (b) Linh tự cài PostgreSQL 16 bằng bộ cài có ký số lên ổ D, khoảng 300–400 MB, chạy được mọi ca; (c) không cài, mọi ca SQL ghi là chưa chạy. AI khuyến nghị (b), vì hai ca kiểm khóa giữa lượt đổi Store Key và lượt ghép, và một ca ba máy cùng đổi một mã, chỉ chạy được trên PostgreSQL thật; AI cũng nêu rằng nếu chọn (a) thì các ca đó vẫn phải chạy trên PostgreSQL thật trước khi vòng code QRP-T14 được tính đạt. Linh trả lời "PGlite trước".
+- Hệ quả:
+  - Ca SQL dùng một kết nối chạy trên PGlite. Ca nào PGlite không chạy đúng thì ghi chưa chạy kèm lý do, không ghi đạt.
+  - TC-QRP-07 (b) và TC-QRP-09 (f1), (f2) cần nhiều kết nối đồng thời, ghi chưa chạy cho tới khi có PostgreSQL thật. Theo khuyến nghị AI đã nêu, vòng code QRP-T14 chưa được tính đạt khi ba ca này chưa chạy. Ba ca này nằm trong phần kiểm của QRP-T03, nên QRP-T03 cũng chưa đạt. AI hiểu theo tin đã gửi Linh, trong đó (a) là để chạy trước các ca còn lại: trong lúc ba ca chờ PostgreSQL thật, điều kiện "QRP-T03" của QRP-T05 được tính khi SQL ứng viên đã có và các ca chạy được trên PGlite đã đạt. Ba ca còn lại vẫn chặn QRP-T03 đạt, vòng code QRP-T14 và QRP-T15. Đây là cách AI hiểu, không phải quyết định riêng của Linh.
+  - Harness PGlite là công cụ kiểm cục bộ tạm, không vào `package.json`. Test hợp đồng SQL chính thức vẫn viết cho môi trường ghi ở QRP-T03.
+  - AI đề xuất: khi có PostgreSQL thật, chạy toàn bộ test hợp đồng SQL chính thức của QRP-T03, không chỉ ba ca. Biên bản ghi môi trường của từng ca.
+  - Linh chưa nêu lúc cài PostgreSQL thật.
+
 ## Câu hỏi phải chốt
 
 Còn một câu hỏi có điều kiện. Năm điểm AI cụ thể hóa ở cuối DEC-QRP-14 đã được Linh xác nhận ngày 12/12/2026. Linh duyệt bộ spec ở QRP-T00 ngày 14/12/2026 (DEC-QRP-15).

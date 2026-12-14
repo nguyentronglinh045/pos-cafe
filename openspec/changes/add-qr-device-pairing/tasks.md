@@ -78,6 +78,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Database cô lập theo `tests/contracts/README.md`: API và DSN loopback, database có tiền tố `pos_cafe_idem_test_`.
   - Không chạy trên staging.
   - Nếu máy chưa có môi trường này, AI báo những gì cần cài, nơi cài, ổ đĩa và dung lượng ước tính, rồi chờ Linh cho phép. Không tự cài Docker, WSL hay distro mới.
+  - Ngày 14/12/2026 Linh chọn PGlite trước (DEC-QRP-16). Ca dùng một kết nối chạy trên PGlite cài ở thư mục tạm, không vào `package.json`; ca nào PGlite không chạy đúng thì ghi chưa chạy kèm lý do. TC-QRP-07 (b) và TC-QRP-09 (f1), (f2) cần nhiều kết nối nên chỉ chạy được trên PostgreSQL thật; task này chưa đạt khi ba ca đó chưa chạy. Trong lúc chờ, điều kiện "QRP-T03" của QRP-T05 được tính khi SQL ứng viên đã có và các ca chạy được trên PGlite đã đạt (DEC-QRP-16). Khi có PostgreSQL thật, chạy toàn bộ test hợp đồng SQL chính thức của task này.
 - **Điều kiện bắt đầu:** QRP-T00.
 - **Cách kiểm:** test SQL cho phần dữ liệu của các ca, dùng giờ tiêm qua `private.write_clock()`:
   - TC-QRP-01, 03 (dọn mã), 07 (b);
@@ -110,7 +111,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Nhánh `redeemPairingCode` trong `api/owner-otp.js` theo bảng hợp đồng. Có chặn trên demo; QRP-T16 bỏ chặn.
   - Test đơn vị Edge và cổng theo bộ hiện có.
   - Hash mới của `api/owner-otp.js` trong `ci/release-policy.json`.
-- **Điều kiện bắt đầu:** QRP-T01 thành công, QRP-T03.
+- **Điều kiện bắt đầu:** QRP-T01 thành công, QRP-T03. Trong lúc ba ca cần nhiều kết nối của QRP-T03 chờ PostgreSQL thật, điều kiện "QRP-T03" của QRP-T05 được tính khi SQL ứng viên đã có và các ca chạy được trên PGlite đã đạt (DEC-QRP-16).
 - **Cách kiểm:**
   - TC-QRP-07 (c), (d), (g)–(i), TC-QRP-11 (phần Edge), TC-QRP-12 (phần Edge, gồm (j)–(m)), TC-QRP-23 (b), TC-QRP-27, với (e1) theo mong đợi trước QRP-T16.
   - Kiểm log của Edge và cổng không chứa token ghép, `hashed_token`, access token, refresh token, email hay `action_link`.
