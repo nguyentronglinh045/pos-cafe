@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import { rotationCandidateBinding, runStoreKeyRotation, type RotationAuth } from "./rotation.ts";
+import { PAIRING_ERROR_STATUS, PAIRING_TOKEN, redeemPairing, type PairingAuth } from "./pairing.ts";
 
 type Fields = Record<string, unknown>;
 type Form = { email: string; displayName: string; address: string; seedDemo: boolean; ownerPin: string };
@@ -26,6 +27,8 @@ export type OwnerDependencies = {
     warn?(event: string, data: Fields): void;
   };
   schedule?(work: () => Promise<unknown>): void;
+  /** Present only when POS_CAFE_QR_PAIRING_ENABLED=1. */
+  pairing?: { auth: PairingAuth };
 };
 type MailOutcome = "submitted" | "rejected" | "failed_before_submit" | "unknown";
 const text = new TextEncoder();
@@ -44,6 +47,7 @@ const errors = new Set([
   "AUTH_REQUIRED", "EMPLOYEE_SESSION_REQUIRED", "OWNER_ROLE_REQUIRED", "PIN_CHANGE_REQUIRED",
   "STORE_SUSPENDED", "STORE_NAME_MISMATCH", "PIN_REUSE_NOT_ALLOWED",
   "NEW_EMAIL_UNAVAILABLE", "OWNER_PROOF_REQUIRED", "TRANSFER_EMPLOYEE_INVALID", "TRANSFER_TARGET_INVALID", "RECIPIENT_STORE_LIMIT_REACHED",
+  "PAIRING_CODE_INVALID", "PAIRING_STORE_SUSPENDED", "PAIRING_RATE_LIMITED", "PAIRING_UNAVAILABLE",
 ]);
 
 const cors = {
@@ -57,7 +61,8 @@ function response(value: unknown, status = 200): Response {
 }
 
 function error(code: string, serverNow?: number): Response {
-  const status = code === "AUTH_REQUIRED" || code === "EMPLOYEE_SESSION_REQUIRED" ? 401
+  const status = Object.hasOwn(PAIRING_ERROR_STATUS, code) ? PAIRING_ERROR_STATUS[code as keyof typeof PAIRING_ERROR_STATUS]
+    : code === "AUTH_REQUIRED" || code === "EMPLOYEE_SESSION_REQUIRED" ? 401
     : ["OWNER_ROLE_REQUIRED","STORE_SUSPENDED","PIN_CHANGE_REQUIRED"].includes(code) ? 403
     : code === "NEW_EMAIL_UNAVAILABLE" ? 409
     : code.endsWith("_UNAVAILABLE") && !code.startsWith("A_OTP_") ? 503
@@ -624,6 +629,20 @@ async function handleOwnerAction(deps: OwnerDependencies, request: Request, raw:
   return actionError(result);
 }
 
+async function handleRedeemPairing(deps: OwnerDependencies, request: Request, raw: string, input: Fields): Promise<Response> {
+  try {
+    if (!deps.pairing) return error("PAIRING_UNAVAILABLE");
+    if (Object.keys(input).some((key) => key !== "action" && key !== "token")) return error("PAIRING_CODE_INVALID");
+    const ip = await verifyIngress(request, raw, deps);
+    if (!ip) return error("PAIRING_UNAVAILABLE");
+    if (typeof input.token !== "string" || !PAIRING_TOKEN.test(input.token)) return error("PAIRING_CODE_INVALID");
+    const outcome = await redeemPairing({ rpc: deps.rpc, auth: deps.pairing.auth }, input.token, ip);
+    return outcome.ok ? response({ ok: true, data: outcome.data }) : error(outcome.code);
+  } catch {
+    return error("PAIRING_UNAVAILABLE");
+  }
+}
+
 export function makeOwnerHandler(deps: OwnerDependencies) {
   return async (request: Request): Promise<Response> => {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -636,6 +655,7 @@ export function makeOwnerHandler(deps: OwnerDependencies) {
     } catch {
       return error("A_REQUEST_INVALID");
     }
+    if (input.action === "redeemPairingCode") return await handleRedeemPairing(deps, request, raw, input);
     const prepareForgot = input.action === "prepareForgotStoreKey";
     const confirmForgot = input.action === "confirmForgotStoreKeyReceipt";
     try {

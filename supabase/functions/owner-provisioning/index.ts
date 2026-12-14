@@ -92,6 +92,42 @@ function rotationConfig(): Parameters<typeof makeOwnerHandler>[0]["rotation"] {
     },
   };
 }
+// QRP-T01 records which verifyOtp type the project accepts for an admin magic link; adjust here if it differs.
+const pairingVerifyType = "magiclink" as const;
+
+function pairingConfig(): Parameters<typeof makeOwnerHandler>[0]["pairing"] {
+  if (Deno.env.get("POS_CAFE_QR_PAIRING_ENABLED") !== "1") return undefined;
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!anonKey) throw new Error("Invalid QR pairing configuration");
+  const admin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: boundedFetch },
+  });
+  const isolated = () => createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: boundedFetch },
+  });
+  return {
+    auth: {
+      async generateMagicLink(email) {
+        const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+        if (error) return null;
+        return { userId: data.user?.id, verificationType: data.properties?.verification_type,
+          hashedToken: data.properties?.hashed_token };
+      },
+      async verifyOtp(hashedToken) {
+        const { data, error } = await isolated().auth.verifyOtp({ type: pairingVerifyType, token_hash: hashedToken });
+        if (error || !data.session) return { session: null, status: error?.status };
+        return { session: { userId: data.session.user?.id, accessToken: data.session.access_token,
+          refreshToken: data.session.refresh_token } };
+      },
+      async revokeSession(accessToken) {
+        const { error } = await isolated().auth.admin.signOut(accessToken, "local");
+        if (error) throw new Error("Pairing session revoke failed");
+      },
+    },
+  };
+}
 const edgeRuntime = (globalThis as typeof globalThis & { EdgeRuntime?: { waitUntil(work: Promise<unknown>): void } }).EdgeRuntime;
 const handler = makeOwnerHandler({
   async rpc(name, args) {
@@ -121,6 +157,7 @@ const handler = makeOwnerHandler({
   pinReset: Deno.env.get("POS_CAFE_FORGOT_OWNER_PIN_ENABLED") === "1" ? { identifyStore: identifyPairedStore } : undefined,
   emailChange: Deno.env.get("POS_CAFE_OWNER_EMAIL_CHANGE_ENABLED") === "1" ? { identifyStore: identifyPairedStore } : undefined,
   transfer: Deno.env.get("POS_CAFE_OWNER_TRANSFER_ENABLED") === "1" ? { identifyStore: identifyPairedStore } : undefined,
+  pairing: pairingConfig(),
   schedule(work) {
     edgeRuntime?.waitUntil(work().catch(() => undefined));
   },

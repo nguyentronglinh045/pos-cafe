@@ -72,7 +72,7 @@
     "scripts/permission-t04-image-browser.mjs": "cbd0d983d5ff46ad49dd60d14aca16d9e0efc1513fde4c73dfb9b44e87ddaa03",
     "scripts/permission-t04-image-browser.test.mjs": "a11c2ce46661341d9aed9214eccbfe161a50a237895b7820d94e6ceeccc9c785",
     "scripts/permission-t04-image-browser-control.mjs": "84f55a9a882f11bca1032f610366f6636993445c65b3dec8559731e0caa5121d",
-    "api/owner-otp.js": "720c0ebf1a500bc8cb96963385a3c93c72d83a8737da85d025ae303bc5df1054",
+    "api/owner-otp.js": "6e5e227eab8e497812762a1b1780f78622428783366fa2fb63856bdaaa55add5",
     "scripts/project-public-demo.mjs": "5b88b3afb7b6dcdc065e3c02952a28a9c7f9511283ea8fbeb71312df7a808b1c",
     ".github/workflows/frontend-release.yml": "012d5d93ae0bf23bdcfc90d253974e312db39e4157000c85d0b3bdca666cdfa9"
   },
