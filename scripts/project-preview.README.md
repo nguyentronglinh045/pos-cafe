@@ -142,6 +142,16 @@ Preview. Use two shops with the same owner and a third independent shop.
 Before disabling the flag, pause new requests and reconcile queued and in-flight
 OTP and notice mail. The flag also controls the scheduled email worker.
 
+For an approved QR device pairing rollout, apply `store-pairing-code.sql` after
+the T06 owner-provisioning bundle and `owner-store-key-rotation.sql`. Verify
+that only `authenticated` can execute `permission_issue_pairing_code`, that only
+`service_role` can execute `pairing_redeem_code` and `pairing_confirm_session`,
+and that no API role can read or write `private.store_pairing_codes` or
+`private.store_pairing_attempts`. Deploy the reviewed Edge bundle with
+`POS_CAFE_QR_PAIRING_ENABLED` unset and probe the existing endpoints before
+setting that flag to `1`. For rollback, unset the Edge flag; dropping the three
+functions and two tables removes only short-lived codes and attempt rows.
+
 The Vercel function `/api/owner-otp` also needs the following Preview-only
 runtime variables for the signed OTP request:
 
