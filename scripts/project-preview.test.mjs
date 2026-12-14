@@ -99,7 +99,8 @@ test('ignore opens only Preview and build strips tokens, inherited VITE and proc
     GITHUB_TOKEN:'SYNTHETIC_PRIVATE',VITE_DATA_MODE:'supabase',VITE_SUPABASE_URL:'https://synthetic.invalid',VITE_SUPABASE_ANON_KEY:'SYNTHETIC_PRIVATE',
     VITE_BUILD_SHA:'inherited',VITE_EXTRA:'SYNTHETIC_PRIVATE',NODE_OPTIONS:'--import=SYNTHETIC_PRIVATE',NPM_TOKEN:'SYNTHETIC_PRIVATE'};
   const child=previewBuildEnvironment(inherited);
-  assert.deepEqual(child,{PATH:'/usr/bin',HOME:'/private',TMPDIR:'/private/tmp',LANG:'C',VITE_DATA_MODE:'mock',VITE_SUPABASE_URL:'',VITE_SUPABASE_ANON_KEY:''});
+  assert.deepEqual(child,{PATH:'/usr/bin',HOME:'/private',TMPDIR:'/private/tmp',LANG:'C',VITE_DATA_MODE:'mock',VITE_SUPABASE_URL:'',VITE_SUPABASE_ANON_KEY:'',
+    VITE_QR_PAIRING:'1'});
   assert.deepEqual(previewBuildEnvironment({...inherited,VERCEL_GIT_COMMIT_SHA:'invalid'}),child);
   assert.deepEqual(previewBuildEnvironment({...inherited,VERCEL_GIT_COMMIT_SHA:sha}),{...child,VITE_BUILD_SHA:sha.slice(0,7)});
   assert.equal(buildPreview(inherited,(command,args,options)=>{assert.equal(command,'npm');assert.deepEqual(args,['run','build']);
@@ -157,6 +158,20 @@ test('public demo build uses the approved staging project and excludes legacy Pr
   const stale={...demo,VERCEL_GIT_COMMIT_SHA:'b'.repeat(40)};
   assert.equal(ignorePreview(stale),0);
   assert.throws(()=>previewBuildEnvironment(stale),/BUILD/);
+});
+
+test('TC-QRP-23 (c): QR pairing is on only for Preview builds and the public app origin is not set yet',()=>{
+  const sha='a'.repeat(40), key='sb_publishable_demo_fixture_client';
+  const preview=previewBuildEnvironment({VERCEL_ENV:'preview',...functionalGroup,VITE_PUBLIC_APP_ORIGIN:'https://inherited.invalid'});
+  assert.equal(preview.VITE_QR_PAIRING,'1');
+  assert.equal(Object.hasOwn(preview,'VITE_PUBLIC_APP_ORIGIN'),false);
+  const demo=previewBuildEnvironment({VERCEL:'1',VERCEL_ENV:'production',VERCEL_TARGET_ENV:'production',VERCEL_GIT_COMMIT_REF:'main',
+    VERCEL_GIT_COMMIT_SHA:sha,POS_PUBLIC_DEMO_SHA:sha,POS_PUBLIC_DEMO_CLIENT_KEY:key,POS_PUBLIC_DEMO_OTP_INGRESS_KEY:'fixture-secret',
+    VITE_QR_PAIRING:'1',VITE_PUBLIC_APP_ORIGIN:'https://inherited.invalid'});
+  assert.equal(Object.hasOwn(demo,'VITE_QR_PAIRING'),false);
+  assert.equal(Object.hasOwn(demo,'VITE_PUBLIC_APP_ORIGIN'),false);
+  assert.throws(()=>previewBuildEnvironment({VERCEL:'1',VERCEL_ENV:'production',VERCEL_TARGET_ENV:'production',
+    VERCEL_GIT_COMMIT_REF:'main',VERCEL_GIT_COMMIT_SHA:sha,VITE_QR_PAIRING:'1'}),/BUILD/);
 });
 
 test('closed Preview policy rejects changed project, team, owner gates, open fields and missing checker pins',()=>{
@@ -346,7 +361,7 @@ test('functional build accepts only the complete pinned public group and isolate
     VITE_OWNER_PROVISIONING:'0',VITE_FORGOT_STORE_KEY:'0',VITE_FORGOT_OWNER_PIN:'0',VITE_OWNER_RECOVERY:'1',VITE_EXTRA:'old-private',POS_CAFE_OTP_INGRESS_KEY:'private',NPM_TOKEN:'private'};
   const wanted={PATH:'/usr/bin',HOME:'/private',TZ:'UTC',VITE_DATA_MODE:'supabase',VITE_SUPABASE_URL:supabaseUrl,
     VITE_SUPABASE_ANON_KEY:publishableKey,VITE_OWNER_PROVISIONING:'1',VITE_FORGOT_STORE_KEY:'1',VITE_FORGOT_OWNER_PIN:'1',
-    VITE_OWNER_TRANSFER:'1',VITE_OWNER_EMAIL_CHANGE:'1'};
+    VITE_OWNER_TRANSFER:'1',VITE_OWNER_EMAIL_CHANGE:'1',VITE_QR_PAIRING:'1'};
   assert.deepEqual(previewBuildEnvironment(inherited),wanted);
   assert.equal(buildPreview(inherited,(_command,_args,options)=>{assert.deepEqual(options.env,wanted);return {status:0};}),true);
   for(const mutate of [e=>{delete e.POS_PREVIEW_DATA_MODE;},e=>{delete e.POS_PREVIEW_SUPABASE_URL;},
@@ -361,7 +376,7 @@ test('functional build accepts only the complete pinned public group and isolate
     assert.equal(calls,0);
   }
   assert.deepEqual(previewBuildEnvironment({VERCEL_ENV:'preview',VITE_OWNER_PROVISIONING:'1',VITE_FORGOT_STORE_KEY:'1',VITE_FORGOT_OWNER_PIN:'1',POS_CAFE_OTP_INGRESS_KEY:'private'}),
-    {VITE_DATA_MODE:'mock',VITE_SUPABASE_URL:'',VITE_SUPABASE_ANON_KEY:''});
+    {VITE_DATA_MODE:'mock',VITE_SUPABASE_URL:'',VITE_SUPABASE_ANON_KEY:'',VITE_QR_PAIRING:'1'});
 });
 
 test('provider config requires a complete unpaginated list and never reads old VITE values',()=>{

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import * as supabase from "@/adapters/supabase";
-import { createAppPorts } from "./runtimePorts";
+import { createAppPorts, qrPairingPublicOrigin } from "./runtimePorts";
 import { AppProviders } from "./AppProviders";
 
 describe("production runtime ports", () => {
@@ -42,6 +42,19 @@ describe("production runtime ports", () => {
     await expect(ports.permission!.session.startSession(owner.id, "123456")).resolves.toBeTruthy();
     await ports.permission!.session.revokeSession();
     await expect(ports.permission!.session.startSession(cashier.id, "111111")).resolves.toBeTruthy();
+  });
+
+  it("adds the QR pairing port only when VITE_QR_PAIRING is on", () => {
+    expect(createAppPorts({ mode: "mock" }).devicePairing).toBeUndefined();
+    expect(createAppPorts({ mode: "mock", qrPairing: true }).devicePairing).toBeDefined();
+  });
+
+  it("accepts only an exact http or https origin for VITE_PUBLIC_APP_ORIGIN", () => {
+    expect(qrPairingPublicOrigin("https://pos-cafe-azure.vercel.app")).toBe("https://pos-cafe-azure.vercel.app");
+    for (const value of [undefined, "", "https://pos-cafe-azure.vercel.app/", "https://a.test/path", "javascript:alert(1)",
+      "ftp://a.test", "not a url", 42]) {
+      expect(qrPairingPublicOrigin(value)).toBeUndefined();
+    }
   });
 
   it("only adds the synthetic recovery port in explicit mock mode", () => {

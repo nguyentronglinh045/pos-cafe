@@ -51,4 +51,7 @@ export class MockAuthRepo implements IAuthRepo {
   async getStoreSession(): Promise<StoreSession | null> {
     return clone(this.state.session);
   }
+
+  beginPairingAttempt(): void { /* Legacy mock keeps no browser session. */ }
+  abandonPairingAttempt(): void { /* Legacy mock keeps no browser session. */ }
 }

@@ -16,6 +16,7 @@ import { MockWriteOperationRepo } from "./writeOperationRepo";
 import { mockWriteState, type MockWriteAuthorization, type MockWriteState } from "./writeState";
 import { clone, createMockState, type MockState } from "./mockState";
 import { initializeMockInitialSeed, MockInitialSeedRepo, MockPermissionSeedRepo } from "./permissionInitialSeedRepo";
+import { MockDevicePairingPort, mockStepError, waitForMockStep, type MockPairingTestControl } from "./devicePairingPort";
 
 const sessionMessage = "Phiên nhân viên không còn hợp lệ. Vui lòng đăng nhập lại.";
 const parseStoreNo = (storeKey: string): number => {
@@ -84,7 +85,8 @@ class PermissionMockAuthRepo implements IAuthRepo {
   }>();
   private previewStoreId: string | undefined;
 
-  constructor(private readonly state: MockPermissionState, private readonly preview?: OwnerPreview) {}
+  constructor(private readonly state: MockPermissionState, private readonly preview?: OwnerPreview,
+    private readonly pairingControl?: MockPairingTestControl) {}
   acknowledgeCreatedStore(): void {
     const pending = pendingCreates.get(this.state);
     if (!pending || pending.acknowledged) return;
@@ -92,6 +94,12 @@ class PermissionMockAuthRepo implements IAuthRepo {
     pending.acknowledged = true;
   }
   async pairStore(storeKey: string): Promise<void> {
+    this.pairingControl?.record("pairStore");
+    const step = this.pairingControl?.nextPairStoreStep();
+    if (step) {
+      await waitForMockStep(step);
+      if (step.result?.kind === "error") throw mockStepError(step.result);
+    }
     if (this.preview) {
       const store = await this.preview.pair(storeKey);
       if (this.state.storeId !== store.storeId) {
@@ -170,8 +178,24 @@ class PermissionMockAuthRepo implements IAuthRepo {
     pendingCreates.set(this.state, { canonical: parsed.canonical, result: clone(result), acknowledged: false });
     return clone(result);
   }
-  async unpairStore(): Promise<void> { if (this.state.session) this.state.session.revoked = true; this.state.session = null; this.state.paired = false; this.state.business.session = null; this.ownerStoreKey = undefined; }
-  async getStoreSession(): Promise<StoreSession | null> { return clone(this.state.business.session); }
+  async unpairStore(): Promise<void> {
+    this.pairingControl?.record("unpairStore");
+    if (this.state.session) this.state.session.revoked = true; this.state.session = null; this.state.paired = false; this.state.business.session = null; this.ownerStoreKey = undefined;
+  }
+  async getStoreSession(): Promise<StoreSession | null> {
+    this.pairingControl?.record("getStoreSession");
+    return clone(this.state.business.session);
+  }
+  /** Trạng thái mock nằm trong bộ nhớ và mất khi tải lại trang, nên chỉ ghi nhật ký. */
+  beginPairingAttempt(): void { this.pairingControl?.record("beginPairingAttempt"); }
+  abandonPairingAttempt(): void { this.pairingControl?.record("abandonPairingAttempt"); }
+  /** Ghép bằng mã QR: cùng trạng thái như `pairStore` mock. */
+  pairWithSession(session: { storeId?: string; storeNo: number }): void {
+    this.ownerStoreKey = undefined;
+    this.state.session = null;
+    this.state.paired = true;
+    this.state.business.session = { storeId: session.storeId ?? this.state.storeId, storeNo: session.storeNo };
+  }
 }
 
 function resetMockStoreBusiness(state: MockPermissionState, input: { displayName: string; address: string; seedDemo: boolean }) {
@@ -232,11 +256,23 @@ class GuardedMockPermissionMenuImagePort extends MockPermissionMenuImagePort {
 }
 
 /** New production mock composition: permission identity is the sole actor/session/rights authority. */
-export function createMockPermissionRuntime(state: MockPermissionState, preview?: OwnerPreview) {
+export type MockPermissionRuntimeOptions = {
+  pairingControl?: MockPairingTestControl;
+  pairingNow?: () => number;
+};
+
+export function createMockPermissionRuntime(state: MockPermissionState, preview?: OwnerPreview, options: MockPermissionRuntimeOptions = {}) {
   if (state.paired && !state.business.session) state.business.session = { storeId: state.storeId, storeNo: 1 };
   if (!state.paired) state.business.session = null;
   const foundation = createMockPermissionPorts(state);
-  const auth = new PermissionMockAuthRepo(state, preview);
+  const auth = new PermissionMockAuthRepo(state, preview, options.pairingControl);
+  const devicePairing = new MockDevicePairingPort({
+    session: () => clone(state.business.session),
+    authorize: () => { requirePermission(state, "settings.manage"); },
+    pair: session => auth.pairWithSession(session),
+    now: options.pairingNow,
+    control: options.pairingControl,
+  });
   const seedFailures = new Map<string, number>();
   const failureBudget = preview?.failSeedMenuAttempts ?? 0;
   const initialSeed = new MockInitialSeedRepo(state, failureBudget > 0 ? stage => {
@@ -262,6 +298,7 @@ export function createMockPermissionRuntime(state: MockPermissionState, preview?
     signals: new MockPermissionSignalPort(),
     write: new MockWriteOperationRepo(state.business, { token: null }, writeAuthorization(state), { registry: printRegistry, storeId: printContext.storeId, session: printContext.session }),
     auth,
+    devicePairing,
     seed: new MockPermissionSeedRepo(initialSeed),
     initialSeed,
     legacyPrint: new PermissionMockLegacyPrintPort(state),

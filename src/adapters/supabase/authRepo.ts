@@ -35,6 +35,10 @@ export class SupabaseAuthRepo implements IAuthRepo {
     }
   }
 
+  // QRP-T06 replaces these with the storage wrapper of the pairing attempt.
+  beginPairingAttempt(): void {}
+  abandonPairingAttempt(): void {}
+
   async unpairStore(): Promise<void> {
     clearEmployeeCredential(this.client);
     const { error } = await this.signOutLocally();
