@@ -1,7 +1,7 @@
 import type { StoreSession } from "@/domain";
 import type { IssuedPairingCode, PairingErrorCode } from "@/domain/devicePairing";
 import { AppError, type AppErrorCode } from "@/core/appError";
-import { isPairingErrorCode, pairingError } from "@/core/pairingErrors";
+import { isPairingErrorCode, pairingError, pairingIssueError } from "@/core/pairingErrors";
 import { PAIRING_CODE_LIFETIME_MS } from "@/core/pairingLink";
 import type { IDevicePairingPort } from "@/ports";
 
@@ -155,9 +155,10 @@ export class MockDevicePairingPort implements IDevicePairingPort {
     const session = this.deps.session();
     if (!session) throw new AppError("AUTH_REQUIRED", "Thiết bị chưa ghép với cửa hàng.");
     if (this.suspendedStores.has(session.storeId)) {
-      throw new AppError("STORE_SUSPENDED", "Quán đang tạm ngưng nên chưa thực hiện được thao tác này.");
+      // Same code the Supabase adapter maps STORE_SUSPENDED to.
+      throw pairingIssueError("PAIRING_STORE_SUSPENDED");
     }
-    if (this.pendingRotations.has(session.storeId)) throw pairingError("PAIRING_ROTATION_PENDING");
+    if (this.pendingRotations.has(session.storeId)) throw pairingIssueError("PAIRING_ROTATION_PENDING");
     const now = this.now();
     for (const [token, code] of this.codes) {
       if (code.storeId === session.storeId && code.expiresAt <= now) this.codes.delete(token);

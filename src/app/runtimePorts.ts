@@ -9,6 +9,7 @@ import { forgotOwnerPinFixture, ownerRecoveryFixture } from "@/adapters/mock/own
 import { ownershipTransferFixture } from "@/adapters/mock/ownershipTransferFixture";
 import { installMockPairingTestControl, type MockPairingTestControl } from "@/adapters/mock/devicePairingPort";
 import type { AppPorts } from "@/ports";
+export { qrPairingPublicOrigin } from "./qrPairingOrigin";
 import { usePermissionSession } from "@/features/shared/permissionSession";
 
 export type AppDataMode = "mock" | "supabase";
@@ -105,20 +106,6 @@ export const createAppPorts = (env: RuntimePortEnv = {}): AppPorts => {
 };
 
 let viteEnvPorts: AppPorts | null = null;
-
-/**
- * Origin chính ghi vào mã QR (`VITE_PUBLIC_APP_ORIGIN`). Chưa đặt hoặc sai dạng thì panel dùng origin đang mở.
- * Chỉ nhận đúng một origin http hoặc https, không đường dẫn.
- */
-export const qrPairingPublicOrigin = (value: unknown = import.meta.env.VITE_PUBLIC_APP_ORIGIN): string | undefined => {
-  if (typeof value !== "string" || !value) return undefined;
-  try {
-    const url = new URL(value);
-    return (url.protocol === "https:" || url.protocol === "http:") && url.origin === value ? value : undefined;
-  } catch {
-    return undefined;
-  }
-};
 
 export const createAppPortsFromViteEnv = (): AppPorts => {
   const params = new URLSearchParams(window.location.search);

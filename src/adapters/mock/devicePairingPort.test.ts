@@ -74,7 +74,7 @@ describe("mock device pairing port", () => {
     h.port.setStoreSuspended("store-a", true);
     h.at(60_000);
     await rejectsWith(h.port.redeemCode(token), "PAIRING_STORE_SUSPENDED");
-    await rejectsWith(h.port.issueCode(), "STORE_SUSPENDED");
+    await rejectsWith(h.port.issueCode(), "PAIRING_STORE_SUSPENDED");
     h.at(301_000);
     await rejectsWith(h.port.redeemCode(token), "PAIRING_CODE_INVALID");
   });
