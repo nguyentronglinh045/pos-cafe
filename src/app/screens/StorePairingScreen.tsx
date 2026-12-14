@@ -9,7 +9,10 @@ import { toToastError } from "../appErrors";
 import {
   abandonPairingAttempt, finishPairingAttempt, startPairingAttempt, usePairingAttemptStore, type PairingTarget,
 } from "../pairingAttempt";
-import { completePairing } from "../usePairingCodeRunner";
+import { completePairing, usePairingCodeRunner } from "../usePairingCodeRunner";
+import { browserPairingImageReader, readPairingImage } from "../pairingImageReader";
+import { qrPairingPublicOrigin } from "../qrPairingOrigin";
+import { PAIRING_READING_IMAGE_MESSAGE } from "@/core/pairingErrors";
 
 const sampleStoreKey = "0001-X8F3QA";
 /** Formats the picker offers; the reader checks the file signature, not `file.type` (design, Nhập ảnh). */
@@ -32,6 +35,7 @@ export function StorePairingScreen() {
   const [error, setError] = useState("");
   const [forgotOpen, setForgotOpen] = useState(false);
   const pairMutation = usePairStoreMutation();
+  const runPairingCode = usePairingCodeRunner();
 
   const validateKey = (value: string) => {
     const parts = value.split("-");
@@ -68,6 +72,22 @@ export function StorePairingScreen() {
   // One pairing attempt per tab, shared by key, link and image (design section Client).
   const loading = rePairingStore || pairMutation.isPending || attempt !== null || reloading;
   const importReady = !loading && storeSessionQuery.data?.status === "unpaired";
+
+  // UC-QRP-04: one attempt from the file choice to the redeem result; any read failure ends it.
+  const importImage = (file: File | undefined) => {
+    if (!file || !qrPairing || !importReady || usePairingAttemptStore.getState().attempt) return;
+    setNotice(null);
+    const current = startPairingAttempt(ports.auth, "image", { kind: "progress", message: PAIRING_READING_IMAGE_MESSAGE });
+    readPairingImage(file, browserPairingImageReader([qrPairingPublicOrigin(), window.location.origin])).then(
+      token => {
+        if (current.abandoned) return;
+        runPairingCode(token, current);
+      },
+      readError => {
+        finishPairingAttempt(current, { kind: "error", message: toToastError(readError) });
+      },
+    );
+  };
 
   const leave = (target: PairingTarget) => {
     if (qrPairing && abandonPairingAttempt(ports.auth, target)) return;
@@ -132,9 +152,13 @@ export function StorePairingScreen() {
                 disabled={!importReady} onClick={() => importInput.current?.click()}>
                 Nhập ảnh mã QR
               </Button>
-              {/* QRP-T11 reads the chosen image. */}
               <input ref={importInput} type="file" hidden accept={PAIRING_IMAGE_ACCEPT} data-testid="pairing-import-input"
-                onChange={event => { event.currentTarget.value = ""; }} />
+                disabled={!importReady}
+                onChange={event => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  importImage(file);
+                }} />
               <p className={`m-0 min-h-5 text-sm ${status?.kind === "error" ? "text-pos-danger" : "text-pos-muted"}`}
                 data-testid="pairing-status" role={status?.kind === "error" ? "alert" : "status"} aria-live="polite">
                 {status?.message ?? ""}

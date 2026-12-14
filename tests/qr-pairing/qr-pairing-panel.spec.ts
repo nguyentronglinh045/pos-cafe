@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { loginAsAdmin } from "../smoke/helpers";
+import { readQrInBrowser } from "./qrImages";
 
 // Settings panel of add-qr-device-pairing on the mock dev server (QRP-T08 to QRP-T10).
 const WARNING = "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai.";
@@ -16,8 +17,12 @@ async function openPairingPanel(page: Page) {
 
 const pngSize = (bytes: Buffer) => ({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) });
 
-test("TC-QRP-01 (mock): the owner sees a QR of at least 240 px with expiry, countdown, warning and instructions", async ({ page }, testInfo) => {
+test("TC-QRP-01 (mock), TC-QRP-28 (b): the owner sees a QR of at least 240 px with the link of the open origin, expiry, countdown, warning and instructions", async ({ page, context }, testInfo) => {
   await openPairingPanel(page);
+  const link = await readQrInBrowser(context, await page.getByTestId("pairing-qr-image").screenshot());
+  const origin = new URL(page.url()).origin;
+  expect(link?.startsWith(`${origin}/#pair-token=`)).toBe(true);
+  expect(link?.slice(`${origin}/#pair-token=`.length)).toMatch(/^[A-Za-z0-9_-]{43}$/);
   const box = await page.getByTestId("pairing-qr-image").boundingBox();
   expect(box!.width).toBeGreaterThanOrEqual(240);
   expect(box!.height).toBeGreaterThanOrEqual(240);
@@ -44,6 +49,9 @@ test("TC-QRP-05 (file), TC-QRP-06 (a): the PNG is 720 × 960 with the store numb
   expect(bytes.subarray(1, 4).toString("latin1")).toBe("PNG");
   expect(pngSize(bytes)).toEqual({ width: 720, height: 960 });
   await testInfo.attach("pairing.png", { path: file, contentType: "image/png" });
+  // The PNG reads back to the link shown in the panel (QRP-T10).
+  const shown = await readQrInBrowser(context, await page.getByTestId("pairing-qr-image").screenshot());
+  expect(await readQrInBrowser(context, bytes)).toBe(shown);
 
   await page.evaluate(() => {
     const clipboard = navigator.clipboard as Clipboard & { writeTextCalls?: number };
@@ -55,9 +63,13 @@ test("TC-QRP-05 (file), TC-QRP-06 (a): the PNG is 720 × 960 with the store numb
   const clipboard = await page.evaluate(async () => {
     const items = await navigator.clipboard.read();
     const writeTextCalls = (navigator.clipboard as Clipboard & { writeTextCalls?: number }).writeTextCalls ?? 0;
-    return { types: items.map(item => [...item.types]), writeTextCalls };
+    const png = new Uint8Array(await (await items[0].getType("image/png")).arrayBuffer());
+    let binary = "";
+    for (const byte of png) binary += String.fromCharCode(byte);
+    return { types: items.map(item => [...item.types]), writeTextCalls, png: btoa(binary) };
   });
-  expect(clipboard).toEqual({ types: [["image/png"]], writeTextCalls: 0 });
+  expect({ types: clipboard.types, writeTextCalls: clipboard.writeTextCalls }).toEqual({ types: [["image/png"]], writeTextCalls: 0 });
+  expect(await readQrInBrowser(context, Buffer.from(clipboard.png, "base64"))).toBe(shown);
 });
 
 test("TC-QRP-06 (b): without ClipboardItem the panel says so and the download still works", async ({ page }) => {

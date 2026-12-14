@@ -59,6 +59,8 @@ export const pairingIssueError = (code: PairingIssueErrorCode, cause?: unknown):
 
 /** Trạng thái `pairing-status` khi đang đổi mã (UC-QRP-03 bước 3). */
 export const PAIRING_REDEEMING_MESSAGE = "Đang ghép máy bằng mã QR…";
+/** `pairing-status` while an imported image is read (UC-QRP-04 step 2). */
+export const PAIRING_READING_IMAGE_MESSAGE = "Đang đọc mã…";
 /** Dòng 6 của bảng điều phối: tab đang ở màn tạo quán. */
 export const PAIRING_CREATE_STORE_TAB_MESSAGE =
   "Tab này đang ở màn tạo quán nên chưa dùng được mã QR. Hãy rời màn tạo quán rồi quét lại mã, hoặc mở mã trong tab mới.";

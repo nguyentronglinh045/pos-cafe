@@ -14,8 +14,29 @@ import { pairingErrorMessages, PAIRING_CREATE_STORE_TAB_MESSAGE, PAIRING_EMBEDDE
 import { App } from "./App";
 import { useAppStore } from "./useAppStore";
 import { consumePairingTarget, PAIRING_TARGET_KEY, resetPairingAttemptStore, startPairingLinkInbox, usePairingAttemptStore } from "./pairingAttempt";
+import { pairingQrModules, PAIRING_QR_MARGIN } from "./drawers/admin/pairingQrImage";
 
 vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+// The real reader with jsqr; jsdom has no canvas, so the rasterizer returns the RGBA a test stored per file name.
+const imageReader = vi.hoisted(() => ({
+  loadDecoder: null as null | (() => Promise<never>),
+  images: new Map<string, { data: Uint8ClampedArray; width: number; height: number }>(),
+}));
+vi.mock("./pairingImageReader", async importOriginal => {
+  const actual = await importOriginal<typeof import("./pairingImageReader")>();
+  return {
+    ...actual,
+    browserPairingImageReader: (origins: readonly (string | undefined)[]) => ({
+      ...actual.browserPairingImageReader(origins),
+      loadDecoder: () => (imageReader.loadDecoder ?? actual.loadJsQr)(),
+      rasterize: async (file: Blob) => {
+        const image = imageReader.images.get((file as File).name);
+        if (!image) throw new Error("no image");
+        return image;
+      },
+    }),
+  };
+});
 
 const TOKEN_A = "A".repeat(20) + "a-_" + "1".repeat(20);
 const TOKEN_A2 = "B".repeat(20) + "b-_" + "2".repeat(20);
@@ -27,6 +48,8 @@ const clients: QueryClient[] = [];
 const stops: Array<() => void> = [];
 
 beforeEach(() => {
+  imageReader.loadDecoder = null;
+  imageReader.images.clear();
   resetPairingAttemptStore();
   useAppStore.setState({ screen: "landing", rePairingStore: false, sessionNotice: null, updateRequired: false });
   usePermissionSession.setState({ compatibilityBlocked: false, session: null, requiredPinSession: null });
@@ -79,6 +102,32 @@ async function changeHash(fragment: string) {
 }
 
 const redeems = (control: ReturnType<typeof makePorts>["control"]) => control.log.filter(entry => entry.name === "redeemCode");
+
+const be32 = (value: number) => [value >>> 24 & 255, value >>> 16 & 255, value >>> 8 & 255, value & 255];
+/** A PNG file whose header reads 400 × 400 and whose pixels, for the reader, are a QR of `text`. */
+function qrImageFile(name: string, text: string) {
+  const modules = pairingQrModules(text);
+  const size = (modules.length + PAIRING_QR_MARGIN * 2) * 4;
+  const data = new Uint8ClampedArray(size * size * 4).fill(255);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    if (modules[Math.floor(y / 4) - PAIRING_QR_MARGIN]?.[Math.floor(x / 4) - PAIRING_QR_MARGIN]) {
+      data.fill(0, (y * size + x) * 4, (y * size + x) * 4 + 3);
+    }
+  }
+  imageReader.images.set(name, { data, width: size, height: size });
+  const header = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...be32(13), 0x49, 0x48, 0x44, 0x52, ...be32(400), ...be32(400), 8, 6, 0, 0, 0, ...be32(0)];
+  return new File([new Uint8Array(header)], name, { type: "image/png" });
+}
+const linkOf = (token: string, origin = window.location.origin) => `${origin}/#pair-token=${token}`;
+async function chooseImage(file: File) {
+  await waitFor(() => expect(screen.getByTestId("pairing-import-button")).toBeEnabled());
+  fireEvent.change(screen.getByTestId("pairing-import-input"), { target: { files: [file] } });
+}
+async function openPairingScreen(ports: AppPorts, reload = vi.fn()) {
+  const rendered = renderApp(ports, reload);
+  fireEvent.click(await screen.findByTestId("go-store-pairing"));
+  return rendered;
+}
 
 describe("QR pairing link on the pairing screen", () => {
   it("TC-QRP-04 (mock): an unpaired device redeems the link and reaches the PIN screen of store A", async () => {
@@ -306,8 +355,8 @@ describe("TC-QRP-14: a device that cannot take the code", () => {
 });
 
 describe("TC-QRP-07 (f6): abandoning an attempt reloads the page", () => {
-  it("(f6-a) key and link: abandon before reload, cover the toaster, ignore the late result", async () => {
-    for (const kind of ["key", "link"] as const) {
+  it("(f6-a) key, link and image: abandon before reload, cover the toaster, ignore the late result", async () => {
+    for (const kind of ["key", "link", "image"] as const) {
       resetPairingAttemptStore();
       sessionStorage.clear();
       vi.mocked(toast.success).mockClear();
@@ -321,16 +370,30 @@ describe("TC-QRP-07 (f6): abandoning an attempt reloads the page", () => {
       if (kind === "key") {
         const pair = ports.auth.pairStore.bind(ports.auth);
         vi.spyOn(ports.auth, "pairStore").mockImplementation(async key => { await gate.promise; return pair(key); });
-      } else {
+      } else if (kind === "link") {
         const redeem = ports.devicePairing.redeemCode.bind(ports.devicePairing);
         vi.spyOn(ports.devicePairing, "redeemCode").mockImplementation(async token => { await gate.promise; return redeem(token); });
         openLink(`pair-token=${TOKEN_A}`);
+      } else {
+        // The image attempt is held while the reader library loads.
+        imageReader.loadDecoder = async () => {
+          order.push("loadDecoder");
+          await gate.promise;
+          return (await import("./pairingImageReader")).loadJsQr() as never;
+        };
       }
+      const begin = ports.auth.beginPairingAttempt.bind(ports.auth);
+      vi.spyOn(ports.auth, "beginPairingAttempt").mockImplementation(() => { order.push("begin"); begin(); });
       renderApp(ports, reload);
       if (kind === "key") {
         fireEvent.click(await screen.findByTestId("go-store-pairing"));
         fireEvent.change(screen.getByTestId("store-key-input"), { target: { value: KEY_B } });
         fireEvent.click(screen.getByTestId("go-passcode"));
+      } else if (kind === "image") {
+        fireEvent.click(await screen.findByTestId("go-store-pairing"));
+        await chooseImage(qrImageFile("a.png", linkOf(TOKEN_A)));
+        await waitFor(() => expect(order).toEqual(["begin", "loadDecoder"]));
+        order.length = 0;
       } else {
         await screen.findByTestId("pairing-status");
       }
@@ -338,6 +401,7 @@ describe("TC-QRP-07 (f6): abandoning an attempt reloads the page", () => {
       expect(log.filter(name => name === "beginPairingAttempt")).toHaveLength(1);
       expect(log.indexOf("beginPairingAttempt")).toBeLessThan(log.indexOf(kind === "key" ? "pairStore" : "redeemCode") === -1
         ? Infinity : log.indexOf(kind === "key" ? "pairStore" : "redeemCode"));
+      if (kind !== "image") order.splice(0);
 
       fireEvent.click(screen.getByRole("button", { name: /Quay lại/ }));
       expect(order).toEqual(["abandon", "reload"]);
@@ -354,6 +418,7 @@ describe("TC-QRP-07 (f6): abandoning an attempt reloads the page", () => {
       await new Promise(resolve => setTimeout(resolve, 20));
       expect(toast.success).not.toHaveBeenCalled();
       expect(screen.getByTestId("store-pairing-screen")).toBeInTheDocument();
+      if (kind === "image") expect(redeems(control)).toHaveLength(0);
       cleanup();
     }
   });
@@ -472,5 +537,87 @@ describe("TC-QRP-24: embedded browser hint", () => {
     await screen.findByTestId("passcode-screen");
     if (hinted) expect(screen.getByTestId("embedded-browser-hint")).toHaveTextContent(PAIRING_EMBEDDED_BROWSER_HINT);
     else expect(screen.queryByTestId("embedded-browser-hint")).toBeNull();
+  });
+});
+
+describe("UC-QRP-04: image import on the pairing screen", () => {
+  it("TC-QRP-05, TC-QRP-28 (c) (thành phần): an image of the public or the open origin pairs the device", async () => {
+    vi.stubEnv("VITE_PUBLIC_APP_ORIGIN", "https://pos.example.test");
+    for (const origin of ["https://pos.example.test", window.location.origin]) {
+      resetPairingAttemptStore();
+      useAppStore.setState({ screen: "landing" });
+      const { ports, control } = makePorts();
+      await openPairingScreen(ports);
+      await chooseImage(qrImageFile("a.png", linkOf(TOKEN_A, origin)));
+      expect(await screen.findByTestId("passcode-screen")).toBeInTheDocument();
+      expect(redeems(control).map(entry => entry.tokenIndex)).toEqual([0]);
+      expect(toast.success).toHaveBeenCalledWith("Đã ghép thiết bị");
+      cleanup();
+    }
+    vi.unstubAllEnvs();
+  });
+
+  it("TC-QRP-07 (f2) (ảnh), (f3): while reading, only the key field and the exits stay usable and a new link is dropped", async () => {
+    const { ports, control } = makePorts();
+    const gate = deferred();
+    imageReader.loadDecoder = async () => {
+      await gate.promise;
+      return (await import("./pairingImageReader")).loadJsQr() as never;
+    };
+    const pairStore = vi.spyOn(ports.auth, "pairStore");
+    stops.push(startPairingLinkInbox(true));
+    await openPairingScreen(ports);
+    await chooseImage(qrImageFile("a.png", linkOf(TOKEN_A)));
+    await waitFor(() => expect(screen.getByTestId("pairing-status")).toHaveTextContent("Đang đọc mã…"));
+    expect(screen.getByTestId("go-passcode")).toBeDisabled();
+    expect(screen.getByTestId("pairing-import-button")).toBeDisabled();
+    expect(screen.getByTestId("pairing-import-input")).toBeDisabled();
+    expect(screen.getByTestId("store-key-input")).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Quay lại/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Tạo quán mới/ })).toBeEnabled();
+    fireEvent.change(screen.getByTestId("store-key-input"), { target: { value: KEY_B } });
+    fireEvent.keyDown(screen.getByTestId("store-key-input"), { key: "Enter" });
+    await changeHash(`pair-token=${TOKEN_A2}`);
+    expect(window.location.href).not.toContain("#");
+    await act(async () => { gate.resolve(); });
+    expect(await screen.findByTestId("passcode-screen")).toBeInTheDocument();
+    expect(redeems(control).map(entry => entry.tokenIndex)).toEqual([0]);
+    expect(pairStore).not.toHaveBeenCalled();
+  });
+
+  it("TC-QRP-13 (a), (d), (r): a read failure ends the attempt with its message and no exchange", async () => {
+    const tooLarge = qrImageFile("big.png", linkOf(TOKEN_A));
+    Object.defineProperty(tooLarge, "size", { value: 10_485_761 });
+    const cases: Array<[File, string, (() => Promise<never>) | null]> = [
+      [tooLarge, pairingErrorMessages.PAIRING_IMAGE_TOO_LARGE, null],
+      [qrImageFile("promo.png", "https://example.com/khuyen-mai"), pairingErrorMessages.PAIRING_IMAGE_NOT_POS, null],
+      [qrImageFile("a.png", linkOf(TOKEN_A)), pairingErrorMessages.PAIRING_IMAGE_READER_UNAVAILABLE,
+        () => Promise.reject(new TypeError("Failed to fetch dynamically imported module"))],
+    ];
+    for (const [file, message, loadDecoder] of cases) {
+      resetPairingAttemptStore();
+      useAppStore.setState({ screen: "landing" });
+      imageReader.loadDecoder = loadDecoder;
+      const { ports, control } = makePorts();
+      await openPairingScreen(ports);
+      await chooseImage(file);
+      await waitFor(() => expect(screen.getByTestId("pairing-status")).toHaveTextContent(message));
+      expect(redeems(control)).toHaveLength(0);
+      expect(usePairingAttemptStore.getState().attempt).toBeNull();
+      expect(screen.getByTestId("go-passcode")).toBeEnabled();
+      expect(screen.getByTestId("pairing-import-button")).toBeEnabled();
+      expect(screen.getByTestId("store-key-input")).toBeEnabled();
+      cleanup();
+    }
+    expect(pairingErrorMessages.PAIRING_IMAGE_READER_UNAVAILABLE)
+      .toBe("Chưa tải được bộ đọc ảnh. Hãy kiểm tra mạng rồi tải lại trang để thử lại.");
+  });
+
+  it("a server error after reading shows its message like the link flow", async () => {
+    const { ports } = makePorts({ tokens: [{ token: TOKEN_A, result: { kind: "error", code: "PAIRING_CODE_INVALID" } }] });
+    await openPairingScreen(ports);
+    await chooseImage(qrImageFile("a.png", linkOf(TOKEN_A)));
+    await waitFor(() => expect(screen.getByTestId("pairing-status")).toHaveTextContent(pairingErrorMessages.PAIRING_CODE_INVALID));
+    expect(screen.getByTestId("pairing-import-button")).toBeEnabled();
   });
 });
