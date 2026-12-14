@@ -301,7 +301,7 @@ export function GeneralSettingsDrawer() {
 
               {visibleSection === "pairing" && devicePairing && canPair ? (
                 <PairingQrPanel key={pairedStore?.storeId} port={devicePairing} timeZone={settingsQuery.data?.timezone}
-                  origin={qrPairingLinkOrigin()} />
+                  origin={qrPairingLinkOrigin()} storeName={settingsQuery.data?.displayName ?? ""} storeNo={pairedStore?.storeNo ?? 0} />
               ) : visibleSection === "rotation" && ownerRecovery && canRotate ? (
                 <StoreKeyRotationPanel key={otpScope} port={ownerRecovery} storeName={rotationStoreName ?? ""}
                   pendingOtp={currentReceipt} setPendingOtp={updatePendingOtp} otpRequest={otpRequest} rotationResult={rotationResult} />

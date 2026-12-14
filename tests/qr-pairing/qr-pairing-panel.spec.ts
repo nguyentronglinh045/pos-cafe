@@ -1,0 +1,70 @@
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import { loginAsAdmin } from "../smoke/helpers";
+
+// Settings panel of add-qr-device-pairing on the mock dev server (QRP-T08 to QRP-T10).
+const WARNING = "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai.";
+const INSTRUCTIONS = "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR.";
+
+async function openPairingPanel(page: Page) {
+  await page.goto("/");
+  await loginAsAdmin(page);
+  await page.getByTestId("nav-settings").click();
+  await page.getByTestId("settings-drawer").getByTestId("settings-section-pairing").click();
+  await expect(page.getByTestId("pairing-qr-image")).toBeVisible();
+}
+
+const pngSize = (bytes: Buffer) => ({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) });
+
+test("TC-QRP-01 (mock): the owner sees a QR of at least 240 px with expiry, countdown, warning and instructions", async ({ page }, testInfo) => {
+  await openPairingPanel(page);
+  const box = await page.getByTestId("pairing-qr-image").boundingBox();
+  expect(box!.width).toBeGreaterThanOrEqual(240);
+  expect(box!.height).toBeGreaterThanOrEqual(240);
+  await expect(page.getByTestId("pairing-expires-at")).toHaveText(/^Hết hạn lúc \d{2}:\d{2}$/);
+  await expect(page.getByTestId("pairing-countdown")).toHaveText(/^Còn [45]:\d{2}$/);
+  await expect(page.getByTestId("pairing-warning")).toHaveText(WARNING);
+  await expect(page.getByTestId("pairing-instructions")).toHaveText(INSTRUCTIONS);
+  expect(await page.evaluate(() => (window as unknown as Record<string, unknown>).__posQrPairingLog))
+    .toEqual(expect.arrayContaining([{ name: "issueCode" }]));
+  await expect(page.getByTestId("pairing-qr-panel").getByRole("button", { name: /link|liên kết/i })).toHaveCount(0);
+  const shot = testInfo.outputPath("settings-pairing.png");
+  await page.getByTestId("settings-drawer").screenshot({ path: shot });
+  await testInfo.attach("settings-pairing.png", { path: shot, contentType: "image/png" });
+});
+
+test("TC-QRP-05 (file), TC-QRP-06 (a): the PNG is 720 × 960 with the store number in its name; copying puts one image/png on the clipboard", async ({ page, context }, testInfo) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await openPairingPanel(page);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("pairing-download-image").click()]);
+  expect(download.suggestedFilename()).toMatch(/^ghep-may-quan-0001-\d{4}\.png$/);
+  const file = testInfo.outputPath("pairing.png");
+  await download.saveAs(file);
+  const bytes = await readFile(file);
+  expect(bytes.subarray(1, 4).toString("latin1")).toBe("PNG");
+  expect(pngSize(bytes)).toEqual({ width: 720, height: 960 });
+  await testInfo.attach("pairing.png", { path: file, contentType: "image/png" });
+
+  await page.evaluate(() => {
+    const clipboard = navigator.clipboard as Clipboard & { writeTextCalls?: number };
+    const original = clipboard.writeText.bind(clipboard);
+    clipboard.writeText = (text: string) => { clipboard.writeTextCalls = (clipboard.writeTextCalls ?? 0) + 1; return original(text); };
+  });
+  await page.getByTestId("pairing-copy-image").click();
+  await expect(page.getByText("Đã sao chép ảnh mã QR.")).toBeVisible();
+  const clipboard = await page.evaluate(async () => {
+    const items = await navigator.clipboard.read();
+    const writeTextCalls = (navigator.clipboard as Clipboard & { writeTextCalls?: number }).writeTextCalls ?? 0;
+    return { types: items.map(item => [...item.types]), writeTextCalls };
+  });
+  expect(clipboard).toEqual({ types: [["image/png"]], writeTextCalls: 0 });
+});
+
+test("TC-QRP-06 (b): without ClipboardItem the panel says so and the download still works", async ({ page }) => {
+  await page.addInitScript(() => { delete (window as unknown as Record<string, unknown>).ClipboardItem; });
+  await openPairingPanel(page);
+  await page.getByTestId("pairing-copy-image").click();
+  await expect(page.getByText("Không sao chép được ảnh. Hãy bấm Tải ảnh.")).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("pairing-download-image").click()]);
+  expect(download.suggestedFilename()).toMatch(/\.png$/);
+});

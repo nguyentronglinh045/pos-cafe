@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  formatPairingCountdown, formatPairingExpiry, PAIRING_IDLE_LIMIT_MS, pairingRemainingMs, resolvePairingTimeZone,
+  formatPairingCountdown, formatPairingExpiry, formatPairingExpiryWithDate, PAIRING_IDLE_LIMIT_MS, pairingImageFileName,
+  pairingRemainingMs, resolvePairingTimeZone,
 } from "./pairingPanelTime";
 
 // 2026-12-14 08:05:00 UTC = 15:05 in Asia/Saigon (UTC+7).
@@ -21,6 +22,15 @@ describe("pairing panel time", () => {
     expect(formatPairingExpiry(Date.UTC(2026, 11, 14, 17, 0, 0), "Asia/Saigon")).toBe("00:00");
     expect(() => formatPairingExpiry(at1505, "Mars/Base")).not.toThrow();
     expect(formatPairingExpiry(at1505, "Mars/Base")).toBe("15:05");
+  });
+
+  it("names the PNG and dates its expiry line in the store time zone (TC-QRP-05)", () => {
+    const at1505Dec6 = Date.UTC(2026, 11, 6, 8, 5, 30);
+    expect(formatPairingExpiryWithDate(at1505Dec6, "Asia/Saigon")).toBe("15:05 06/12/2026");
+    expect(formatPairingExpiryWithDate(Date.UTC(2026, 11, 31, 17, 1), "Asia/Saigon")).toBe("00:01 01/01/2027");
+    expect(pairingImageFileName(12, at1505Dec6, "Asia/Saigon")).toBe("ghep-may-quan-0012-1505.png");
+    expect(pairingImageFileName(12345, at1505Dec6, "Asia/Saigon")).toBe("ghep-may-quan-12345-1505.png");
+    expect(pairingImageFileName(7, at1505Dec6, "Mars/Base")).toBe("ghep-may-quan-0007-1505.png");
   });
 
   it("counts down in whole seconds, rounding up, never below zero", () => {

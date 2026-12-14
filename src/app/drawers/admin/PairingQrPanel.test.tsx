@@ -10,13 +10,18 @@ import { usePermissionSession } from "@/features/shared/permissionSession";
 import { activateCandidateUi, createCandidateRuntimeFixture } from "@/test/candidateRuntimeFixture";
 import { useAppStore } from "../../useAppStore";
 import { GeneralSettingsDrawer } from "./GeneralSettingsDrawer";
-import { PairingQrPanel, PAIRING_INSTRUCTIONS, PAIRING_WARNING } from "./PairingQrPanel";
+import {
+  PairingQrPanel, PAIRING_COPIED_MESSAGE, PAIRING_COPY_FAILED_MESSAGE, PAIRING_INSTRUCTIONS, PAIRING_WARNING,
+} from "./PairingQrPanel";
+import toast from "react-hot-toast";
 import { PAIRING_LOADING_MESSAGE, PAIRING_STOPPED_MESSAGE } from "./usePairingQrLifecycle";
 import * as qrImage from "./pairingQrImage";
 
+vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("./pairingQrImage", async importOriginal => {
   const actual = await importOriginal<typeof import("./pairingQrImage")>();
-  return { ...actual, drawPairingQr: vi.fn(actual.drawPairingQr) };
+  return { ...actual, drawPairingQr: vi.fn(actual.drawPairingQr),
+    renderPairingImage: vi.fn(async () => new Blob(["png"], { type: "image/png" })) };
 });
 
 // 2026-12-14 08:00:00 UTC is 15:00 in Asia/Saigon.
@@ -30,6 +35,9 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() =>
     ({ fillRect: () => undefined, fillStyle: "" }) as unknown as CanvasRenderingContext2D);
   vi.mocked(qrImage.drawPairingQr).mockClear();
+  vi.mocked(qrImage.renderPairingImage).mockClear();
+  vi.mocked(toast.success).mockClear();
+  vi.mocked(toast.error).mockClear();
 });
 afterEach(() => {
   cleanup();
@@ -162,10 +170,10 @@ describe("PairingQrPanel lifecycle (fake clock)", () => {
 
   function mount(port: IDevicePairingPort, { timeZone }: { timeZone: string | undefined } = { timeZone: "Asia/Saigon" }) {
     const view = render(<div data-testid="settings-drawer"><button data-testid="elsewhere" type="button" />
-      <PairingQrPanel port={port} timeZone={timeZone} origin={ORIGIN} /></div>);
+      <PairingQrPanel port={port} timeZone={timeZone} origin={ORIGIN} storeName="Quán Thử" storeNo={12} /></div>);
     return {
       rerender: (zone: string | undefined) => view.rerender(<div data-testid="settings-drawer"><button data-testid="elsewhere" type="button" />
-        <PairingQrPanel port={port} timeZone={zone} origin={ORIGIN} /></div>),
+        <PairingQrPanel port={port} timeZone={zone} origin={ORIGIN} storeName="Quán Thử" storeNo={12} /></div>),
       unmount: view.unmount,
     };
   }
@@ -382,5 +390,62 @@ describe("PairingQrPanel lifecycle (fake clock)", () => {
     expect(shownToken()).toBe(first);
     await at(300_000);
     expect(calls()).toBe(2);
+  });
+});
+
+describe("TC-QRP-06, TC-QRP-05 (file): copy and download the image", () => {
+  async function shown() {
+    const port: IDevicePairingPort = {
+      redeemCode: vi.fn(),
+      issueCode: vi.fn(async () => ({ token: tokenOf(0), serverNow: Date.UTC(2026, 11, 6, 8, 0), expiresAt: Date.UTC(2026, 11, 6, 8, 5) })),
+    };
+    render(<div data-testid="settings-drawer"><PairingQrPanel port={port} timeZone="Asia/Saigon" origin={ORIGIN}
+      storeName="Quán Thử" storeNo={12} /></div>);
+    await screen.findByTestId("pairing-qr-image");
+  }
+
+  it("(a), (c): copies one image/png item of the code shown, never text", async () => {
+    const write = vi.fn(async () => undefined);
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { write, writeText } });
+    class FakeClipboardItem { constructor(readonly items: Record<string, Promise<Blob>>) {} }
+    vi.stubGlobal("ClipboardItem", FakeClipboardItem);
+    await shown();
+    fireEvent.click(screen.getByTestId("pairing-copy-image"));
+    expect(write).toHaveBeenCalledTimes(1);
+    const [items] = write.mock.calls[0] as unknown as [FakeClipboardItem[]];
+    expect(items).toHaveLength(1);
+    expect(Object.keys(items[0].items)).toEqual(["image/png"]);
+    expect(vi.mocked(qrImage.renderPairingImage).mock.calls[0][0]).toEqual({
+      link: `${ORIGIN}/#pair-token=${tokenOf(0)}`, storeName: "Quán Thử", expiryLine: "Hết hạn lúc 15:05 06/12/2026" });
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(PAIRING_COPIED_MESSAGE));
+    expect(writeText).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("(b): without ClipboardItem the panel says so and the download still works", async () => {
+    vi.stubGlobal("ClipboardItem", undefined);
+    const write = vi.fn();
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { write, writeText: vi.fn() } });
+    const created = vi.fn(() => "blob:pairing");
+    const revoked = vi.fn();
+    Object.assign(URL, { createObjectURL: created, revokeObjectURL: revoked });
+    const clicks: Array<{ href: string; download: string }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clicks.push({ href: this.href, download: this.download });
+    });
+    await shown();
+    fireEvent.click(screen.getByTestId("pairing-copy-image"));
+    expect(toast.error).toHaveBeenCalledWith(PAIRING_COPY_FAILED_MESSAGE);
+    expect(write).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("pairing-download-image"));
+    await waitFor(() => expect(clicks).toEqual([{ href: "blob:pairing", download: "ghep-may-quan-0012-1505.png" }]));
+    await waitFor(() => expect(revoked).toHaveBeenCalledWith("blob:pairing"), { timeout: 2000 });
+    vi.unstubAllGlobals();
+  });
+
+  it("has no control that copies or names a link", async () => {
+    await shown();
+    for (const button of screen.getAllByRole("button")) expect(button.textContent ?? "").not.toMatch(/link|liên kết/i);
   });
 });
