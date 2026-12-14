@@ -25,3 +25,34 @@ export const isPairingErrorCode = (value: unknown): value is PairingErrorCode =>
 
 export const pairingError = (code: PairingErrorCode, cause?: unknown): AppError =>
   new AppError(code, pairingErrorMessages[code], cause);
+
+/** Mã mà panel Cài đặt nhận khi tạo mã: mã `PAIRING_*` của bước tạo mã và các mã đã có (design mục Mã lỗi mới). */
+export type PairingIssueErrorCode =
+  | "PAIRING_STORE_SUSPENDED"
+  | "PAIRING_ROTATION_PENDING"
+  | "PAIRING_UNAVAILABLE"
+  | "FORBIDDEN"
+  | "AUTH_REQUIRED"
+  | "EMPLOYEE_SESSION_REQUIRED"
+  | "PIN_CHANGE_REQUIRED"
+  | "EMPLOYEE_ROLE_UNAVAILABLE"
+  | "INITIAL_SEED_NOT_READY";
+
+/** Câu thông báo theo ngữ cảnh Cài đặt. */
+export const pairingIssueMessages: Record<PairingIssueErrorCode, string> = {
+  PAIRING_STORE_SUSPENDED: pairingErrorMessages.PAIRING_STORE_SUSPENDED,
+  PAIRING_ROTATION_PENDING: pairingErrorMessages.PAIRING_ROTATION_PENDING,
+  PAIRING_UNAVAILABLE: PAIRING_ISSUE_UNAVAILABLE_MESSAGE,
+  FORBIDDEN: "Bạn không có quyền thực hiện thao tác này.",
+  AUTH_REQUIRED: "Phiên ghép thiết bị không còn hợp lệ. Vui lòng ghép lại.",
+  EMPLOYEE_SESSION_REQUIRED: "Phiên nhân viên không còn hợp lệ. Vui lòng đăng nhập lại.",
+  PIN_CHANGE_REQUIRED: "Bạn cần đổi PIN trước khi sử dụng quán.",
+  EMPLOYEE_ROLE_UNAVAILABLE: "Vai trò này chưa được hỗ trợ trên ứng dụng.",
+  INITIAL_SEED_NOT_READY: "Quán đang chuẩn bị dữ liệu mẫu.",
+};
+
+export const isPairingIssueErrorCode = (value: unknown): value is PairingIssueErrorCode =>
+  typeof value === "string" && Object.prototype.hasOwnProperty.call(pairingIssueMessages, value);
+
+export const pairingIssueError = (code: PairingIssueErrorCode, cause?: unknown): AppError =>
+  new AppError(code, pairingIssueMessages[code], cause);

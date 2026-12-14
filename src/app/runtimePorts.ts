@@ -58,7 +58,7 @@ export const createAppPorts = (env: RuntimePortEnv = {}): AppPorts => {
       url: env.supabaseUrl, anonKey: env.supabaseAnonKey,
       isCompatibilityBlocked: () => usePermissionSession.getState().compatibilityBlocked,
     });
-    const ports = createSupabasePorts(client, env.supabaseUrl);
+    const ports = createSupabasePorts(client, env.supabaseUrl, { qrPairing: env.qrPairing });
     if (!env.supabaseUrl || !env.supabaseAnonKey) return ports;
     const connection = { url: env.supabaseUrl, publicKey: env.supabaseAnonKey };
     return {

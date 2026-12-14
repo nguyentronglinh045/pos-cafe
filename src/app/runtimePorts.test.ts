@@ -47,6 +47,9 @@ describe("production runtime ports", () => {
   it("adds the QR pairing port only when VITE_QR_PAIRING is on", () => {
     expect(createAppPorts({ mode: "mock" }).devicePairing).toBeUndefined();
     expect(createAppPorts({ mode: "mock", qrPairing: true }).devicePairing).toBeDefined();
+    const supabase = { mode: "supabase" as const, supabaseUrl: "https://qrpairflag.supabase.co", supabaseAnonKey: "anon-test-key" };
+    expect(createAppPorts(supabase).devicePairing).toBeUndefined();
+    expect(createAppPorts({ ...supabase, qrPairing: true }).devicePairing).toBeDefined();
   });
 
   it("accepts only an exact http or https origin for VITE_PUBLIC_APP_ORIGIN", () => {
