@@ -1,7 +1,8 @@
 import type { WriteErrorCode } from "@/domain/writeOperations";
 import type { PermissionErrorCode } from "@/domain/permissions";
+import type { PairingErrorCode } from "@/domain/devicePairing";
 
-export type AppErrorCode = WriteErrorCode | PermissionErrorCode
+export type AppErrorCode = WriteErrorCode | PermissionErrorCode | PairingErrorCode
   | "AUTH_REQUIRED"
   | "FORBIDDEN"
   | "INVALID_PIN"

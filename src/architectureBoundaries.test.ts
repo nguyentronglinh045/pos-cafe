@@ -195,6 +195,19 @@ describe("architecture boundaries", () => {
     expect(violations.map(record => formatViolation(record, "candidate permission boundary"))).toEqual([]);
   });
 
+  it("TC-QRP-26 keeps QR libraries out of domain/core/ports and only in the app layer", () => {
+    const qrImports = productionImports().filter(record => /^(?:qrcode-generator|jsqr)(?:\/|$)/.test(record.specifier));
+    const violations = qrImports
+      .filter(record => record.sourceFile.layer !== "app")
+      .map(record => formatViolation(record, "QR libraries belong to src/app"));
+    const staticJsqr = qrImports
+      .filter(record => record.specifier.startsWith("jsqr"))
+      .filter(record => !/import\(\s*["']jsqr["']\s*\)/.test(readFileSync(record.sourceFile.absolutePath, "utf8"))
+        || /^\s*import\s[^;]*["']jsqr["']/m.test(readFileSync(record.sourceFile.absolutePath, "utf8")))
+      .map(record => formatViolation(record, "jsqr must be loaded with import()"));
+    expect([...violations, ...staticJsqr]).toEqual([]);
+  });
+
   it("keeps retired helper and adapter boundaries from regressing", () => {
     const appHelpers = sourceFiles()
       .map((file) => file.relativePath)
