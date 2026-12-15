@@ -90,7 +90,10 @@ export function wrapCanvasText(measure: (text: string) => number, text: string, 
 
 export type PairingImageText = { storeName: string; expiryLine: string };
 
-/** Paints the PNG content: store name (2 lines at most), QR, expiry line and instruction line. */
+/** Title line of the PNG (UC-QRP-02 step 2, Linh chose this wording on 15/12/2026, CA-01). */
+export const pairingImageTitle = (storeName: string): string => `Ghép máy vào quán ${storeName}`;
+
+/** Paints the PNG content: title "Ghép máy vào quán <tên quán>" (2 lines at most), QR, expiry line and instruction line. */
 export function paintPairingImage(context: CanvasRenderingContext2D, modules: boolean[][], text: PairingImageText,
   fontFamily = DEFAULT_FONT) {
   const width = PAIRING_IMAGE_WIDTH - IMAGE_PADDING * 2;
@@ -104,17 +107,17 @@ export function paintPairingImage(context: CanvasRenderingContext2D, modules: bo
 
   // Measure first, then center the block vertically.
   context.font = `700 36px ${fontFamily}`;
-  const nameLines = wrapCanvasText(measure, text.storeName, width, 2);
+  const titleLines = wrapCanvasText(measure, pairingImageTitle(text.storeName), width, 2);
   context.font = `400 24px ${fontFamily}`;
   const instructionLines = wrapCanvasText(measure, PAIRING_INSTRUCTIONS, width, 3);
   const cells = modules.length + PAIRING_QR_MARGIN * 2;
   const cell = Math.max(Math.ceil(PAIRING_IMAGE_QR_MIN_PX / cells), Math.floor(IMAGE_QR_TARGET_PX / cells));
   const size = cells * cell;
-  const height = nameLines.length * 46 + 18 + size + 24 + 44 + instructionLines.length * 34;
+  const height = titleLines.length * 46 + 18 + size + 24 + 44 + instructionLines.length * 34;
   let y = Math.max(IMAGE_PADDING, Math.round((PAIRING_IMAGE_HEIGHT - height) / 2));
 
   context.font = `700 36px ${fontFamily}`;
-  for (const line of nameLines) {
+  for (const line of titleLines) {
     context.fillText(line, center, y);
     y += 46;
   }
@@ -133,7 +136,7 @@ export function paintPairingImage(context: CanvasRenderingContext2D, modules: bo
     context.fillText(line, center, y);
     y += 34;
   }
-  return { qr, nameLines, instructionLines, bottom: y };
+  return { qr, titleLines, instructionLines, bottom: y };
 }
 
 /** PNG of the code shown, 720 × 960 px, drawn after the app fonts are ready (QRP-R3). */

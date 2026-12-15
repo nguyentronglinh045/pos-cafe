@@ -37,7 +37,7 @@ describe("pairing QR image", () => {
     expect(cut[1].length).toBeLessThanOrEqual(10);
   });
 
-  it("TC-QRP-05: 720 × 960 with a QR of at least 480 px, store name in 2 lines at most, expiry and instructions", () => {
+  it("TC-QRP-05: 720 × 960 with a QR of at least 480 px, title “Ghép máy vào quán <tên quán>” in 2 lines at most, expiry and instructions", () => {
     for (const origin of ["https://pos-cafe-azure.vercel.app", `https://pos-cafe-git-${"x".repeat(40)}.vercel.app`]) {
       for (const storeName of ["Quán Thử", "Cà phê Sữa Đá ".repeat(9).slice(0, 120)]) {
         const { context, texts, rects } = fakeContext();
@@ -48,13 +48,15 @@ describe("pairing QR image", () => {
         expect(layout.qr.size % (modules.length + PAIRING_QR_MARGIN * 2)).toBe(0);
         expect(layout.qr.x + layout.qr.size).toBeLessThanOrEqual(PAIRING_IMAGE_WIDTH);
         expect(layout.bottom).toBeLessThanOrEqual(PAIRING_IMAGE_HEIGHT);
-        expect(layout.nameLines.length).toBeLessThanOrEqual(2);
-        if (storeName.length > 100) expect(layout.nameLines[1].endsWith("…")).toBe(true);
-        else expect(layout.nameLines).toEqual([storeName]);
+        // UC-QRP-02 step 2 (CA-01): the title is the literal "Ghép máy vào quán <tên quán>", 2 lines at most.
+        expect(layout.titleLines.length).toBeLessThanOrEqual(2);
+        expect(layout.titleLines[0].startsWith("Ghép máy vào quán ")).toBe(true);
+        if (storeName.length > 100) expect(layout.titleLines[1].endsWith("…")).toBe(true);
+        else expect(layout.titleLines.join(" ")).toBe(`Ghép máy vào quán ${storeName}`);
         expect(texts).toContain("Hết hạn lúc 15:05 06/12/2026");
         expect(layout.instructionLines.join(" ")).toBe(PAIRING_INSTRUCTIONS);
-        // TC-QRP-21: the only text drawn is the name, the expiry line and the instructions.
-        expect(texts).toEqual([...layout.nameLines, "Hết hạn lúc 15:05 06/12/2026", ...layout.instructionLines]);
+        // TC-QRP-21: the only text drawn is the title, the expiry line and the instructions.
+        expect(texts).toEqual([...layout.titleLines, "Hết hạn lúc 15:05 06/12/2026", ...layout.instructionLines]);
       }
     }
   });
