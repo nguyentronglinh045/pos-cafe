@@ -68,8 +68,8 @@ Phần ghép SHALL có tối đa một lời gọi tạo mã chưa bị hủy t�
 ### Requirement: QRP-R3 — Sao chép và tải ảnh mã
 
 Phần ghép điện thoại SHALL có nút "Sao chép ảnh" và "Tải ảnh" cho mã đang hiện. Ảnh SHALL là PNG gồm:
+- dòng "Ghép máy vào quán <tên quán>" (DEC-QRP-17);
 - mã QR;
-- tên quán;
 - dòng "Hết hạn lúc HH:MM DD/MM/YYYY";
 - một dòng hướng dẫn.
 
@@ -210,20 +210,29 @@ Nếu user agent cho thấy đang ở trình duyệt nhúng của Zalo, Facebook
 
 ### Requirement: QRP-R11 — Cờ bật tắt, bản mock và phạm vi phát hành
 
-Toàn bộ giao diện và lối xử lý link của tính năng SHALL chỉ bật khi build có `VITE_QR_PAIRING=1`. Khi tắt, link có `#pair-token=` SHALL vẫn được xóa khỏi thanh địa chỉ nhưng MUST NOT tạo yêu cầu mạng. Khi bật, dòng hướng dẫn của màn ghép, câu phụ của nút "Đã có quán" ở màn chào và thông báo khi máy mất phiên ghép SHALL nhắc thêm cách dùng mã QR, và dòng hướng dẫn của màn ghép SHALL hiện đủ câu, không bị cắt; khi tắt, ba câu này giữ như hiện nay.
+Trước bước phát hành, toàn bộ giao diện, lối xử lý link và cách bỏ lượt ghép của luồng nhập Store Key (QRP-R5) SHALL chỉ bật khi build có `VITE_QR_PAIRING=1`. Khi tắt cờ, luồng nhập Store Key SHALL giữ hành vi trước change này: không dùng lượt ghép chung, không gỡ phiên và tải lại trang khi bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" (DEC-QRP-17). Khi tắt, link có `#pair-token=` SHALL vẫn được xóa khỏi thanh địa chỉ nhưng MUST NOT tạo yêu cầu mạng. Khi bật, dòng hướng dẫn của màn ghép, câu phụ của nút "Đã có quán" ở màn chào và thông báo khi máy mất phiên ghép SHALL nhắc thêm cách dùng mã QR, và dòng hướng dẫn của màn ghép SHALL hiện đủ câu, không bị cắt; khi tắt, ba câu này giữ như hiện nay.
 
-Action phía server SHALL chỉ chạy khi Edge Function có `POS_CAFE_QR_PAIRING_ENABLED=1`. Script build SHALL bật `VITE_QR_PAIRING` cho bản Preview và MUST NOT đặt `VITE_PUBLIC_APP_ORIGIN` cho bản Preview.
+Action phía server SHALL chỉ chạy khi Edge Function có `POS_CAFE_QR_PAIRING_ENABLED=1`. Từ bước phát hành, biến này chỉ dùng làm phanh khẩn cấp khi có sự cố: tắt biến thì việc đổi mã lấy phiên trả `PAIRING_UNAVAILABLE`, còn luồng nhập Store Key MUST NOT bị ảnh hưởng. Trước bước phát hành, script build SHALL bật `VITE_QR_PAIRING` cho bản Preview. Script build MUST NOT đặt `VITE_PUBLIC_APP_ORIGIN` cho bản Preview.
 
-Bản demo công khai trên domain chính SHALL chỉ bật tính năng ở bước phát hành. Bước này chỉ làm sau khi các ca kiểm trên staging và máy thật đạt; bước này không chờ giới hạn thử sai PIN nhân viên, theo DEC-QRP-13. Trước bước phát hành, build demo MUST NOT có `VITE_QR_PAIRING`, và cổng `/api/owner-otp` MUST từ chối `redeemPairingCode` trên bản demo mà không gọi Edge Function. Từ bước phát hành:
-- build demo SHALL có `VITE_QR_PAIRING=1` và `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`;
+Bản demo công khai trên domain chính SHALL chỉ bật tính năng ở bước phát hành. Bước này chỉ làm sau khi các ca kiểm trên staging và máy thật đạt; bước này không chờ giới hạn thử sai PIN nhân viên, theo DEC-QRP-13. Trước bước phát hành, build demo MUST NOT có `VITE_QR_PAIRING`, và cổng `/api/owner-otp` MUST từ chối `redeemPairingCode` trên bản demo mà không gọi Edge Function. Từ bước phát hành, tính năng không tắt lại bằng cờ phía app (DEC-QRP-17):
+- cờ `VITE_QR_PAIRING` SHALL được gỡ khỏi mã; giao diện, lối xử lý link và cách bỏ lượt của luồng nhập Store Key luôn bật trên mọi bản build;
+- build demo SHALL có `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`;
 - cổng SHALL chuyển `redeemPairingCode` của bản demo tới Edge Function bằng khóa ingress và khóa publishable của bản demo, theo cùng hợp đồng phản hồi như bản Preview;
 - các action khác đang bị cổng chặn trên bản demo MUST vẫn bị chặn.
 
 Chế độ mock SHALL có port tương đương với đồng hồ tiêm được, để kiểm thử tự động không cần staging.
 
 #### Scenario: Bản build tắt cờ
-- **WHEN** bản build không có `VITE_QR_PAIRING=1` mở link có `#pair-token=`
+- **WHEN** trước bước phát hành, bản build không có `VITE_QR_PAIRING=1` mở link có `#pair-token=`
 - **THEN** Cài đặt và màn ghép không có phần QR, thanh địa chỉ được làm sạch, và không có yêu cầu `redeemPairingCode`
+
+#### Scenario: Luồng nhập Store Key khi tắt cờ
+- **WHEN** trước bước phát hành, bản build không có `VITE_QR_PAIRING=1`, người dùng bấm "Ghép" bằng Store Key rồi bấm "Chưa có quán? Tạo quán mới" khi lượt chưa có kết quả
+- **THEN** app chuyển màn như trước change này, không gỡ phiên và không tải lại trang
+
+#### Scenario: Phanh khẩn cấp phía server sau phát hành
+- **WHEN** sau bước phát hành, Edge Function không có `POS_CAFE_QR_PAIRING_ENABLED=1`, và một máy chưa ghép quét mã còn hạn
+- **THEN** máy báo "Chưa ghép được máy lúc này. Hãy quét lại mã QR hoặc nhập lại ảnh mã.", còn máy khác vẫn ghép được bằng Store Key
 
 #### Scenario: Bản demo trước bước phát hành
 - **WHEN** bản demo công khai chưa qua bước phát hành nhận một yêu cầu `redeemPairingCode` đúng định dạng

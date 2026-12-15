@@ -86,10 +86,10 @@ E2E mock · QRP-R3, QRP-R6 · UC-QRP-02, UC-QRP-04
   - Trên mock, lặp lại việc tải ảnh với tên quán dài 120 ký tự, và với một quán số 12345.
 - **Mong đợi.**
   - File tên `ghep-may-quan-0012-1505.png`, PNG 720 × 960. Vùng QR trong ảnh ít nhất 480 × 480 px.
-  - Ảnh có tên quán, dòng "Hết hạn lúc 15:05 06/12/2026" và dòng hướng dẫn.
+  - Ảnh có dòng "Ghép máy vào quán <tên quán>" đúng từng chữ (DEC-QRP-17), dòng "Hết hạn lúc 15:05 06/12/2026" và dòng hướng dẫn.
   - Máy chưa ghép vào màn nhập PIN của quán A.
   - Script `jsqr` chỉ được tải sau khi bấm `pairing-import-button`.
-  - Tên quán 120 ký tự nằm trong tối đa 2 dòng, dòng thứ hai kết thúc bằng “…”. Quán số 12345 có file `ghep-may-quan-12345-1505.png`.
+  - Với tên quán 120 ký tự có dấu cách giữa các từ, dòng "Ghép máy vào quán <tên quán>" nằm trong tối đa 2 dòng, dòng đầu bắt đầu bằng "Ghép máy vào quán", dòng thứ hai kết thúc bằng “…”. Quán số 12345 có file `ghep-may-quan-12345-1505.png`.
 - **Nơi hiện thực.** Chưa viết.
 
 ### TC-QRP-06 — Sao chép ảnh, không có sao chép link
@@ -523,6 +523,7 @@ Tích hợp SQL + mock · QRP-R5, QRP-R8 · UC-QRP-03
 
 ### TC-QRP-23 — Cờ tắt và phạm vi build
 E2E mock + thành phần + đơn vị Edge + đơn vị script build · QRP-R11 · UC-QRP-03
+- **Phạm vi.** Ca (a) và (f) chỉ áp dụng trước QRP-T16. Từ QRP-T16, cờ `VITE_QR_PAIRING` được gỡ khỏi mã (DEC-QRP-17): bỏ (a), (f) và phần mong đợi về cờ của (c1), (c2); (d) và (e) chạy không cần đặt cờ.
 - **Thực hiện.**
   - (a) Build không có `VITE_QR_PAIRING=1`, mở link mã. Mở Cài đặt, màn chào và màn ghép, rồi giả lập mất phiên ghép như (d).
   - (b) Edge Function không có `POS_CAFE_QR_PAIRING_ENABLED=1`.
@@ -532,14 +533,16 @@ E2E mock + thành phần + đơn vị Edge + đơn vị script build · QRP-R11 
     - (c3) production thiếu bộ biến demo.
   - (d) Test thành phần, build có `VITE_QR_PAIRING=1`. Port mock được gắn thêm `onStoreSessionLost` như [permissionUi.test.tsx dòng 19–22](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/permissionUi.test.tsx#L19-L22), vì port mock hiện chưa có hàm này. Mở màn chào và màn ghép. Sau đó ghép quán A rồi giả lập mất phiên ghép theo luồng hiện có ([App.tsx dòng 124–138](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/App.tsx#L124-L138)).
   - (e) E2E mock bằng một config Playwright riêng như [playwright.owner-create.config.ts](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/playwright.owner-create.config.ts): `testDir` riêng ngoài `tests/smoke`, dùng lại `smokeWebServer` và thêm `VITE_QR_PAIRING=1` vào env. Config này dùng cùng cổng 5175 với smoke mặc định (`strictPort`, `reuseExistingServer: false`) nên chạy tuần tự. Khung 375 × 812 đặt bằng `page.setViewportSize`. Mở màn ghép. Smoke hiện có vẫn chạy với cờ tắt.
+  - (f) Trước QRP-T16, test thành phần với cờ tắt: `pairStore` của port mock chờ một promise chưa trả. Nhập Store Key, bấm "Ghép thiết bị", rồi bấm "Quay lại"; lặp lại với "Chưa có quán? Tạo quán mới".
 - **Mong đợi.**
   - (a) Thanh địa chỉ sạch, 0 yêu cầu `redeemPairingCode`. Không có `settings-section-pairing` và `pairing-import-button`. Dòng hướng dẫn của màn ghép, câu phụ của nút "Đã có quán" và thông báo mất phiên giữ câu hiện có.
   - (b) Trả `PAIRING_UNAVAILABLE`.
   - (c1) Có `VITE_QR_PAIRING=1`, không có `VITE_PUBLIC_APP_ORIGIN`.
-  - (c2) Trước QRP-T16: không có `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN`. Từ QRP-T16: có `VITE_QR_PAIRING=1` và `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`, giá trị trùng domain khai ở `scripts/project-public-demo.mjs`.
+  - (c2) Trước QRP-T16: không có `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN`. Từ QRP-T16: có `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`; cờ `VITE_QR_PAIRING` đã gỡ khỏi mã (DEC-QRP-17), giá trị trùng domain khai ở `scripts/project-public-demo.mjs`.
   - (c3) Ném lỗi `BUILD`, như test hiện có ở [project-preview.test.mjs dòng 92–96](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/project-preview.test.mjs#L92-L96).
   - (d) Màn chào: câu phụ của nút "Đã có quán" là "Nhập Store Key hoặc ảnh mã QR để ghép máy vào quán hiện có." Màn ghép hiện "Nhập Store Key do quản lý cung cấp, hoặc quét mã QR trong Cài đặt của máy đã ghép." Khi mất phiên, thông báo là "Phiên ghép thiết bị đã mất hiệu lực. Hãy dùng Store Key hiện hành hoặc mã QR mới để ghép lại."
   - (e) Dòng hướng dẫn hiện đủ câu, không bị cắt bằng “…”: phần tử chữ có `scrollWidth` không lớn hơn `clientWidth`. Ca này thay cho phép đo trên jsdom, vì jsdom không tính bố cục.
+  - (f) Không gọi `abandonPairingAttempt` và không tải lại trang; app sang màn chào hoặc màn tạo quán ngay, không có lớp "Đang tải lại…", như trước change này (DEC-QRP-17).
 - **Nơi hiện thực.** Chưa viết.
 
 ### TC-QRP-24 — Gợi ý trình duyệt nhúng

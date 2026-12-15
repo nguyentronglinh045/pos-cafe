@@ -1,6 +1,6 @@
 # Ghép điện thoại vào quán bằng mã QR
 
-Trạng thái ngày 14/12/2026: **đặc tả đã duyệt; code cục bộ bắt đầu cùng ngày, chưa phát hành**. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
+Trạng thái ngày 15/12/2026: **đặc tả đã duyệt; code cục bộ đang ở vòng review code QRP-T14, chưa phát hành**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất, và DEC-QRP-18 về UI audit, PostgreSQL cục bộ và các việc chờ. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 
 ## Why
 
@@ -25,7 +25,7 @@ Ghép bằng QR giúp nhân viên vào quán mà không cần biết key. Nhờ 
 - Máy đã ghép quán thì bỏ qua mã QR. Muốn dùng mã, người dùng phải gỡ ghép trước.
 - Server đổi token lấy phiên đăng nhập của quán mà không trả Store Key. Edge Function tạo phiên, kiểm lại quán không có lượt đổi Store Key nào xen vào, rồi mới trả phiên cho điện thoại. Đổi Store Key làm mọi mã còn hạn mất hiệu lực. Server giới hạn số lần đổi mã theo IP.
 - Tính năng bật trước trên bản Preview để kiểm. Khi kiểm trên staging và máy thật đạt, tính năng được phát hành lên domain chính `pos-cafe-azure.vercel.app` (DEC-QRP-12). Giới hạn thử sai PIN làm ở change riêng, sau change này; Linh chấp nhận rủi ro trong khoảng chờ ngày 12/12/2026 (DEC-QRP-13).
-- Định dạng key, cách kiểm key và cách đổi key giữ nguyên. Luồng nhập Store Key giữ các nút như hiện nay, thêm một điểm: bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép chưa có kết quả thì app gỡ ngay phiên mà trang đó đã ghi, không cho trang hiện tại ghi phiên hay phát sự kiện phiên sang tab khác, rồi tải lại trang, để lượt bị bỏ không chạy nền (QRP-R5). Linh chọn giữ các nút ngày 12/12/2026; cách gỡ phiên và tải lại do AI đề xuất, Linh xác nhận cùng ngày (DEC-QRP-14).
+- Định dạng key, cách kiểm key và cách đổi key giữ nguyên. Luồng nhập Store Key giữ các nút như hiện nay, thêm một điểm: bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép chưa có kết quả thì app gỡ ngay phiên mà trang đó đã ghi, không cho trang hiện tại ghi phiên hay phát sự kiện phiên sang tab khác, rồi tải lại trang, để lượt bị bỏ không chạy nền (QRP-R5). Linh chọn giữ các nút ngày 12/12/2026; cách gỡ phiên và tải lại do AI đề xuất, Linh xác nhận cùng ngày (DEC-QRP-14). Trước bước phát hành, phần này chỉ chạy khi bật cờ `VITE_QR_PAIRING`; từ QRP-T16 cờ được gỡ nên luôn chạy (DEC-QRP-17).
 
 ## Capabilities
 
@@ -44,7 +44,7 @@ Không có. Tính năng mở rộng năng lực ghép thiết bị đang có.
   - `StorePairingScreen`, `GeneralSettingsDrawer` và một panel mới.
   - Xử lý link khi tải trang và khi fragment đổi.
   - Port mới trong `src/ports`, adapter Supabase và mock.
-  - Cờ `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN` trong `runtimePorts.ts` và `scripts/project-preview.mjs`. Bản Preview bật cờ từ QRP-T04. Bản demo công khai bật cờ và đặt origin chính ở QRP-T16.
+  - Cờ `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN` trong `runtimePorts.ts` và `scripts/project-preview.mjs`. Bản Preview bật cờ từ QRP-T04. QRP-T16 gỡ cờ khỏi mã và đặt origin chính cho bản demo công khai (DEC-QRP-17).
 - **Server (`main`):**
   - SQL ứng viên mới gồm bảng mã ghép, bảng đếm theo IP và ba RPC: tạo mã, đổi mã, kiểm lại quán trước khi trả phiên.
   - Edge Function `owner-provisioning` có thêm action `redeemPairingCode` sau cờ. Action tạo phiên bằng magic link phía server và chỉ trả phiên khi bước kiểm lại đạt.
@@ -237,7 +237,7 @@ Mã lỗi mới khai trong [design.md](design.md#mã-lỗi-mới).
 - Hệ quả trực tiếp: change này gồm bước phát hành lên domain chính, là task QRP-T16. Bảo đảm 1 của DEC-QRP-07 áp dụng đầy đủ từ bước này.
 - Cách làm do AI cụ thể hóa từ phương án (b):
   - Trước QRP-T16, tính năng chỉ bật trên bản Preview để kiểm.
-  - QRP-T16 đổi build của bản demo công khai: bật `VITE_QR_PAIRING` và đặt `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`. Cổng `/api/owner-otp` thôi chặn `redeemPairingCode` trên bản demo. Các action đang bị chặn trên bản demo vẫn bị chặn.
+  - QRP-T16 đổi build của bản demo công khai: bật `VITE_QR_PAIRING` và đặt `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`. Ngày 15/12/2026, DEC-QRP-17 đổi phần cờ: QRP-T16 gỡ hẳn cờ `VITE_QR_PAIRING` khỏi mã thay vì bật cờ. Cổng `/api/owner-otp` thôi chặn `redeemPairingCode` trên bản demo. Các action đang bị chặn trên bản demo vẫn bị chặn.
   - Linh tự chạy workflow "Frontend public demo (manual)" và tự duyệt environment `production`. AI không chạy workflow và không duyệt.
 - Cách hiểu "test ổn" do AI đề xuất, Linh xác nhận ngày 12/12/2026. PR của QRP-T16 chỉ được merge, và tính năng chỉ được phát hành, khi đủ các điều kiện:
   1. QRP-T15 đạt mọi ca trong biên bản trên Preview, staging và máy thật. Ca chưa chạy tính là chưa đạt.
@@ -306,6 +306,49 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
 - Bộ spec được duyệt là bảy artifact của candidate vòng 27, có ở commit `438099c` của nhánh `docs-qr-device-pairing-20261206`. Phần ghi việc duyệt chỉ đổi dòng trạng thái và câu ghi người chấp nhận, thêm DEC-QRP-15, quy tắc đối chiếu lại mã và bước hỏi lại Linh trước khi ghi lên staging; không đổi yêu cầu, thiết kế hay ca kiểm.
 - Phạm vi giao code giữ như DEC-QRP-14 mục 11: code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt. Khi liệt kê, AI viết rằng áp staging và phát hành đều cần Linh giao riêng sau; với áp staging và Preview, câu này lệch với mục 11. AI giữ phạm vi của mục 11 và hỏi lại Linh trước bước ghi đầu tiên lên staging ở QRP-T15. QRP-T16 vẫn do Linh giao riêng.
 - AI ghi thêm: hiện trạng mã của bộ spec được đối chiếu ở `main@29852a5`. Ngày 14/12/2026 `origin/main` đã ở `6f17840`, với 22 file đã đổi; trong đó spec trích `ci/release-policy.json`, `src/app/drawers/admin/StoreKeyRotationPanel.tsx` và `src/app/screens/OwnerCreateRequestScreen.tsx`, ngoài ra `AGENTS.md` cũng đổi. Khi code trên nhánh tách từ `main` mới, mỗi task đối chiếu lại các file và dòng mà spec trích; khẳng định nào của spec không còn đúng thì dừng phần đó và báo, không tự sửa yêu cầu.
+
+### DEC-QRP-16 — Môi trường PostgreSQL cục bộ cho QRP-T03
+
+- Trạng thái: đã chấp nhận.
+- Ngày 14/12/2026, phiên code báo máy chưa có PostgreSQL, Docker hay WSL, và Smart App Control đang bật. Phiên code đưa ba phương án: (a) AI cài PGlite, tức PostgreSQL biên dịch sang WASM chạy trong Node, vào thư mục tạm trên ổ C, khoảng 15–30 MB, không thêm vào `package.json`, nhưng chỉ có một kết nối; (b) Linh tự cài PostgreSQL 16 bằng bộ cài có ký số lên ổ D, khoảng 300–400 MB, chạy được mọi ca; (c) không cài, mọi ca SQL ghi là chưa chạy. AI khuyến nghị (b), vì hai ca kiểm khóa giữa lượt đổi Store Key và lượt ghép, và một ca ba máy cùng đổi một mã, chỉ chạy được trên PostgreSQL thật; AI cũng nêu rằng nếu chọn (a) thì các ca đó vẫn phải chạy trên PostgreSQL thật trước khi vòng code QRP-T14 được tính đạt. Linh trả lời "PGlite trước".
+- Hệ quả:
+  - Ca SQL dùng một kết nối chạy trên PGlite. Ca nào PGlite không chạy đúng thì ghi chưa chạy kèm lý do, không ghi đạt.
+  - TC-QRP-07 (b) và TC-QRP-09 (f1), (f2) cần nhiều kết nối đồng thời, ghi chưa chạy cho tới khi có PostgreSQL thật. Theo khuyến nghị AI đã nêu, vòng code QRP-T14 chưa được tính đạt khi ba ca này chưa chạy. Ba ca này nằm trong phần kiểm của QRP-T03, nên QRP-T03 cũng chưa đạt. AI hiểu theo tin đã gửi Linh, trong đó (a) là để chạy trước các ca còn lại: trong lúc ba ca chờ PostgreSQL thật, điều kiện "QRP-T03" của QRP-T05 được tính khi SQL ứng viên đã có và các ca chạy được trên PGlite đã đạt. Ba ca còn lại vẫn chặn QRP-T03 đạt, vòng code QRP-T14 và QRP-T15. Đây là cách AI hiểu, không phải quyết định riêng của Linh.
+  - Harness PGlite là công cụ kiểm cục bộ tạm, không vào `package.json`. Test hợp đồng SQL chính thức vẫn viết cho môi trường ghi ở QRP-T03.
+  - AI đề xuất: khi có PostgreSQL thật, chạy toàn bộ test hợp đồng SQL chính thức của QRP-T03, không chỉ ba ca. Biên bản ghi môi trường của từng ca.
+  - Linh chưa nêu lúc cài PostgreSQL thật.
+
+### DEC-QRP-17 — Dòng tiêu đề ảnh PNG và cờ `VITE_QR_PAIRING` sau phát hành
+
+- Trạng thái: đã chấp nhận ngày 15/12/2026.
+- Nguồn: vòng AI review code QRP-T14 thứ nhất, reviewer A, có hai điểm cần Linh quyết định. AI giải thích từng điểm kèm phương án và khuyến nghị.
+- **Dòng tiêu đề ảnh (CA-01).** UC-QRP-02 bước 2 ghi ảnh có dòng "Ghép máy vào quán <tên quán>", còn QRP-R3 và design chỉ ghi "tên quán"; code làm theo QRP-R3. AI nêu phương án A (theo use case) và B (chỉ tên quán), khuyến nghị A vì ảnh được gửi sang máy khác nên cần tự nói rõ công dụng. Linh trả lời "CA-01: theo phương án A".
+  - Hệ quả: QRP-R3, design mục Ảnh PNG và TC-QRP-05 ghi dòng "Ghép máy vào quán <tên quán>", tối đa 2 dòng, phần dư thay bằng "…". Code sửa ở commit `5703932` của nhánh `feat/qr-device-pairing-20261214`.
+- **Cờ phía app và luồng nhập Store Key (CA-03).** Khi tắt cờ `VITE_QR_PAIRING`, code giữ luồng nhập Store Key như trước change này, không dùng cách bỏ lượt rồi tải lại trang của DEC-QRP-14; QRP-R11 và proposal chưa nói rõ điểm này. Linh nêu: "tôi cần bật luôn QR lên trong production trong tương lai và căn bản là khi làm rồi thì sẽ không tắt tính năng này nữa", rồi giao AI đề xuất phương án ổn nhất. Linh thấy đề xuất ba giai đoạn đầu tiên dài dòng và hỏi "có thể gộp gọn hơn không ?"; AI đề xuất hai bước, kết thúc bằng câu mời Linh chốt phương án gọn để AI ghi vào spec. Sau đó Linh trả lời "ok giữ thiết kế hiện tại, ghi spec CA-01 và CA-03"; AI hiểu câu này là chấp nhận phương án hai bước:
+  1. Tới bước phát hành: giữ code hiện tại. Tắt cờ thì luồng nhập Store Key giữ hành vi trước change này, kể cả lỗi lượt cũ chạy nền; bản demo công khai không đổi.
+  2. Ở QRP-T16: gỡ cờ `VITE_QR_PAIRING` khỏi mã thay vì bật cờ. Từ đó QR và cách bỏ lượt của luồng nhập Store Key luôn chạy trên mọi bản build. Cùng bước, cổng `/api/owner-otp` thôi chặn `redeemPairingCode` trên bản demo và test được sửa theo.
+  - AI cụ thể hóa: sau khi gỡ cờ, chạy lại toàn bộ kiểm cục bộ và một vòng AI review.
+  - Cờ Edge `POS_CAFE_QR_PAIRING_ENABLED` giữ lại, chỉ dùng làm phanh khẩn cấp khi có sự cố: tắt cờ thì việc đổi mã lấy phiên trả `PAIRING_UNAVAILABLE`, luồng nhập Store Key không bị ảnh hưởng. Đây là đề xuất của AI nằm trong phương án hai bước.
+  - Hệ quả: proposal (What Changes, Impact, DEC-QRP-12), QRP-R11, usecases, design (Bỏ lượt ghép bước 7, Hoàn tác, Rủi ro phát hành), TC-QRP-23 (thêm (f), ghi phạm vi trước và sau QRP-T16), traceability, QRP-T07 và QRP-T16.
+- Cùng lượt, Linh hỏi có thể đưa lên production ngay không vì nghĩ change không đổi database, và hỏi phương án cho QR chứa Store Key rồi tự điền vào ô nhập. AI trả lời change có thêm hai bảng và ba hàm SQL, cần deploy Edge Function, và chưa qua QRP-T01, vòng code QRP-T14 hay QRP-T15. AI cũng nêu máy đã ghép không đọc được Store Key hiện tại, và QR chứa key bỏ mất hai điểm đã chọn: người quét không biết key và mã hết hạn sau 5 phút. Linh chọn giữ thiết kế hiện tại.
+
+### DEC-QRP-18 — UI audit, PostgreSQL cục bộ và các việc chờ ngày 15/12/2026
+
+- Trạng thái: đã chấp nhận ngày 15/12/2026. Phần PostgreSQL chốt cùng ngày: Linh chọn chạy ba ca trên CI.
+- Nguồn: Linh hỏi còn việc gì cần chốt. AI nêu năm việc kèm phương án và khuyến nghị: chạy spike QRP-T01 ngay; PostgreSQL thật cho ba ca SQL nhiều kết nối; cách thêm UI audit cho QR; push nhánh tài liệu và mở PR vào `docs`; dọn dữ liệu tạm. Linh trả lời "tôi đồng ý với đề xuất của bạn", kèm hai lưu ý: AI chủ động cài PostgreSQL vào `D:/Workspace`, ngang cấp dự án, để Linh gỡ được sau; và ưu tiên các test AI chạy được trước, ví dụ tạo ảnh QR và nhập ảnh.
+- **Spike QRP-T01.** Linh đồng ý phương án AI khuyến nghị: Linh chạy spike ngay, trước vòng review code thứ hai.
+- **UI audit (QRP-T13), phương án A.** Cấu hình chung đặt `VITE_QR_PAIRING=1` cho mọi trạng thái, thêm các màn QR, giữ ba khung sẵn có. AI chọn hai trạng thái mới: `pairing-qr-panel` (panel QR trong Cài đặt) và `store-pairing-link-invalid` (màn ghép báo lỗi link). Hệ quả:
+  - Không kiểm khung 568 × 320 bằng UI audit; TC-QRP-19 vẫn kiểm tay màn ngang này trên máy thật.
+  - Giao diện khi tắt cờ không còn được UI audit. Sau QRP-T16 không còn chế độ này (DEC-QRP-17); tới QRP-T16, giao diện tắt cờ trên bản demo chỉ còn smoke mặc định và TC-QRP-23 (a) kiểm. Lần UI audit cuối với cờ tắt đạt 114/114 cặp, chạy ngày 14/12/2026 ở QRP-T13 của phiên code.
+- **PostgreSQL cục bộ.** Khuyến nghị của AI là Linh tự cài PostgreSQL 16; lưu ý của Linh đổi người cài sang AI, cài vào `D:/Workspace`. AI tìm thấy bộ zip PostgreSQL 16.15 chính thức của EDB đã có trên máy (có pgAdmin 4 và StackBuilder) và chép phần binary thành `D:/Workspace/postgresql-16`, không tải thêm.
+  - Smart App Control của Windows chặn `initdb`, `pg_ctl`, `psql` và `plpgsql.dll` của bộ này (log CodeIntegrity, event 3077 và 3118). Các file đó không ký số; `postgres.exe` cũng không ký số nhưng chạy được, nên không ký số không tự quyết định file có bị chặn hay không.
+  - Server khởi động được nhưng không nạp được PL/pgSQL, nên bộ test hợp đồng SQL không chạy được.
+  - AI chưa kiểm bộ cài `.exe` của EDB. Câu "bộ cài có ký số" trong khuyến nghị trước đó của AI là chưa kiểm.
+  - Lúc ghi DEC này, ba ca TC-QRP-07 (b), TC-QRP-09 (f1), (f2) vẫn chờ; DEC-QRP-16 giữ nguyên. AI không tắt Smart App Control. AI hỏi Linh cách xử lý kèm phương án và khuyến nghị: thử bộ cài `.exe` của EDB sau khi kiểm chữ ký các file nó cài ra, hoặc chạy ba ca trên CI có PostgreSQL 16.
+- Push nhánh tài liệu và mở PR vào `docs` do AI làm.
+- Dọn dữ liệu tạm: AI chuyển vào Thùng rác `pglite/data-mutant`, `cov/` và `vitest-full.txt` trong thư mục scratchpad của phiên; giữ `pglite/data` và `pglite/node_modules`.
+- CB-03 nằm trong danh sách việc AI tự làm đã nêu cùng lượt; AI chọn đề xuất thứ nhất của reviewer B (ghi ở design, mục Edge Function).
+  - **Kết quả.** Ngày 15/12/2026 Linh chọn chạy ba ca trên CI (DEC-QRP-18). Workflow `.github/workflows/qr-pairing-sql.yml` dựng container `postgres:16.15-bookworm` dùng xong bỏ trên runner GitHub, không dùng DB hosted hay secret. Lần chạy [49541847696](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49541847696) trên commit `a1b1f8e` của nhánh `feat/qr-device-pairing-20261214`: `node --test` 18/18 đạt, gồm TC-QRP-07 (b), TC-QRP-09 (f1), (f2); lần chạy 49539930359 trên `cd0def4` cũng 18/18. AI đã nêu trước khi Linh chọn rằng cách này cần push nhánh code và nối ba ca vào CI. AI không sửa phase `permission-pg16` của CI nhẹ vì phase đó là hồ sơ quyền có hash và số ca cố định; workflow mới chạy khi push nhánh `feat/qr-device-pairing-*` và khi PR đổi SQL, migration hoặc test hợp đồng liên quan. Cùng commit `a1b1f8e`, POS light CI lần [49541847679](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49541847679) đạt đủ 18 phase. Lần đầu trên `cd0def4` lỗi ở phase `ui-tools` vì `ui-audit/runtime.test.mjs` ghim danh sách trạng thái; AI sửa ở `a1b1f8e`.
 
 ## Câu hỏi phải chốt
 
