@@ -182,6 +182,24 @@ describe("QR pairing link on the pairing screen", () => {
     }
   });
 
+  it("PAIRING_UNAVAILABLE refreshes the store session when the attempt was not abandoned; a code error does not", async () => {
+    const reads: Record<string, number> = {};
+    for (const code of ["PAIRING_UNAVAILABLE", "PAIRING_CODE_INVALID"] as const) {
+      resetPairingAttemptStore();
+      useAppStore.setState({ screen: "landing" });
+      const { ports } = makePorts({ tokens: [{ token: TOKEN_A, result: { kind: "error", code } }] });
+      const read = vi.spyOn(ports.auth, "getStoreSession");
+      openLink(`pair-token=${TOKEN_A}`);
+      renderApp(ports);
+      await waitFor(() => expect(screen.getByTestId("pairing-status")).toHaveTextContent(pairingErrorMessages[code]));
+      await new Promise(resolve => setTimeout(resolve, 20));
+      reads[code] = read.mock.calls.length;
+      cleanup();
+    }
+    // Both runs read the session once to decide the link may be exchanged; only PAIRING_UNAVAILABLE reads it again.
+    expect(reads.PAIRING_UNAVAILABLE).toBe(reads.PAIRING_CODE_INVALID + 1);
+  });
+
   it("opens the update screen when the exchange meets WRITE_PROTOCOL_UNSUPPORTED", async () => {
     const { ports } = makePorts();
     vi.spyOn(ports.devicePairing, "redeemCode").mockRejectedValue(new AppError("WRITE_PROTOCOL_UNSUPPORTED", "x"));
@@ -332,6 +350,62 @@ describe("TC-QRP-14: a device that cannot take the code", () => {
     expect(control.log.map(entry => entry.name)).not.toContain("beginPairingAttempt");
   });
 
+  it("(b): staff signed in on a paired device keep their session and the POS screen", async () => {
+    const { ports, control } = makePorts();
+    stops.push(startPairingLinkInbox(true));
+    renderApp(ports);
+    fireEvent.click(await screen.findByTestId("go-store-pairing"));
+    fireEvent.change(screen.getByTestId("store-key-input"), { target: { value: "0001-X8F3QA" } });
+    fireEvent.click(screen.getByTestId("go-passcode"));
+    fireEvent.click(await screen.findByTestId("employee-30000000-0000-4000-8000-000000000011"));
+    for (const digit of "123456") fireEvent.click(screen.getByTestId(`pin-${digit}`));
+    fireEvent.click(screen.getByTestId("unlock-button"));
+    await waitFor(() => expect(useAppStore.getState().currentEmployee).not.toBeNull());
+    const employee = useAppStore.getState().currentEmployee;
+    const screenBefore = useAppStore.getState().screen;
+    await changeHash(`pair-token=${TOKEN_A}`);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(ALREADY));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(window.location.hash).toBe("");
+    expect(useAppStore.getState().currentEmployee).toBe(employee);
+    expect(useAppStore.getState().screen).toBe(screenBefore);
+    expect(redeems(control)).toHaveLength(0);
+    expect(await ports.auth.getStoreSession()).toMatchObject({ storeNo: 1 });
+  });
+
+  const createStorePorts = () => {
+    sessionStorage.setItem("pos.ownerCreate.attemptId", "01890a5d-ac96-774b-bcce-b302099a8057");
+    const control = createMockPairingTestControl({ tokens: [{ token: TOKEN_A, result: { kind: "paired", storeNo: 11 } }] });
+    const ports = createAppPorts({ mode: "mock", ownerCreateMock: true, qrPairing: true, qrPairingTestControl: control }) as Ports;
+    return { ports, control };
+  };
+
+  it("(h3): a suspended store with an unfinished create-store attempt keeps its screen without a notice", async () => {
+    const { ports, control } = createStorePorts();
+    vi.spyOn(ports.auth, "getStoreSession").mockResolvedValue({ storeId: "30000000-0000-4000-8000-000000000001", storeNo: 22, status: "suspended" });
+    openLink(`pair-token=${TOKEN_A}`);
+    renderApp(ports);
+    await screen.findByText("Quán đang tạm ngưng");
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(window.location.hash).toBe("");
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(redeems(control)).toHaveLength(0);
+    expect(control.log.map(entry => entry.name)).not.toContain("beginPairingAttempt");
+  });
+
+  it("(h4): a paired device with an unfinished create-store attempt gets the paired notice, not the create-store one", async () => {
+    const { ports, control } = createStorePorts();
+    vi.spyOn(ports.auth, "getStoreSession").mockResolvedValue({ storeId: "30000000-0000-4000-8000-000000000001", storeNo: 22, status: "active" });
+    openLink(`pair-token=${TOKEN_A}`);
+    renderApp(ports);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(ALREADY));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(toast.error).not.toHaveBeenCalledWith(PAIRING_CREATE_STORE_TAB_MESSAGE);
+    expect(window.location.hash).toBe("");
+    expect(redeems(control)).toHaveLength(0);
+    expect(screen.queryByTestId("create-store-screen")).toBeNull();
+  });
+
   it("(i): a failed store session read only shows the query's own toast", async () => {
     const { ports, control } = makePorts();
     vi.spyOn(ports.auth, "getStoreSession").mockRejectedValue(new AppError("AUTH_REQUIRED", "Phiên cửa hàng không hợp lệ."));
@@ -384,7 +458,7 @@ describe("TC-QRP-07 (f6): abandoning an attempt reloads the page", () => {
       }
       const begin = ports.auth.beginPairingAttempt.bind(ports.auth);
       vi.spyOn(ports.auth, "beginPairingAttempt").mockImplementation(() => { order.push("begin"); begin(); });
-      renderApp(ports, reload);
+      const { client } = renderApp(ports, reload);
       if (kind === "key") {
         fireEvent.click(await screen.findByTestId("go-store-pairing"));
         fireEvent.change(screen.getByTestId("store-key-input"), { target: { value: KEY_B } });
@@ -414,8 +488,11 @@ describe("TC-QRP-07 (f6): abandoning an attempt reloads the page", () => {
       fireEvent.click(buttons[0]);
       expect(reload).toHaveBeenCalledTimes(2);
 
+      // The late result refreshes no query (the key flow itself still reads the session inside its exchange).
+      const invalidate = vi.spyOn(client, "invalidateQueries");
       await act(async () => { gate.resolve(); });
       await new Promise(resolve => setTimeout(resolve, 20));
+      expect(invalidate, kind).not.toHaveBeenCalled();
       expect(toast.success).not.toHaveBeenCalled();
       expect(screen.getByTestId("store-pairing-screen")).toBeInTheDocument();
       if (kind === "image") expect(redeems(control)).toHaveLength(0);
@@ -462,22 +539,25 @@ describe("TC-QRP-07 (f6): abandoning an attempt reloads the page", () => {
     expect(usePairingAttemptStore.getState().pendingTarget).toBeNull();
   });
 
-  it("with the flag off the key flow keeps today's exits", async () => {
-    const { ports } = makePorts({}, false);
-    const gate = deferred();
-    const pair = ports.auth.pairStore.bind(ports.auth);
-    vi.spyOn(ports.auth, "pairStore").mockImplementation(async key => { await gate.promise; return pair(key); });
-    const abandon = vi.spyOn(ports.auth, "abandonPairingAttempt");
-    const { reload } = renderApp(ports);
-    fireEvent.click(await screen.findByTestId("go-store-pairing"));
-    fireEvent.change(screen.getByTestId("store-key-input"), { target: { value: KEY_B } });
-    fireEvent.click(screen.getByTestId("go-passcode"));
-    fireEvent.click(screen.getByRole("button", { name: /Quay lại/ }));
-    expect(abandon).not.toHaveBeenCalled();
-    expect(reload).not.toHaveBeenCalled();
-    expect(await screen.findByTestId("landing-screen")).toBeInTheDocument();
-    await act(async () => { gate.resolve(); });
-  });
+  it.each([["Quay lại", "landing"], ["Tạo quán mới", "createStore"]] as const)(
+    "TC-QRP-23 (f): with the flag off a held key attempt leaves by “%s” as today", async (exit, target) => {
+      const { ports } = makePorts({}, false);
+      const gate = deferred();
+      const pair = ports.auth.pairStore.bind(ports.auth);
+      vi.spyOn(ports.auth, "pairStore").mockImplementation(async key => { await gate.promise; return pair(key); });
+      const abandon = vi.spyOn(ports.auth, "abandonPairingAttempt");
+      const { reload } = renderApp(ports);
+      fireEvent.click(await screen.findByTestId("go-store-pairing"));
+      fireEvent.change(screen.getByTestId("store-key-input"), { target: { value: KEY_B } });
+      fireEvent.click(screen.getByTestId("go-passcode"));
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(exit) }));
+      expect(abandon).not.toHaveBeenCalled();
+      expect(reload).not.toHaveBeenCalled();
+      expect(screen.queryByTestId("pairing-reload-overlay")).toBeNull();
+      expect(sessionStorage.getItem(PAIRING_TARGET_KEY)).toBeNull();
+      await waitFor(() => expect(useAppStore.getState().screen).toBe(target));
+      await act(async () => { gate.resolve(); });
+    });
 });
 
 describe("TC-QRP-23: flag texts", () => {

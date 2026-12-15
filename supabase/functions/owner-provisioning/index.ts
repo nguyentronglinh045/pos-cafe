@@ -98,7 +98,12 @@ const pairingVerifyType = "magiclink" as const;
 function pairingConfig(): Parameters<typeof makeOwnerHandler>[0]["pairing"] {
   if (Deno.env.get("POS_CAFE_QR_PAIRING_ENABLED") !== "1") return undefined;
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!anonKey) throw new Error("Invalid QR pairing configuration");
+  // Without the publishable key only QR pairing is off (redeem answers PAIRING_UNAVAILABLE); the other
+  // owner actions keep working, unlike a throw at module load (code review QRP-T14 round 1, CB-03).
+  if (!anonKey) {
+    console.error("QR pairing disabled: SUPABASE_ANON_KEY is missing");
+    return undefined;
+  }
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: boundedFetch },
