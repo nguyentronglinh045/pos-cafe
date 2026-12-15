@@ -4,7 +4,7 @@ R là requirement trong [spec](specs/store-onboarding/spec.md), UC là [use case
 
 | Requirement | Use case | Test case |
 |---|---|---|
-| QRP-R1 — Hiện mã ghép trong Cài đặt | UC-QRP-01 | TC-QRP-01, TC-QRP-02, TC-QRP-07, TC-QRP-09, TC-QRP-10, TC-QRP-15, TC-QRP-16, TC-QRP-20 |
+| QRP-R1 — Hiện mã ghép trong Cài đặt | UC-QRP-01 | TC-QRP-01, TC-QRP-02, TC-QRP-07, TC-QRP-09, TC-QRP-10, TC-QRP-15, TC-QRP-16, TC-QRP-18, TC-QRP-20 |
 | QRP-R2 — Tự làm mới có giới hạn | UC-QRP-01 | TC-QRP-03, TC-QRP-08, TC-QRP-18 |
 | QRP-R3 — Sao chép và tải ảnh mã | UC-QRP-02 | TC-QRP-05, TC-QRP-06, TC-QRP-21 |
 | QRP-R4 — Link mã giữ địa chỉ web chính | UC-QRP-01, UC-QRP-03, UC-QRP-05 | TC-QRP-04, TC-QRP-07, TC-QRP-14, TC-QRP-21, TC-QRP-25, TC-QRP-28, TC-QRP-29 |
@@ -22,8 +22,9 @@ Ghi chú theo vế của requirement:
   - Lượt đổi key đang chạy, kể cả khi phiên người gọi đã bị xóa ở pha `dispatch`, kiểm ở TC-QRP-09 (b1), (b2).
   - Định nghĩa lượt đổi key đang chạy, đọc dưới khóa dòng quán ở bước kiểm lại trước khi trả phiên, kiểm ở TC-QRP-09 (e1)–(e7). Thứ tự với bước bắt đầu lượt đổi key khi chạy đồng thời kiểm ở TC-QRP-09 (f1), (f2).
   - Dòng hướng dẫn trên panel kiểm ở TC-QRP-01.
+  - Lưu ý hiện ở mọi trạng thái của panel (DEC-QRP-19) kiểm ở TC-QRP-01 (đang có mã), TC-QRP-18 (g) (đang tạo mã), (d1) (lỗi) và (a) (tạm dừng).
 - **QRP-R2:** mã đang hiện không bị thay trước giờ hết hạn và mã mới được lấy lúc hết hạn, kiểm ở TC-QRP-03 (a) và TC-QRP-18 (h). Dừng làm mới sau 30 phút không thao tác, kể cả mốc đúng 30 phút và thao tác sau khi đã dừng, kiểm ở TC-QRP-18 (a), (a'), (a''). Trường hợp tab bị ẩn kiểm ở TC-QRP-18 (b), (b'), (b''). Một lời gọi tại một thời điểm và không tự gọi lại sau lỗi kiểm ở TC-QRP-18 (d1), (d2), (e). Thời gian chờ 20 giây của lời gọi tạo mã kiểm ở TC-QRP-18 (f), (f'). Đóng panel khi lời gọi còn chạy kiểm ở TC-QRP-18 (g), (g'). Quét mã ở những giây cuối mà yêu cầu tới server sau giờ hết hạn kiểm ở TC-QRP-08.
-- **QRP-R3:** vế "không có sao chép link" kiểm ở TC-QRP-06 (c).
+- **QRP-R3:** vế "không có sao chép link" kiểm ở TC-QRP-06 (c). Dòng "Ghép máy vào quán <tên quán>" kiểm ở TC-QRP-05 (DEC-QRP-17).
 - **QRP-R4:**
   - Origin cấu hình và origin đang mở kiểm ở TC-QRP-28. Origin domain chính trên bản đã phát hành kiểm ở TC-QRP-29 (a).
   - Xử lý khi fragment đổi trong trang kiểm ở TC-QRP-14 (b), (c).
@@ -49,6 +50,7 @@ Ghi chú theo vế của requirement:
   - Sáu action đang bị chặn trên demo vẫn bị chặn, và hai action đang mở vẫn được chuyển tiếp, kiểm ở TC-QRP-27 (e2), (e3).
   - Preview không đặt `VITE_PUBLIC_APP_ORIGIN` kiểm ở TC-QRP-23 (c1).
   - Dòng hướng dẫn của màn ghép, câu phụ ở màn chào và thông báo mất phiên theo cờ kiểm ở TC-QRP-23 (a), (d); dòng hướng dẫn không bị cắt ở khung 375 × 812 kiểm ở TC-QRP-23 (e).
+  - Luồng nhập Store Key giữ hành vi cũ khi tắt cờ, trước QRP-T16, kiểm ở TC-QRP-23 (f). Phanh khẩn cấp phía server kiểm ở TC-QRP-23 (b) và TC-QRP-12 (e); vế Store Key vẫn ghép được không có ca riêng: luồng này gọi Supabase Auth trực tiếp (`pairStore` của `authRepo.ts`), không qua Edge Function. Việc gỡ cờ ở QRP-T16 kiểm bằng toàn bộ kiểm cục bộ chạy lại trong QRP-T16 (DEC-QRP-17).
   - Domain chính sau phát hành kiểm ở TC-QRP-29. Ca này không kiểm giới hạn thử sai PIN, vì change đó làm sau change này (DEC-QRP-13).
 
 ## Use case và test case

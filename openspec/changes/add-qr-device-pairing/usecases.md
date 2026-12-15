@@ -11,7 +11,7 @@ Ký hiệu: QRP-R là requirement trong [spec](specs/store-onboarding/spec.md). 
 **Tiền điều kiện.**
 - Máy đã ghép quán A bằng phiên quán cấp sau lần đổi Store Key gần nhất. Quán A đang hoạt động và không có lượt đổi key đang chạy.
 - Nhân viên đã nhập PIN, phiên nhân viên ở trạng thái thường, quyền `settings.manage` còn hiệu lực.
-- Build có `VITE_QR_PAIRING=1`.
+- Trước QRP-T16, build có `VITE_QR_PAIRING=1`; từ QRP-T16 cờ đã gỡ khỏi mã (DEC-QRP-17).
 
 | Đầu vào | Kiểu và ràng buộc | Ví dụ |
 |---|---|---|
@@ -22,7 +22,7 @@ Ký hiệu: QRP-R là requirement trong [spec](specs/store-onboarding/spec.md). 
 1. Nhân viên mở Cài đặt và chọn "Ghép điện thoại bằng QR".
 2. Máy gọi RPC tạo mã. Server kiểm phiên nhân viên, quyền, trạng thái quán, lượt đổi key đang chạy, rồi phiên Auth của máy còn tồn tại. Sau đó server xóa mã hết hạn của quán rồi tạo mã mới.
 3. Máy vẽ QR của link `<origin chính>/#pair-token=<token>`, kèm "Hết hạn lúc HH:MM" và "Còn m:ss" theo giờ server.
-4. Máy hiện cảnh báo "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai." và dòng hướng dẫn "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR."
+4. Máy hiện lưu ý "Lưu ý: mỗi mã QR dùng được trong 5 phút; ai có mã còn hạn đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai." (DEC-QRP-19) và dòng hướng dẫn "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR." Lưu ý hiện ở mọi trạng thái của panel, kể cả khi không có mã nào đang hiện.
 5. Máy giữ nguyên mã đang hiện tới giờ hết hạn theo giờ server. Lúc mã hết hạn, máy ẩn mã đó; nếu tab đang hiển thị và lần thao tác gần nhất trong Cài đặt cách lúc đó chưa tới 30 phút, máy quay lại bước 2.
 
 **Luồng thay thế.**
@@ -52,7 +52,7 @@ Mọi nhánh ngoại lệ đều không hiện QR và không tạo mã. Với `A
 
 | Đầu ra | Nội dung |
 |---|---|
-| Giao diện | QR ≥ 240 × 240 CSS px, giờ hết hạn, đếm ngược, cảnh báo, dòng hướng dẫn, nút "Sao chép ảnh", "Tải ảnh" |
+| Giao diện | QR ≥ 240 × 240 CSS px, giờ hết hạn, đếm ngược, lưu ý, dòng hướng dẫn, nút "Sao chép ảnh", "Tải ảnh" |
 | Dữ liệu | Thêm 1 dòng `private.store_pairing_codes` (hash, quán, thế hệ key, người tạo, giờ cấp, giờ hết hạn); các mã đã hết hạn của quán bị xóa |
 | Không có | Store Key, lệnh hủy mã, ghi log chứa token |
 
@@ -75,7 +75,7 @@ Mọi nhánh ngoại lệ đều không hiện QR và không tạo mã. Với `A
 | Đầu vào | Kiểu và ràng buộc | Ví dụ |
 |---|---|---|
 | Nút | "Sao chép ảnh" hoặc "Tải ảnh" | "Tải ảnh" |
-| Tên quán | Chuỗi tên hiển thị, tối đa 120 ký tự, lấy từ cài đặt quán. Ảnh vẽ tên tối đa 2 dòng, phần dư thay bằng “…” | "Cà phê Gió" |
+| Tên quán | Chuỗi tên hiển thị, tối đa 120 ký tự, lấy từ cài đặt quán. Ảnh vẽ dòng “Ghép máy vào quán <tên quán>” tối đa 2 dòng, phần dư thay bằng “…” | "Cà phê Gió" |
 
 **Luồng chính.**
 1. Người dùng bấm "Tải ảnh".
@@ -132,11 +132,11 @@ Mọi nhánh ngoại lệ đều không hiện QR và không tạo mã. Với `A
 **Luồng thay thế.**
 - **Mở link trong trình duyệt của Zalo, Facebook, Messenger hoặc Instagram:** sau bước 7, màn PIN hiện gợi ý ở QRP-R10. Việc ghép không bị chặn.
 - **Máy đã ghép:** chuyển sang UC-QRP-05.
-- **Build tắt cờ:** app chỉ làm bước 2, không gửi yêu cầu nào.
+- **Trước QRP-T16, build tắt cờ:** app chỉ làm bước 2, không gửi yêu cầu nào.
 - **Server chưa đổi được token đăng nhập ở lần đầu:** server tự lấy token mới và thử lại đúng một lần trong bước 6. App không gửi lại yêu cầu.
 - **Lượt đổi Store Key bắt đầu sau bước 5:** nếu lượt đó đã bắt đầu lúc server kiểm lại ở bước 6, server thu hồi phiên vừa tạo và trả `PAIRING_CODE_INVALID`. Nếu lượt đó bắt đầu sau bước kiểm lại, lượt đổi key xóa phiên của máy như mọi máy đã ghép khác; máy dùng tiếp tới khi phiên hết hạn rồi phải ghép lại.
 - **Đang có một lượt ghép khác trong tab**, bằng Store Key, link mã hoặc ảnh mã, kể cả lúc đang đọc ảnh: link mới bị bỏ, không có thông báo. Trong lượt ghép, nút "Ghép thiết bị" và "Nhập ảnh mã QR" bị tắt; ô Store Key, "Quay lại" và "Chưa có quán? Tạo quán mới" vẫn dùng được.
-- **Bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép chưa có kết quả**, ví dụ khi mạng treo: app gỡ phiên quán mà trang đã ghi trong lúc ghép, không cho trang hiện tại ghi phiên hay phát sự kiện phiên sang tab khác, che giao diện bằng một lớp có nút "Tải lại", rồi tải lại trang ngay, không hỏi lại. Kết quả về muộn của lượt cũ bị bỏ qua: không có thông báo, không chuyển màn. Trang mới mở màn chào hoặc màn tạo quán, theo nút đã bấm, và không vào màn nhập PIN. Phiên do tab khác ghép, trước hay trong lúc lượt chạy, không bị gỡ. Muốn ghép tiếp, người dùng quét lại mã còn hạn.
+- **Bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép chưa có kết quả**, ví dụ khi mạng treo (trước QRP-T16 chỉ khi bật cờ; tắt cờ thì luồng Store Key chuyển màn như trước change này, DEC-QRP-17): app gỡ phiên quán mà trang đã ghi trong lúc ghép, không cho trang hiện tại ghi phiên hay phát sự kiện phiên sang tab khác, che giao diện bằng một lớp có nút "Tải lại", rồi tải lại trang ngay, không hỏi lại. Kết quả về muộn của lượt cũ bị bỏ qua: không có thông báo, không chuyển màn. Trang mới mở màn chào hoặc màn tạo quán, theo nút đã bấm, và không vào màn nhập PIN. Phiên do tab khác ghép, trước hay trong lúc lượt chạy, không bị gỡ. Muốn ghép tiếp, người dùng quét lại mã còn hạn.
 - **Tab đang ở màn tạo quán**, kể cả khi màn này vừa được khôi phục sau lúc tải lại trang, và máy chưa ghép: app bỏ token, giữ màn tạo quán và hiện "Tab này đang ở màn tạo quán nên chưa dùng được mã QR. Hãy rời màn tạo quán rồi quét lại mã, hoặc mở mã trong tab mới." Không có yêu cầu đổi mã. Đây là luồng thay thế nên không có mã lỗi.
 - **Query phiên quán lỗi:** app bỏ token và chỉ hiện lỗi sẵn có của query, không thêm thông báo.
 
@@ -172,7 +172,7 @@ Ngay sau mọi lỗi, trừ `WRITE_PROTOCOL_UNSUPPORTED`, màn ghép vẫn mở.
 
 **Mục tiêu.** Ghép máy từ ảnh mà không cần camera quét.
 
-**Tiền điều kiện.** Máy đang ở màn ghép thiết bị, query phiên quán đã trả kết quả chưa ghép, build bật cờ.
+**Tiền điều kiện.** Máy đang ở màn ghép thiết bị, query phiên quán đã trả kết quả chưa ghép; trước QRP-T16 build bật cờ.
 
 | Đầu vào | Kiểu và ràng buộc | Ví dụ |
 |---|---|---|

@@ -38,7 +38,7 @@ Giao diện + tích hợp · QRP-R1 · UC-QRP-01
 - **Mong đợi.**
   - Có `pairing-qr-image` cỡ ít nhất 240 × 240 CSS px. Đọc QR ra `<origin chính>/#pair-token=<token>` với token 43 ký tự.
   - `pairing-expires-at` = "Hết hạn lúc 15:05", `pairing-countdown` = "Còn 5:00".
-  - `pairing-warning` = "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai."
+  - `pairing-warning` = "Lưu ý: mỗi mã QR dùng được trong 5 phút; ai có mã còn hạn đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai." (DEC-QRP-19).
   - `pairing-instructions` = "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR."
   - Thêm đúng 1 dòng mã của quán A, với:
     - `issued_by` = Quản lý A1;
@@ -86,10 +86,10 @@ E2E mock · QRP-R3, QRP-R6 · UC-QRP-02, UC-QRP-04
   - Trên mock, lặp lại việc tải ảnh với tên quán dài 120 ký tự, và với một quán số 12345.
 - **Mong đợi.**
   - File tên `ghep-may-quan-0012-1505.png`, PNG 720 × 960. Vùng QR trong ảnh ít nhất 480 × 480 px.
-  - Ảnh có tên quán, dòng "Hết hạn lúc 15:05 06/12/2026" và dòng hướng dẫn.
+  - Ảnh có dòng "Ghép máy vào quán <tên quán>" đúng từng chữ (DEC-QRP-17), dòng "Hết hạn lúc 15:05 06/12/2026" và dòng hướng dẫn.
   - Máy chưa ghép vào màn nhập PIN của quán A.
   - Script `jsqr` chỉ được tải sau khi bấm `pairing-import-button`.
-  - Tên quán 120 ký tự nằm trong tối đa 2 dòng, dòng thứ hai kết thúc bằng “…”. Quán số 12345 có file `ghep-may-quan-12345-1505.png`.
+  - Với tên quán 120 ký tự có dấu cách giữa các từ, dòng "Ghép máy vào quán <tên quán>" nằm trong tối đa 2 dòng, dòng đầu bắt đầu bằng "Ghép máy vào quán", dòng thứ hai kết thúc bằng “…”. Quán số 12345 có file `ghep-may-quan-12345-1505.png`.
 - **Nơi hiện thực.** Chưa viết.
 
 ### TC-QRP-06 — Sao chép ảnh, không có sao chép link
@@ -440,19 +440,19 @@ Mock cấp mã ngay khi được gọi, trừ ca (e), (f'), (g), (g'). Khi tab h
   - (g') Mock giữ lời gọi tạo mã đầu tiên tới T0+8 giây và cho lời gọi thứ hai trả mã lúc T0+9 giây. Mở panel lúc T0, đóng lúc T0+5 giây, mở lại lúc T0+6 giây.
   - (h) Thao tác mỗi 10 giây từ T0 tới T0+290 giây. Ẩn tab lúc T0+100 giây và hiện lại lúc T0+110 giây.
 - **Mong đợi.**
-  - (a) Có 5 lời gọi làm mới, lúc T0+300k giây với k từ 1 đến 5, tức từ T0+5:00 đến T0+25:00. Lúc T0+30:00, khi mã cấp lúc T0+25:00 hết hạn và đã đủ 30 phút không thao tác, không có lời gọi; màn ẩn mã, hiện "Mã đã hết hạn và tạm dừng làm mới." và `pairing-show-new`. Bấm nút thì có 1 lời gọi.
+  - (a) Có 5 lời gọi làm mới, lúc T0+300k giây với k từ 1 đến 5, tức từ T0+5:00 đến T0+25:00. Lúc T0+30:00, khi mã cấp lúc T0+25:00 hết hạn và đã đủ 30 phút không thao tác, không có lời gọi; màn ẩn mã, hiện "Mã đã hết hạn và tạm dừng làm mới." và `pairing-show-new`, `pairing-warning` vẫn hiện lưu ý (DEC-QRP-19). Bấm nút thì có 1 lời gọi.
   - (a') Lúc T0+1800 giây có 1 lời gọi làm mới, vì lần thao tác cuối cách chưa tới 30 phút.
   - (a'') Thao tác lúc T0+31:00 không tạo lời gọi. Tới T0+40 phút có 0 lời gọi sau mốc T0+30:00, và màn vẫn hiện `pairing-show-new`.
   - (b) Không có lời gọi khi tab ẩn. Mã cấp lúc T0 bị ẩn lúc T0+5 phút. Có 1 lời gọi khi tab hiện lại, không cần bấm nút.
   - (b') Không có lời gọi khi tab ẩn và khi tab hiện lại. Màn hiện `pairing-show-new`.
   - (b'') Lúc tab hiện lại không có lời gọi và mã cấp lúc T0 vẫn hiện. Lúc T0+300 giây có 1 lời gọi.
   - (c) 0 lời gọi hủy, mã cũ vẫn đổi được tới T0+299,999 giây. Sau khi đóng panel có 0 lời gọi tạo mã.
-  - (d1) Lúc T0+300 giây panel ẩn mã cấp lúc T0. Sau lời gọi lỗi, panel hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại", và không tự gọi lại: từ sau lời gọi lỗi tới T0+340 giây, kể cả lúc thao tác ở T0+320 giây, có 0 lời gọi. Bấm "Thử lại" thì có 1 lời gọi.
+  - (d1) Lúc T0+300 giây panel ẩn mã cấp lúc T0. Sau lời gọi lỗi, panel hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại", `pairing-warning` vẫn hiện lưu ý (DEC-QRP-19), và không tự gọi lại: từ sau lời gọi lỗi tới T0+340 giây, kể cả lúc thao tác ở T0+320 giây, có 0 lời gọi. Bấm "Thử lại" thì có 1 lời gọi.
   - (d2) Như (d1); lúc tab hiện lại lúc T0+330 giây cũng có 0 lời gọi.
   - (e) Lúc T0+300 giây mã cấp lúc T0 bị ẩn và `pairing-panel-status` hiện "Đang tạo mã QR…". Lúc tab hiện lại không có lời gọi thứ hai. Lúc T0+303 giây panel hiện mã do lời gọi đó trả về. Từ T0+300 tới T0+303 giây chỉ có 1 lời gọi.
   - (f) Cả ba biến thể: lúc 19 999 ms `issueCode` chưa có kết quả; lúc 20 000 ms `issueCode` báo `PAIRING_UNAVAILABLE` và signal truyền vào `.abortSignal` đã bị hủy. Ở (f-c), fetch RPC gửi sau mốc 20 giây, nếu có, mang signal đã hủy, và kết quả về muộn không được dùng.
   - (f') Từ T0+300 tới T0+320 giây chỉ có 1 lời gọi, panel không hiện mã cấp lúc T0 và `pairing-panel-status` hiện "Đang tạo mã QR…". Lúc T0+320 giây panel hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại". Tới T0+340 giây có 0 lời gọi. Bấm "Thử lại" thì có 1 lời gọi.
-  - (g) Từ T0 tới T0+5 giây panel hiện "Đang tạo mã QR…". Mã trả lúc T0+8 giây không được hiện ở đâu. Mở lại lúc T0+10 giây có 1 lời gọi tạo mã mới, và panel hiện mã của lời gọi đó.
+  - (g) Từ T0 tới T0+5 giây panel hiện "Đang tạo mã QR…" và `pairing-warning` vẫn hiện lưu ý (DEC-QRP-19). Mã trả lúc T0+8 giây không được hiện ở đâu. Mở lại lúc T0+10 giây có 1 lời gọi tạo mã mới, và panel hiện mã của lời gọi đó.
   - (g') Lúc T0+5 giây signal của lời gọi đầu bị hủy. Mở lại có đúng 1 lời gọi mới lúc T0+6 giây. Từ T0+6 tới T0+9 giây chỉ có một lời gọi chưa bị hủy. Panel chỉ hiện mã của lời gọi mới; kết quả của lời gọi đầu, nếu mock vẫn trả lúc T0+8 giây, không được hiện.
   - (h) Từ T0 tới T0+299,999 giây chỉ có lời gọi tạo mã lúc mở panel, kể cả lúc tab hiện lại, và panel hiện cùng một token. Lúc T0+300 giây có 1 lời gọi.
 - **Nơi hiện thực.** Chưa viết.
@@ -523,6 +523,7 @@ Tích hợp SQL + mock · QRP-R5, QRP-R8 · UC-QRP-03
 
 ### TC-QRP-23 — Cờ tắt và phạm vi build
 E2E mock + thành phần + đơn vị Edge + đơn vị script build · QRP-R11 · UC-QRP-03
+- **Phạm vi.** Ca (a) và (f) chỉ áp dụng trước QRP-T16. Từ QRP-T16, cờ `VITE_QR_PAIRING` được gỡ khỏi mã (DEC-QRP-17): bỏ (a), (f) và phần mong đợi về cờ của (c1), (c2); (d) và (e) chạy không cần đặt cờ.
 - **Thực hiện.**
   - (a) Build không có `VITE_QR_PAIRING=1`, mở link mã. Mở Cài đặt, màn chào và màn ghép, rồi giả lập mất phiên ghép như (d).
   - (b) Edge Function không có `POS_CAFE_QR_PAIRING_ENABLED=1`.
@@ -532,14 +533,16 @@ E2E mock + thành phần + đơn vị Edge + đơn vị script build · QRP-R11 
     - (c3) production thiếu bộ biến demo.
   - (d) Test thành phần, build có `VITE_QR_PAIRING=1`. Port mock được gắn thêm `onStoreSessionLost` như [permissionUi.test.tsx dòng 19–22](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/permissionUi.test.tsx#L19-L22), vì port mock hiện chưa có hàm này. Mở màn chào và màn ghép. Sau đó ghép quán A rồi giả lập mất phiên ghép theo luồng hiện có ([App.tsx dòng 124–138](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/App.tsx#L124-L138)).
   - (e) E2E mock bằng một config Playwright riêng như [playwright.owner-create.config.ts](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/playwright.owner-create.config.ts): `testDir` riêng ngoài `tests/smoke`, dùng lại `smokeWebServer` và thêm `VITE_QR_PAIRING=1` vào env. Config này dùng cùng cổng 5175 với smoke mặc định (`strictPort`, `reuseExistingServer: false`) nên chạy tuần tự. Khung 375 × 812 đặt bằng `page.setViewportSize`. Mở màn ghép. Smoke hiện có vẫn chạy với cờ tắt.
+  - (f) Trước QRP-T16, test thành phần với cờ tắt: `pairStore` của port mock chờ một promise chưa trả. Nhập Store Key, bấm "Ghép thiết bị", rồi bấm "Quay lại"; lặp lại với "Chưa có quán? Tạo quán mới".
 - **Mong đợi.**
   - (a) Thanh địa chỉ sạch, 0 yêu cầu `redeemPairingCode`. Không có `settings-section-pairing` và `pairing-import-button`. Dòng hướng dẫn của màn ghép, câu phụ của nút "Đã có quán" và thông báo mất phiên giữ câu hiện có.
   - (b) Trả `PAIRING_UNAVAILABLE`.
   - (c1) Có `VITE_QR_PAIRING=1`, không có `VITE_PUBLIC_APP_ORIGIN`.
-  - (c2) Trước QRP-T16: không có `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN`. Từ QRP-T16: có `VITE_QR_PAIRING=1` và `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`, giá trị trùng domain khai ở `scripts/project-public-demo.mjs`.
+  - (c2) Trước QRP-T16: không có `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN`. Từ QRP-T16: có `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`; cờ `VITE_QR_PAIRING` đã gỡ khỏi mã (DEC-QRP-17), giá trị trùng domain khai ở `scripts/project-public-demo.mjs`.
   - (c3) Ném lỗi `BUILD`, như test hiện có ở [project-preview.test.mjs dòng 92–96](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/project-preview.test.mjs#L92-L96).
   - (d) Màn chào: câu phụ của nút "Đã có quán" là "Nhập Store Key hoặc ảnh mã QR để ghép máy vào quán hiện có." Màn ghép hiện "Nhập Store Key do quản lý cung cấp, hoặc quét mã QR trong Cài đặt của máy đã ghép." Khi mất phiên, thông báo là "Phiên ghép thiết bị đã mất hiệu lực. Hãy dùng Store Key hiện hành hoặc mã QR mới để ghép lại."
   - (e) Dòng hướng dẫn hiện đủ câu, không bị cắt bằng “…”: phần tử chữ có `scrollWidth` không lớn hơn `clientWidth`. Ca này thay cho phép đo trên jsdom, vì jsdom không tính bố cục.
+  - (f) Không gọi `abandonPairingAttempt` và không tải lại trang; app sang màn chào hoặc màn tạo quán ngay, không có lớp "Đang tải lại…", như trước change này (DEC-QRP-17).
 - **Nơi hiện thực.** Chưa viết.
 
 ### TC-QRP-24 — Gợi ý trình duyệt nhúng
@@ -557,6 +560,7 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
   - Quyền của QRP-T01.
   - Linh tự chạy script trong terminal của mình; AI không thấy khóa `service_role`.
   - Linh chụp cấu hình Site URL và Redirect URLs trên dashboard trước khi chạy.
+  - Lượt chạy ngày 15/12/2026 theo DEC-QRP-20: AI gõ lệnh, chụp ảnh và chạy câu SQL chỉ đọc qua Claude in Chrome; Linh nhập khóa.
 - **Thực hiện.** Chỉ gọi `generateLink` cho email tài khoản của quán thử. Không gọi cho email không tồn tại.
   - (a) Gọi `generateLink({ type: "magiclink" })` một lần, rồi `verifyOtp` bằng `hashed_token` trên client không lưu phiên, cấu hình như client riêng của Edge. Dùng cặp access token và refresh token nhận được để gọi `setSession` trên một client khác, đọc `permission_get_store_session`, rồi gọi `refreshSession` trên client đó.
   - (b) Gọi `generateLink` hai lần liên tiếp, rồi `verifyOtp` lần lượt bằng token của lần 1 và lần 2.
@@ -577,9 +581,9 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
     - hạn OTP của dự án;
     - giới hạn tần suất quan sát được, và cấu hình giới hạn tần suất verify của Auth trên dashboard;
     - access token ở (a) có claim `session_id`, và phiên đó có trong `auth.sessions`;
-    - kết quả các truy vấn chỉ đọc về quyền: Linh chạy trong SQL Editor của staging, lấy vai trò qua `pg_proc.proowner` của `public.permission_get_store_session`, rồi kiểm `has_schema_privilege(vai trò, 'auth', 'usage')`, `has_table_privilege(vai trò, 'auth.sessions', 'select')`, `rolbypassrls` của vai trò và `relrowsecurity` của `auth.sessions`;
+    - kết quả các truy vấn chỉ đọc về quyền (lượt chạy ngày 15/12/2026: AI chạy qua Claude in Chrome theo DEC-QRP-20): Linh chạy trong SQL Editor của staging, lấy vai trò qua `pg_proc.proowner` của `public.permission_get_store_session`, rồi kiểm `has_schema_privilege(vai trò, 'auth', 'usage')`, `has_table_privilege(vai trò, 'auth.sessions', 'select')`, `rolbypassrls` của vai trò và `relrowsecurity` của `auth.sessions`;
     - lỗi nếu có.
-- **Nơi hiện thực.** Biên bản spike, chưa chạy.
+- **Nơi hiện thực.** [Biên bản spike](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/spike-qrp-t01.md), chạy ngày 15/12/2026, đạt.
 
 ### TC-QRP-26 — Ranh giới kiến trúc và gói tải
 Đơn vị + build · QRP-R6, QRP-R11 · không có use case

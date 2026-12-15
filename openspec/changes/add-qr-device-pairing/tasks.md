@@ -38,14 +38,15 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
     - xác nhận không có email gửi đi.
 - **Phạm vi và quyền:**
   - Linh giao QRP-T01 cùng phạm vi code cục bộ ngày 12/12/2026 (DEC-QRP-14 mục 11); việc giao có hiệu lực từ ngày 14/12/2026, khi Linh duyệt bộ spec ở QRP-T00. Linh chọn lúc chạy.
-  - **Linh tự chạy script trong terminal của mình với khóa `service_role` của staging.** Không dán khóa vào chat. AI chỉ viết script và đọc kết quả Linh chuyển lại sau khi đã che token.
-  - Linh tự đọc cấu hình Auth trên dashboard.
-  - Linh tự chạy các truy vấn chỉ đọc về quyền trong SQL Editor của staging. Với cấu hình API mặc định của Supabase, script dùng khóa `service_role` qua REST không đọc được schema `auth`.
+  - **Linh tự chạy script trong terminal của mình với khóa `service_role` của staging.** Không dán khóa vào chat. AI chỉ viết script và đọc kết quả Linh chuyển lại sau khi đã che token. Lượt chạy ngày 15/12/2026 theo DEC-QRP-20: AI gõ lệnh và đọc trực tiếp báo cáo cục bộ; script không in token nên không cần che. Khóa vẫn chỉ do Linh nhập.
+  - Linh tự đọc cấu hình Auth trên dashboard. Lượt chạy ngày 15/12/2026 theo DEC-QRP-20: AI đọc qua Claude in Chrome, không mở trang API Keys.
+  - Linh tự chạy các truy vấn chỉ đọc về quyền trong SQL Editor của staging. Lượt chạy ngày 15/12/2026 theo DEC-QRP-20: AI chạy câu SQL chỉ đọc qua Claude in Chrome. Với cấu hình API mặc định của Supabase, script dùng khóa `service_role` qua REST không đọc được schema `auth`.
   - Chỉ gọi `generateLink` cho email tài khoản của quán thử.
   - Cuối spike chạy `admin.signOut` cho các phiên đã cấp.
 - **Không thuộc phần này:** sửa Edge Function, áp SQL.
 - **Điều kiện bắt đầu:** QRP-T00 đã duyệt.
 - **Cách kiểm:** TC-QRP-25.
+- **Kết quả:** chạy ngày 15/12/2026 trên quán thử 53, đạt. Không phải chuyển sang phương án dự phòng. Xem [biên bản spike](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/spike-qrp-t01.md).
 - **Nếu thất bại:** dừng QRP-T05, QRP-T06 và hỏi Linh theo Q-QRP-01, kèm kết quả.
 - **Tài liệu cần cập nhật:** hồ sơ task. Nếu kết quả khác giả định, gồm việc cặp token từ `verifyOtp` phía server không dùng được với `setSession`, thì cập nhật mục Edge Function và Cổng trong design.md trước QRP-T05. Nếu không có `session_id`, hoặc vai trò chủ sở hữu hàm không đọc được dòng của `auth.sessions`, chuyển bước 4 của RPC tạo mã sang phương án dự phòng ở design, sửa spec và ca kiểm, rồi chạy lại review phần này trước QRP-T03. Access token không có claim `session_id` thì cũng xem lại lớp bọc storage ở design mục Client trước QRP-T06, vì tập W dựa vào claim này.
 
@@ -78,6 +79,8 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Database cô lập theo `tests/contracts/README.md`: API và DSN loopback, database có tiền tố `pos_cafe_idem_test_`.
   - Không chạy trên staging.
   - Nếu máy chưa có môi trường này, AI báo những gì cần cài, nơi cài, ổ đĩa và dung lượng ước tính, rồi chờ Linh cho phép. Không tự cài Docker, WSL hay distro mới.
+  - Ngày 15/12/2026 Linh chọn chạy ba ca trên CI (DEC-QRP-18). Workflow `.github/workflows/qr-pairing-sql.yml` dựng container `postgres:16.15-bookworm` dùng xong bỏ trên runner GitHub, không dùng DB hosted hay secret. Lần chạy [49541847696](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49541847696) trên commit `a1b1f8e` của nhánh `feat/qr-device-pairing-20261214`: `node --test` 18/18 đạt, gồm TC-QRP-07 (b), TC-QRP-09 (f1), (f2); lần chạy 49539930359 trên `cd0def4` cũng 18/18.
+  - Ngày 14/12/2026 Linh chọn PGlite trước (DEC-QRP-16). Ca dùng một kết nối chạy trên PGlite cài ở thư mục tạm, không vào `package.json`; ca nào PGlite không chạy đúng thì ghi chưa chạy kèm lý do. TC-QRP-07 (b) và TC-QRP-09 (f1), (f2) cần nhiều kết nối nên chỉ chạy được trên PostgreSQL thật; task này chưa đạt khi ba ca đó chưa chạy. Trong lúc chờ, điều kiện "QRP-T03" của QRP-T05 được tính khi SQL ứng viên đã có và các ca chạy được trên PGlite đã đạt (DEC-QRP-16). Khi có PostgreSQL thật, chạy toàn bộ test hợp đồng SQL chính thức của task này.
 - **Điều kiện bắt đầu:** QRP-T00.
 - **Cách kiểm:** test SQL cho phần dữ liệu của các ca, dùng giờ tiêm qua `private.write_clock()`:
   - TC-QRP-01, 03 (dọn mã), 07 (b);
@@ -110,7 +113,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Nhánh `redeemPairingCode` trong `api/owner-otp.js` theo bảng hợp đồng. Có chặn trên demo; QRP-T16 bỏ chặn.
   - Test đơn vị Edge và cổng theo bộ hiện có.
   - Hash mới của `api/owner-otp.js` trong `ci/release-policy.json`.
-- **Điều kiện bắt đầu:** QRP-T01 thành công, QRP-T03.
+- **Điều kiện bắt đầu:** QRP-T01 thành công, QRP-T03. Trước ngày 15/12/2026, khi ba ca cần nhiều kết nối của QRP-T03 còn chờ PostgreSQL thật, điều kiện "QRP-T03" của QRP-T05 được tính khi SQL ứng viên đã có và các ca chạy được trên PGlite đã đạt (DEC-QRP-16).
 - **Cách kiểm:**
   - TC-QRP-07 (c), (d), (g)–(i), TC-QRP-11 (phần Edge), TC-QRP-12 (phần Edge, gồm (j)–(m)), TC-QRP-23 (b), TC-QRP-27, với (e1) theo mong đợi trước QRP-T16.
   - Kiểm log của Edge và cổng không chứa token ghép, `hashed_token`, access token, refresh token, email hay `action_link`.
@@ -148,7 +151,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Gợi ý trình duyệt nhúng ở màn PIN.
 - **Điều kiện bắt đầu:** QRP-T04 cho bản mock; QRP-T06 cho bản Supabase.
 - **Cách kiểm:**
-  - TC-QRP-04 (mock), TC-QRP-07 (a), (e), (f1), (f4), (f6), TC-QRP-08 (giao diện), TC-QRP-10 (a, giao diện), TC-QRP-11 (phần client), TC-QRP-14, TC-QRP-21 (phần URL, storage và phản hồi mạng trên mock), TC-QRP-23 (a), (d), (e), TC-QRP-24.
+  - TC-QRP-04 (mock), TC-QRP-07 (a), (e), (f1), (f4), (f6), TC-QRP-08 (giao diện), TC-QRP-10 (a, giao diện), TC-QRP-11 (phần client), TC-QRP-14, TC-QRP-21 (phần URL, storage và phản hồi mạng trên mock), TC-QRP-23 (a), (d), (e), (f), TC-QRP-24. TC-QRP-23 (f) là test thành phần.
   - Hồi quy luồng nhập Store Key ở smoke hiện có.
   - TC-QRP-23 (e) chạy bằng config Playwright riêng có `testDir` riêng và `VITE_QR_PAIRING=1`, tuần tự với smoke mặc định vì cùng cổng; smoke hiện có vẫn chạy với cờ tắt. Nếu thêm script vào `package.json`, cập nhật hash theo đầu file này.
 
@@ -206,7 +209,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 
 ## QRP-T13 — Kiểm giao diện và hồi quy cục bộ
 - **Output:**
-  - Trạng thái UI audit cho panel và màn ghép ở 1440 × 900 và 568 × 320, thêm vào `ui-audit/config.json`.
+  - Trạng thái UI audit cho panel và màn ghép, thêm vào `ui-audit/config.json`. Theo DEC-QRP-18, cấu hình chung đặt `VITE_QR_PAIRING=1` cho mọi trạng thái và giữ ba khung sẵn có (1024 × 768, 1440 × 900, 844 × 390); không thêm khung 568 × 320.
   - Hash mới của `ui-audit/config.json` trong `ci/release-policy.json`.
   - Kết quả `npm test`, smoke liên quan, test SQL.
   - Bảng phân loại finding thật hoặc dương tính giả.
@@ -241,13 +244,14 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Dọn theo testplan.
 
 ## QRP-T16 — Phát hành lên domain chính
-- **Input:** DEC-QRP-12, DEC-QRP-13, biên bản QRP-T15.
+- **Input:** DEC-QRP-12, DEC-QRP-13, DEC-QRP-17, biên bản QRP-T15.
 - **Output:**
-  - Một PR code nhỏ trên nhánh topic:
-    - `previewBuildEnvironment` ở chế độ demo đặt `VITE_QR_PAIRING=1` và `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`. Export hằng `domain` của `scripts/project-public-demo.mjs` (module có guard entry ở [dòng 129–131](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/project-public-demo.mjs#L129-L131), nên import không chạy phát hành); test so giá trị build với hằng này, không đọc text của file.
+  - Một PR code trên nhánh topic:
+    - Gỡ cờ `VITE_QR_PAIRING` khỏi mã (DEC-QRP-17): bỏ mọi nhánh tắt cờ trong app, bỏ đặt cờ trong `scripts/project-preview.mjs`; luồng nhập Store Key luôn dùng lượt ghép chung và cách bỏ lượt của design. Smoke mặc định chạy với tính năng bật; bỏ TC-QRP-23 (a), (f) và phần mong đợi về cờ của (c1), (c2). Cờ Edge `POS_CAFE_QR_PAIRING_ENABLED` giữ lại làm phanh khẩn cấp.
+    - `previewBuildEnvironment` ở chế độ demo đặt `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`. Export hằng `domain` của `scripts/project-public-demo.mjs` (module có guard entry ở [dòng 129–131](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/project-public-demo.mjs#L129-L131), nên import không chạy phát hành); test so giá trị build với hằng này, không đọc text của file.
     - Cổng `api/owner-otp.js` bỏ dòng chặn `redeemPairingCode` trên bản demo. Danh sách action bị chặn trên demo ở dòng 76 giữ nguyên.
     - Test TC-QRP-23 (c2) và TC-QRP-27 (e1) đổi sang mong đợi từ QRP-T16.
-    - Hash mới của `scripts/project-preview.mjs`, `api/owner-otp.js` và `scripts/project-public-demo.mjs` trong `ci/release-policy.json`.
+    - Hash mới trong `ci/release-policy.json` của mọi file thuộc `trustedFiles` mà PR sửa, tối thiểu `scripts/project-preview.mjs`, `api/owner-otp.js`, `scripts/project-public-demo.mjs`, và `package.json` nếu đổi script smoke.
   - Linh merge PR, rồi tự chạy workflow "Frontend public demo (manual)" với commit đầu `main` và tự duyệt environment `production`. AI không chạy workflow và không duyệt.
   - Biên bản TC-QRP-29 trên domain chính: commit đã phát hành, người chạy, ngày, thiết bị và kết quả từng bước.
 - **Phạm vi và quyền:**
@@ -263,6 +267,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Linh xác nhận khóa ingress của bản demo cùng giá trị với khóa ingress của Edge Function trên staging, theo điều kiện cấu hình ở mục Cổng của design. Không ghi giá trị khóa ra đâu.
   - Linh sẵn sàng phát hành ngay sau khi merge. Không merge PR QRP-T16 khi chưa sẵn sàng phát hành: sau khi PR vào `main`, mọi lượt phát hành sau đó, kể cả vì lý do khác, đều bật QR trên domain chính.
 - **Cách kiểm:**
+  - Sau khi gỡ cờ, chạy lại toàn bộ kiểm cục bộ như QRP-T13 (vitest, `tsc -b`, build, smoke, `node --test`, UI audit) và một vòng AI review cho phần gỡ cờ. Hành vi khi bật cờ đã kiểm ở QRP-T15 không được đổi.
   - TC-QRP-23 (c2) và TC-QRP-27 (e1) theo mong đợi từ QRP-T16. TC-QRP-27 (e2), (e3) đạt: sáu action đang bị chặn trên demo vẫn bị chặn, hai action đang mở vẫn được chuyển tiếp.
   - Bước kiểm sau phát hành có sẵn của script (`verifyPublicSite`) đạt.
   - TC-QRP-29.
