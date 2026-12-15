@@ -332,6 +332,14 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
   - Hệ quả: proposal (What Changes, Impact, DEC-QRP-12), QRP-R11, usecases, design (Bỏ lượt ghép bước 7, Hoàn tác, Rủi ro phát hành), TC-QRP-23 (thêm (f), ghi phạm vi trước và sau QRP-T16), traceability, QRP-T07 và QRP-T16.
 - Cùng lượt, Linh hỏi có thể đưa lên production ngay không vì nghĩ change không đổi database, và hỏi phương án cho QR chứa Store Key rồi tự điền vào ô nhập. AI trả lời change có thêm hai bảng và ba hàm SQL, cần deploy Edge Function, và chưa qua QRP-T01, vòng code QRP-T14 hay QRP-T15. AI cũng nêu máy đã ghép không đọc được Store Key hiện tại, và QR chứa key bỏ mất hai điểm đã chọn: người quét không biết key và mã hết hạn sau 5 phút. Linh chọn giữ thiết kế hiện tại.
 
+### DEC-QRP-18 — UI audit, PostgreSQL cục bộ và các việc chờ ngày 15/12/2026
+
+- Trạng thái: đã chấp nhận ngày 15/12/2026, trừ phần PostgreSQL còn chờ.
+- Nguồn: Linh hỏi còn việc gì cần chốt. AI nêu năm việc kèm phương án và khuyến nghị: chạy spike QRP-T01 ngay; PostgreSQL thật cho ba ca SQL nhiều kết nối; cách thêm UI audit cho QR; push nhánh tài liệu và mở PR vào `docs`; dọn dữ liệu tạm. Linh trả lời "tôi đồng ý với đề xuất của bạn", kèm hai lưu ý: AI chủ động cài PostgreSQL vào `D:/Workspace`, ngang cấp dự án, để Linh gỡ được sau; và ưu tiên các test AI chạy được trước, ví dụ tạo ảnh QR và nhập ảnh.
+- **UI audit (QRP-T13), phương án A.** Cấu hình chung đặt `VITE_QR_PAIRING=1` cho mọi trạng thái, thêm trạng thái panel QR và màn ghép báo lỗi link, giữ ba khung sẵn có. Hệ quả: không kiểm khung 568 × 320 bằng UI audit (TC-QRP-19 vẫn kiểm tay màn ngang này trên máy thật); giao diện khi tắt cờ không còn được audit trong cấu hình chung, phù hợp DEC-QRP-17 vì sau QRP-T16 không còn chế độ tắt cờ.
+- **PostgreSQL cục bộ.** AI tìm thấy bộ binary PostgreSQL 16.15 chính thức của EDB đã có trên máy và chép thành `D:/Workspace/postgresql-16`. Smart App Control của Windows chặn các file không ký số của bộ này (`initdb`, `pg_ctl`, `psql`, `plpgsql.dll`), nên server chạy được nhưng không tạo được hàm PL/pgSQL; bộ test hợp đồng SQL không chạy được. Tải lại bộ chính thức không giúp được vì file trong đó cũng không ký số. Ba ca TC-QRP-07 (b), TC-QRP-09 (f1), (f2) vẫn chờ, và DEC-QRP-16 giữ nguyên. AI không tắt Smart App Control; cách xử lý chờ Linh chọn.
+- Spike QRP-T01 do Linh chạy trên staging; push nhánh tài liệu và mở PR vào `docs` do AI làm; dọn dữ liệu tạm theo phạm vi AI đã nêu.
+
 ## Câu hỏi phải chốt
 
 Còn một câu hỏi có điều kiện. Năm điểm AI cụ thể hóa ở cuối DEC-QRP-14 đã được Linh xác nhận ngày 12/12/2026. Linh duyệt bộ spec ở QRP-T00 ngày 14/12/2026 (DEC-QRP-15).

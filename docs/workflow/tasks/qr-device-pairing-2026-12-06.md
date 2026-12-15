@@ -124,9 +124,9 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 **Linh duyệt bộ spec ngày 14/12/2026.** Linh hỏi còn phần nào cần Linh quyết định. AI liệt kê các việc còn chờ, trong đó có duyệt bộ spec ở QRP-T00, và nêu rằng duyệt nghĩa là chấp nhận cả các phần AI đề xuất chưa có câu hỏi riêng. Linh trả lời "Duyệt, giao code". Bộ được duyệt là candidate vòng 27, ở commit `438099c`. Ghi ở DEC-QRP-15 và QRP-T00, kèm một câu AI viết lệch với DEC-QRP-14 mục 11 về việc áp staging.
 
 **Việc chờ Linh.**
-- **Push nhánh `docs-qr-device-pairing-20261206` và mở PR vào `docs`:** AI hỏi ngày 14/12/2026, Linh chưa trả lời.
-- **PostgreSQL thật cho ba ca cần nhiều kết nối:** ngày 14/12/2026 Linh chọn PGlite trước (DEC-QRP-16) và chưa nêu lúc cài PostgreSQL thật. TC-QRP-07 (b) và TC-QRP-09 (f1), (f2) chờ mốc này; QRP-T03 và vòng code QRP-T14 chưa đạt khi ba ca chưa chạy. Trong lúc chờ, điều kiện "QRP-T03" của QRP-T05 được tính khi SQL ứng viên đã có và các ca chạy được trên PGlite đã đạt, theo cách AI hiểu tin đã gửi Linh (DEC-QRP-16).
-- **Spike QRP-T01 và phần làm trước:** Linh chưa chạy spike. Ngày 14/12/2026 AI hỏi phiên code có được làm tiếp phần Supabase dựa trên QRP-T05, T06 trước khi spike chạy không, và khuyến nghị chờ spike; Linh chưa trả lời.
+- **Push nhánh `docs-qr-device-pairing-20261206` và mở PR vào `docs`:** Linh đồng ý ngày 15/12/2026 (DEC-QRP-18); AI push và mở PR, Linh merge sau khi đọc.
+- **PostgreSQL thật cho ba ca cần nhiều kết nối:** ngày 14/12/2026 Linh chọn PGlite trước (DEC-QRP-16) và chưa nêu lúc cài PostgreSQL thật. TC-QRP-07 (b) và TC-QRP-09 (f1), (f2) chờ mốc này; QRP-T03 và vòng code QRP-T14 chưa đạt khi ba ca chưa chạy. Trong lúc chờ, điều kiện "QRP-T03" của QRP-T05 được tính khi SQL ứng viên đã có và các ca chạy được trên PGlite đã đạt, theo cách AI hiểu tin đã gửi Linh (DEC-QRP-16). Ngày 15/12/2026 Linh giao AI cài PostgreSQL vào `D:/Workspace`; Smart App Control chặn các file không ký số của bộ PostgreSQL 16 chính thức, nên ba ca vẫn chờ Linh chọn cách xử lý (DEC-QRP-18).
+- **Spike QRP-T01 và phần làm trước:** Linh chưa chạy spike. Ngày 14/12/2026 AI hỏi phiên code có được làm tiếp phần Supabase dựa trên QRP-T05, T06 trước khi spike chạy không, và khuyến nghị chờ spike; Linh chưa trả lời. Ngày 15/12/2026 Linh đồng ý chạy spike ngay; Linh chưa chạy.
 - **Change `add-employee-pin-attempt-limit`:** làm sau change QR, có mục trong `docs/roadmap.md`. Chín câu hỏi trong proposal của change đó trả lời khi giao làm. Rủi ro trong khoảng chờ đã ghi ở DEC-QRP-13.
 - **Q-QRP-01** chỉ hỏi nếu QRP-T01 thất bại.
 

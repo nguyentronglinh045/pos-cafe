@@ -207,7 +207,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 
 ## QRP-T13 — Kiểm giao diện và hồi quy cục bộ
 - **Output:**
-  - Trạng thái UI audit cho panel và màn ghép ở 1440 × 900 và 568 × 320, thêm vào `ui-audit/config.json`.
+  - Trạng thái UI audit cho panel và màn ghép, thêm vào `ui-audit/config.json`. Theo DEC-QRP-18, cấu hình chung đặt `VITE_QR_PAIRING=1` cho mọi trạng thái và giữ ba khung sẵn có (1024 × 768, 1440 × 900, 844 × 390); không thêm khung 568 × 320.
   - Hash mới của `ui-audit/config.json` trong `ci/release-policy.json`.
   - Kết quả `npm test`, smoke liên quan, test SQL.
   - Bảng phân loại finding thật hoặc dương tính giả.

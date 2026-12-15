@@ -133,7 +133,7 @@ Khóa `for share` xếp lần đọc này trước hoặc sau trọn một bư�
 ## Edge Function
 
 Action `redeemPairingCode` trong `owner-provisioning`:
-- Chỉ chạy khi `POS_CAFE_QR_PAIRING_ENABLED=1`, nếu không thì trả `PAIRING_UNAVAILABLE`.
+- Chỉ chạy khi `POS_CAFE_QR_PAIRING_ENABLED=1`, nếu không thì trả `PAIRING_UNAVAILABLE`. Bật cờ mà thiếu `SUPABASE_ANON_KEY` thì chỉ tắt việc ghép bằng mã, ghi một dòng lỗi không chứa giá trị bí mật vào log; các action khác của Edge Function vẫn chạy. AI chọn cách này ngày 15/12/2026 theo CB-03 của vòng review code thứ nhất.
 - Các bước:
   1. Đọc body có giới hạn kích thước như các action khác. Body chỉ được có `action` và `token`.
   2. `verifyIngress` lấy IP. Kết quả `null` thì trả `PAIRING_UNAVAILABLE` mà không gọi database. Trường hợp này gồm thiếu header, chữ ký sai, lệch giờ quá 30 giây, chữ ký tính trên body khác và IP bị sửa sau khi ký.
