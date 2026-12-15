@@ -311,6 +311,8 @@ describe("PairingQrPanel lifecycle (fake clock)", () => {
       expect(calls()).toBe(2);
       expect(screen.queryByTestId("pairing-qr-image")).toBeNull();
       expect(screen.getByRole("alert")).toHaveTextContent("Chưa tạo được mã QR. Vui lòng thử lại.");
+      // DEC-QRP-19: the note stays while the panel shows an error.
+      expect(screen.getByTestId("pairing-warning")).toHaveTextContent(PAIRING_WARNING);
       if (hide) { await at(310_000); act(() => setVisibility("hidden")); }
       await at(320_000); touch();
       if (hide) { await at(330_000); act(() => setVisibility("visible")); }
@@ -361,6 +363,8 @@ describe("PairingQrPanel lifecycle (fake clock)", () => {
       const first = mount(port);
       await at(0);
       expect(screen.getByTestId("pairing-panel-status")).toHaveTextContent(PAIRING_LOADING_MESSAGE);
+      // DEC-QRP-19: the note shows while the first code is being created.
+      expect(screen.getByTestId("pairing-warning")).toHaveTextContent(PAIRING_WARNING);
       await at(5_000);
       first.unmount();
       expect(signals[0].aborted).toBe(true);
