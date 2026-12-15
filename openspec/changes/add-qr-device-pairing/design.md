@@ -86,7 +86,7 @@ create index store_pairing_attempts_at_idx on private.store_pairing_attempts(att
 
    Lượt đổi key đổi mật khẩu tài khoản quán ở pha `dispatch` bằng `auth.admin.updateUserById` ([rotation.ts dòng 76](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/functions/owner-provisioning/rotation.ts#L76), [index.ts dòng 59](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/functions/owner-provisioning/index.ts#L59)). Theo mã nguồn Auth `v2.198.0`, bước đổi mật khẩu và việc xóa toàn bộ phiên của tài khoản chạy trong cùng giao dịch ([hồ sơ T08](../../../docs/workflow/tasks/g01-g10-t08-session-review-2026-11-24.md), dòng 108). Vì vậy mọi access token của phiên cấp trước lần đổi key đều không qua bước này, kể cả token vừa làm mới ngay trước lúc đổi mật khẩu. Máy ghép lại bằng key mới có phiên mới nên qua được. Bước này không so mốc giờ, nên không phụ thuộc việc làm tròn giây hay độ lệch đồng hồ giữa Auth và database. Về bằng chứng trên staging: phép kiểm 12.10 thấy refresh của hai phiên cũ trả `refresh_token_not_found` (dòng 100). Số 0 dòng `auth.sessions` của quán thử ở dòng 104 được đo ở bước hậu kiểm cuối phép kiểm, sau khi đặt lại mật khẩu và đăng xuất cục bộ, nên chưa phải quan sát trực tiếp ngay sau lần đổi mật khẩu. TC-QRP-09 (d) đếm lại dòng phiên ngay sau lượt đổi key.
 
-   Hai điều phải xác nhận trước khi viết RPC (QRP-T01):
+   Hai điều phải xác nhận trước khi viết RPC (QRP-T01). QRP-T01 xác nhận cả hai ngày 15/12/2026, xem [biên bản spike](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/spike-qrp-t01.md):
    - access token có claim `session_id`. Test hợp đồng hiện có đã kiểm claim này ([t08-auth-order.ci.mjs dòng 78](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/tests/contracts/t08-auth-order.ci.mjs#L78));
    - vai trò chủ sở hữu các hàm `security definer` của dự án đọc được dòng của `auth.sessions` ở staging. Linh chạy truy vấn chỉ đọc trong SQL Editor của staging: lấy vai trò qua `pg_proc.proowner` của `public.permission_get_store_session`, rồi kiểm `has_schema_privilege(vai trò, 'auth', 'usage')`, `has_table_privilege(vai trò, 'auth.sessions', 'select')`, `rolbypassrls` của vai trò và `relrowsecurity` của `auth.sessions`. Harness test hợp đồng chạy bằng vai trò đủ quyền nên không bắt được lỗi quyền này.
 
@@ -141,7 +141,7 @@ Action `redeemPairingCode` trong `owner-provisioning`:
   4. Gọi `pairing_redeem_code` với `sha256(token)` và IP. Thành công thì nhận `storeId`, `storeNo` và `keyGeneration`, rồi kiểm: `storeId` là chuỗi UUID, `storeNo` là số nguyên dương, `keyGeneration` là số nguyên không âm. Sai thì trả `PAIRING_UNAVAILABLE`, không gọi `generateLink`. `keyGeneration` có thể là 0 ở quán chưa đổi key lần nào.
   5. Thành công thì gọi `generateLink({ type: "magiclink", email: "store" + storeNo + "@store.pos.local" })` bằng client `service_role` có `boundedFetch`.
   6. Kiểm kết quả: `data.user.id === storeId` và `data.properties.verification_type === "magiclink"`. Sai thì trả `PAIRING_UNAVAILABLE`.
-  7. Tạo client riêng bằng `SUPABASE_ANON_KEY` như `verifyPassword`: `persistSession: false`, `autoRefreshToken: false`, `detectSessionInUrl: false`, `global: { fetch: boundedFetch }`. Gọi `verifyOtp({ type, token_hash: properties.hashed_token })`, với `type` theo kết quả QRP-T01. Lỗi hoặc không có phiên thì làm lại bước 5 đến 7 đúng một lần; lần thứ hai vẫn lỗi thì trả `PAIRING_UNAVAILABLE`. Lỗi có HTTP status 429 thì không làm lại mà trả `PAIRING_UNAVAILABLE` ngay. Lý do thử lại: token của lần trước có thể đã bị lượt của máy khác thay (TC-QRP-25 (b), (c)).
+  7. Tạo client riêng bằng `SUPABASE_ANON_KEY` như `verifyPassword`: `persistSession: false`, `autoRefreshToken: false`, `detectSessionInUrl: false`, `global: { fetch: boundedFetch }`. Gọi `verifyOtp({ type, token_hash: properties.hashed_token })`, với `type: "magiclink"` (QRP-T01, 15/12/2026). Lỗi hoặc không có phiên thì làm lại bước 5 đến 7 đúng một lần; lần thứ hai vẫn lỗi thì trả `PAIRING_UNAVAILABLE`. Lỗi có HTTP status 429 thì không làm lại mà trả `PAIRING_UNAVAILABLE` ngay. Lý do thử lại: token chưa dùng có thể bị lượt `generateLink` sau thay (TC-QRP-25 (b)), và các lượt chạy chồng nhau có thể làm một lượt lỗi (TC-QRP-25 (c)).
   8. Kiểm phiên: `user.id === storeId`, có `access_token` và `refresh_token`. Sai thì thu hồi phiên theo bước 10 rồi trả `PAIRING_UNAVAILABLE`.
   9. Gọi `pairing_confirm_session(storeId, keyGeneration)` bằng client `service_role`. Kết quả `PAIRING_CODE_INVALID` hoặc `PAIRING_STORE_SUSPENDED` thì thu hồi phiên rồi trả đúng mã đó. Lỗi, timeout hoặc mã lạ thì thu hồi phiên rồi trả `PAIRING_UNAVAILABLE`.
   10. Thu hồi phiên bằng `auth.admin.signOut(access_token, "local")` của client riêng, như dòng 87 của `index.ts`. Thu hồi lỗi thì vẫn trả mã lỗi của bước gọi nó và không trả token. Phiên đó còn trong Auth nhưng không ai giữ token, xem mục Rủi ro.
@@ -163,7 +163,7 @@ Action `redeemPairingCode` trong `owner-provisioning`:
 - `hashed_token` do Auth cấp dùng được một lần, theo hạn OTP của dự án. Edge dùng nó ngay trong cùng lời gọi; giá trị này không rời Edge Function.
 - Tổng thời gian của action có thể vượt hạn 15 giây của cổng khi nhiều lời gọi cùng chậm. Khi đó cổng trả `PAIRING_UNAVAILABLE`; phiên Edge đã tạo, nếu có, không tới tay ai.
 - `verifyOtp` chạy từ Edge Function, nên giới hạn tần suất verify của Auth có thể tính theo địa chỉ của Edge và dùng chung cho mọi quán. QRP-T01 ghi cấu hình giới hạn này.
-- QRP-T01 xác nhận trước khi viết action:
+- QRP-T01 xác nhận trước khi viết action. Mọi mục dưới đây đã xác nhận ngày 15/12/2026, xem [biên bản spike](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/spike-qrp-t01.md):
   - kiểu `type` mà `verifyOtp` chấp nhận;
   - `verifyOtp` trên client không lưu phiên trả đủ `access_token` và `refresh_token`; cặp token này dùng được với `setSession` trên một client khác và làm mới được;
   - `admin.signOut(access_token, "local")` chỉ thu hồi đúng phiên đó;
@@ -188,7 +188,7 @@ Nhánh `redeemPairingCode` tách khỏi các action hiện có:
 | Edge trả đúng một trong bốn cặp mã và HTTP của bảng ở mục Edge Function | Cùng HTTP, `{ ok: false, code }` | — |
 | Mọi phản hồi khác, JSON hỏng, exception, timeout 15 giây | 503 `PAIRING_UNAVAILABLE` | — |
 
-QRP-T01 có thể thu hẹp hoặc chỉnh mẫu `refreshToken` theo định dạng đo được. Nhánh này không ghi body của phản hồi vào log và đặt `Cache-Control: no-store`.
+QRP-T01 đo ngày 15/12/2026: refresh token dài 12 ký tự base64url, nên giữ mẫu `^[A-Za-z0-9_-]{8,512}$`. Nhánh này không ghi body của phản hồi vào log và đặt `Cache-Control: no-store`.
 
 Từ QRP-T16, dòng chặn bản demo được bỏ:
 - Bản demo đi theo dòng "Hợp lệ" với khóa ingress `POS_PUBLIC_DEMO_OTP_INGRESS_KEY` và `apikey` của bản demo, giống các action demo đang có ([api/owner-otp.js dòng 73–75](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/api/owner-otp.js#L73-L75)).
@@ -366,16 +366,16 @@ Thêm vào `AppErrorCode` ([appError.ts dòng 4–19](https://github.com/nguyent
 
 ## Rủi ro và giới hạn
 
-- **Magic link với tài khoản quán chưa được kiểm.** QRP-T01 phải xác nhận trên staging:
+- **Magic link với tài khoản quán (QRP-T01 đã kiểm ngày 15/12/2026).** QRP-T01 xác nhận trên staging:
   - `generateLink` và `verifyOtp` chạy với email `.local`;
   - hạn của `token_hash` và giới hạn tần suất của Auth;
   - việc token chưa dùng bị lượt sau thay hay không;
   - `verifyOtp` chạy phía server trả cặp token dùng được với `setSession` ở điện thoại.
-- **Token đăng nhập ngắn hạn.** Theo hiểu biết hiện có về Supabase Auth, chưa kiểm:
-  - `hashed_token` suy từ email và mã OTP 6 chữ số, nên một token chưa dùng chỉ có khoảng 10^6 khả năng.
-  - Token chưa dùng sống theo hạn OTP của dự án. Change này không đổi cấu hình Auth.
+- **Token đăng nhập ngắn hạn.**
+  - Theo hiểu biết hiện có về Supabase Auth, chưa kiểm: `hashed_token` suy từ email và mã OTP, nên số khả năng của một token chưa dùng bằng số mã OTP. QRP-T01 đo ngày 15/12/2026: staging đặt độ dài OTP 8 chữ số, tức khoảng 10^8 khả năng; `hashed_token` dài 56 ký tự hex.
+  - Token chưa dùng sống theo hạn OTP của dự án, đo được 3600 giây trên staging. Change này không đổi cấu hình Auth.
 
-  Từ ngày 12/12/2026 token này không rời Edge Function và được dùng ngay trong cùng lời gọi. QRP-T01 ghi hạn OTP thực tế.
+  Từ ngày 12/12/2026 token này không rời Edge Function và được dùng ngay trong cùng lời gọi.
 - **Mã dùng nhiều lần, PIN chưa giới hạn thử.** Xem đánh đổi ở DEC-QRP-03:
   - Mã có thể hiện liên tục khoảng 35 phút sau lần thao tác cuối.
   - Không hủy mã sớm được trừ khi đổi key.
@@ -391,7 +391,7 @@ Thêm vào `AppErrorCode` ([appError.ts dòng 4–19](https://github.com/nguyent
 - **Lỗi mạng ở bước kiểm hợp đồng.** `requirePermissionContract` đổi mọi lỗi của `permission_get_contract`, kể cả lỗi mạng, thành `WRITE_PROTOCOL_UNSUPPORTED` ([authRepo.ts dòng 15–18](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/authRepo.ts#L15-L18)). Mất mạng ngay sau `setSession` vì vậy mở màn yêu cầu cập nhật thay vì báo `PAIRING_UNAVAILABLE`; lối ra là "Tải lại ứng dụng". Luồng Store Key và lúc khởi động app có cùng hành vi ([App.tsx dòng 75–77](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/App.tsx#L75-L77)). Change này không sửa: AI giữ nguyên theo đề xuất của AI review vòng 11, Linh đồng ý ngày 12/12/2026. Muốn lỗi mạng ở đây hiện `PAIRING_UNAVAILABLE` thì phải sửa `requirePermissionContract` để phân biệt lỗi fetch; việc này ảnh hưởng toàn app nên cần Linh quyết riêng.
 - **Lượt ghép chờ lâu ở bước nhận phiên.** POST `/api/owner-otp` có thời gian chờ 20 giây, nhưng `setSession` và `getStoreSession` đi qua supabase-js, không nhận signal, và fetch chung của client không có thời gian chờ ([client.ts dòng 41–47](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/client.ts#L41-L47)). Mạng treo đúng ở bước này thì lượt ghép có thể không kết thúc. Luồng Store Key hiện có cũng không có thời gian chờ cho `signInWithPassword`. Lối ra là "Quay lại" hoặc "Chưa có quán? Tạo quán mới": app gỡ phiên mà lượt cũ đã ghi, chặn trang ghi tiếp rồi tải lại, xem mục Client. Yêu cầu đã tới server vẫn tính vào giới hạn đổi mã; mã còn hạn thì người dùng quét lại để thử tiếp. App không có service worker, nên tải lại khi mạng vẫn treo thì trình duyệt hiện trang lỗi của chính nó hoặc tải mãi, tới khi có mạng và người dùng tải lại lần nữa; trong lúc tải mãi, trang cũ giữ lớp che, và nút "Tải lại" trên lớp che cho người dùng thử lại, kể cả trong trình duyệt nhúng không hiện nút tải lại. Màn yêu cầu cập nhật hiện có cũng vậy. Không ghi được màn đích vào sessionStorage thì trang mới ở màn chào thay cho màn tạo quán; việc gỡ phiên không phụ thuộc sessionStorage. Trình duyệt không cho dùng `localStorage` thì phiên chỉ nằm trong bộ nhớ của trang cũ và mất khi tải lại. Change này không thêm thời gian chờ chung cho client Supabase.
 - **Phiên không ai giữ.** Edge có thể đã tạo phiên mà không trả được: cổng hết hạn 15 giây, điện thoại đã tải lại trang, hoặc thu hồi phiên ở bước 10 lỗi. Phiên của lượt ghép bị bỏ, bằng key hay mã, cũng không được thu hồi trên server, dù phiên đó đã được ghi vào trình duyệt rồi bị gỡ hay chưa từng được ghi, ví dụ cặp token của lượt bằng mã chưa được dùng khi bấm, hoặc phản hồi đăng nhập của lượt về sau lúc bấm. Các phiên này còn trong `auth.sessions` nhưng không ai có token: Edge, cổng và app không ghi token, còn token trong bộ nhớ của trang cũ mất khi trang tải lại. Phiên bị xóa ở lần đổi key kế tiếp của quán. Đổi mã thành công mà phản hồi không tới điện thoại vẫn tăng `redeem_count`.
-- **Giới hạn tần suất verify của Auth.** Mọi `verifyOtp` chạy từ Edge Function, nên nếu Auth đếm theo địa chỉ gửi thì mọi quán dùng chung một bộ đếm. Vượt ngưỡng thì Edge trả `PAIRING_UNAVAILABLE` và không thử lại. Người giữ một mã còn hạn, gửi yêu cầu từ nhiều IP hoặc nhiều mạng IPv6 /64, có thể làm cạn bộ đếm này; khi đó QR không ghép được ở mọi quán tới khi bộ đếm hồi, còn luồng Store Key không bị ảnh hưởng. Giới hạn theo IP ở RPC đổi mã chỉ làm chậm việc này. QRP-T01 ghi cấu hình; đổi cấu hình Auth là việc riêng của Linh, ngoài change này.
+- **Giới hạn tần suất verify của Auth.** Mọi `verifyOtp` chạy từ Edge Function, nên nếu Auth đếm theo địa chỉ gửi thì mọi quán dùng chung một bộ đếm. Vượt ngưỡng thì Edge trả `PAIRING_UNAVAILABLE` và không thử lại. Người giữ một mã còn hạn, gửi yêu cầu từ nhiều IP hoặc nhiều mạng IPv6 /64, có thể làm cạn bộ đếm này; khi đó QR không ghép được ở mọi quán tới khi bộ đếm hồi, còn luồng Store Key không bị ảnh hưởng. Giới hạn theo IP ở RPC đổi mã chỉ làm chậm việc này. QRP-T01 đo ngày 15/12/2026: token verifications 30 lượt mỗi 5 phút cho mỗi IP, nên nếu Auth đếm theo IP của Edge thì cả hệ thống có khoảng 30 lượt ghép mỗi 5 phút, chưa tính lượt thử lại. Đổi cấu hình Auth là việc riêng của Linh, ngoài change này.
 - **Token còn dấu vết ngoài app.** `replaceState` không xóa mục đã vào lịch sử hay dữ liệu đồng bộ của trình duyệt. Token còn có thể nằm ở:
   - app quét QR;
   - trình duyệt nhúng;

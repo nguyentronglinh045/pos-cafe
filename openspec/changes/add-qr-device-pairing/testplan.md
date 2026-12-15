@@ -560,6 +560,7 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
   - Quyền của QRP-T01.
   - Linh tự chạy script trong terminal của mình; AI không thấy khóa `service_role`.
   - Linh chụp cấu hình Site URL và Redirect URLs trên dashboard trước khi chạy.
+  - Lượt chạy ngày 15/12/2026 theo DEC-QRP-20: AI gõ lệnh, chụp ảnh và chạy câu SQL chỉ đọc qua Claude in Chrome; Linh nhập khóa.
 - **Thực hiện.** Chỉ gọi `generateLink` cho email tài khoản của quán thử. Không gọi cho email không tồn tại.
   - (a) Gọi `generateLink({ type: "magiclink" })` một lần, rồi `verifyOtp` bằng `hashed_token` trên client không lưu phiên, cấu hình như client riêng của Edge. Dùng cặp access token và refresh token nhận được để gọi `setSession` trên một client khác, đọc `permission_get_store_session`, rồi gọi `refreshSession` trên client đó.
   - (b) Gọi `generateLink` hai lần liên tiếp, rồi `verifyOtp` lần lượt bằng token của lần 1 và lần 2.
@@ -580,9 +581,9 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
     - hạn OTP của dự án;
     - giới hạn tần suất quan sát được, và cấu hình giới hạn tần suất verify của Auth trên dashboard;
     - access token ở (a) có claim `session_id`, và phiên đó có trong `auth.sessions`;
-    - kết quả các truy vấn chỉ đọc về quyền: Linh chạy trong SQL Editor của staging, lấy vai trò qua `pg_proc.proowner` của `public.permission_get_store_session`, rồi kiểm `has_schema_privilege(vai trò, 'auth', 'usage')`, `has_table_privilege(vai trò, 'auth.sessions', 'select')`, `rolbypassrls` của vai trò và `relrowsecurity` của `auth.sessions`;
+    - kết quả các truy vấn chỉ đọc về quyền (lượt chạy ngày 15/12/2026: AI chạy qua Claude in Chrome theo DEC-QRP-20): Linh chạy trong SQL Editor của staging, lấy vai trò qua `pg_proc.proowner` của `public.permission_get_store_session`, rồi kiểm `has_schema_privilege(vai trò, 'auth', 'usage')`, `has_table_privilege(vai trò, 'auth.sessions', 'select')`, `rolbypassrls` của vai trò và `relrowsecurity` của `auth.sessions`;
     - lỗi nếu có.
-- **Nơi hiện thực.** Biên bản spike, chưa chạy.
+- **Nơi hiện thực.** [Biên bản spike](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/spike-qrp-t01.md), chạy ngày 15/12/2026, đạt.
 
 ### TC-QRP-26 — Ranh giới kiến trúc và gói tải
 Đơn vị + build · QRP-R6, QRP-R11 · không có use case

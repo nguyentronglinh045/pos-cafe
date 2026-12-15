@@ -38,14 +38,15 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
     - xác nhận không có email gửi đi.
 - **Phạm vi và quyền:**
   - Linh giao QRP-T01 cùng phạm vi code cục bộ ngày 12/12/2026 (DEC-QRP-14 mục 11); việc giao có hiệu lực từ ngày 14/12/2026, khi Linh duyệt bộ spec ở QRP-T00. Linh chọn lúc chạy.
-  - **Linh tự chạy script trong terminal của mình với khóa `service_role` của staging.** Không dán khóa vào chat. AI chỉ viết script và đọc kết quả Linh chuyển lại sau khi đã che token.
-  - Linh tự đọc cấu hình Auth trên dashboard.
-  - Linh tự chạy các truy vấn chỉ đọc về quyền trong SQL Editor của staging. Với cấu hình API mặc định của Supabase, script dùng khóa `service_role` qua REST không đọc được schema `auth`.
+  - **Linh tự chạy script trong terminal của mình với khóa `service_role` của staging.** Không dán khóa vào chat. AI chỉ viết script và đọc kết quả Linh chuyển lại sau khi đã che token. Lượt chạy ngày 15/12/2026 theo DEC-QRP-20: AI gõ lệnh và đọc trực tiếp báo cáo cục bộ; script không in token nên không cần che. Khóa vẫn chỉ do Linh nhập.
+  - Linh tự đọc cấu hình Auth trên dashboard. Lượt chạy ngày 15/12/2026 theo DEC-QRP-20: AI đọc qua Claude in Chrome, không mở trang API Keys.
+  - Linh tự chạy các truy vấn chỉ đọc về quyền trong SQL Editor của staging. Lượt chạy ngày 15/12/2026 theo DEC-QRP-20: AI chạy câu SQL chỉ đọc qua Claude in Chrome. Với cấu hình API mặc định của Supabase, script dùng khóa `service_role` qua REST không đọc được schema `auth`.
   - Chỉ gọi `generateLink` cho email tài khoản của quán thử.
   - Cuối spike chạy `admin.signOut` cho các phiên đã cấp.
 - **Không thuộc phần này:** sửa Edge Function, áp SQL.
 - **Điều kiện bắt đầu:** QRP-T00 đã duyệt.
 - **Cách kiểm:** TC-QRP-25.
+- **Kết quả:** chạy ngày 15/12/2026 trên quán thử 53, đạt. Không phải chuyển sang phương án dự phòng. Xem [biên bản spike](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/spike-qrp-t01.md).
 - **Nếu thất bại:** dừng QRP-T05, QRP-T06 và hỏi Linh theo Q-QRP-01, kèm kết quả.
 - **Tài liệu cần cập nhật:** hồ sơ task. Nếu kết quả khác giả định, gồm việc cặp token từ `verifyOtp` phía server không dùng được với `setSession`, thì cập nhật mục Edge Function và Cổng trong design.md trước QRP-T05. Nếu không có `session_id`, hoặc vai trò chủ sở hữu hàm không đọc được dòng của `auth.sessions`, chuyển bước 4 của RPC tạo mã sang phương án dự phòng ở design, sửa spec và ca kiểm, rồi chạy lại review phần này trước QRP-T03. Access token không có claim `session_id` thì cũng xem lại lớp bọc storage ở design mục Client trước QRP-T06, vì tập W dựa vào claim này.
 

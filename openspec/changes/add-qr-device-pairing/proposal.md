@@ -1,6 +1,6 @@
 # Ghép điện thoại vào quán bằng mã QR
 
-Trạng thái ngày 15/12/2026: **đặc tả đã duyệt; code cục bộ đang ở vòng review code QRP-T14, chưa phát hành**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất, DEC-QRP-18 về UI audit, PostgreSQL cục bộ và các việc chờ, và DEC-QRP-19 đổi cảnh báo trong panel QR thành lưu ý chung. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
+Trạng thái ngày 15/12/2026: **đặc tả đã duyệt; code cục bộ đang ở vòng review code QRP-T14, chưa phát hành**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất, DEC-QRP-18 về UI audit, PostgreSQL cục bộ và các việc chờ, DEC-QRP-19 đổi cảnh báo trong panel QR thành lưu ý chung, và DEC-QRP-20 về cách chạy spike QRP-T01. Spike QRP-T01 chạy ngày 15/12/2026 và đạt. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 
 ## Why
 
@@ -358,6 +358,21 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
 - Câu mới do AI đưa ra khi hỏi; Linh chọn phương án kèm câu này: "Lưu ý: mỗi mã QR dùng được trong 5 phút; ai có mã còn hạn đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai." Câu này hiện ở mọi trạng thái của panel: đang có mã, đang tạo mã, lỗi, tạm dừng. `data-testid` giữ là `pairing-warning`. Ảnh PNG không có câu này nên không đổi. AI hiểu "lưu ý chung" là hiện ở mọi trạng thái của panel, như phương án thứ nhất và trái với phương án thứ ba.
 - Hệ quả: QRP-R1 và scenario của nó, UC-QRP-01 bước 4 và bảng đầu ra, design mục Panel Cài đặt, TC-QRP-01, TC-QRP-18 (a), (d1), (g), traceability của QRP-R1.
 - Code đổi ở commit `dc8d936`; phép kiểm lưu ý khi đang tạo mã và khi lỗi thêm ở `142b005`, nhánh `feat/qr-device-pairing-20261214`.
+
+### DEC-QRP-20 — Cách chia việc khi chạy spike QRP-T01
+
+- Trạng thái: đã chấp nhận ngày 15/12/2026.
+- Nguồn: sau khi AI viết script chạy spike bằng một lệnh, Linh hỏi: "bạn có thể mở chrome và lấy các thông tin cần thiết từ supabase không? tát nhiên những cái quan trọng thì tự tay tôi sẽ lấy ?". Linh chọn quán thử số 53 và yêu cầu điền sẵn các thông tin có thể điền. Sau đó Linh hỏi: "sao bạn không mở phần test đó lên chrome rồi bạn chạy luôn nhỉ".
+- AI trả lời AI không được xem hay nhập khóa, theo luật an toàn của AI và theo QRP-T01 ("AI không thấy khóa `service_role`"), và đề xuất cách chia việc. AI hỏi: "Cho mình chạy câu SQL chỉ đọc trên staging và mở terminal chạy spike không?". Linh trả lời: "Đồng ý".
+- Trình tự:
+  - Theo câu hỏi đầu của Linh (khoảng 14:10Z), AI đọc cấu hình Auth trên Dashboard của staging qua Claude in Chrome lúc 14:25–14:27Z: Site URL, Redirect URLs, hạn OTP, giới hạn tần suất, danh sách quán. AI không mở trang API Keys.
+  - Sau câu "Đồng ý" (khoảng 15:16Z):
+    - AI gõ lệnh chạy spike vào một tab Terminal của app. Địa chỉ staging và số quán nằm trong file cục bộ ngoài Git, không chứa khóa.
+    - Linh xác nhận quán và dán hai khóa vào ô nhập ẩn. AI không thấy khóa.
+    - AI chạy câu SQL chỉ đọc của TC-QRP-25 trong SQL Editor của staging qua Claude in Chrome.
+    - Sau khi script chạy xong, AI đọc lại URL Configuration và log Auth qua Claude in Chrome.
+  - Phương án Linh đồng ý có bước Linh báo hộp thư quán 53 có email mới hay không. Bước này bỏ, vì email của tài khoản quán có đuôi `.local`, không có hộp thư để kiểm; biên bản ghi bằng chứng thay thế và giới hạn.
+- Hệ quả: QRP-T01 mục Phạm vi và quyền, và TC-QRP-25 (tiền điều kiện và mục truy vấn quyền). Các câu "Linh tự đọc cấu hình Auth trên dashboard" và "Linh tự chạy các truy vấn chỉ đọc" thay bằng trình tự trên cho lượt chạy ngày 15/12/2026. Câu "Linh tự chạy script trong terminal của mình với khóa `service_role`" giữ nguyên ý khóa chỉ do Linh nhập; câu kế tiếp về việc Linh chuyển kết quả đã che token có thêm ghi chú cho lượt chạy này. Kết quả ở [biên bản spike](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/spike-qrp-t01.md).
 
 ## Câu hỏi phải chốt
 
