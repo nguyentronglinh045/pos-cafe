@@ -149,7 +149,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Gợi ý trình duyệt nhúng ở màn PIN.
 - **Điều kiện bắt đầu:** QRP-T04 cho bản mock; QRP-T06 cho bản Supabase.
 - **Cách kiểm:**
-  - TC-QRP-04 (mock), TC-QRP-07 (a), (e), (f1), (f4), (f6), TC-QRP-08 (giao diện), TC-QRP-10 (a, giao diện), TC-QRP-11 (phần client), TC-QRP-14, TC-QRP-21 (phần URL, storage và phản hồi mạng trên mock), TC-QRP-23 (a), (d), (e), TC-QRP-24.
+  - TC-QRP-04 (mock), TC-QRP-07 (a), (e), (f1), (f4), (f6), TC-QRP-08 (giao diện), TC-QRP-10 (a, giao diện), TC-QRP-11 (phần client), TC-QRP-14, TC-QRP-21 (phần URL, storage và phản hồi mạng trên mock), TC-QRP-23 (a), (d), (e), (f), TC-QRP-24.
   - Hồi quy luồng nhập Store Key ở smoke hiện có.
   - TC-QRP-23 (e) chạy bằng config Playwright riêng có `testDir` riêng và `VITE_QR_PAIRING=1`, tuần tự với smoke mặc định vì cùng cổng; smoke hiện có vẫn chạy với cờ tắt. Nếu thêm script vào `package.json`, cập nhật hash theo đầu file này.
 
@@ -245,7 +245,8 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Input:** DEC-QRP-12, DEC-QRP-13, biên bản QRP-T15.
 - **Output:**
   - Một PR code nhỏ trên nhánh topic:
-    - `previewBuildEnvironment` ở chế độ demo đặt `VITE_QR_PAIRING=1` và `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`. Export hằng `domain` của `scripts/project-public-demo.mjs` (module có guard entry ở [dòng 129–131](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/project-public-demo.mjs#L129-L131), nên import không chạy phát hành); test so giá trị build với hằng này, không đọc text của file.
+    - Gỡ cờ `VITE_QR_PAIRING` khỏi mã (DEC-QRP-17): bỏ mọi nhánh tắt cờ trong app, bỏ đặt cờ trong `scripts/project-preview.mjs`; luồng nhập Store Key luôn dùng lượt ghép chung và cách bỏ lượt của design. Smoke mặc định chạy với tính năng bật; bỏ TC-QRP-23 (a), (f) và phần mong đợi về cờ của (c1), (c2). Cờ Edge `POS_CAFE_QR_PAIRING_ENABLED` giữ lại làm phanh khẩn cấp.
+    - `previewBuildEnvironment` ở chế độ demo đặt `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`. Export hằng `domain` của `scripts/project-public-demo.mjs` (module có guard entry ở [dòng 129–131](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/project-public-demo.mjs#L129-L131), nên import không chạy phát hành); test so giá trị build với hằng này, không đọc text của file.
     - Cổng `api/owner-otp.js` bỏ dòng chặn `redeemPairingCode` trên bản demo. Danh sách action bị chặn trên demo ở dòng 76 giữ nguyên.
     - Test TC-QRP-23 (c2) và TC-QRP-27 (e1) đổi sang mong đợi từ QRP-T16.
     - Hash mới của `scripts/project-preview.mjs`, `api/owner-otp.js` và `scripts/project-public-demo.mjs` trong `ci/release-policy.json`.
@@ -264,6 +265,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Linh xác nhận khóa ingress của bản demo cùng giá trị với khóa ingress của Edge Function trên staging, theo điều kiện cấu hình ở mục Cổng của design. Không ghi giá trị khóa ra đâu.
   - Linh sẵn sàng phát hành ngay sau khi merge. Không merge PR QRP-T16 khi chưa sẵn sàng phát hành: sau khi PR vào `main`, mọi lượt phát hành sau đó, kể cả vì lý do khác, đều bật QR trên domain chính.
 - **Cách kiểm:**
+  - Sau khi gỡ cờ, chạy lại toàn bộ kiểm cục bộ như QRP-T13 (vitest, `tsc -b`, build, smoke, `node --test`, UI audit) và một vòng AI review cho phần gỡ cờ. Hành vi khi bật cờ đã kiểm ở QRP-T15 không được đổi.
   - TC-QRP-23 (c2) và TC-QRP-27 (e1) theo mong đợi từ QRP-T16. TC-QRP-27 (e2), (e3) đạt: sáu action đang bị chặn trên demo vẫn bị chặn, hai action đang mở vẫn được chuyển tiếp.
   - Bước kiểm sau phát hành có sẵn của script (`verifyPublicSite`) đạt.
   - TC-QRP-29.

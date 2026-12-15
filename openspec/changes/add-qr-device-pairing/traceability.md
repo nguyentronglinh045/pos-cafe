@@ -23,7 +23,7 @@ Ghi chú theo vế của requirement:
   - Định nghĩa lượt đổi key đang chạy, đọc dưới khóa dòng quán ở bước kiểm lại trước khi trả phiên, kiểm ở TC-QRP-09 (e1)–(e7). Thứ tự với bước bắt đầu lượt đổi key khi chạy đồng thời kiểm ở TC-QRP-09 (f1), (f2).
   - Dòng hướng dẫn trên panel kiểm ở TC-QRP-01.
 - **QRP-R2:** mã đang hiện không bị thay trước giờ hết hạn và mã mới được lấy lúc hết hạn, kiểm ở TC-QRP-03 (a) và TC-QRP-18 (h). Dừng làm mới sau 30 phút không thao tác, kể cả mốc đúng 30 phút và thao tác sau khi đã dừng, kiểm ở TC-QRP-18 (a), (a'), (a''). Trường hợp tab bị ẩn kiểm ở TC-QRP-18 (b), (b'), (b''). Một lời gọi tại một thời điểm và không tự gọi lại sau lỗi kiểm ở TC-QRP-18 (d1), (d2), (e). Thời gian chờ 20 giây của lời gọi tạo mã kiểm ở TC-QRP-18 (f), (f'). Đóng panel khi lời gọi còn chạy kiểm ở TC-QRP-18 (g), (g'). Quét mã ở những giây cuối mà yêu cầu tới server sau giờ hết hạn kiểm ở TC-QRP-08.
-- **QRP-R3:** vế "không có sao chép link" kiểm ở TC-QRP-06 (c).
+- **QRP-R3:** vế "không có sao chép link" kiểm ở TC-QRP-06 (c). Dòng "Ghép máy vào quán <tên quán>" kiểm ở TC-QRP-05 (DEC-QRP-17).
 - **QRP-R4:**
   - Origin cấu hình và origin đang mở kiểm ở TC-QRP-28. Origin domain chính trên bản đã phát hành kiểm ở TC-QRP-29 (a).
   - Xử lý khi fragment đổi trong trang kiểm ở TC-QRP-14 (b), (c).
@@ -49,6 +49,7 @@ Ghi chú theo vế của requirement:
   - Sáu action đang bị chặn trên demo vẫn bị chặn, và hai action đang mở vẫn được chuyển tiếp, kiểm ở TC-QRP-27 (e2), (e3).
   - Preview không đặt `VITE_PUBLIC_APP_ORIGIN` kiểm ở TC-QRP-23 (c1).
   - Dòng hướng dẫn của màn ghép, câu phụ ở màn chào và thông báo mất phiên theo cờ kiểm ở TC-QRP-23 (a), (d); dòng hướng dẫn không bị cắt ở khung 375 × 812 kiểm ở TC-QRP-23 (e).
+  - Luồng nhập Store Key giữ hành vi cũ khi tắt cờ, trước QRP-T16, kiểm ở TC-QRP-23 (f). Phanh khẩn cấp phía server kiểm ở TC-QRP-23 (b) và TC-QRP-12 (e); luồng Store Key không đi qua action này. Việc gỡ cờ ở QRP-T16 kiểm bằng toàn bộ kiểm cục bộ chạy lại trong QRP-T16 (DEC-QRP-17).
   - Domain chính sau phát hành kiểm ở TC-QRP-29. Ca này không kiểm giới hạn thử sai PIN, vì change đó làm sau change này (DEC-QRP-13).
 
 ## Use case và test case

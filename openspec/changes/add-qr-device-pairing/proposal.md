@@ -1,6 +1,6 @@
 # Ghép điện thoại vào quán bằng mã QR
 
-Trạng thái ngày 14/12/2026: **đặc tả đã duyệt; code cục bộ bắt đầu cùng ngày, chưa phát hành**. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
+Trạng thái ngày 15/12/2026: **đặc tả đã duyệt; code cục bộ đang ở vòng review code QRP-T14, chưa phát hành**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 
 ## Why
 
@@ -25,7 +25,7 @@ Ghép bằng QR giúp nhân viên vào quán mà không cần biết key. Nhờ 
 - Máy đã ghép quán thì bỏ qua mã QR. Muốn dùng mã, người dùng phải gỡ ghép trước.
 - Server đổi token lấy phiên đăng nhập của quán mà không trả Store Key. Edge Function tạo phiên, kiểm lại quán không có lượt đổi Store Key nào xen vào, rồi mới trả phiên cho điện thoại. Đổi Store Key làm mọi mã còn hạn mất hiệu lực. Server giới hạn số lần đổi mã theo IP.
 - Tính năng bật trước trên bản Preview để kiểm. Khi kiểm trên staging và máy thật đạt, tính năng được phát hành lên domain chính `pos-cafe-azure.vercel.app` (DEC-QRP-12). Giới hạn thử sai PIN làm ở change riêng, sau change này; Linh chấp nhận rủi ro trong khoảng chờ ngày 12/12/2026 (DEC-QRP-13).
-- Định dạng key, cách kiểm key và cách đổi key giữ nguyên. Luồng nhập Store Key giữ các nút như hiện nay, thêm một điểm: bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép chưa có kết quả thì app gỡ ngay phiên mà trang đó đã ghi, không cho trang hiện tại ghi phiên hay phát sự kiện phiên sang tab khác, rồi tải lại trang, để lượt bị bỏ không chạy nền (QRP-R5). Linh chọn giữ các nút ngày 12/12/2026; cách gỡ phiên và tải lại do AI đề xuất, Linh xác nhận cùng ngày (DEC-QRP-14).
+- Định dạng key, cách kiểm key và cách đổi key giữ nguyên. Luồng nhập Store Key giữ các nút như hiện nay, thêm một điểm: bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép chưa có kết quả thì app gỡ ngay phiên mà trang đó đã ghi, không cho trang hiện tại ghi phiên hay phát sự kiện phiên sang tab khác, rồi tải lại trang, để lượt bị bỏ không chạy nền (QRP-R5). Linh chọn giữ các nút ngày 12/12/2026; cách gỡ phiên và tải lại do AI đề xuất, Linh xác nhận cùng ngày (DEC-QRP-14). Trước bước phát hành, phần này chỉ chạy khi bật cờ `VITE_QR_PAIRING`; từ QRP-T16 cờ được gỡ nên luôn chạy (DEC-QRP-17).
 
 ## Capabilities
 
@@ -44,7 +44,7 @@ Không có. Tính năng mở rộng năng lực ghép thiết bị đang có.
   - `StorePairingScreen`, `GeneralSettingsDrawer` và một panel mới.
   - Xử lý link khi tải trang và khi fragment đổi.
   - Port mới trong `src/ports`, adapter Supabase và mock.
-  - Cờ `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN` trong `runtimePorts.ts` và `scripts/project-preview.mjs`. Bản Preview bật cờ từ QRP-T04. Bản demo công khai bật cờ và đặt origin chính ở QRP-T16.
+  - Cờ `VITE_QR_PAIRING` và `VITE_PUBLIC_APP_ORIGIN` trong `runtimePorts.ts` và `scripts/project-preview.mjs`. Bản Preview bật cờ từ QRP-T04. QRP-T16 gỡ cờ khỏi mã và đặt origin chính cho bản demo công khai (DEC-QRP-17).
 - **Server (`main`):**
   - SQL ứng viên mới gồm bảng mã ghép, bảng đếm theo IP và ba RPC: tạo mã, đổi mã, kiểm lại quán trước khi trả phiên.
   - Edge Function `owner-provisioning` có thêm action `redeemPairingCode` sau cờ. Action tạo phiên bằng magic link phía server và chỉ trả phiên khi bước kiểm lại đạt.
@@ -237,7 +237,7 @@ Mã lỗi mới khai trong [design.md](design.md#mã-lỗi-mới).
 - Hệ quả trực tiếp: change này gồm bước phát hành lên domain chính, là task QRP-T16. Bảo đảm 1 của DEC-QRP-07 áp dụng đầy đủ từ bước này.
 - Cách làm do AI cụ thể hóa từ phương án (b):
   - Trước QRP-T16, tính năng chỉ bật trên bản Preview để kiểm.
-  - QRP-T16 đổi build của bản demo công khai: bật `VITE_QR_PAIRING` và đặt `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`. Cổng `/api/owner-otp` thôi chặn `redeemPairingCode` trên bản demo. Các action đang bị chặn trên bản demo vẫn bị chặn.
+  - QRP-T16 đổi build của bản demo công khai: bật `VITE_QR_PAIRING` và đặt `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`. Ngày 15/12/2026, DEC-QRP-17 đổi phần cờ: QRP-T16 gỡ hẳn cờ `VITE_QR_PAIRING` khỏi mã thay vì bật cờ. Cổng `/api/owner-otp` thôi chặn `redeemPairingCode` trên bản demo. Các action đang bị chặn trên bản demo vẫn bị chặn.
   - Linh tự chạy workflow "Frontend public demo (manual)" và tự duyệt environment `production`. AI không chạy workflow và không duyệt.
 - Cách hiểu "test ổn" do AI đề xuất, Linh xác nhận ngày 12/12/2026. PR của QRP-T16 chỉ được merge, và tính năng chỉ được phát hành, khi đủ các điều kiện:
   1. QRP-T15 đạt mọi ca trong biên bản trên Preview, staging và máy thật. Ca chưa chạy tính là chưa đạt.
@@ -317,6 +317,19 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
   - Harness PGlite là công cụ kiểm cục bộ tạm, không vào `package.json`. Test hợp đồng SQL chính thức vẫn viết cho môi trường ghi ở QRP-T03.
   - AI đề xuất: khi có PostgreSQL thật, chạy toàn bộ test hợp đồng SQL chính thức của QRP-T03, không chỉ ba ca. Biên bản ghi môi trường của từng ca.
   - Linh chưa nêu lúc cài PostgreSQL thật.
+
+### DEC-QRP-17 — Dòng tiêu đề ảnh PNG và cờ `VITE_QR_PAIRING` sau phát hành
+
+- Trạng thái: đã chấp nhận ngày 15/12/2026.
+- Nguồn: vòng AI review code QRP-T14 thứ nhất, reviewer A, có hai điểm cần Linh quyết định. AI giải thích từng điểm kèm phương án và khuyến nghị.
+- **Dòng tiêu đề ảnh (CA-01).** UC-QRP-02 bước 2 ghi ảnh có dòng "Ghép máy vào quán <tên quán>", còn QRP-R3 và design chỉ ghi "tên quán"; code làm theo QRP-R3. AI nêu phương án A (theo use case) và B (chỉ tên quán), khuyến nghị A vì ảnh được gửi sang máy khác nên cần tự nói rõ công dụng. Linh trả lời "CA-01: theo phương án A".
+  - Hệ quả: QRP-R3, design mục Ảnh PNG và TC-QRP-05 ghi dòng "Ghép máy vào quán <tên quán>", tối đa 2 dòng, phần dư thay bằng "…". Code sửa ở commit `5703932` của nhánh `feat/qr-device-pairing-20261214`.
+- **Cờ phía app và luồng nhập Store Key (CA-03).** Khi tắt cờ `VITE_QR_PAIRING`, code giữ luồng nhập Store Key như trước change này, không dùng cách bỏ lượt rồi tải lại trang của DEC-QRP-14; QRP-R11 và proposal chưa nói rõ điểm này. Linh nêu: "tôi cần bật luôn QR lên trong production trong tương lai và căn bản là khi làm rồi thì sẽ không tắt tính năng này nữa", rồi giao AI đề xuất phương án ổn nhất. Linh yêu cầu gộp gọn đề xuất ba giai đoạn đầu tiên; AI đề xuất hai bước. Sau đó Linh trả lời "ok giữ thiết kế hiện tại, ghi spec CA-01 và CA-03"; AI hiểu câu này là chấp nhận phương án hai bước:
+  1. Tới bước phát hành: giữ code hiện tại. Tắt cờ thì luồng nhập Store Key giữ hành vi trước change này, kể cả lỗi lượt cũ chạy nền; bản demo công khai không đổi.
+  2. Ở QRP-T16: gỡ cờ `VITE_QR_PAIRING` khỏi mã thay vì bật cờ. Từ đó QR và cách bỏ lượt của luồng nhập Store Key luôn chạy trên mọi bản build. Sau khi gỡ cờ chạy lại toàn bộ kiểm cục bộ và một vòng AI review.
+  - Cờ Edge `POS_CAFE_QR_PAIRING_ENABLED` giữ lại, chỉ dùng làm phanh khẩn cấp khi có sự cố: tắt cờ thì việc đổi mã lấy phiên trả `PAIRING_UNAVAILABLE`, luồng nhập Store Key không bị ảnh hưởng. Đây là đề xuất của AI nằm trong phương án hai bước.
+  - Hệ quả: QRP-R11, design (Bỏ lượt ghép bước 7, Hoàn tác, Rủi ro phát hành), TC-QRP-23 (thêm (f), ghi phạm vi trước và sau QRP-T16), traceability và QRP-T16.
+- Cùng lượt, Linh hỏi có thể đưa lên production ngay không vì nghĩ change không đổi database, và hỏi phương án cho QR chứa Store Key rồi tự điền vào ô nhập. AI trả lời change có thêm hai bảng và ba hàm SQL, cần deploy Edge Function, và chưa qua QRP-T01, vòng code QRP-T14 hay QRP-T15. AI cũng nêu máy đã ghép không đọc được Store Key hiện tại, và QR chứa key bỏ mất hai điểm đã chọn: người quét không biết key và mã hết hạn sau 5 phút. Linh chọn giữ thiết kế hiện tại.
 
 ## Câu hỏi phải chốt
 
