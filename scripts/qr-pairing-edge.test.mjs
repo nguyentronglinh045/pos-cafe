@@ -42,21 +42,23 @@ function fakes({ redeem, confirm, links, verifies, revokeFails = false } = {}) {
   const deps = {
     ...baseKeys,
     clock: () => NOW,
-    async rpc(name, params) {
-      calls.rpc.push({ name, params });
-      if (name === "pairing_redeem_code") {
-        if (redeem instanceof Error) throw redeem;
-        return redeem ?? { ok: true, data: { storeId: STORE, storeNo: 7, keyGeneration: 3 } };
-      }
-      if (name === "pairing_confirm_session") {
-        if (confirm instanceof Error) throw confirm;
-        return confirm ?? { ok: true };
-      }
-      throw new Error("unexpected rpc");
-    },
+    // The pairing path must use pairing.rpc (bounded fetch in production), never the owner RPC client.
+    async rpc() { throw new Error("unexpected owner rpc"); },
     async createAuth() { throw new Error("unexpected"); },
     async sendMail() { throw new Error("unexpected"); },
     pairing: {
+      async rpc(name, params) {
+        calls.rpc.push({ name, params });
+        if (name === "pairing_redeem_code") {
+          if (redeem instanceof Error) throw redeem;
+          return redeem ?? { ok: true, data: { storeId: STORE, storeNo: 7, keyGeneration: 3 } };
+        }
+        if (name === "pairing_confirm_session") {
+          if (confirm instanceof Error) throw confirm;
+          return confirm ?? { ok: true };
+        }
+        throw new Error("unexpected rpc");
+      },
       auth: {
         async generateMagicLink(email) {
           calls.generateLink++;
@@ -171,6 +173,12 @@ test("TC-QRP-11 (Edge): malformed tokens are refused before the database, unknow
   const withExtra = await call(extra.deps, { action: "redeemPairingCode", token: TOKEN, extra: 1 });
   assert.equal(withExtra.status, 400);
   assert.equal(extra.calls.rpc.length, 0);
+  // Ingress is verified first: an unsigned body with extra keys learns nothing beyond PAIRING_UNAVAILABLE.
+  const unsignedExtra = fakes();
+  const refused = await call(unsignedExtra.deps, { action: "redeemPairingCode", token: TOKEN, extra: 1 }, { badSignature: true });
+  assert.equal(refused.status, 503);
+  assert.deepEqual(refused.body, { ok: false, code: "PAIRING_UNAVAILABLE" });
+  assert.equal(unsignedExtra.calls.rpc.length, 0);
 });
 
 test("redeem errors keep their HTTP status: suspended 403, rate limited 429, unexpected 503", async () => {

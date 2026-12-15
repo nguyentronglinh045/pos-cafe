@@ -45,9 +45,9 @@ export function pairingImageFileName(storeNo: number, expiresAt: number, timeZon
   return `ghep-may-quan-${String(storeNo).padStart(4, "0")}-${hour}${minute}.png`;
 }
 
-/** Milliseconds left on the server clock; `offset` is `serverNow − receivedAt` of the code shown. */
+/** Milliseconds left on the server clock, never below zero; `offset` is `serverNow − receivedAt` of the code shown. */
 export const pairingRemainingMs = (expiresAt: number, offset: number, localNow: number): number =>
-  expiresAt - (localNow + offset);
+  Math.max(0, expiresAt - (localNow + offset));
 
 /** "m:ss", rounded up to whole seconds so a fresh code reads 5:00. */
 export function formatPairingCountdown(remainingMs: number): string {

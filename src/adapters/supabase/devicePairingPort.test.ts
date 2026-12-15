@@ -71,6 +71,18 @@ describe("Supabase device pairing port: redeemCode", () => {
     expect(calls("POST /auth/v1/logout")).toBe(0);
   });
 
+  it("QRP-R5: an attempt abandoned before the exchange sends no gateway request and installs no session", async () => {
+    const { auth, port, gatewayFetch, setSession } = setup();
+    auth.beginPairingAttempt();
+    auth.abandonPairingAttempt();
+
+    await expect(port.redeemCode(TOKEN)).rejects.toMatchObject({ code: "PAIRING_UNAVAILABLE" });
+
+    expect(gatewayFetch).not.toHaveBeenCalled();
+    expect(setSession).not.toHaveBeenCalled();
+    expect(localStorage.getItem(PAIRING_TEST_STORAGE_KEY)).toBeNull();
+  });
+
   it("refuses a malformed token without a request", async () => {
     const { port, gatewayFetch } = setup();
     await expect(port.redeemCode("abc")).rejects.toMatchObject({ code: "PAIRING_CODE_INVALID" });

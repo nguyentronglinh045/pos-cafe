@@ -108,6 +108,13 @@ function pairingConfig(): Parameters<typeof makeOwnerHandler>[0]["pairing"] {
     global: { fetch: boundedFetch },
   });
   return {
+    // Same service role as the owner RPC client, but every call is bounded, so a hung RPC cannot hold the
+    // isolate past the gateway deadline and skip the session revoke.
+    async rpc(name, args) {
+      const result = await admin.rpc(name, args);
+      if (result.error) throw new Error("Pairing RPC unavailable");
+      return result.data;
+    },
     auth: {
       async generateMagicLink(email) {
         const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });

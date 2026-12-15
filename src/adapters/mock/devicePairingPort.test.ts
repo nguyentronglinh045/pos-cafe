@@ -120,10 +120,16 @@ describe("mock device pairing port", () => {
   });
 
   it("propagates the permission check and needs a paired store", async () => {
-    const h = harness(null);
-    await rejectsWith(h.port.issueCode(), "AUTH_REQUIRED");
-    h.authorize.mockImplementation(() => { throw new AppError("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này."); });
+    const forbidden = () => { throw new AppError("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này."); };
+    const unpaired = harness(null);
+    unpaired.authorize.mockImplementation(forbidden);
+    await rejectsWith(unpaired.port.issueCode(), "AUTH_REQUIRED");
+    const h = harness();
+    h.authorize.mockImplementation(forbidden);
     await rejectsWith(h.port.issueCode(), "FORBIDDEN");
+    // Same order as the SQL: a suspended store is refused before the settings.manage check.
+    h.port.setStoreSuspended("store-a", true);
+    await rejectsWith(h.port.issueCode(), "PAIRING_STORE_SUSPENDED");
   });
 
   it("aborts an issue call whose signal is cancelled", async () => {

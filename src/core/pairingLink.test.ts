@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  buildPairingLink, formatPairingCountdown, formatPairingDateTime, formatPairingTime, isPairingToken, pairingClockOffset,
-  pairingImageFileName, pairingLinkParser, pairingRemainingMs, parsePairingLink, readPairingFragment, resolvePairingTimeZone,
+  buildPairingLink, isPairingToken, pairingClockOffset, pairingLinkParser, parsePairingLink, readPairingFragment,
 } from "./pairingLink";
+import { formatPairingCountdown, pairingRemainingMs } from "./pairingPanelTime";
 import { isPairingErrorCode, PAIRING_ERROR_CODES, pairingError, pairingErrorMessages } from "./pairingErrors";
 
 const token = "A".repeat(21) + "_-" + "z9".repeat(10);
@@ -101,36 +101,6 @@ describe("QRP-T02 expiry with clock skew", () => {
     expect(formatPairingCountdown(pairingRemainingMs(T0 + 300_000, offset, receivedAt))).toBe("5:00");
     expect(pairingRemainingMs(T0 + 300_000, offset, receivedAt + 299_999)).toBe(1);
     expect(pairingRemainingMs(T0 + 300_000, offset, receivedAt + 400_000)).toBe(0);
-  });
-
-  it("formats the countdown rounding seconds up", () => {
-    expect(formatPairingCountdown(299_001)).toBe("5:00");
-    expect(formatPairingCountdown(299_000)).toBe("4:59");
-    expect(formatPairingCountdown(61_000)).toBe("1:01");
-    expect(formatPairingCountdown(1)).toBe("0:01");
-    expect(formatPairingCountdown(0)).toBe("0:00");
-  });
-});
-
-describe("QRP-T02 store time formatting", () => {
-  it("shows HH:MM in the store time zone and drops seconds", () => {
-    expect(formatPairingTime(T0 + 300_000, "Asia/Ho_Chi_Minh")).toBe("15:05");
-    expect(formatPairingTime(T0 + 359_999, "Asia/Ho_Chi_Minh")).toBe("15:05");
-    expect(formatPairingDateTime(T0 + 300_000, "Asia/Ho_Chi_Minh")).toBe("15:05 06/12/2026");
-  });
-
-  it("TC-QRP-16: an invalid store time zone falls back to Asia/Saigon without throwing", () => {
-    expect(resolvePairingTimeZone("Mars/Base")).toBe("Asia/Saigon");
-    expect(resolvePairingTimeZone("")).toBe("Asia/Saigon");
-    expect(resolvePairingTimeZone(null)).toBe("Asia/Saigon");
-    expect(resolvePairingTimeZone("UTC")).toBe("UTC");
-    expect(() => formatPairingTime(T0, "Mars/Base")).not.toThrow();
-    expect(formatPairingTime(T0 + 300_000, "Mars/Base")).toBe("15:05");
-  });
-
-  it("names the image file by padded store number and local expiry time", () => {
-    expect(pairingImageFileName(12, T0 + 300_000, "Asia/Ho_Chi_Minh")).toBe("ghep-may-quan-0012-1505.png");
-    expect(pairingImageFileName(12345, T0 + 300_000, "Asia/Ho_Chi_Minh")).toBe("ghep-may-quan-12345-1505.png");
   });
 });
 

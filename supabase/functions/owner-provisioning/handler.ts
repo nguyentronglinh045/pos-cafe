@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { rotationCandidateBinding, runStoreKeyRotation, type RotationAuth } from "./rotation.ts";
-import { PAIRING_ERROR_STATUS, PAIRING_TOKEN, redeemPairing, type PairingAuth } from "./pairing.ts";
+import { PAIRING_ERROR_STATUS, PAIRING_TOKEN, redeemPairing, type PairingAuth, type PairingDependencies } from "./pairing.ts";
 
 type Fields = Record<string, unknown>;
 type Form = { email: string; displayName: string; address: string; seedDemo: boolean; ownerPin: string };
@@ -28,7 +28,8 @@ export type OwnerDependencies = {
   };
   schedule?(work: () => Promise<unknown>): void;
   /** Present only when POS_CAFE_QR_PAIRING_ENABLED=1. */
-  pairing?: { auth: PairingAuth };
+  /** `rpc` serves only the pairing path; production gives it a client with a bounded fetch (design, Edge step 9). */
+  pairing?: { auth: PairingAuth; rpc: PairingDependencies["rpc"] };
 };
 type MailOutcome = "submitted" | "rejected" | "failed_before_submit" | "unknown";
 const text = new TextEncoder();
@@ -632,11 +633,11 @@ async function handleOwnerAction(deps: OwnerDependencies, request: Request, raw:
 async function handleRedeemPairing(deps: OwnerDependencies, request: Request, raw: string, input: Fields): Promise<Response> {
   try {
     if (!deps.pairing) return error("PAIRING_UNAVAILABLE");
-    if (Object.keys(input).some((key) => key !== "action" && key !== "token")) return error("PAIRING_CODE_INVALID");
     const ip = await verifyIngress(request, raw, deps);
     if (!ip) return error("PAIRING_UNAVAILABLE");
+    if (Object.keys(input).some((key) => key !== "action" && key !== "token")) return error("PAIRING_CODE_INVALID");
     if (typeof input.token !== "string" || !PAIRING_TOKEN.test(input.token)) return error("PAIRING_CODE_INVALID");
-    const outcome = await redeemPairing({ rpc: deps.rpc, auth: deps.pairing.auth }, input.token, ip);
+    const outcome = await redeemPairing({ rpc: deps.pairing.rpc, auth: deps.pairing.auth }, input.token, ip);
     return outcome.ok ? response({ ok: true, data: outcome.data }) : error(outcome.code);
   } catch {
     return error("PAIRING_UNAVAILABLE");

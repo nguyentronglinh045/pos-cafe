@@ -5,6 +5,7 @@ import { AppError } from "@/core/appError";
 import { isPairingIssueErrorCode, pairingError, pairingIssueError, type PairingIssueErrorCode } from "@/core/pairingErrors";
 import { isPairingToken } from "@/core/pairingLink";
 import { clearEmployeeCredential } from "./employeeCredential";
+import { pairingAttemptStorage } from "./pairingAttemptStorage";
 import type { PairingSessionTokens } from "./authRepo";
 
 /** Both deadlines are the AI's choice that Linh accepted on 12/12/2026 (design, Ports and Adapters). */
@@ -102,6 +103,9 @@ export function createSupabaseDevicePairingPort({ client, auth, fetchImpl = (inp
     issueCode: options => withDeadline(timeoutMs, options?.signal, () => pairingIssueError("PAIRING_UNAVAILABLE"), issue),
 
     async redeemCode(token) {
+      // QRP-R5: an abandoned attempt sends no redeem request. The caller may have been waiting on the
+      // store session read when the user left, so check here, right before anything is sent.
+      if (pairingAttemptStorage(client)?.isAbandoned()) throw pairingError("PAIRING_UNAVAILABLE");
       clearEmployeeCredential(client);
       if (!isPairingToken(token)) throw pairingError("PAIRING_CODE_INVALID");
       const issued = await withDeadline(timeoutMs, undefined, () => pairingError("PAIRING_UNAVAILABLE"),

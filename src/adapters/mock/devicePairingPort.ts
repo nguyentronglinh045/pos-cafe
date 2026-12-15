@@ -151,13 +151,14 @@ export class MockDevicePairingPort implements IDevicePairingPort {
     } else if (options?.signal?.aborted) {
       throw abortError();
     }
-    this.deps.authorize();
+    // Same order as the SQL: the suspended store is refused before the settings.manage check.
     const session = this.deps.session();
     if (!session) throw new AppError("AUTH_REQUIRED", "Thiết bị chưa ghép với cửa hàng.");
     if (this.suspendedStores.has(session.storeId)) {
       // Same code the Supabase adapter maps STORE_SUSPENDED to.
       throw pairingIssueError("PAIRING_STORE_SUSPENDED");
     }
+    this.deps.authorize();
     if (this.pendingRotations.has(session.storeId)) throw pairingIssueError("PAIRING_ROTATION_PENDING");
     const now = this.now();
     for (const [token, code] of this.codes) {
