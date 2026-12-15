@@ -26,12 +26,29 @@ if (-not (Get-ChildItem -Path $dir -Filter '1-url-truoc.*' -ErrorAction Silently
 $names = 'QRP_SPIKE_SUPABASE_URL', 'QRP_SPIKE_ANON_KEY', 'QRP_SPIKE_SERVICE_ROLE_KEY', 'QRP_SPIKE_STORE_NO', 'QRP_SPIKE_CONFIRM_TEST_STORE'
 $code = 1
 try {
-  $env:QRP_SPIKE_SUPABASE_URL = (Read-Host 'Địa chỉ staging (https://<mã project>.supabase.co)').Trim()
+  # Optional local file (artifacts/ is not in Git): {"supabaseUrl": "https://<ref>.supabase.co", "storeNo": 53}.
+  # It holds no key. When present, only the two keys are asked, plus one Enter to confirm the store.
+  $configFile = Join-Path $dir 'cau-hinh.json'
+  $config = $null
+  if (Test-Path -LiteralPath $configFile) { $config = Get-Content -LiteralPath $configFile -Raw -Encoding UTF8 | ConvertFrom-Json }
+  if ($config) {
+    $env:QRP_SPIKE_SUPABASE_URL = [string]$config.supabaseUrl
+    $storeNo = [string]$config.storeNo
+    Write-Host "Cấu hình đã điền sẵn ($configFile): $($env:QRP_SPIKE_SUPABASE_URL), quán thử số $storeNo."
+    if ((Read-Host "Nhấn Enter để chạy với quán thử $storeNo, gõ n để thoát").Trim() -ne '') { Write-Host 'Đã thoát, chưa gọi staging.'; exit 1 }
+  } else {
+    $env:QRP_SPIKE_SUPABASE_URL = (Read-Host 'Địa chỉ staging (https://<mã project>.supabase.co)').Trim()
+  }
   $env:QRP_SPIKE_ANON_KEY = Read-SpikeSecret 'Khóa publishable/anon của staging (nhập ẩn)'
   $env:QRP_SPIKE_SERVICE_ROLE_KEY = Read-SpikeSecret 'Khóa service_role của staging (nhập ẩn)'
-  $storeNo = (Read-Host 'Số quán thử').Trim()
-  $env:QRP_SPIKE_STORE_NO = $storeNo
-  $env:QRP_SPIKE_CONFIRM_TEST_STORE = (Read-Host "Gõ quan-thu-$storeNo để xác nhận đây là quán thử trên staging").Trim()
+  if ($config) {
+    $env:QRP_SPIKE_STORE_NO = $storeNo
+    $env:QRP_SPIKE_CONFIRM_TEST_STORE = "quan-thu-$storeNo"
+  } else {
+    $storeNo = (Read-Host 'Số quán thử').Trim()
+    $env:QRP_SPIKE_STORE_NO = $storeNo
+    $env:QRP_SPIKE_CONFIRM_TEST_STORE = (Read-Host "Gõ quan-thu-$storeNo để xác nhận đây là quán thử trên staging").Trim()
+  }
   "LỆNH: powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\qr-pairing-spike.ps1 (gọi node scripts/qr-pairing-spike.mjs --report)" | Out-File -FilePath $reportFile -Encoding utf8
   & node scripts/qr-pairing-spike.mjs --report $reportFile
   $code = $LASTEXITCODE

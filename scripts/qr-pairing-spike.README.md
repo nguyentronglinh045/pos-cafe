@@ -16,6 +16,7 @@ Script `qr-pairing-spike.ps1`:
 - tạo thư mục `artifacts\qr-spike\` (thư mục `artifacts/` không vào Git) để Linh lưu ảnh chụp và để script lưu báo cáo;
 - nhắc chụp ảnh 1 nếu thư mục chưa có `1-url-truoc.png`;
 - hỏi địa chỉ staging, khóa anon và khóa `service_role` (hai khóa nhập ẩn), số quán thử, rồi hỏi gõ `quan-thu-<số quán>` để xác nhận đây là quán thử;
+- nếu có file `artifacts\qr-spike\cau-hinh.json` dạng `{"supabaseUrl": "https://<mã project>.supabase.co", "storeNo": <số quán>}`, lấy địa chỉ và số quán từ file đó, chỉ hỏi hai khóa và một lần nhấn Enter để xác nhận quán thử. File này không chứa khóa và không vào Git;
 - chạy `qr-pairing-spike.mjs` và ghi mọi dòng in ra vào `artifacts\qr-spike\bao-cao-<thời điểm>.txt`;
 - xóa khóa khỏi biến môi trường ở khối `finally`, kể cả khi script lỗi. Lệnh trên chạy trong một tiến trình PowerShell con, nên khóa không còn trong terminal sau khi xong.
 
