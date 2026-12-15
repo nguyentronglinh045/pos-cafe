@@ -249,7 +249,7 @@ Dòng 1 đứng trước dòng 2 vì luồng ghép lại gọi `queryClient.clea
 
 **Panel Cài đặt.** `PairingQrPanel` có:
 - QR `pairing-qr-image` vẽ bằng canvas từ `qrcode-generator`, mức sửa lỗi M, lề 4 ô, tối thiểu 240 × 240 CSS px;
-- `pairing-expires-at`, `pairing-countdown` và cảnh báo `pairing-warning`;
+- `pairing-expires-at`, `pairing-countdown` và lưu ý `pairing-warning` (khung vàng, hiện ở mọi trạng thái của panel; DEC-QRP-19);
 - dòng hướng dẫn `pairing-instructions` "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR.";
 - nút `pairing-copy-image`, `pairing-download-image`, `pairing-show-new`;
 - vùng `pairing-panel-status`.

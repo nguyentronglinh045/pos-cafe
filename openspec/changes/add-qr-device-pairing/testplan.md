@@ -38,7 +38,7 @@ Giao diện + tích hợp · QRP-R1 · UC-QRP-01
 - **Mong đợi.**
   - Có `pairing-qr-image` cỡ ít nhất 240 × 240 CSS px. Đọc QR ra `<origin chính>/#pair-token=<token>` với token 43 ký tự.
   - `pairing-expires-at` = "Hết hạn lúc 15:05", `pairing-countdown` = "Còn 5:00".
-  - `pairing-warning` = "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai."
+  - `pairing-warning` = "Lưu ý: mỗi mã QR dùng được trong 5 phút; ai có mã còn hạn đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai." (DEC-QRP-19).
   - `pairing-instructions` = "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR."
   - Thêm đúng 1 dòng mã của quán A, với:
     - `issued_by` = Quản lý A1;
@@ -440,19 +440,19 @@ Mock cấp mã ngay khi được gọi, trừ ca (e), (f'), (g), (g'). Khi tab h
   - (g') Mock giữ lời gọi tạo mã đầu tiên tới T0+8 giây và cho lời gọi thứ hai trả mã lúc T0+9 giây. Mở panel lúc T0, đóng lúc T0+5 giây, mở lại lúc T0+6 giây.
   - (h) Thao tác mỗi 10 giây từ T0 tới T0+290 giây. Ẩn tab lúc T0+100 giây và hiện lại lúc T0+110 giây.
 - **Mong đợi.**
-  - (a) Có 5 lời gọi làm mới, lúc T0+300k giây với k từ 1 đến 5, tức từ T0+5:00 đến T0+25:00. Lúc T0+30:00, khi mã cấp lúc T0+25:00 hết hạn và đã đủ 30 phút không thao tác, không có lời gọi; màn ẩn mã, hiện "Mã đã hết hạn và tạm dừng làm mới." và `pairing-show-new`. Bấm nút thì có 1 lời gọi.
+  - (a) Có 5 lời gọi làm mới, lúc T0+300k giây với k từ 1 đến 5, tức từ T0+5:00 đến T0+25:00. Lúc T0+30:00, khi mã cấp lúc T0+25:00 hết hạn và đã đủ 30 phút không thao tác, không có lời gọi; màn ẩn mã, hiện "Mã đã hết hạn và tạm dừng làm mới." và `pairing-show-new`, `pairing-warning` vẫn hiện lưu ý (DEC-QRP-19). Bấm nút thì có 1 lời gọi.
   - (a') Lúc T0+1800 giây có 1 lời gọi làm mới, vì lần thao tác cuối cách chưa tới 30 phút.
   - (a'') Thao tác lúc T0+31:00 không tạo lời gọi. Tới T0+40 phút có 0 lời gọi sau mốc T0+30:00, và màn vẫn hiện `pairing-show-new`.
   - (b) Không có lời gọi khi tab ẩn. Mã cấp lúc T0 bị ẩn lúc T0+5 phút. Có 1 lời gọi khi tab hiện lại, không cần bấm nút.
   - (b') Không có lời gọi khi tab ẩn và khi tab hiện lại. Màn hiện `pairing-show-new`.
   - (b'') Lúc tab hiện lại không có lời gọi và mã cấp lúc T0 vẫn hiện. Lúc T0+300 giây có 1 lời gọi.
   - (c) 0 lời gọi hủy, mã cũ vẫn đổi được tới T0+299,999 giây. Sau khi đóng panel có 0 lời gọi tạo mã.
-  - (d1) Lúc T0+300 giây panel ẩn mã cấp lúc T0. Sau lời gọi lỗi, panel hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại", và không tự gọi lại: từ sau lời gọi lỗi tới T0+340 giây, kể cả lúc thao tác ở T0+320 giây, có 0 lời gọi. Bấm "Thử lại" thì có 1 lời gọi.
+  - (d1) Lúc T0+300 giây panel ẩn mã cấp lúc T0. Sau lời gọi lỗi, panel hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại", `pairing-warning` vẫn hiện lưu ý (DEC-QRP-19), và không tự gọi lại: từ sau lời gọi lỗi tới T0+340 giây, kể cả lúc thao tác ở T0+320 giây, có 0 lời gọi. Bấm "Thử lại" thì có 1 lời gọi.
   - (d2) Như (d1); lúc tab hiện lại lúc T0+330 giây cũng có 0 lời gọi.
   - (e) Lúc T0+300 giây mã cấp lúc T0 bị ẩn và `pairing-panel-status` hiện "Đang tạo mã QR…". Lúc tab hiện lại không có lời gọi thứ hai. Lúc T0+303 giây panel hiện mã do lời gọi đó trả về. Từ T0+300 tới T0+303 giây chỉ có 1 lời gọi.
   - (f) Cả ba biến thể: lúc 19 999 ms `issueCode` chưa có kết quả; lúc 20 000 ms `issueCode` báo `PAIRING_UNAVAILABLE` và signal truyền vào `.abortSignal` đã bị hủy. Ở (f-c), fetch RPC gửi sau mốc 20 giây, nếu có, mang signal đã hủy, và kết quả về muộn không được dùng.
   - (f') Từ T0+300 tới T0+320 giây chỉ có 1 lời gọi, panel không hiện mã cấp lúc T0 và `pairing-panel-status` hiện "Đang tạo mã QR…". Lúc T0+320 giây panel hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại". Tới T0+340 giây có 0 lời gọi. Bấm "Thử lại" thì có 1 lời gọi.
-  - (g) Từ T0 tới T0+5 giây panel hiện "Đang tạo mã QR…". Mã trả lúc T0+8 giây không được hiện ở đâu. Mở lại lúc T0+10 giây có 1 lời gọi tạo mã mới, và panel hiện mã của lời gọi đó.
+  - (g) Từ T0 tới T0+5 giây panel hiện "Đang tạo mã QR…" và `pairing-warning` vẫn hiện lưu ý (DEC-QRP-19). Mã trả lúc T0+8 giây không được hiện ở đâu. Mở lại lúc T0+10 giây có 1 lời gọi tạo mã mới, và panel hiện mã của lời gọi đó.
   - (g') Lúc T0+5 giây signal của lời gọi đầu bị hủy. Mở lại có đúng 1 lời gọi mới lúc T0+6 giây. Từ T0+6 tới T0+9 giây chỉ có một lời gọi chưa bị hủy. Panel chỉ hiện mã của lời gọi mới; kết quả của lời gọi đầu, nếu mock vẫn trả lúc T0+8 giây, không được hiện.
   - (h) Từ T0 tới T0+299,999 giây chỉ có lời gọi tạo mã lúc mở panel, kể cả lúc tab hiện lại, và panel hiện cùng một token. Lúc T0+300 giây có 1 lời gọi.
 - **Nơi hiện thực.** Chưa viết.

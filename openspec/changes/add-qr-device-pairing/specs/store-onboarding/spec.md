@@ -16,12 +16,12 @@ Quán có lượt đổi key đang chạy khi bảng `private.store_key_rotation
 Mỗi mã SHALL gồm 32 byte ngẫu nhiên, chỉ được lưu dưới dạng SHA-256, gắn với quán và thế hệ Store Key hiện tại. Mã SHALL sống đúng 300 giây kể từ lúc server cấp, và trong thời gian đó dùng được cho nhiều thiết bị. Phần hiển thị SHALL gồm:
 - mã QR;
 - dòng "Hết hạn lúc HH:MM" và thời gian còn lại, tính theo giờ server và hiển thị theo múi giờ của quán;
-- cảnh báo "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai."
+- lưu ý "Lưu ý: mỗi mã QR dùng được trong 5 phút; ai có mã còn hạn đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai.", hiện ở mọi trạng thái của panel, kể cả khi không có mã nào đang hiện;
 - dòng hướng dẫn "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR.", giống dòng hướng dẫn trong ảnh ở QRP-R3.
 
 #### Scenario: Quản lý được cấp quyền mở phần ghép điện thoại
 - **WHEN** quản lý có `settings.manage` được cấp thêm mở Cài đặt rồi chọn "Ghép điện thoại bằng QR"
-- **THEN** máy hiện mã QR, cảnh báo, giờ hết hạn bằng giờ cấp của server cộng 5 phút, và đồng hồ đếm ngược
+- **THEN** máy hiện mã QR, lưu ý, giờ hết hạn bằng giờ cấp của server cộng 5 phút, và đồng hồ đếm ngược
 
 #### Scenario: Gọi thẳng RPC khi thiếu quyền
 - **WHEN** phiên quản lý chỉ có quyền mặc định của vai trò, không có `settings.manage`, gọi trực tiếp RPC tạo mã

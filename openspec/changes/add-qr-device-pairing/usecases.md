@@ -22,7 +22,7 @@ Ký hiệu: QRP-R là requirement trong [spec](specs/store-onboarding/spec.md). 
 1. Nhân viên mở Cài đặt và chọn "Ghép điện thoại bằng QR".
 2. Máy gọi RPC tạo mã. Server kiểm phiên nhân viên, quyền, trạng thái quán, lượt đổi key đang chạy, rồi phiên Auth của máy còn tồn tại. Sau đó server xóa mã hết hạn của quán rồi tạo mã mới.
 3. Máy vẽ QR của link `<origin chính>/#pair-token=<token>`, kèm "Hết hạn lúc HH:MM" và "Còn m:ss" theo giờ server.
-4. Máy hiện cảnh báo "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai." và dòng hướng dẫn "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR."
+4. Máy hiện lưu ý "Lưu ý: mỗi mã QR dùng được trong 5 phút; ai có mã còn hạn đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai." (DEC-QRP-19) và dòng hướng dẫn "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR." Lưu ý hiện ở mọi trạng thái của panel, kể cả khi không có mã nào đang hiện.
 5. Máy giữ nguyên mã đang hiện tới giờ hết hạn theo giờ server. Lúc mã hết hạn, máy ẩn mã đó; nếu tab đang hiển thị và lần thao tác gần nhất trong Cài đặt cách lúc đó chưa tới 30 phút, máy quay lại bước 2.
 
 **Luồng thay thế.**
@@ -52,7 +52,7 @@ Mọi nhánh ngoại lệ đều không hiện QR và không tạo mã. Với `A
 
 | Đầu ra | Nội dung |
 |---|---|
-| Giao diện | QR ≥ 240 × 240 CSS px, giờ hết hạn, đếm ngược, cảnh báo, dòng hướng dẫn, nút "Sao chép ảnh", "Tải ảnh" |
+| Giao diện | QR ≥ 240 × 240 CSS px, giờ hết hạn, đếm ngược, lưu ý, dòng hướng dẫn, nút "Sao chép ảnh", "Tải ảnh" |
 | Dữ liệu | Thêm 1 dòng `private.store_pairing_codes` (hash, quán, thế hệ key, người tạo, giờ cấp, giờ hết hạn); các mã đã hết hạn của quán bị xóa |
 | Không có | Store Key, lệnh hủy mã, ghi log chứa token |
 
