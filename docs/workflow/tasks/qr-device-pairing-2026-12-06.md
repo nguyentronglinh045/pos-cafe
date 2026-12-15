@@ -109,7 +109,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
   - Vòng 30: reviewer A `CHANGES_REQUESTED` với một finding chặn (A-99) và hai ghi chú (A-100, A-101); AI sửa theo bảng "Finding vòng 30" và gửi vòng 31.
   - Vòng 31: reviewer A `APPROVE`; ba mục vòng 30 đã đóng. Hai ghi chú không chặn (A-102, A-103) chỉ ở hồ sơ: AI sửa theo câu reviewer đề xuất, không chạy thêm vòng (bảng "Ghi chú vòng 31").
   - Tiến độ code đọc từ git ngày 14/12/2026: nhánh `feat/qr-device-pairing-20261214` có commit cho QRP-T01 (script spike, chưa chạy), QRP-T02, QRP-T03 (test hợp đồng SQL chưa chạy), QRP-T04, QRP-T05 và QRP-T06. QRP-T05 và QRP-T06 được làm trước khi QRP-T01 thành công và trước khi ca SQL nào của QRP-T03 chạy, khác điều kiện bắt đầu của QRP-T05 và QRP-T06; AI đã báo Linh và phiên code. Phần này chưa được tính đạt.
-  - Ngày 15/12/2026, vòng AI review code QRP-T14 thứ nhất (candidate `4a06005`) có hai điểm cần Linh quyết định. Linh chọn dòng tiêu đề ảnh "Ghép máy vào quán <tên quán>" (CA-01) và chấp nhận phương án gỡ cờ `VITE_QR_PAIRING` ở QRP-T16, giữ cờ Edge làm phanh khẩn cấp (CA-03). AI ghi DEC-QRP-17 và sửa QRP-R3, QRP-R11, design, TC-QRP-05, TC-QRP-23, traceability và QRP-T07, QRP-T16. Phần ghi này chưa qua AI review spec.
+  - Ngày 15/12/2026, vòng AI review code QRP-T14 thứ nhất (candidate `4a06005`) có hai điểm cần Linh quyết định. Linh chọn dòng tiêu đề ảnh "Ghép máy vào quán <tên quán>" (CA-01). Về CA-03, Linh trả lời "ok giữ thiết kế hiện tại, ghi spec CA-01 và CA-03" sau tin AI mời Linh chốt phương án gọn để ghi vào spec; AI hiểu là Linh chấp nhận phương án hai bước (gỡ cờ `VITE_QR_PAIRING` ở QRP-T16, giữ cờ Edge làm phanh khẩn cấp). AI ghi DEC-QRP-17 và sửa proposal, QRP-R3, QRP-R11, usecases, design, TC-QRP-05, TC-QRP-23, traceability, QRP-T07 và QRP-T16. Vòng spec 32 kiểm phần ghi này.
 - Duyệt spec không đồng nghĩa với cho phép áp SQL hay triển khai Edge Function lên staging. Nó cũng không cho phép phát hành demo. Ngày 12/12/2026 Linh giao phạm vi (DEC-QRP-14 mục 11): code cục bộ và QRP-T01 sau khi duyệt spec; áp staging và triển khai Preview sau khi vòng code đạt; trước bước ghi đầu tiên lên staging, AI hỏi lại Linh và phải được Linh đồng ý (DEC-QRP-15). Phát hành lên domain chính là QRP-T16 và cần Linh giao riêng.
 
 **Linh đã xác nhận ngày 12/12/2026.** Năm điểm AI cụ thể hóa ở cuối DEC-QRP-14. Linh hỏi năm điểm này có cần Linh quyết định không; AI giải thích lại từng điểm kèm khuyến nghị đồng ý, và Linh trả lời "Đồng ý cả 5":
@@ -135,6 +135,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 4. Sau khi vòng code QRP-T14 đạt và Linh đồng ý khi AI hỏi lại (DEC-QRP-15): QRP-T15 trên staging và Preview.
 5. QRP-T16 khi đủ các điều kiện ở DEC-QRP-12 và Linh giao việc merge và phát hành.
 6. Sau change QR: change giới hạn thử sai PIN.
+7. Vòng spec cho DEC-QRP-17 (từ vòng 32) `APPROVE`. AI đề xuất bước này không chặn vòng code QRP-T14, vì trước QRP-T16 code không phải đổi theo DEC-QRP-17 ngoài dòng tiêu đề ảnh đã làm.
 
 ## Xử lý review
 

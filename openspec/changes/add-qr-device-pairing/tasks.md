@@ -149,7 +149,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Gợi ý trình duyệt nhúng ở màn PIN.
 - **Điều kiện bắt đầu:** QRP-T04 cho bản mock; QRP-T06 cho bản Supabase.
 - **Cách kiểm:**
-  - TC-QRP-04 (mock), TC-QRP-07 (a), (e), (f1), (f4), (f6), TC-QRP-08 (giao diện), TC-QRP-10 (a, giao diện), TC-QRP-11 (phần client), TC-QRP-14, TC-QRP-21 (phần URL, storage và phản hồi mạng trên mock), TC-QRP-23 (a), (d), (e), (f), TC-QRP-24.
+  - TC-QRP-04 (mock), TC-QRP-07 (a), (e), (f1), (f4), (f6), TC-QRP-08 (giao diện), TC-QRP-10 (a, giao diện), TC-QRP-11 (phần client), TC-QRP-14, TC-QRP-21 (phần URL, storage và phản hồi mạng trên mock), TC-QRP-23 (a), (d), (e), (f), TC-QRP-24. TC-QRP-23 (f) là test thành phần.
   - Hồi quy luồng nhập Store Key ở smoke hiện có.
   - TC-QRP-23 (e) chạy bằng config Playwright riêng có `testDir` riêng và `VITE_QR_PAIRING=1`, tuần tự với smoke mặc định vì cùng cổng; smoke hiện có vẫn chạy với cờ tắt. Nếu thêm script vào `package.json`, cập nhật hash theo đầu file này.
 
@@ -242,14 +242,14 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Dọn theo testplan.
 
 ## QRP-T16 — Phát hành lên domain chính
-- **Input:** DEC-QRP-12, DEC-QRP-13, biên bản QRP-T15.
+- **Input:** DEC-QRP-12, DEC-QRP-13, DEC-QRP-17, biên bản QRP-T15.
 - **Output:**
-  - Một PR code nhỏ trên nhánh topic:
+  - Một PR code trên nhánh topic:
     - Gỡ cờ `VITE_QR_PAIRING` khỏi mã (DEC-QRP-17): bỏ mọi nhánh tắt cờ trong app, bỏ đặt cờ trong `scripts/project-preview.mjs`; luồng nhập Store Key luôn dùng lượt ghép chung và cách bỏ lượt của design. Smoke mặc định chạy với tính năng bật; bỏ TC-QRP-23 (a), (f) và phần mong đợi về cờ của (c1), (c2). Cờ Edge `POS_CAFE_QR_PAIRING_ENABLED` giữ lại làm phanh khẩn cấp.
     - `previewBuildEnvironment` ở chế độ demo đặt `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`. Export hằng `domain` của `scripts/project-public-demo.mjs` (module có guard entry ở [dòng 129–131](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/scripts/project-public-demo.mjs#L129-L131), nên import không chạy phát hành); test so giá trị build với hằng này, không đọc text của file.
     - Cổng `api/owner-otp.js` bỏ dòng chặn `redeemPairingCode` trên bản demo. Danh sách action bị chặn trên demo ở dòng 76 giữ nguyên.
     - Test TC-QRP-23 (c2) và TC-QRP-27 (e1) đổi sang mong đợi từ QRP-T16.
-    - Hash mới của `scripts/project-preview.mjs`, `api/owner-otp.js` và `scripts/project-public-demo.mjs` trong `ci/release-policy.json`.
+    - Hash mới trong `ci/release-policy.json` của mọi file thuộc `trustedFiles` mà PR sửa, tối thiểu `scripts/project-preview.mjs`, `api/owner-otp.js`, `scripts/project-public-demo.mjs`, và `package.json` nếu đổi script smoke.
   - Linh merge PR, rồi tự chạy workflow "Frontend public demo (manual)" với commit đầu `main` và tự duyệt environment `production`. AI không chạy workflow và không duyệt.
   - Biên bản TC-QRP-29 trên domain chính: commit đã phát hành, người chạy, ngày, thiết bị và kết quả từng bước.
 - **Phạm vi và quyền:**

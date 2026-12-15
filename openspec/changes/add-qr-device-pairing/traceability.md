@@ -49,7 +49,7 @@ Ghi chú theo vế của requirement:
   - Sáu action đang bị chặn trên demo vẫn bị chặn, và hai action đang mở vẫn được chuyển tiếp, kiểm ở TC-QRP-27 (e2), (e3).
   - Preview không đặt `VITE_PUBLIC_APP_ORIGIN` kiểm ở TC-QRP-23 (c1).
   - Dòng hướng dẫn của màn ghép, câu phụ ở màn chào và thông báo mất phiên theo cờ kiểm ở TC-QRP-23 (a), (d); dòng hướng dẫn không bị cắt ở khung 375 × 812 kiểm ở TC-QRP-23 (e).
-  - Luồng nhập Store Key giữ hành vi cũ khi tắt cờ, trước QRP-T16, kiểm ở TC-QRP-23 (f). Phanh khẩn cấp phía server kiểm ở TC-QRP-23 (b) và TC-QRP-12 (e); luồng Store Key không đi qua action này. Việc gỡ cờ ở QRP-T16 kiểm bằng toàn bộ kiểm cục bộ chạy lại trong QRP-T16 (DEC-QRP-17).
+  - Luồng nhập Store Key giữ hành vi cũ khi tắt cờ, trước QRP-T16, kiểm ở TC-QRP-23 (f). Phanh khẩn cấp phía server kiểm ở TC-QRP-23 (b) và TC-QRP-12 (e); vế Store Key vẫn ghép được không có ca riêng: luồng này gọi Supabase Auth trực tiếp (`pairStore` của `authRepo.ts`), không qua Edge Function. Việc gỡ cờ ở QRP-T16 kiểm bằng toàn bộ kiểm cục bộ chạy lại trong QRP-T16 (DEC-QRP-17).
   - Domain chính sau phát hành kiểm ở TC-QRP-29. Ca này không kiểm giới hạn thử sai PIN, vì change đó làm sau change này (DEC-QRP-13).
 
 ## Use case và test case
