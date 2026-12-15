@@ -34,6 +34,13 @@ Mốc mới sau bảng trạng thái26/10 bên dưới: [đợt refactor cấu t
 
 Staging đã kiểm hai vòng OTP tạo quán qua Protected Preview, ghép và vào POS trên máy thứ hai, cùng phần nền khóa quán R07. TC-09 dùng PostgreSQL cô lập. 9.5 đã đóng sau khi Linh xác nhận giữ ba quán là đã xử lý dữ liệu thử. Phần việc tiếp theo của T06 là đưa các bản vá đã kiểm vào nguồn quản lý, hoàn tất chuyển đổi runner và luồng cũ, rồi chạy gate trên bản cuối. T08/T09 tiếp nối khi đủ điều kiện của giai đoạn 1. [Hồ sơ và các việc chưa xong](workflow/tasks/g01-g10-t06-owner-implementation-2026-11-11.md#t06-con-lai-2026-11-17).
 
+## Hai change ngoài bảng G01–G10 — 12/12/2026
+
+- [`add-qr-device-pairing`](../openspec/changes/add-qr-device-pairing/proposal.md): ghép điện thoại bằng mã QR. Linh duyệt đặc tả ngày 14/12/2026; code cục bộ bắt đầu cùng ngày. Linh chọn làm change này trước change giới hạn PIN và giao code cục bộ cùng spike staging QRP-T01; áp staging và Preview giao sau khi review code.
+- [`add-employee-pin-attempt-limit`](../openspec/changes/add-employee-pin-attempt-limit/proposal.md): giới hạn thử sai PIN nhân viên, xếp vào nhóm G10, làm sau change QR. Linh dặn: "chỉ cần note lại và không quên là được". Change này mới có proposal; các câu hỏi trong đó trả lời khi giao làm.
+
+Thứ tự hai change do Linh chốt ngày 12/12/2026, ghi ở DEC-QRP-13 và DEC-QRP-14 trong proposal của change QR.
+
 ## Làm gì tiếp
 
 1. Bắt đầu từ [bảng công việc G01–G10](workflow/g01-g10-plan.md#next); đây là nguồn trạng thái/dependency để tư vấn việc tiếp theo. Dùng [bảng G01–G12](features.md#đối-chiếu-12-mục-tiêu-tốt-nghiệp), [quyết định](workflow/decisions.md), [spec reconciliation](spec-reconciliation.md) và [testing](testing.md) để chọn từng phần G01–G10 theo dependency và khoảng thiếu đã xác minh.
