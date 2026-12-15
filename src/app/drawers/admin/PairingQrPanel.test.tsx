@@ -242,6 +242,8 @@ describe("PairingQrPanel lifecycle (fake clock)", () => {
     expect(calls()).toBe(6);
     expect(screen.queryByTestId("pairing-qr-image")).toBeNull();
     expect(screen.getByTestId("pairing-panel-status")).toHaveTextContent(PAIRING_STOPPED_MESSAGE);
+    // DEC-QRP-19: the note stays while no code is shown.
+    expect(screen.getByTestId("pairing-warning")).toHaveTextContent(PAIRING_WARNING);
     await at(31 * MINUTE); touch();
     await at(40 * MINUTE);
     expect(calls()).toBe(6);

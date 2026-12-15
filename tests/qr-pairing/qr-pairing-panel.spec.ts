@@ -4,7 +4,7 @@ import { loginAsAdmin } from "../smoke/helpers";
 import { readQrInBrowser } from "./qrImages";
 
 // Settings panel of add-qr-device-pairing on the mock dev server (QRP-T08 to QRP-T10).
-const WARNING = "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai.";
+const WARNING = "Lưu ý: mỗi mã QR dùng được trong 5 phút; ai có mã còn hạn đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai.";
 const INSTRUCTIONS = "Quét bằng camera điện thoại, hoặc mở POS Cafe → Đã có quán → Nhập ảnh mã QR.";
 
 async function openPairingPanel(page: Page) {

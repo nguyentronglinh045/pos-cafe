@@ -11,7 +11,8 @@ import {
 import { drawPairingQr, PAIRING_INSTRUCTIONS, renderPairingImage } from "./pairingQrImage";
 import { PAIRING_LOADING_MESSAGE, PAIRING_STOPPED_MESSAGE, usePairingQrLifecycle } from "./usePairingQrLifecycle";
 
-export const PAIRING_WARNING = "Ai có mã này trong 5 phút đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai.";
+// DEC-QRP-19: a general note, still true when no code is shown (stopped, error, loading).
+export const PAIRING_WARNING = "Lưu ý: mỗi mã QR dùng được trong 5 phút; ai có mã còn hạn đều ghép được máy vào quán. Không đăng ảnh mã ở nơi công khai.";
 export { PAIRING_INSTRUCTIONS };
 export const PAIRING_COPIED_MESSAGE = "Đã sao chép ảnh mã QR.";
 export const PAIRING_COPY_FAILED_MESSAGE = "Không sao chép được ảnh. Hãy bấm Tải ảnh.";
