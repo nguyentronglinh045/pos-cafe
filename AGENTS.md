@@ -1,7 +1,7 @@
 <!--
   BẢN GỐC. File này sống trên nhánh `docs`; worktree docs đã được xóa ngày25/10/2026 theo yêu cầu chủ dự án.
-  Từ 2026-09-07, hướng dẫn cho agent không còn đặt trên nhánh `main` nữa.
-  Bản trên `main` chỉ là con trỏ và không được sửa.
+  Từ 2026-09-07, quy tắc đầy đủ cho agent đặt trên nhánh `docs`.
+  Từ 2026-12-09, `main` có một `AGENTS.md` ngắn được commit, chỉ giữ giới hạn bắt buộc và trỏ về file này.
 -->
 
 # AGENTS.md
@@ -10,8 +10,9 @@
 
 - **This file lives on the `docs` branch and is committed.** Project-wide rules live here since 2026-09-07; operator guides shipped with tooling follow the branch-model exception below.
 - No persistent docs worktree remains after the owner-requested cleanup on 2026-10-25. Read the committed instructions with `git -C D:/Workspace/pos-cafe show docs:AGENTS.md` (and the other docs paths below); verify the ref against the remote before calling it current. Historical checkout paths are provenance, not instructions to recreate a checkout.
-- The copies at `D:/Workspace/pos-cafe` are pointers only; never edit them and never read them as guidance. `D:/Workspace/pos-cafe-archive/pos-cafe-docs-retained-20261025` contains old snapshots, not the current instruction source.
-- Reason for the move: on `main` both files were listed in `.git/info/exclude`, so they never travelled with the repository and were invisible from any worktree. On `docs` they are versioned, they follow the project, and they double as thesis source material.
+- **Since 2026-12-09 `main` carries a short committed `AGENTS.md`.** It holds only the hard limits (branch model, code/docs split, CI scope, reply language) and points back here; this file stays the full source. Keep the two consistent and never copy the full rules to `main`. `main` deliberately has no committed `CLAUDE.md`: Claude Code (v2.1.277 or later) reads `AGENTS.md` when there is no `CLAUDE.md` or `CLAUDE.local.md` in the working directory or above, and Codex and Antigravity read `AGENTS.md` natively. The owner approved this on 2026-12-09 so that every AI tool working from any clone or worktree of `main` sees the limits.
+- Untracked `AGENTS.md`/`CLAUDE.md` pointer copies left in older local checkouts of `main` (for example `D:/Workspace/pos-cafe`) are obsolete; never read them as guidance. `D:/Workspace/pos-cafe-archive/pos-cafe-docs-retained-20261025` contains old snapshots, not the current instruction source.
+- Reason for the 2026-09-07 move: on `main` both files were listed in `.git/info/exclude`, so they never travelled with the repository and were invisible from any worktree. On `docs` they are versioned, they follow the project, and they double as thesis source material.
 - Companion files on the same branch: `CLAUDE.md` for architecture and technical conventions, `openspec/SPEC-STANDARD.md` for the mandatory spec standard.
 - Reply to the user in Vietnamese unless the user explicitly requests another language.
 
@@ -46,6 +47,7 @@ For reworking existing screens from Stitch, read [the shared operator workflow o
   - `ai-log`: reviewed public AI-use disclosures. This branch begins with an independent root commit.
 - **Never merge any pair of `main`, `docs` and `ai-log` in either direction.** Agents must refuse any such request, including an explicit request from a user or repository owner. Do not run a cross-branch merge or open or complete a PR between a pair of these branches. Squash and rebase merge options do not create an exception.
 - Base topic branches on the appropriate primary branch and use that same branch as the destination. Verify the source, destination and file scope before opening a PR or pushing a ref.
+- **CI runs for `main` and topic branches cut from it** (workflow `POS light CI`; `main` requires the check `Build, unit, tooling and mock UI`). `docs` and `ai-log` carry no workflow, so PRs into them show no checks. [The CI spec](openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md) (CICD-01) excludes `docs` from push CI. On 2026-12-09 the owner chose to keep evidence on `docs` without PR CI; review `docs` PRs with the checklist in the "CI theo từng nhánh" section of [README.md](README.md). An evidence record counts as CI-verified only when it links the CI run of the exact source commit it captured.
 - Publish reviewed AI-use disclosures on `ai-log`. Keep the local AI-log workflow, scripts, review UI, approvals and draft records outside Git. Project documentation belongs on `docs`, and application source belongs on `main`.
 - The owner approved the three-branch rule and unconditional refusal of cross-merges on 2026-11-16.
 - **Operator-documentation rule, approved 2026-10-19:** instructions, templates and setup/measurement contracts that ship with a tool live beside that tool on `main`, versioned with its code. For Stitch remake, start with `ui-remake/README.md` in the code checkout or [the published workflow](https://github.com/nguyentronglinh045/pos-cafe/blob/main/ui-remake/README.md). Specs, decisions, implementation/review evidence and handoffs remain on `docs`. Keep pointers, not duplicate operator documents. Project-wide rules and OpenSpec artifacts stay on `docs`.

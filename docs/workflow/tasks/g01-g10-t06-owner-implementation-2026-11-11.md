@@ -790,3 +790,19 @@ Linh duyệt merge sau khi xác nhận đủ bằng chứng 7.4 và 2.0. GitHub 
 Lượt push CI sau merge chạy trên đúng SHA `2e5764958a08300aac2f98701144a7d89ac8d4a5` và đạt 18/18 bước ở attempt 1. Log xác nhận fingerprint khớp cả hai lượt kiểm ứng viên trước merge. Kết quả gồm 1.252/1.252 unit, 586/586 ca tooling tự động, 59 ca smoke mock áp dụng, 37 lượt bỏ qua theo viewport và 54/54 cặp UI audit. Ca kiểm kiến trúc mất 1.134 ms. [CI trên main](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/44494748075)
 
 Dấu kiểm ở đây áp dụng cho phạm vi PR #37 và bằng chứng mục 2.0. Smoke staging 5/5 thuộc ứng viên `ed80654`. Hai lượt OTP hosted thuộc checkpoint ngày 12–13/11. Các điều kiện nghiệm thu còn lại theo checklist từng nhóm.
+
+<a id="t06-store-key-copy-20261211"></a>
+
+## Sao chép Store Key khi trình duyệt chặn Clipboard API ngày 11/12/2026
+
+Trong lượt kiểm tuần 10, nút Sao chép Store Key không chép được trong trình duyệt tích hợp vì quyền `clipboard-write` bị từ chối (`NotAllowedError`). Linh giao sửa. [PR #83](https://github.com/nguyentronglinh045/pos-cafe/pull/83) thêm `src/app/copyText.ts`: hàm thử `navigator.clipboard.writeText` trước, khi lỗi hoặc không có Clipboard API thì chép bằng textarea ẩn và `document.execCommand("copy")`, rồi trả focus. Màn tạo quán và panel Đổi Store Key dùng chung hàm này, câu thông báo giữ nguyên.
+
+| Phép kiểm | Kết quả |
+| --- | --- |
+| Vitest `src/app/copyText.test.ts` | 4/4 ca mới đạt. Bộ unit thuộc CI. |
+| `tests/owner-create/owner-create-closeout.spec.ts` | Thêm ca từ chối quyền ghi Clipboard API. 3/3 đạt trên project desktop, ca mới thất bại khi bỏ bản sửa. Các project viewport khác của cấu hình này chưa chạy. Spec này không thuộc `POS light CI`, chỉ có kết quả local. |
+| CI | Hai check của PR đạt ([push nhánh](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/48752786187), [pull request](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/48753116276)). Merge `6794e2cc6117aad6ebd8f23fa68d30a41ee5305e` lúc 16:47 ngày 11/12/2026 (UTC+7), [CI push `main`](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/48757481956) đạt trên đúng SHA. |
+| Phát hành demo | [Workflow phát hành](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/48787789802) đạt sau khi Linh duyệt bước Production. Footer demo hiện `6794e2c`, bundle có nhánh chép dự phòng. |
+| Kiểm tay | Trên bản mock local với quyền ghi clipboard bị từ chối, nút báo "Đã sao chép Store Key." và Linh xác nhận key dán ra khớp. |
+
+Chưa kiểm bản sửa trên Protected Preview, trên trình duyệt di động thật hoặc ở panel Đổi Store Key bằng trình duyệt. Nút sao chép mã đơn ở Lịch sử luôn báo thành công, nằm ngoài phạm vi PR #83.

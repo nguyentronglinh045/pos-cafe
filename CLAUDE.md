@@ -5,7 +5,11 @@
 [PR #15](https://github.com/nguyentronglinh045/pos-cafe/pull/15) đã merge refactor vào main tại `052a7d1e156425ea82ed1c9cf978d7ef4d4f3571`; tree giống code `c6ff3c795616dfa84379be85feeca29927d173c9` đã kiểm. [Hồ sơ merge](docs/workflow/tasks/refactor-safety-2026-10-25/merge-20261027.md) phân biệt main remote với checkout WIP giữ nguyên ở5156820. ReportDrawer dùng ReportChart/ReportSummary thuần props; query policy ở features/shared/usePurposeQuery; snapshot/cart ở features/pos/orderDraft, giữ façade orderFlow và POS barrel. core/orderDraft vẫn là validation khác trách nhiệm. Không đổi hướng tầng, guard, write/payment/receipt hoặc runtime adapter; merge không là triển khai production.
 
 
-Quy tắc agent chung nằm ở [AGENTS.md](AGENTS.md); quy trình thực hiện và review ở [workflow](docs/workflow/README.md); chuẩn đặc tả ở [SPEC-STANDARD](openspec/SPEC-STANDARD.md). File ở code root chỉ là con trỏ. Đối chiếu cấu trúc sau merge ngày27/10/2026 với `main@052a7d1e156425ea82ed1c9cf978d7ef4d4f3571`; xem [điểm vào tài liệu](docs/README.md) trước khi lấy thông tin từ phase log.
+Claude Code nạp quy tắc agent chung qua dòng import sau:
+
+@AGENTS.md
+
+Quy tắc agent chung nằm ở [AGENTS.md](AGENTS.md); quy trình thực hiện và review ở [workflow](docs/workflow/README.md); chuẩn đặc tả ở [SPEC-STANDARD](openspec/SPEC-STANDARD.md). Nhánh `main` chỉ có `AGENTS.md` ngắn giữ giới hạn bắt buộc, không có `CLAUDE.md` được commit. Đối chiếu cấu trúc sau merge ngày27/10/2026 với `main@052a7d1e156425ea82ed1c9cf978d7ef4d4f3571`; xem [điểm vào tài liệu](docs/README.md) trước khi lấy thông tin từ phase log.
 
 ## Dự án và giới hạn
 

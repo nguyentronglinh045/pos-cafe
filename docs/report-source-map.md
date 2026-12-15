@@ -81,6 +81,7 @@ Các hàng dưới là chủ đề để tra cứu, chưa phải mục lục ch�
 - Online-only, cash-only, browser print; không claim offline, QR processing, máy in POS thật hoặc SLA đồng bộ cứng.
 - Instant Pay là tách đơn độc lập; retained/new giữ snapshot giá. Giữ lý do và hệ quả ở ADR thay vì kể migration trong báo cáo.
 - Seam/schema/proposal chưa có luồng dùng được phải đưa vào giới hạn/hướng phát triển, không đưa vào bảng tính năng đã nghiệm thu.
+- Popup modifier chọn sẵn giá trị đầu của nhóm chọn-1 theo `sortOrder` (nhóm không bắt buộc chỉ khi giá trị đầu 0đ) và gửi tuỳ chọn theo thứ tự nhóm/giá trị, còn nhãn `Phần đã lưu`/`Phần gọi thêm` chỉ hiện khi đơn đã có trên server ([features](features.md#order)). Các thay đổi này thuộc PR #78, đã merge vào `main` ngày 09/12/2026 tại `f8470e6`; link nguồn cố định ở commit `2a39737` thuộc lịch sử `main`. Không viết thành "chủ quán cấu hình được giá trị mặc định": dữ liệu không có cờ mặc định và màn sửa menu chưa cho đổi thứ tự lựa chọn.
 
 <a id="ngoai-docs"></a>
 ## Artefact Còn Cần Bổ Sung Ngoài Nhánh Docs
