@@ -334,7 +334,7 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
 
 ### DEC-QRP-18 — UI audit, PostgreSQL cục bộ và các việc chờ ngày 15/12/2026
 
-- Trạng thái: đã chấp nhận ngày 15/12/2026, trừ phần PostgreSQL còn chờ.
+- Trạng thái: đã chấp nhận ngày 15/12/2026. Phần PostgreSQL chốt cùng ngày: Linh chọn chạy ba ca trên CI.
 - Nguồn: Linh hỏi còn việc gì cần chốt. AI nêu năm việc kèm phương án và khuyến nghị: chạy spike QRP-T01 ngay; PostgreSQL thật cho ba ca SQL nhiều kết nối; cách thêm UI audit cho QR; push nhánh tài liệu và mở PR vào `docs`; dọn dữ liệu tạm. Linh trả lời "tôi đồng ý với đề xuất của bạn", kèm hai lưu ý: AI chủ động cài PostgreSQL vào `D:/Workspace`, ngang cấp dự án, để Linh gỡ được sau; và ưu tiên các test AI chạy được trước, ví dụ tạo ảnh QR và nhập ảnh.
 - **Spike QRP-T01.** Linh đồng ý phương án AI khuyến nghị: Linh chạy spike ngay, trước vòng review code thứ hai.
 - **UI audit (QRP-T13), phương án A.** Cấu hình chung đặt `VITE_QR_PAIRING=1` cho mọi trạng thái, thêm các màn QR, giữ ba khung sẵn có. AI chọn hai trạng thái mới: `pairing-qr-panel` (panel QR trong Cài đặt) và `store-pairing-link-invalid` (màn ghép báo lỗi link). Hệ quả:
@@ -344,10 +344,11 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
   - Smart App Control của Windows chặn `initdb`, `pg_ctl`, `psql` và `plpgsql.dll` của bộ này (log CodeIntegrity, event 3077 và 3118). Các file đó không ký số; `postgres.exe` cũng không ký số nhưng chạy được, nên không ký số không tự quyết định file có bị chặn hay không.
   - Server khởi động được nhưng không nạp được PL/pgSQL, nên bộ test hợp đồng SQL không chạy được.
   - AI chưa kiểm bộ cài `.exe` của EDB. Câu "bộ cài có ký số" trong khuyến nghị trước đó của AI là chưa kiểm.
-  - Ba ca TC-QRP-07 (b), TC-QRP-09 (f1), (f2) vẫn chờ; DEC-QRP-16 giữ nguyên. AI không tắt Smart App Control. AI hỏi Linh cách xử lý kèm phương án và khuyến nghị: thử bộ cài `.exe` của EDB sau khi kiểm chữ ký các file nó cài ra, hoặc chạy ba ca trên CI có PostgreSQL 16.
+  - Lúc ghi DEC này, ba ca TC-QRP-07 (b), TC-QRP-09 (f1), (f2) vẫn chờ; DEC-QRP-16 giữ nguyên. AI không tắt Smart App Control. AI hỏi Linh cách xử lý kèm phương án và khuyến nghị: thử bộ cài `.exe` của EDB sau khi kiểm chữ ký các file nó cài ra, hoặc chạy ba ca trên CI có PostgreSQL 16.
 - Push nhánh tài liệu và mở PR vào `docs` do AI làm.
 - Dọn dữ liệu tạm: AI chuyển vào Thùng rác `pglite/data-mutant`, `cov/` và `vitest-full.txt` trong thư mục scratchpad của phiên; giữ `pglite/data` và `pglite/node_modules`.
 - CB-03 nằm trong danh sách việc AI tự làm đã nêu cùng lượt; AI chọn đề xuất thứ nhất của reviewer B (ghi ở design, mục Edge Function).
+  - **Kết quả.** Ngày 15/12/2026 Linh chọn chạy ba ca trên CI (DEC-QRP-18). Workflow `.github/workflows/qr-pairing-sql.yml` dựng container `postgres:16.15-bookworm` dùng xong bỏ trên runner GitHub, không dùng DB hosted hay secret. Lần chạy [49541847696](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49541847696) trên commit `a1b1f8e` của nhánh `feat/qr-device-pairing-20261214`: `node --test` 18/18 đạt, gồm TC-QRP-07 (b), TC-QRP-09 (f1), (f2); lần chạy 49539930359 trên `cd0def4` cũng 18/18. AI đã nêu trước khi Linh chọn rằng cách này cần push nhánh code và nối ba ca vào CI. AI không sửa phase `permission-pg16` của CI nhẹ vì phase đó là hồ sơ quyền có hash và số ca cố định; workflow mới chạy khi push nhánh `feat/qr-device-pairing-*` và khi PR đổi SQL, migration hoặc test hợp đồng liên quan. Cùng commit `a1b1f8e`, POS light CI lần [49541847679](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49541847679) đạt đủ 18 phase. Lần đầu trên `cd0def4` lỗi ở phase `ui-tools` vì `ui-audit/runtime.test.mjs` ghim danh sách trạng thái; AI sửa ở `a1b1f8e`.
 
 ## Câu hỏi phải chốt
 
