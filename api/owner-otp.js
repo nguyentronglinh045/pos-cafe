@@ -20,7 +20,7 @@ const pairingStatus = new Map([
   ["PAIRING_CODE_INVALID", 400], ["PAIRING_STORE_SUSPENDED", 403], ["PAIRING_RATE_LIMITED", 429], ["PAIRING_UNAVAILABLE", 503],
 ]);
 const accessTokenPattern = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
-// QRP-T01 may narrow this to the refresh token format measured on staging.
+// QRP-T01 measured a 12-character base64url refresh token on staging (15/12/2026); this pattern is kept.
 const refreshTokenPattern = /^[A-Za-z0-9_-]{8,512}$/;
 
 function previewReady(env, apiKey) {

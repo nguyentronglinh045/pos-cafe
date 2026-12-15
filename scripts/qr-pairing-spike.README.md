@@ -1,6 +1,6 @@
 # Spike magic link cho ghép điện thoại bằng mã QR (QRP-T01)
 
-Script `qr-pairing-spike.mjs` thử cách cấp phiên bằng magic link trên **staging**, theo ca TC-QRP-25 của change `add-qr-device-pairing`. Chỉ Linh chạy script này, trong terminal của Linh, với khóa `service_role` của staging. Không dán khóa hay token vào chat, file, commit hay biên bản.
+Script `qr-pairing-spike.mjs` thử cách cấp phiên bằng magic link trên **staging**, theo ca TC-QRP-25 của change `add-qr-device-pairing`. Khóa `service_role` và khóa anon của staging chỉ do Linh nhập vào ô nhập ẩn của script. Theo DEC-QRP-20, AI có thể gõ lệnh chạy script trong một tab Terminal, chụp ảnh và chạy câu SQL chỉ đọc; Linh nhập khóa. Không dán khóa hay token vào chat, file, commit hay biên bản.
 
 Script không in khóa, access token, refresh token, `hashed_token`, mã OTP, `action_link` hay email. Nó chỉ in độ dài và bộ ký tự của các giá trị đó, các claim cần kiểm và mã lỗi. Riêng `session_id` của phiên ở bước (a) và id tài khoản quán được in ra để chạy truy vấn chỉ đọc bên dưới; hai giá trị này là định danh, không dùng để đăng nhập được.
 
@@ -14,7 +14,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\qr-pairing-spike.p
 
 Script `qr-pairing-spike.ps1`:
 - tạo thư mục `artifacts\qr-spike\` (thư mục `artifacts/` không vào Git) để Linh lưu ảnh chụp và để script lưu báo cáo;
-- nhắc chụp ảnh 1 nếu thư mục chưa có `1-url-truoc.png`;
+- nhắc chụp ảnh 1 nếu thư mục chưa có `1-url-truoc.*` (ảnh lưu dạng `.png` hay `.jpg` đều được);
 - hỏi địa chỉ staging, khóa anon và khóa `service_role` (hai khóa nhập ẩn), số quán thử, rồi hỏi gõ `quan-thu-<số quán>` để xác nhận đây là quán thử;
 - nếu có file `artifacts\qr-spike\cau-hinh.json` dạng `{"supabaseUrl": "https://<mã project>.supabase.co", "storeNo": <số quán>}`, lấy địa chỉ và số quán từ file đó, chỉ hỏi hai khóa và một lần nhấn Enter để xác nhận quán thử. File này không chứa khóa và không vào Git;
 - chạy `qr-pairing-spike.mjs` và ghi mọi dòng in ra vào `artifacts\qr-spike\bao-cao-<thời điểm>.txt`;

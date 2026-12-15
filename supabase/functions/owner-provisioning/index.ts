@@ -92,7 +92,7 @@ function rotationConfig(): Parameters<typeof makeOwnerHandler>[0]["rotation"] {
     },
   };
 }
-// QRP-T01 records which verifyOtp type the project accepts for an admin magic link; adjust here if it differs.
+// QRP-T01 (15/12/2026, staging): verifyOtp accepts the admin magic link with type "magiclink".
 const pairingVerifyType = "magiclink" as const;
 
 function pairingConfig(): Parameters<typeof makeOwnerHandler>[0]["pairing"] {

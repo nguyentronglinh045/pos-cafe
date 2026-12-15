@@ -77,6 +77,14 @@ test("TC-QRP-27 (a), (d): forwards a rebuilt signed body and returns only the th
     .update(`pos-cafe-otp-v1\n${init.headers["x-pos-cafe-time"]}\n${ip}\n${digest}`).digest("hex"));
 });
 
+test("TC-QRP-27 (a): refresh tokens of 8 to 512 base64url characters pass, including the 12-character format measured by QRP-T01", async () => {
+  for (const value of ["AbCd-_12xYz9", "a".repeat(8), "b".repeat(512)]) {
+    const { res } = await run({ answer: () => Response.json({ ok: true, data: { accessToken, refreshToken: value, storeNo: 12 } }) });
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.data, { ok: true, data: { accessToken, refreshToken: value, storeNo: 12 } });
+  }
+});
+
 test("TC-QRP-27 (b): each Edge code keeps its HTTP status", async () => {
   for (const [code, status] of [["PAIRING_CODE_INVALID", 400], ["PAIRING_STORE_SUSPENDED", 403],
     ["PAIRING_RATE_LIMITED", 429], ["PAIRING_UNAVAILABLE", 503]]) {
@@ -98,6 +106,8 @@ test("TC-QRP-27 (c): every other Edge answer becomes 503 PAIRING_UNAVAILABLE", a
     success({ accessToken: "a+b.cc.dd", refreshToken, storeNo: 12 }),
     success({ accessToken: `${"a".repeat(2047)}.${"b".repeat(2047)}.c`, refreshToken, storeNo: 12 }),
     success({ accessToken, refreshToken: "bad token!", storeNo: 12 }),
+    success({ accessToken, refreshToken: "a".repeat(7), storeNo: 12 }),
+    success({ accessToken, refreshToken: "a".repeat(513), storeNo: 12 }),
     () => new Response("{not json", { status: 200, headers: { "content-type": "application/json" } }),
     () => { throw new Error("network"); },
   ];

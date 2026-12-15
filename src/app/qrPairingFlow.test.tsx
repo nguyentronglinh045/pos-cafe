@@ -336,7 +336,7 @@ describe("TC-QRP-14: a device that cannot take the code", () => {
     expect(redeems(control)).toHaveLength(1);
   });
 
-  it.each([false, true])("(h1): a link read on load yields to the create-store screen this tab restores (session cached: %s)", async cached => {
+  it.each([false, true])("(h2), first half: a link read on load yields to the create-store screen this tab restores (session cached: %s)", async cached => {
     sessionStorage.setItem("pos.ownerCreate.attemptId", "01890a5d-ac96-774b-bcce-b302099a8057");
     const control = createMockPairingTestControl({ tokens: [{ token: TOKEN_A, result: { kind: "paired", storeNo: 11 } }] });
     const ports = createAppPorts({ mode: "mock", ownerCreateMock: true, qrPairing: true, qrPairingTestControl: control }) as Ports;
