@@ -125,13 +125,13 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 
 **Việc chờ Linh.**
 - **Push nhánh `docs-qr-device-pairing-20261206` và mở PR vào `docs`:** Linh đồng ý ngày 15/12/2026 (DEC-QRP-18); AI push và mở PR, Linh merge sau khi đọc.
-- **PostgreSQL thật cho ba ca cần nhiều kết nối:** ngày 14/12/2026 Linh chọn PGlite trước (DEC-QRP-16) và chưa nêu lúc cài PostgreSQL thật. TC-QRP-07 (b) và TC-QRP-09 (f1), (f2) chờ mốc này; QRP-T03 và vòng code QRP-T14 chưa đạt khi ba ca chưa chạy. Trong lúc chờ, điều kiện "QRP-T03" của QRP-T05 được tính khi SQL ứng viên đã có và các ca chạy được trên PGlite đã đạt, theo cách AI hiểu tin đã gửi Linh (DEC-QRP-16). Ngày 15/12/2026 Linh giao AI cài PostgreSQL vào `D:/Workspace`; Smart App Control chặn các file không ký số của bộ PostgreSQL 16 chính thức, nên ba ca vẫn chờ Linh chọn cách xử lý (DEC-QRP-18).
+- **PostgreSQL thật cho ba ca cần nhiều kết nối:** ngày 14/12/2026 Linh chọn PGlite trước (DEC-QRP-16) và chưa nêu lúc cài PostgreSQL thật. TC-QRP-07 (b) và TC-QRP-09 (f1), (f2) chờ mốc này; QRP-T03 và vòng code QRP-T14 chưa đạt khi ba ca chưa chạy. Trong lúc chờ, điều kiện "QRP-T03" của QRP-T05 được tính khi SQL ứng viên đã có và các ca chạy được trên PGlite đã đạt, theo cách AI hiểu tin đã gửi Linh (DEC-QRP-16). Ngày 15/12/2026 Linh giao AI cài PostgreSQL vào `D:/Workspace`; Smart App Control chặn các file không ký số của bộ PostgreSQL 16 chính thức, nên ba ca vẫn chờ. AI hỏi Linh kèm phương án: thử bộ cài `.exe` của EDB sau khi kiểm chữ ký các file nó cài ra, hoặc chạy ba ca trên CI có PostgreSQL 16 (DEC-QRP-18).
 - **Spike QRP-T01 và phần làm trước:** Linh chưa chạy spike. Ngày 14/12/2026 AI hỏi phiên code có được làm tiếp phần Supabase dựa trên QRP-T05, T06 trước khi spike chạy không, và khuyến nghị chờ spike; Linh chưa trả lời. Ngày 15/12/2026 Linh đồng ý chạy spike ngay; Linh chưa chạy.
 - **Change `add-employee-pin-attempt-limit`:** làm sau change QR, có mục trong `docs/roadmap.md`. Chín câu hỏi trong proposal của change đó trả lời khi giao làm. Rủi ro trong khoảng chờ đã ghi ở DEC-QRP-13.
 - **Q-QRP-01** chỉ hỏi nếu QRP-T01 thất bại.
 
 **Bước tiếp theo.**
-1. Cổng review spec QRP-T14 đạt lại ở vòng 27; vòng spec cho DEC-QRP-17 (vòng 32, 33) `APPROVE`. AI đề xuất bước này không chặn vòng code QRP-T14, vì trước QRP-T16 app không phải đổi theo DEC-QRP-17 ngoài dòng tiêu đề ảnh đã làm; test cần thêm trường hợp "Chưa có quán? Tạo quán mới" cho TC-QRP-23 (f).
+1. Cổng review spec QRP-T14 đạt lại ở vòng 27; vòng spec cho DEC-QRP-17 (vòng 32, 33) `APPROVE`; vòng spec cho DEC-QRP-18 (từ vòng 34) `APPROVE`. Linh chạy spike QRP-T01 trước vòng review code thứ hai. AI đề xuất bước này không chặn vòng code QRP-T14, vì trước QRP-T16 app không phải đổi theo DEC-QRP-17 ngoài dòng tiêu đề ảnh đã làm; test cần thêm trường hợp "Chưa có quán? Tạo quán mới" cho TC-QRP-23 (f).
 2. Linh duyệt bộ spec ở QRP-T00 ngày 14/12/2026.
 3. Code cục bộ theo thứ tự trong tasks.md, cùng QRP-T01 do Linh chạy.
 4. Sau khi vòng code QRP-T14 đạt và Linh đồng ý khi AI hỏi lại (DEC-QRP-15): QRP-T15 trên staging và Preview.
@@ -174,6 +174,7 @@ Báo cáo nguyên văn:
 - Vòng 31: [reviewer A](qr-device-pairing-2026-12-06/review-r31-a.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 30". Candidate là manifest SHA-256 của sáu mươi sáu file, ghi trong báo cáo.
 - Vòng 32: [reviewer A](qr-device-pairing-2026-12-06/review-r32-a.md). Kiểm commit `30dc428` (DEC-QRP-17) so với `1414f24`.
 - Vòng 33: [reviewer A](qr-device-pairing-2026-12-06/review-r33-a.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 32", candidate `acd23bd`.
+- Vòng 34: [reviewer A](qr-device-pairing-2026-12-06/review-r34-a.md). Kiểm commit `4296a2f` (DEC-QRP-18) so với `fd06112`.
 
 ### Finding vòng 1
 
@@ -619,3 +620,15 @@ Vòng 32 chỉ do reviewer A kiểm commit `30dc428` (DEC-QRP-17), báo cáo ở
 |---|---|---|
 | A-111 | Bước 7 đứng sau bước 6 dù là việc làm ngay; lý do "code không phải đổi" chưa tính test mới của TC-QRP-23 (f) | AI gộp vào bước 1 và sửa lý do theo câu reviewer đề xuất |
 | A-112 | Trạng thái hồ sơ chưa có vòng 32, danh sách báo cáo dừng ở vòng 31, câu validate ghi tới vòng 31 | AI thêm dòng vòng 32, 33, liên kết báo cáo; cập nhật câu validate sau khi chạy `openspec validate --strict` đạt trên `30dc428` và bản sửa |
+
+### Finding vòng 34
+
+Vòng 34 chỉ do reviewer A kiểm commit `4296a2f` (DEC-QRP-18).
+
+| Finding | Nội dung | Xử lý | Xác nhận |
+|---|---|---|---|
+| A-113 | DEC-QRP-18 và hồ sơ thiếu chi tiết: thứ tự spike trước vòng code 2, lưu ý của Linh đổi người cài PostgreSQL, phạm vi dọn, hai trạng thái audit do AI chọn, dòng trạng thái và Bước tiếp theo | Bổ sung đủ theo câu reviewer đề xuất | Chờ vòng 35 |
+| A-114 (chặn) | Câu "tải lại bộ chính thức không giúp được" chưa có căn cứ; AI chưa kiểm bộ cài `.exe` và tin khuyến nghị trước đó ghi "bộ cài có ký số" khi chưa kiểm | Bỏ câu kết luận; ghi đúng điều đã kiểm (bộ zip có sẵn, file bị chặn, `postgres.exe` không ký số vẫn chạy) và ghi rõ hai điều chưa kiểm | Chờ vòng 35 |
+| A-115 | Câu CB-03 rộng hơn hành vi thật, chưa có ca kiểm, DEC chưa nhắc CB-03 | Sửa câu design theo đề xuất, ghi cấu hình đổi Store Key vẫn lỗi lúc nạp như trước, ghi chưa có ca kiểm tự động; thêm dòng CB-03 vào DEC-QRP-18 | Chờ vòng 35 |
+| A-116 | Lý do bỏ audit giao diện tắt cờ bỏ qua khoảng trước QRP-T16 | Ghi tới QRP-T16 chỉ còn smoke mặc định và TC-QRP-23 (a) kiểm; lần audit cuối với cờ tắt đạt 114/114 ngày 14/12/2026 | Chờ vòng 35 |
+| A-117 | Việc chờ Linh về PostgreSQL chưa ghi phương án | Ghi hai phương án AI sẽ hỏi ở DEC-QRP-18 và hồ sơ | Chờ vòng 35 |

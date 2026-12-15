@@ -1,6 +1,6 @@
 # Ghép điện thoại vào quán bằng mã QR
 
-Trạng thái ngày 15/12/2026: **đặc tả đã duyệt; code cục bộ đang ở vòng review code QRP-T14, chưa phát hành**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
+Trạng thái ngày 15/12/2026: **đặc tả đã duyệt; code cục bộ đang ở vòng review code QRP-T14, chưa phát hành**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất, và DEC-QRP-18 về UI audit, PostgreSQL cục bộ và các việc chờ. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 
 ## Why
 
@@ -336,9 +336,18 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
 
 - Trạng thái: đã chấp nhận ngày 15/12/2026, trừ phần PostgreSQL còn chờ.
 - Nguồn: Linh hỏi còn việc gì cần chốt. AI nêu năm việc kèm phương án và khuyến nghị: chạy spike QRP-T01 ngay; PostgreSQL thật cho ba ca SQL nhiều kết nối; cách thêm UI audit cho QR; push nhánh tài liệu và mở PR vào `docs`; dọn dữ liệu tạm. Linh trả lời "tôi đồng ý với đề xuất của bạn", kèm hai lưu ý: AI chủ động cài PostgreSQL vào `D:/Workspace`, ngang cấp dự án, để Linh gỡ được sau; và ưu tiên các test AI chạy được trước, ví dụ tạo ảnh QR và nhập ảnh.
-- **UI audit (QRP-T13), phương án A.** Cấu hình chung đặt `VITE_QR_PAIRING=1` cho mọi trạng thái, thêm trạng thái panel QR và màn ghép báo lỗi link, giữ ba khung sẵn có. Hệ quả: không kiểm khung 568 × 320 bằng UI audit (TC-QRP-19 vẫn kiểm tay màn ngang này trên máy thật); giao diện khi tắt cờ không còn được audit trong cấu hình chung, phù hợp DEC-QRP-17 vì sau QRP-T16 không còn chế độ tắt cờ.
-- **PostgreSQL cục bộ.** AI tìm thấy bộ binary PostgreSQL 16.15 chính thức của EDB đã có trên máy và chép thành `D:/Workspace/postgresql-16`. Smart App Control của Windows chặn các file không ký số của bộ này (`initdb`, `pg_ctl`, `psql`, `plpgsql.dll`), nên server chạy được nhưng không tạo được hàm PL/pgSQL; bộ test hợp đồng SQL không chạy được. Tải lại bộ chính thức không giúp được vì file trong đó cũng không ký số. Ba ca TC-QRP-07 (b), TC-QRP-09 (f1), (f2) vẫn chờ, và DEC-QRP-16 giữ nguyên. AI không tắt Smart App Control; cách xử lý chờ Linh chọn.
-- Spike QRP-T01 do Linh chạy trên staging; push nhánh tài liệu và mở PR vào `docs` do AI làm; dọn dữ liệu tạm theo phạm vi AI đã nêu.
+- **Spike QRP-T01.** Linh đồng ý phương án AI khuyến nghị: Linh chạy spike ngay, trước vòng review code thứ hai.
+- **UI audit (QRP-T13), phương án A.** Cấu hình chung đặt `VITE_QR_PAIRING=1` cho mọi trạng thái, thêm các màn QR, giữ ba khung sẵn có. AI chọn hai trạng thái mới: `pairing-qr-panel` (panel QR trong Cài đặt) và `store-pairing-link-invalid` (màn ghép báo lỗi link). Hệ quả:
+  - Không kiểm khung 568 × 320 bằng UI audit; TC-QRP-19 vẫn kiểm tay màn ngang này trên máy thật.
+  - Giao diện khi tắt cờ không còn được UI audit. Sau QRP-T16 không còn chế độ này (DEC-QRP-17); tới QRP-T16, giao diện tắt cờ trên bản demo chỉ còn smoke mặc định và TC-QRP-23 (a) kiểm. Lần UI audit cuối với cờ tắt đạt 114/114 cặp, chạy ngày 14/12/2026 ở QRP-T13 của phiên code.
+- **PostgreSQL cục bộ.** Khuyến nghị của AI là Linh tự cài PostgreSQL 16; lưu ý của Linh đổi người cài sang AI, cài vào `D:/Workspace`. AI tìm thấy bộ zip PostgreSQL 16.15 chính thức của EDB đã có trên máy (có pgAdmin 4 và StackBuilder) và chép phần binary thành `D:/Workspace/postgresql-16`, không tải thêm.
+  - Smart App Control của Windows chặn `initdb`, `pg_ctl`, `psql` và `plpgsql.dll` của bộ này (log CodeIntegrity, event 3077 và 3118). Các file đó không ký số; `postgres.exe` cũng không ký số nhưng chạy được, nên không ký số không tự quyết định file có bị chặn hay không.
+  - Server khởi động được nhưng không nạp được PL/pgSQL, nên bộ test hợp đồng SQL không chạy được.
+  - AI chưa kiểm bộ cài `.exe` của EDB. Câu "bộ cài có ký số" trong khuyến nghị trước đó của AI là chưa kiểm.
+  - Ba ca TC-QRP-07 (b), TC-QRP-09 (f1), (f2) vẫn chờ; DEC-QRP-16 giữ nguyên. AI không tắt Smart App Control. AI hỏi Linh cách xử lý kèm phương án và khuyến nghị: thử bộ cài `.exe` của EDB sau khi kiểm chữ ký các file nó cài ra, hoặc chạy ba ca trên CI có PostgreSQL 16.
+- Push nhánh tài liệu và mở PR vào `docs` do AI làm.
+- Dọn dữ liệu tạm: AI chuyển vào Thùng rác `pglite/data-mutant`, `cov/` và `vitest-full.txt` trong thư mục scratchpad của phiên; giữ `pglite/data` và `pglite/node_modules`.
+- CB-03 nằm trong danh sách việc AI tự làm đã nêu cùng lượt; AI chọn đề xuất thứ nhất của reviewer B (ghi ở design, mục Edge Function).
 
 ## Câu hỏi phải chốt
 
