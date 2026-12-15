@@ -4,7 +4,7 @@ R là requirement trong [spec](specs/store-onboarding/spec.md), UC là [use case
 
 | Requirement | Use case | Test case |
 |---|---|---|
-| QRP-R1 — Hiện mã ghép trong Cài đặt | UC-QRP-01 | TC-QRP-01, TC-QRP-02, TC-QRP-07, TC-QRP-09, TC-QRP-10, TC-QRP-15, TC-QRP-16, TC-QRP-18, TC-QRP-20 |
+| QRP-R1 — Hiện mã ghép trong Cài đặt | UC-QRP-01 | TC-QRP-01, TC-QRP-02, TC-QRP-07, TC-QRP-09, TC-QRP-10, TC-QRP-15, TC-QRP-16, TC-QRP-18, TC-QRP-19, TC-QRP-20 |
 | QRP-R2 — Tự làm mới có giới hạn | UC-QRP-01 | TC-QRP-03, TC-QRP-08, TC-QRP-18 |
 | QRP-R3 — Sao chép và tải ảnh mã | UC-QRP-02 | TC-QRP-05, TC-QRP-06, TC-QRP-21 |
 | QRP-R4 — Link mã giữ địa chỉ web chính | UC-QRP-01, UC-QRP-03, UC-QRP-05 | TC-QRP-04, TC-QRP-07, TC-QRP-14, TC-QRP-21, TC-QRP-25, TC-QRP-28, TC-QRP-29 |

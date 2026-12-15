@@ -175,7 +175,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Input:** UC-QRP-02, QRP-R3.
 - **Output:**
   - Hàm vẽ PNG 720 × 960 chờ `document.fonts.ready`, QR ít nhất 480 × 480 px.
-  - Tên file theo số quán, thêm số 0 cho đủ ít nhất 4 chữ số, và giờ hết hạn của quán. Tên quán tối đa 2 dòng, phần dư thay bằng “…”.
+  - Tên file theo số quán, thêm số 0 cho đủ ít nhất 4 chữ số, và giờ hết hạn của quán. Dòng tiêu đề "Ghép máy vào quán <tên quán>" tối đa 2 dòng, phần dư thay bằng “…” (DEC-QRP-17).
   - Nút `pairing-copy-image` và `pairing-download-image`, thông báo khi không sao chép được.
 - **Điều kiện bắt đầu:** QRP-T08.
 - **Cách kiểm:**

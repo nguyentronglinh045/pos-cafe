@@ -58,9 +58,9 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 
 ## Trạng thái
 
-- Bộ spec đã được Linh duyệt ngày 14/12/2026 (DEC-QRP-15). Code cục bộ bắt đầu cùng ngày ở một phiên Claude Code riêng, trên nhánh `feat/qr-device-pairing-20261214`, chưa xong; chưa phát hành.
+- Bộ spec đã được Linh duyệt ngày 14/12/2026 (DEC-QRP-15). Code cục bộ bắt đầu cùng ngày ở một phiên Claude Code riêng, trên nhánh `feat/qr-device-pairing-20261214`, chưa xong; chưa phát hành. Vòng review code QRP-T14 đạt ngày 16/12/2026 (vòng 2); QRP-T15 chờ Linh đồng ý.
 - Tính năng này không thuộc bảng G01–G10. Ngày 12/12/2026 Linh chọn làm change này trước change giới hạn PIN; `docs/roadmap.md` có mục ghi thứ tự hai change.
-- `openspec validate add-qr-device-pairing --strict` đạt ở mọi candidate, từ vòng 1 tới vòng 38 (vòng 32 trên `30dc428`, vòng 33 trên bản sửa `160372c`, `acd23bd` chỉ đổi hồ sơ; vòng 34 trên `4296a2f`, vòng 35 trên `3a76f87`; vòng 36 trên `98ee285`; vòng 37 trên `e26ec7b`, vòng 38 trên `acc3302`). Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
+- `openspec validate add-qr-device-pairing --strict` đạt ở mọi candidate, từ vòng 1 tới vòng 39 (vòng 32 trên `30dc428`, vòng 33 trên bản sửa `160372c`, `acd23bd` chỉ đổi hồ sơ; vòng 34 trên `4296a2f`, vòng 35 trên `3a76f87`; vòng 36 trên `98ee285`; vòng 37 trên `e26ec7b`, vòng 38 trên `acc3302`; vòng 39 trên `f5866bb`). Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
 - Review độc lập vòng spec (QRP-T14):
   - Vòng 1: cả hai reviewer `CHANGES_REQUESTED`.
   - Vòng 2: cả hai vẫn `CHANGES_REQUESTED`. Mọi finding chặn của vòng 1 đã đóng ở mức spec, nhưng bản sửa sinh finding chặn mới: reviewer A có A-17 đến A-22, reviewer B có B-18.
@@ -115,6 +115,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
   - Ngày 15/12/2026 Linh chọn đổi cảnh báo trong panel QR thành lưu ý chung, giữ khung vàng (DEC-QRP-19); code ở `dc8d936` và `142b005`. Vòng 36: reviewer A `APPROVE` cho phần ghi này, ba ghi chú không chặn (A-121 đến A-123); AI sửa theo câu reviewer đề xuất, không chạy thêm vòng (bảng "Ghi chú vòng 36").
   - Tiến độ code đọc từ git ngày 14/12/2026: nhánh `feat/qr-device-pairing-20261214` có commit cho QRP-T01 (script spike, chưa chạy), QRP-T02, QRP-T03 (test hợp đồng SQL chưa chạy), QRP-T04, QRP-T05 và QRP-T06. QRP-T05 và QRP-T06 được làm trước khi QRP-T01 thành công và trước khi ca SQL nào của QRP-T03 chạy, khác điều kiện bắt đầu của QRP-T05 và QRP-T06; AI đã báo Linh và phiên code. Phần này chưa được tính đạt. Ngày 15/12/2026 QRP-T01 đạt; điều kiện QRP-T01 của QRP-T05, QRP-T06 đã đủ.
   - Ngày 15/12/2026, vòng AI review code QRP-T14 thứ nhất (candidate `4a06005`) có hai điểm cần Linh quyết định. Linh chọn dòng tiêu đề ảnh "Ghép máy vào quán <tên quán>" (CA-01). Về CA-03, Linh trả lời "ok giữ thiết kế hiện tại, ghi spec CA-01 và CA-03" sau tin AI mời Linh chốt phương án gọn để ghi vào spec; AI hiểu là Linh chấp nhận phương án hai bước (gỡ cờ `VITE_QR_PAIRING` ở QRP-T16, giữ cờ Edge làm phanh khẩn cấp). AI ghi DEC-QRP-17 và sửa proposal, QRP-R3, QRP-R11, usecases, design, TC-QRP-05, TC-QRP-23, traceability, QRP-T07 và QRP-T16. Vòng spec 32 kiểm phần ghi này.
+  - Ngày 16/12/2026, vòng AI review code QRP-T14 thứ hai trên candidate `9ff0289`: reviewer A và reviewer B đều `APPROVE`, mọi finding vòng 1 đã đóng, năm ghi chú không chặn (CA-07 đến CA-09, CB-08, CB-09). AI sửa phần code ở `7faa83f` và phần spec trên nhánh docs theo câu reviewer đề xuất, không chạy thêm vòng code. Báo cáo cả hai vòng và bảng xử lý ở mục "Review code QRP-T14".
 - Duyệt spec không đồng nghĩa với cho phép áp SQL hay triển khai Edge Function lên staging. Nó cũng không cho phép phát hành demo. Ngày 12/12/2026 Linh giao phạm vi (DEC-QRP-14 mục 11): code cục bộ và QRP-T01 sau khi duyệt spec; áp staging và triển khai Preview sau khi vòng code đạt; trước bước ghi đầu tiên lên staging, AI hỏi lại Linh và phải được Linh đồng ý (DEC-QRP-15). Phát hành lên domain chính là QRP-T16 và cần Linh giao riêng.
 
 **Linh đã xác nhận ngày 12/12/2026.** Năm điểm AI cụ thể hóa ở cuối DEC-QRP-14. Linh hỏi năm điểm này có cần Linh quyết định không; AI giải thích lại từng điểm kèm khuyến nghị đồng ý, và Linh trả lời "Đồng ý cả 5":
@@ -139,7 +140,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 1a. Spike QRP-T01 xong ngày 15/12/2026, đạt (DEC-QRP-20); vòng spec 37 kiểm biên bản.
 2. Linh duyệt bộ spec ở QRP-T00 ngày 14/12/2026.
 3. Code cục bộ theo thứ tự trong tasks.md, cùng QRP-T01.
-4. Sau khi vòng code QRP-T14 đạt và Linh đồng ý khi AI hỏi lại (DEC-QRP-15): QRP-T15 trên staging và Preview.
+4. Vòng code QRP-T14 đạt ngày 16/12/2026 trên candidate `9ff0289`. `7faa83f` sửa năm ghi chú không chặn theo câu reviewer đề xuất, không review lại. CI trên `7faa83f`: "QR pairing SQL contracts" đạt; "POS light CI" lỗi ở phase `ui-tools` cả hai lần chạy. Chạy lại "POS light CI" trên `9ff0289` (lần đầu đạt lúc 14:35Z ngày 15/12) cũng lỗi cùng phase, còn `main@6f17840` chạy lại thì đạt; các lần lỗi đều sau 17:00Z. Test `ui-tools` chạy trên máy Windows đều đạt. Nguyên nhân chưa rõ, AI đang tìm. Bước kế: QRP-T15 trên staging và Preview, chỉ sau khi CI xanh, AI hỏi lại và Linh đồng ý (DEC-QRP-15).
 5. QRP-T16 khi đủ các điều kiện ở DEC-QRP-12 và Linh giao việc merge và phát hành.
 6. Sau change QR: change giới hạn thử sai PIN.
 
@@ -183,6 +184,7 @@ Báo cáo nguyên văn:
 - Vòng 33: [reviewer A](qr-device-pairing-2026-12-06/review-r33-a.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 32", candidate `acd23bd`.
 - Vòng 34: [reviewer A](qr-device-pairing-2026-12-06/review-r34-a.md). Kiểm commit `4296a2f` (DEC-QRP-18) so với `fd06112`.
 - Vòng 35: [reviewer A](qr-device-pairing-2026-12-06/review-r35-a.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 34", candidate `3a76f87`.
+- Vòng 39: [reviewer A](qr-device-pairing-2026-12-06/review-r39-a.md). Kiểm commit cục bộ `f5866bb` (báo cáo review code, sửa spec theo ghi chú vòng code 2) so với `188ade6`. Phần sửa theo ghi chú vòng 39 được gộp vào cùng commit trước khi push.
 - Vòng 38: [reviewer A](qr-device-pairing-2026-12-06/review-r38-a.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 37", commit cục bộ `acc3302`. Các commit cục bộ `e26ec7b`, `acc3302` và phần sửa theo ghi chú vòng 38 được gộp thành một commit trước khi push.
 - Vòng 37: [reviewer A](qr-device-pairing-2026-12-06/review-r37-a.md). Kiểm commit `e26ec7b` (biên bản spike QRP-T01, DEC-QRP-20) so với `83523ff`, đối chiếu báo cáo thô, ảnh và transcript.
 - Vòng 36: [reviewer A](qr-device-pairing-2026-12-06/review-r36-a.md). Kiểm commit `98ee285` (DEC-QRP-19) so với `5fe79e8`, đối chiếu code `dc8d936`. `98ee285` là commit cục bộ; phần sửa theo ghi chú vòng 36 được gộp chung vào commit DEC-QRP-19 trước khi push, nên trên GitHub chỉ có commit đã gộp.
@@ -681,3 +683,42 @@ Vòng 38 `APPROVE`, tám finding vòng 37 đều đóng.
 |---|---|---|
 | A-132 | Lý do thử lại ở design bước 7 vẫn dựa vào cách hiểu cũ về ca (c) | AI sửa theo câu reviewer đề xuất, không chạy thêm vòng |
 | A-133 | Câu Hệ quả của DEC-QRP-20 còn gọi theo tên mục cũ | AI sửa thành "trình tự trên", không chạy thêm vòng |
+
+### Review code QRP-T14
+
+Vòng 1 kiểm candidate `4a06005`, ngày 15/12/2026: [reviewer A](qr-device-pairing-2026-12-06/review-code-r1-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-code-r1-b.md), cả hai `CHANGES_REQUESTED`. Báo cáo vòng 1 được đưa lên nhánh docs ngày 16/12/2026, cùng lúc với vòng 2.
+
+| Finding vòng 1 | Xử lý |
+|---|---|
+| CA-01 (chặn) Ảnh PNG thiếu dòng "Ghép máy vào quán" | Linh chọn làm theo UC-QRP-02 (DEC-QRP-17); code `5703932` |
+| CB-01 (chặn), CA-02 Lượt đã bỏ vẫn gửi yêu cầu đổi mã | `redeemCode` dừng trước mọi bước khi lượt đã bỏ; code `5f14f8a`, test trong `devicePairingPort.test.ts` |
+| CA-03 Tắt cờ giữ luồng key cũ | Linh giữ thiết kế (DEC-QRP-17); test TC-QRP-23 (f) ở `1d22c40` |
+| CA-04 Thiếu ca kiểm | Thêm TC-QRP-14 (b), (h2) nửa sau, (h3), (h4), TC-QRP-07 (f6-a) và TC-QRP-23 (f); code `1d22c40` |
+| CA-05, CB-06 Phần dựa vào giả định magic link chưa kiểm | Spike QRP-T01 đạt ngày 15/12/2026 (DEC-QRP-20); vòng 2 đóng; phần 429 thành rủi ro đã ghi ở design (CB-06) |
+| CA-06 Hàm giờ trùng | Gom vào `pairingPanelTime.ts`; code `5f14f8a` |
+| CB-02 RPC của luồng ghép không có hạn giờ | Client RPC riêng có hạn 12 giây; code `5f14f8a` |
+| CB-03 Thiếu `SUPABASE_ANON_KEY` làm sập các action khác | Chỉ tắt phần ghép QR; code `1d22c40` |
+| CB-04 Kiểm khóa thừa trước chữ ký ingress | Đổi thứ tự; code `5f14f8a` |
+| CB-05 (chặn cổng QRP-T03) Ba ca SQL đồng thời chưa chạy | Workflow PostgreSQL 16.15 trên CI (DEC-QRP-18), 18/18; code `cd0def4` |
+| CB-07 Mock kiểm quyền trước quán tạm ngưng | Đổi thứ tự như SQL; code `5f14f8a` |
+
+Vòng 2 kiểm candidate `9ff0289`, ngày 16/12/2026: [reviewer A](qr-device-pairing-2026-12-06/review-code-r2-a.md), [reviewer B](qr-device-pairing-2026-12-06/review-code-r2-b.md), cả hai `APPROVE`. AI sửa năm ghi chú không chặn theo câu reviewer đề xuất, không chạy thêm vòng code.
+
+| Ghi chú vòng 2 | Nội dung | Xử lý |
+|---|---|---|
+| CA-07 | Test cổng chưa ghim định dạng refresh token đo ở spike | Thêm ca 12 ký tự, biên 8 và 512 được nhận, 7 và 513 thành 503; đổi cận của mẫu làm test đỏ. Code `7faa83f` |
+| CA-08 | Nhiều máy đổi cùng mã cùng lúc chưa có ca kiểm và chưa ghi ở Rủi ro | Thêm mục Rủi ro trong design và bước quét cùng lúc trong TC-QRP-19 (QRP-T15) |
+| CA-09 | Tài liệu chưa theo kịp sửa của vòng 1 | Design ghi bước dừng trước POST của `redeemCode` và thứ tự kiểm khóa sau `verifyIngress`; QRP-T10 ghi dòng tiêu đề theo DEC-QRP-17; đổi nhãn test (h2) và chú thích verify type ở `7faa83f` |
+| CB-08 | Workflow SQL vẫn xanh khi có ca skip hoặc thiếu ca đồng thời | Job đỏ khi skipped hoặc todo khác 0, hoặc thiếu một trong ba ca; thêm hai path. Code `7faa83f` |
+| CB-09 | Chú thích mẫu refresh token và README spike đã cũ | Sửa chú thích (cập nhật hash trong `ci/release-policy.json`) và câu đầu README theo DEC-QRP-20. Code `7faa83f` |
+
+### Ghi chú vòng 39
+
+Vòng 39 `APPROVE`, bốn ghi chú không chặn; AI sửa theo câu reviewer đề xuất, không chạy thêm vòng.
+
+| Ghi chú | Nội dung | Xử lý |
+|---|---|---|
+| A-134 | Ý "Zalo có gợi ý QRP-R10" bị dời sai chỗ; bước quét cùng lúc chưa có tiêu chí; traceability QRP-R1 thiếu TC-QRP-19 | Trả câu Zalo về chỗ cũ, ghi phần quét cùng lúc chỉ để ghi nhận, thêm TC-QRP-19 vào dòng QRP-R1 |
+| A-135 | Bảng "Finding vòng 1" ghi chưa chính xác ba chỗ | Sửa dòng CA-04, đổi nhãn "CB-01 (chặn), CA-02", thêm ý 429 ở dòng CA-05, CB-06 |
+| A-136 | Dòng trạng thái ở proposal và hồ sơ đã cũ | Sửa theo đề xuất |
+| A-137 | Bước 4 chưa nói candidate được duyệt và commit chưa review lại | Ghi candidate `9ff0289`, `7faa83f` không review lại, kết quả CI ngày 16/12/2026 |
