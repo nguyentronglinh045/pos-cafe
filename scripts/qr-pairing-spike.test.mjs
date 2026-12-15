@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
-import { charsetOf, jwtFacts, readConfig, runSpike, shape } from "./qr-pairing-spike.mjs";
+import { charsetOf, checkSql, jwtFacts, readConfig, runSpike, shape } from "./qr-pairing-spike.mjs";
 
 const storeId = randomUUID();
 const env = {
@@ -88,7 +88,12 @@ test("QRP-T01 spike refuses to run without explicit test-store confirmation", as
 test("QRP-T01 spike reports facts, revokes every issued session and never prints a secret", async () => {
   const factory = fakeSupabase();
   const lines = [];
-  const report = await runSpike({ env, createClient: factory, write: line => lines.push(line), delay: async () => {} });
+  let pauses = 0;
+  const report = await runSpike({ env, createClient: factory, write: line => lines.push(line), delay: async () => {}, pause: async () => { pauses++; } });
+  assert.equal(pauses, 1, "the run pauses once, after step (a), for the SQL check");
+  const sql = lines.find(line => line.startsWith("SQL CẦN CHẠY"));
+  assert.ok(sql, "the run prints one SQL query to paste");
+  assert.match(sql, /from auth\.sessions where id = '[0-9a-f-]{36}'::uuid and user_id = '[0-9a-f-]{36}'::uuid/);
   const output = lines.join("\n") + JSON.stringify(report);
   for (const value of factory.secrets) assert.equal(output.includes(value), false, "output leaked a secret value");
   assert.equal(report.acceptedType, "magiclink");
@@ -114,4 +119,15 @@ test("QRP-T01 spike helpers describe values by shape only", () => {
   assert.equal(facts.sessionIdIsUuid, true);
   assert.equal(facts.lifetimeSeconds, 3600);
   assert.equal(JSON.stringify(facts).includes(storeId), false);
+});
+
+test("QRP-T01 spike SQL check inlines only UUIDs", () => {
+  const sessionId = randomUUID();
+  const sql = checkSql(sessionId, storeId);
+  assert.ok(sql.includes(`id = '${sessionId}'::uuid and user_id = '${storeId}'::uuid`));
+  assert.match(sql, /has_table_privilege\(r\.rolname, 'auth\.sessions', 'select'\) as sessions_select/);
+  assert.match(sql, /\x27public\.permission_get_store_session\(\)'::regprocedure;$/);
+  const unsafe = checkSql("x'; drop table stores; --", null);
+  assert.ok(unsafe.includes("id = null::uuid and user_id = null::uuid"));
+  assert.equal(unsafe.includes("drop table"), false);
 });

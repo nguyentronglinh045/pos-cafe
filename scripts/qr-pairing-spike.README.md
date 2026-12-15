@@ -4,35 +4,38 @@ Script `qr-pairing-spike.mjs` thử cách cấp phiên bằng magic link trên *
 
 Script không in khóa, access token, refresh token, `hashed_token`, mã OTP, `action_link` hay email. Nó chỉ in độ dài và bộ ký tự của các giá trị đó, các claim cần kiểm và mã lỗi. Riêng `session_id` của phiên ở bước (a) và id tài khoản quán được in ra để chạy truy vấn chỉ đọc bên dưới; hai giá trị này là định danh, không dùng để đăng nhập được.
 
-## Trước khi chạy
+## Chạy bằng một lệnh
 
-1. Chọn một quán thử trên staging có email chủ gắn thẻ `+`. Không dùng quán thật.
-2. Chụp cấu hình **Site URL** và **Redirect URLs** ở Supabase Dashboard → Authentication → URL Configuration.
-3. Ghi lại từ Dashboard → Authentication:
-   - hạn OTP của email (Email OTP Expiration);
-   - giới hạn tần suất verify (Rate Limits, mục token verifications).
-
-## Chạy
-
-Mở PowerShell ở thư mục gốc repo (đã `npm ci`). Nhập khóa bằng ô ẩn để khóa không nằm trong lịch sử lệnh:
+Mở PowerShell ở thư mục gốc repo (đã `npm ci`) và chạy:
 
 ```powershell
-$env:QRP_SPIKE_SUPABASE_URL = "https://<project-ref staging>.supabase.co"
-$env:QRP_SPIKE_ANON_KEY = Read-Host "Khóa publishable/anon của staging"
-$s = Read-Host "Khóa service_role của staging" -AsSecureString
-$env:QRP_SPIKE_SERVICE_ROLE_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
-$env:QRP_SPIKE_STORE_NO = "<số quán thử>"
-$env:QRP_SPIKE_CONFIRM_TEST_STORE = "quan-thu-<số quán thử>"
-node scripts/qr-pairing-spike.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\qr-pairing-spike.ps1
 ```
 
-Script dừng một lần sau bước (a) để Linh chạy truy vấn `auth.sessions` bên dưới, rồi nhấn Enter để chạy tiếp. Thêm `--no-pause` nếu không muốn dừng.
+Script `qr-pairing-spike.ps1`:
+- tạo thư mục `artifacts\qr-spike\` (thư mục `artifacts/` không vào Git) để Linh lưu ảnh chụp và để script lưu báo cáo;
+- nhắc chụp ảnh 1 nếu thư mục chưa có `1-url-truoc.png`;
+- hỏi địa chỉ staging, khóa anon và khóa `service_role` (hai khóa nhập ẩn), số quán thử, rồi hỏi gõ `quan-thu-<số quán>` để xác nhận đây là quán thử;
+- chạy `qr-pairing-spike.mjs` và ghi mọi dòng in ra vào `artifacts\qr-spike\bao-cao-<thời điểm>.txt`;
+- xóa khóa khỏi biến môi trường ở khối `finally`, kể cả khi script lỗi. Lệnh trên chạy trong một tiến trình PowerShell con, nên khóa không còn trong terminal sau khi xong.
 
-Sau khi chạy xong, xóa khóa khỏi phiên terminal:
+Script dừng một lần sau bước (a) và in sẵn một câu SQL đã điền `session_id` và id tài khoản quán. Linh dán câu đó vào SQL Editor của staging, bấm Run, chụp dòng kết quả, rồi nhấn Enter để chạy tiếp.
 
-```powershell
-Remove-Item Env:QRP_SPIKE_SERVICE_ROLE_KEY, Env:QRP_SPIKE_ANON_KEY; Remove-Variable s
-```
+Chạy trực tiếp `node scripts/qr-pairing-spike.mjs` vẫn được, với các biến môi trường `QRP_SPIKE_SUPABASE_URL`, `QRP_SPIKE_ANON_KEY`, `QRP_SPIKE_SERVICE_ROLE_KEY`, `QRP_SPIKE_STORE_NO`, `QRP_SPIKE_CONFIRM_TEST_STORE`. Thêm `--report <file>` để ghi báo cáo ra file, `--no-pause` để không dừng sau bước (a).
+
+## Ảnh chụp tay trên Supabase Dashboard của staging
+
+Lưu vào `artifacts\qr-spike\`. Ảnh có địa chỉ staging nên không đưa vào repo; biên bản chỉ ghi kết luận đọc từ ảnh.
+
+| Tên file | Lúc chụp | Trang | Cần thấy |
+|---|---|---|---|
+| `1-url-truoc.png` | Trước khi chạy | Authentication → URL Configuration | Site URL và Redirect URLs |
+| `2-url-sau.png` | Sau khi chạy xong | Authentication → URL Configuration | Như ảnh 1 |
+| `3-otp.png` | Lúc nào cũng được | Authentication → Sign In / Providers → Email | Email OTP Expiration |
+| `4-rate-limit.png` | Lúc nào cũng được | Authentication → Rate Limits | Giới hạn token verifications |
+| `5-sql.png` | Lúc script dừng sau bước (a) | SQL Editor | Dòng kết quả của câu SQL script in ra |
+
+Chọn một quán thử trên staging có email chủ gắn thẻ `+`. Không dùng quán thật.
 
 ## Các bước script chạy
 
@@ -48,42 +51,28 @@ Remove-Item Env:QRP_SPIKE_SERVICE_ROLE_KEY, Env:QRP_SPIKE_ANON_KEY; Remove-Varia
 
 Script không gửi email: `generateLink` của Admin API chỉ trả link. Linh kiểm hộp thư của quán thử sau khi chạy để xác nhận không có email.
 
-## Truy vấn chỉ đọc trong SQL Editor của staging
+## Câu SQL chỉ đọc
 
-Chạy lúc script dừng sau bước (a), thay hai giá trị script in ra:
-
-```sql
-select count(*) as phien
-from auth.sessions
-where id = '<session_id script in ra>'::uuid
-  and user_id = '<user_id script in ra>'::uuid;
-```
-
-Mong đợi `phien = 1`.
-
-Quyền của vai trò chủ sở hữu các hàm `security definer` đối với `auth.sessions`:
+Script in câu này với hai giá trị thật thay cho `<session_id>` và `<user_id>`:
 
 ```sql
-select r.rolname,
-       r.rolbypassrls,
-       has_schema_privilege(r.rolname, 'auth', 'usage') as auth_usage,
-       has_table_privilege(r.rolname, 'auth.sessions', 'select') as sessions_select,
-       (select c.relrowsecurity from pg_class c where c.oid = 'auth.sessions'::regclass) as sessions_rls
+select
+  (select count(*) from auth.sessions where id = '<session_id>'::uuid and user_id = '<user_id>'::uuid) as phien,
+  r.rolname,
+  r.rolbypassrls,
+  has_schema_privilege(r.rolname, 'auth', 'usage') as auth_usage,
+  has_table_privilege(r.rolname, 'auth.sessions', 'select') as sessions_select,
+  (select c.relrowsecurity from pg_class c where c.oid = 'auth.sessions'::regclass) as sessions_rls
 from pg_proc p
 join pg_roles r on r.oid = p.proowner
 where p.oid = 'public.permission_get_store_session()'::regprocedure;
 ```
 
-Mong đợi `auth_usage` và `sessions_select` là `true`, và `sessions_rls` là `false` hoặc `rolbypassrls` là `true`.
+Mong đợi một dòng: `phien = 1`, `auth_usage` và `sessions_select` là `true`, và `sessions_rls` là `false` hoặc `rolbypassrls` là `true`. Cột `phien` kiểm phiên ở bước (a) có trong `auth.sessions`; các cột còn lại kiểm quyền của vai trò chủ sở hữu hàm `permission_get_store_session`.
 
-## Gửi lại cho AI
+## Báo lại cho AI
 
-- Lệnh đã chạy (không có giá trị khóa).
-- Toàn bộ dòng `BƯỚC ...` và dòng `BÁO CÁO ...` script in ra. Các dòng này không có token; Linh vẫn đọc lại trước khi gửi.
-- Kết quả hai truy vấn SQL.
-- Hạn OTP và cấu hình giới hạn verify đọc trên Dashboard.
-- Hai ảnh chụp Site URL và Redirect URLs, trước và sau khi chạy.
-- Xác nhận hộp thư quán thử không nhận email nào từ lượt chạy.
+Báo AI "xong". AI tự đọc báo cáo và năm ảnh trong `artifacts\qr-spike\`. Linh chỉ cần nói thêm hộp thư quán thử có nhận email nào từ lượt chạy hay không. Báo cáo không có khóa hay token; Linh vẫn có thể mở xem trước.
 
 Nếu bước (a) không có phiên, hoặc phiên không đọc được quán, script ghi `stop`. Khi đó dừng QRP-T05, QRP-T06 và hỏi Linh theo Q-QRP-01 kèm kết quả.
 

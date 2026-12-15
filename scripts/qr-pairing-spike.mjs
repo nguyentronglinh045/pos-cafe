@@ -3,6 +3,7 @@
 // environment variables. The script never prints keys, tokens, hashed_token, OTP, action_link
 // or email; it prints shapes (length, character set), claim facts and error codes.
 import { createClient as supabaseCreateClient } from "@supabase/supabase-js";
+import { appendFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 
@@ -61,6 +62,26 @@ export function errorFacts(error) {
     status: Number.isInteger(error.status) ? error.status : null,
     code: typeof error.code === "string" ? error.code : null,
   };
+}
+
+/**
+ * One read-only query for the SQL Editor: the session row count and the privileges of the role
+ * that owns permission_get_store_session. Only UUIDs are inlined; anything else becomes null.
+ */
+export function checkSql(sessionId, userId) {
+  const literal = value => (typeof value === "string" && uuid.test(value) ? `'${value}'::uuid` : "null::uuid");
+  return [
+    "select",
+    `  (select count(*) from auth.sessions where id = ${literal(sessionId)} and user_id = ${literal(userId)}) as phien,`,
+    "  r.rolname,",
+    "  r.rolbypassrls,",
+    "  has_schema_privilege(r.rolname, 'auth', 'usage') as auth_usage,",
+    "  has_table_privilege(r.rolname, 'auth.sessions', 'select') as sessions_select,",
+    "  (select c.relrowsecurity from pg_class c where c.oid = 'auth.sessions'::regclass) as sessions_rls",
+    "from pg_proc p",
+    "join pg_roles r on r.oid = p.proowner",
+    "where p.oid = 'public.permission_get_store_session()'::regprocedure;",
+  ].join("\n");
 }
 
 export function readConfig(env) {
@@ -196,8 +217,9 @@ export async function runSpike({ env = process.env, createClient = supabaseCreat
           refreshToken: shape(refreshed.data?.session?.refresh_token ?? null) },
       });
       // session_id and the store's user id identify rows; they are not credentials.
-      write(`KIỂM auth.sessions: chạy truy vấn chỉ đọc trong README với session_id = ${before ?? "(không đọc được)"} và user_id = ${firstVerify.facts.userId ?? "(không có)"}`);
-      await pause("Chạy truy vấn auth.sessions trong SQL Editor, rồi nhấn Enter để chạy tiếp...");
+      write(`KIỂM auth.sessions: session_id = ${before ?? "(không đọc được)"}, user_id = ${firstVerify.facts.userId ?? "(không có)"}`);
+      write(`SQL CẦN CHẠY (chép từ dòng select tới dấu chấm phẩy):\n${checkSql(before, firstVerify.facts.userId)}`);
+      await pause("Dán câu SQL trên vào SQL Editor của staging, bấm Run, chụp dòng kết quả lưu thành 5-sql.png, rồi nhấn Enter để chạy tiếp...");
     }
     if (!session) {
       step("stop", "Không có phiên ở bước (a). Dừng QRP-T05, QRP-T06 và hỏi Linh theo Q-QRP-01.");
@@ -265,8 +287,12 @@ export async function runSpike({ env = process.env, createClient = supabaseCreat
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const interactive = !process.argv.includes("--no-pause") && process.stdin.isTTY;
   const prompt = interactive ? createInterface({ input: process.stdin, output: process.stdout }) : null;
-  const report = await runSpike({ pause: async question => { if (prompt) await prompt.question(question); } });
+  // --report <file>: also append every printed line to a local file (the wrapper keeps it under artifacts/).
+  const reportIndex = process.argv.indexOf("--report");
+  const reportFile = reportIndex > 0 ? process.argv[reportIndex + 1] : null;
+  const write = line => { console.log(line); if (reportFile) appendFileSync(reportFile, `${line}\n`, "utf8"); };
+  const report = await runSpike({ write, pause: async question => { if (prompt) await prompt.question(question); } });
   prompt?.close();
-  console.log(`BÁO CÁO ${JSON.stringify(report)}`);
+  write(`BÁO CÁO ${JSON.stringify(report)}`);
   if (report.ok === false) process.exitCode = 2;
 }
