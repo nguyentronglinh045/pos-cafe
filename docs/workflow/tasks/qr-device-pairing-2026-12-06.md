@@ -595,3 +595,17 @@ Cả hai reviewer `APPROVE`. Ba ghi chú dưới đây không chặn. Linh đã 
 | A-103 | Việc chờ Linh chưa có câu hỏi về spike QRP-T01 và phần làm trước | AI thêm dòng theo câu reviewer đề xuất |
 
 Rủi ro ghi nhận khi đọc code: chưa thấy giới hạn số lần nhập sai PIN nhân viên. Việc này nằm ngoài phạm vi change. Ngày 07/12/2026 Linh yêu cầu làm phase riêng; AI ghi thành change `add-employee-pin-attempt-limit` (DEC-QRP-13). Ngày 12/12/2026 Linh chọn làm change đó sau change QR và chấp nhận rủi ro trong khoảng chờ.
+
+### Finding vòng 32
+
+Vòng 32 chỉ do reviewer A kiểm commit `30dc428` (DEC-QRP-17), báo cáo ở [review-r32-a.md](qr-device-pairing-2026-12-06/review-r32-a.md). AI sửa ở commit `160372c`.
+
+| Finding | Nội dung | Xử lý | Xác nhận |
+|---|---|---|---|
+| A-104 (chặn) | QRP-R11 còn bắt bật cờ cho Preview không có mốc, mâu thuẫn với gỡ cờ ở QRP-T16 | Ghi "Trước bước phát hành" cho câu bật cờ Preview, tách câu `VITE_PUBLIC_APP_ORIGIN` | Chờ vòng 33 |
+| A-105 (chặn) | TC-QRP-23 (f) E2E với cờ tắt không chạy được vì điểm giữ `pairStore` chỉ có khi bật cờ; chỉ kiểm một nút | (f) thành test thành phần, kiểm cả "Quay lại" và "Chưa có quán? Tạo quán mới", đặt sau (e); ghi chú phạm vi chuyển xuống dưới dòng loại ca; QRP-T07 ghi (f) là test thành phần | Chờ vòng 33 |
+| A-106 | DEC-QRP-17 và hồ sơ ghi mức chắc chắn chưa đồng đều; thiếu bước review trong Bước tiếp theo | Hồ sơ ghi là cách AI hiểu câu trả lời của Linh; tách câu chạy lại kiểm thành "AI cụ thể hóa"; trích đúng câu hỏi gộp gọn; thống nhất danh sách hệ quả; thêm bước 7 vào Bước tiếp theo | Chờ vòng 33 |
+| A-107 | usecases chưa ghi mốc QRP-T16, dòng ảnh còn nói "tên" | Sửa dòng 14, 78, 135, 139, 175 theo câu reviewer đề xuất | Chờ vòng 33 |
+| A-108 | QRP-T16 chưa tính phạm vi gỡ cờ | Thêm DEC-QRP-17 vào Input, bỏ "nhỏ", hash của mọi file `trustedFiles` mà PR sửa | Chờ vòng 33 |
+| A-109 | Vế Store Key của scenario phanh khẩn cấp chưa có ca; design còn "như trước khi có tính năng" | Chọn cách 2: traceability ghi vế Store Key không có ca riêng và lý do; design bỏ cụm "như trước khi có tính năng" | Chờ vòng 33 |
+| A-110 | TC-QRP-05 có dấu cách cuối có thể làm ca lỗi sai | Ghi tên có dấu cách giữa các từ, bỏ dấu cách cuối | Chờ vòng 33 |
