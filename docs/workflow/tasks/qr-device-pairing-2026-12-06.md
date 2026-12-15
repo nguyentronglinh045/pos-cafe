@@ -60,7 +60,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 
 - Bộ spec đã được Linh duyệt ngày 14/12/2026 (DEC-QRP-15). Code cục bộ bắt đầu cùng ngày ở một phiên Claude Code riêng, trên nhánh `feat/qr-device-pairing-20261214`, chưa xong; chưa phát hành.
 - Tính năng này không thuộc bảng G01–G10. Ngày 12/12/2026 Linh chọn làm change này trước change giới hạn PIN; `docs/roadmap.md` có mục ghi thứ tự hai change.
-- `openspec validate add-qr-device-pairing --strict` đạt ở mọi candidate, từ vòng 1 tới vòng 31. Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
+- `openspec validate add-qr-device-pairing --strict` đạt ở mọi candidate, từ vòng 1 tới vòng 33 (vòng 32 trên `30dc428`, vòng 33 trên bản sửa `160372c`, `acd23bd` chỉ đổi hồ sơ). Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
 - Review độc lập vòng spec (QRP-T14):
   - Vòng 1: cả hai reviewer `CHANGES_REQUESTED`.
   - Vòng 2: cả hai vẫn `CHANGES_REQUESTED`. Mọi finding chặn của vòng 1 đã đóng ở mức spec, nhưng bản sửa sinh finding chặn mới: reviewer A có A-17 đến A-22, reviewer B có B-18.
@@ -108,6 +108,8 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
   - Ngày 14/12/2026 Linh chọn PGlite trước cho QRP-T03. AI ghi DEC-QRP-16, thêm một dòng ở mục Môi trường của QRP-T03 và sửa mục Việc chờ Linh. Vòng 30 chỉ do reviewer A kiểm phần ghi này.
   - Vòng 30: reviewer A `CHANGES_REQUESTED` với một finding chặn (A-99) và hai ghi chú (A-100, A-101); AI sửa theo bảng "Finding vòng 30" và gửi vòng 31.
   - Vòng 31: reviewer A `APPROVE`; ba mục vòng 30 đã đóng. Hai ghi chú không chặn (A-102, A-103) chỉ ở hồ sơ: AI sửa theo câu reviewer đề xuất, không chạy thêm vòng (bảng "Ghi chú vòng 31").
+  - Vòng 32: reviewer A `CHANGES_REQUESTED` với hai finding chặn (A-104, A-105) và năm ghi chú (A-106 đến A-110) cho phần ghi DEC-QRP-17; AI sửa theo bảng "Finding vòng 32" ở `160372c` và gửi vòng 33.
+  - Vòng 33: reviewer A `APPROVE`; bảy mục vòng 32 đã đóng. Hai ghi chú không chặn (A-111, A-112) chỉ ở hồ sơ: AI sửa theo câu reviewer đề xuất, không chạy thêm vòng (bảng "Ghi chú vòng 33").
   - Tiến độ code đọc từ git ngày 14/12/2026: nhánh `feat/qr-device-pairing-20261214` có commit cho QRP-T01 (script spike, chưa chạy), QRP-T02, QRP-T03 (test hợp đồng SQL chưa chạy), QRP-T04, QRP-T05 và QRP-T06. QRP-T05 và QRP-T06 được làm trước khi QRP-T01 thành công và trước khi ca SQL nào của QRP-T03 chạy, khác điều kiện bắt đầu của QRP-T05 và QRP-T06; AI đã báo Linh và phiên code. Phần này chưa được tính đạt.
   - Ngày 15/12/2026, vòng AI review code QRP-T14 thứ nhất (candidate `4a06005`) có hai điểm cần Linh quyết định. Linh chọn dòng tiêu đề ảnh "Ghép máy vào quán <tên quán>" (CA-01). Về CA-03, Linh trả lời "ok giữ thiết kế hiện tại, ghi spec CA-01 và CA-03" sau tin AI mời Linh chốt phương án gọn để ghi vào spec; AI hiểu là Linh chấp nhận phương án hai bước (gỡ cờ `VITE_QR_PAIRING` ở QRP-T16, giữ cờ Edge làm phanh khẩn cấp). AI ghi DEC-QRP-17 và sửa proposal, QRP-R3, QRP-R11, usecases, design, TC-QRP-05, TC-QRP-23, traceability, QRP-T07 và QRP-T16. Vòng spec 32 kiểm phần ghi này.
 - Duyệt spec không đồng nghĩa với cho phép áp SQL hay triển khai Edge Function lên staging. Nó cũng không cho phép phát hành demo. Ngày 12/12/2026 Linh giao phạm vi (DEC-QRP-14 mục 11): code cục bộ và QRP-T01 sau khi duyệt spec; áp staging và triển khai Preview sau khi vòng code đạt; trước bước ghi đầu tiên lên staging, AI hỏi lại Linh và phải được Linh đồng ý (DEC-QRP-15). Phát hành lên domain chính là QRP-T16 và cần Linh giao riêng.
@@ -129,13 +131,12 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 - **Q-QRP-01** chỉ hỏi nếu QRP-T01 thất bại.
 
 **Bước tiếp theo.**
-1. Cổng review spec QRP-T14 đạt lại ở vòng 27.
+1. Cổng review spec QRP-T14 đạt lại ở vòng 27; vòng spec cho DEC-QRP-17 (vòng 32, 33) `APPROVE`. AI đề xuất bước này không chặn vòng code QRP-T14, vì trước QRP-T16 app không phải đổi theo DEC-QRP-17 ngoài dòng tiêu đề ảnh đã làm; test cần thêm trường hợp "Chưa có quán? Tạo quán mới" cho TC-QRP-23 (f).
 2. Linh duyệt bộ spec ở QRP-T00 ngày 14/12/2026.
 3. Code cục bộ theo thứ tự trong tasks.md, cùng QRP-T01 do Linh chạy.
 4. Sau khi vòng code QRP-T14 đạt và Linh đồng ý khi AI hỏi lại (DEC-QRP-15): QRP-T15 trên staging và Preview.
 5. QRP-T16 khi đủ các điều kiện ở DEC-QRP-12 và Linh giao việc merge và phát hành.
 6. Sau change QR: change giới hạn thử sai PIN.
-7. Vòng spec cho DEC-QRP-17 (từ vòng 32) `APPROVE`. AI đề xuất bước này không chặn vòng code QRP-T14, vì trước QRP-T16 code không phải đổi theo DEC-QRP-17 ngoài dòng tiêu đề ảnh đã làm.
 
 ## Xử lý review
 
@@ -171,6 +172,8 @@ Báo cáo nguyên văn:
 - Vòng 29: [reviewer A](qr-device-pairing-2026-12-06/review-r29-a.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 28". Candidate là manifest SHA-256 của sáu mươi tư file, ghi trong báo cáo.
 - Vòng 30: [reviewer A](qr-device-pairing-2026-12-06/review-r30-a.md). Chỉ kiểm phần ghi quyết định PGlite. Candidate là manifest SHA-256 của sáu mươi lăm file, ghi trong báo cáo.
 - Vòng 31: [reviewer A](qr-device-pairing-2026-12-06/review-r31-a.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 30". Candidate là manifest SHA-256 của sáu mươi sáu file, ghi trong báo cáo.
+- Vòng 32: [reviewer A](qr-device-pairing-2026-12-06/review-r32-a.md). Kiểm commit `30dc428` (DEC-QRP-17) so với `1414f24`.
+- Vòng 33: [reviewer A](qr-device-pairing-2026-12-06/review-r33-a.md). Chỉ kiểm phần sửa theo bảng "Finding vòng 32", candidate `acd23bd`.
 
 ### Finding vòng 1
 
@@ -602,10 +605,17 @@ Vòng 32 chỉ do reviewer A kiểm commit `30dc428` (DEC-QRP-17), báo cáo ở
 
 | Finding | Nội dung | Xử lý | Xác nhận |
 |---|---|---|---|
-| A-104 (chặn) | QRP-R11 còn bắt bật cờ cho Preview không có mốc, mâu thuẫn với gỡ cờ ở QRP-T16 | Ghi "Trước bước phát hành" cho câu bật cờ Preview, tách câu `VITE_PUBLIC_APP_ORIGIN` | Chờ vòng 33 |
-| A-105 (chặn) | TC-QRP-23 (f) E2E với cờ tắt không chạy được vì điểm giữ `pairStore` chỉ có khi bật cờ; chỉ kiểm một nút | (f) thành test thành phần, kiểm cả "Quay lại" và "Chưa có quán? Tạo quán mới", đặt sau (e); ghi chú phạm vi chuyển xuống dưới dòng loại ca; QRP-T07 ghi (f) là test thành phần | Chờ vòng 33 |
-| A-106 | DEC-QRP-17 và hồ sơ ghi mức chắc chắn chưa đồng đều; thiếu bước review trong Bước tiếp theo | Hồ sơ ghi là cách AI hiểu câu trả lời của Linh; tách câu chạy lại kiểm thành "AI cụ thể hóa"; trích đúng câu hỏi gộp gọn; thống nhất danh sách hệ quả; thêm bước 7 vào Bước tiếp theo | Chờ vòng 33 |
-| A-107 | usecases chưa ghi mốc QRP-T16, dòng ảnh còn nói "tên" | Sửa dòng 14, 78, 135, 139, 175 theo câu reviewer đề xuất | Chờ vòng 33 |
-| A-108 | QRP-T16 chưa tính phạm vi gỡ cờ | Thêm DEC-QRP-17 vào Input, bỏ "nhỏ", hash của mọi file `trustedFiles` mà PR sửa | Chờ vòng 33 |
-| A-109 | Vế Store Key của scenario phanh khẩn cấp chưa có ca; design còn "như trước khi có tính năng" | Chọn cách 2: traceability ghi vế Store Key không có ca riêng và lý do; design bỏ cụm "như trước khi có tính năng" | Chờ vòng 33 |
-| A-110 | TC-QRP-05 có dấu cách cuối có thể làm ca lỗi sai | Ghi tên có dấu cách giữa các từ, bỏ dấu cách cuối | Chờ vòng 33 |
+| A-104 (chặn) | QRP-R11 còn bắt bật cờ cho Preview không có mốc, mâu thuẫn với gỡ cờ ở QRP-T16 | Ghi "Trước bước phát hành" cho câu bật cờ Preview, tách câu `VITE_PUBLIC_APP_ORIGIN` | A: đóng ở vòng 33 |
+| A-105 (chặn) | TC-QRP-23 (f) E2E với cờ tắt không chạy được vì điểm giữ `pairStore` chỉ có khi bật cờ; chỉ kiểm một nút | (f) thành test thành phần, kiểm cả "Quay lại" và "Chưa có quán? Tạo quán mới", đặt sau (e); ghi chú phạm vi chuyển xuống dưới dòng loại ca; QRP-T07 ghi (f) là test thành phần | A: đóng ở vòng 33 |
+| A-106 | DEC-QRP-17 và hồ sơ ghi mức chắc chắn chưa đồng đều; thiếu bước review trong Bước tiếp theo | Hồ sơ ghi là cách AI hiểu câu trả lời của Linh; tách câu chạy lại kiểm thành "AI cụ thể hóa"; trích đúng câu hỏi gộp gọn; thống nhất danh sách hệ quả; thêm bước 7 vào Bước tiếp theo | A: đóng ở vòng 33 |
+| A-107 | usecases chưa ghi mốc QRP-T16, dòng ảnh còn nói "tên" | Sửa dòng 14, 78, 135, 139, 175 theo câu reviewer đề xuất | A: đóng ở vòng 33 |
+| A-108 | QRP-T16 chưa tính phạm vi gỡ cờ | Thêm DEC-QRP-17 vào Input, bỏ "nhỏ", hash của mọi file `trustedFiles` mà PR sửa | A: đóng ở vòng 33 |
+| A-109 | Vế Store Key của scenario phanh khẩn cấp chưa có ca; design còn "như trước khi có tính năng" | Chọn cách 2: traceability ghi vế Store Key không có ca riêng và lý do; design bỏ cụm "như trước khi có tính năng" | A: đóng ở vòng 33 |
+| A-110 | TC-QRP-05 có dấu cách cuối có thể làm ca lỗi sai | Ghi tên có dấu cách giữa các từ, bỏ dấu cách cuối | A: đóng ở vòng 33 |
+
+### Ghi chú vòng 33
+
+| Ghi chú | Nội dung | Xử lý |
+|---|---|---|
+| A-111 | Bước 7 đứng sau bước 6 dù là việc làm ngay; lý do "code không phải đổi" chưa tính test mới của TC-QRP-23 (f) | AI gộp vào bước 1 và sửa lý do theo câu reviewer đề xuất |
+| A-112 | Trạng thái hồ sơ chưa có vòng 32, danh sách báo cáo dừng ở vòng 31, câu validate ghi tới vòng 31 | AI thêm dòng vòng 32, 33, liên kết báo cáo; cập nhật câu validate sau khi chạy `openspec validate --strict` đạt trên `30dc428` và bản sửa |
