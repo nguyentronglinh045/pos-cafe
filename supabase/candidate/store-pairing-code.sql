@@ -1,7 +1,8 @@
 -- QR device pairing (add-qr-device-pairing, QRP-T03).
 -- Apply after the T06 owner-provisioning bundle and owner-store-key-rotation.sql.
--- Rollback: switch off POS_CAFE_QR_PAIRING_ENABLED and VITE_QR_PAIRING. To remove the feature,
--- drop the three functions and the two tables; they only hold short-lived codes and attempt rows.
+-- Rollback: switch off POS_CAFE_QR_PAIRING_ENABLED. To remove the feature, drop the five functions
+-- (two private helpers, three public entry points) and the two tables; they only hold short-lived codes and
+-- attempt rows.
 begin;
 
 -- A code is stored only as SHA-256 of its 43-character base64url token. It lives 300 seconds and can be

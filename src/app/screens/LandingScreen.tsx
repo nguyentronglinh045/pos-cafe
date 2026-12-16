@@ -1,13 +1,11 @@
 import { LogIn, Store } from "lucide-react";
 import { AppVersion } from "../components/AppVersion";
 import { useAppStore } from "../useAppStore";
-import { usePorts } from "@/features/shared/portsContext";
 
 export function LandingScreen({ ownerCreatePreview = false }: {
   ownerCreatePreview?: boolean;
 }) {
   const setScreen = useAppStore((state) => state.setScreen);
-  const qrPairing = Boolean(usePorts().devicePairing);
   const createStoreHint = ownerCreatePreview ? "Xác minh email và nhận Store Key để ghép máy."
     : "Dùng Protected Preview để tạo quán mới.";
   return (
@@ -31,7 +29,7 @@ export function LandingScreen({ ownerCreatePreview = false }: {
             >
               <LogIn size={26} className="shrink-0 text-pos-primary" />
               <strong>Đã có quán</strong>
-              <span>{qrPairing ? "Nhập Store Key hoặc ảnh mã QR để ghép máy vào quán hiện có." : "Nhập Store Key để ghép máy vào quán hiện có."}</span>
+              <span>Nhập Store Key hoặc ảnh mã QR để ghép máy vào quán hiện có.</span>
             </button>
             <button
               className="grid cursor-pointer gap-1.5 rounded-pos border-[1.5px] border-pos-line bg-pos-surface p-[clamp(14px,3vw,26px)] text-left transition-[border-color,box-shadow] hover:border-pos-primary hover:shadow-[0_0_0_3px_rgb(15_118_110_/_12%)] focus-visible:border-pos-primary focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgb(15_118_110_/_12%)] [&_span]:text-[13px] [&_span]:leading-[1.4] [&_span]:text-pos-muted [&_strong]:block [&_strong]:text-[clamp(15px,2.2vw,19px)] [&_strong]:text-pos-ink"

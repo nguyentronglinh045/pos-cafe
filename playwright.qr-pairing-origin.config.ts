@@ -16,6 +16,6 @@ export default defineConfig({
     ...smokeWebServer,
     command: "npm run dev -- --host localhost --port 4173 --strictPort",
     url: ORIGIN_SERVER,
-    env: { ...smokeWebServer.env, VITE_QR_PAIRING: "1", VITE_PUBLIC_APP_ORIGIN: "https://pos.example.test" },
+    env: { ...smokeWebServer.env, VITE_PUBLIC_APP_ORIGIN: "https://pos.example.test" },
   },
 });

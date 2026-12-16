@@ -1,6 +1,6 @@
 import type { IssuedPairingCode } from "@/domain/devicePairing";
 
-/** Ghép điện thoại vào quán bằng mã QR (openspec add-qr-device-pairing). Chỉ có khi bật `VITE_QR_PAIRING`. */
+/** Ghép điện thoại vào quán bằng mã QR (openspec add-qr-device-pairing). */
 export interface IDevicePairingPort {
   /** Máy đã ghép, nhân viên có `settings.manage`: tạo mã sống 300 giây. Signal bị hủy thì bỏ lời gọi. */
   issueCode(options?: { signal?: AbortSignal }): Promise<IssuedPairingCode>;

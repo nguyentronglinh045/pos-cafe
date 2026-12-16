@@ -163,7 +163,7 @@ export type AppPorts = {
   forgotOwnerPin?: import("./ownerRecovery").IForgotOwnerPinPort;
   ownerEmailChange?: import("./ownerEmailChange").IOwnerEmailChangePort;
   ownershipTransfer?: import("./ownershipTransfer").IOwnershipTransferPort;
-  devicePairing?: import("./devicePairing").IDevicePairingPort;
+  devicePairing: import("./devicePairing").IDevicePairingPort;
   seed: ISeedRepo;
   print: IPrintPort;
 };

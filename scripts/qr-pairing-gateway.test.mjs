@@ -120,13 +120,36 @@ test("TC-QRP-27 (c): every other Edge answer becomes 503 PAIRING_UNAVAILABLE", a
   }
 });
 
-test("TC-QRP-27 (e1): the public demo answers 503 without calling the Edge before QRP-T16", async () => {
-  for (const [environment, headers] of [[demoEnv, { "x-vercel-forwarded-for": ip }], [demoEnv, {}],
-    [{ ...demoEnv, POS_PUBLIC_DEMO_OTP_INGRESS_KEY: Buffer.alloc(16).toString("base64") }, { "x-vercel-forwarded-for": ip }]]) {
-    const { res, calls } = await run({ environment, headers });
-    assert.equal(res.statusCode, 503);
-    assert.deepEqual(res.data, { ok: false, code: "PAIRING_UNAVAILABLE" });
-    assert.equal(calls.length, 0);
+test("TC-QRP-27 (e1): the public demo forwards with its own ingress key, and refuses without an IP or with a bad key", async () => {
+  // The demo key differs from the Preview key also present in the environment, so the signature proves which one signed.
+  const demoIngress = Buffer.alloc(32, 77);
+  const environment = { ...demoEnv, POS_PUBLIC_DEMO_OTP_INGRESS_KEY: demoIngress.toString("base64"),
+    POS_CAFE_OTP_INGRESS_KEY: key.toString("base64"), POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY: publishableKey };
+  const { res, calls } = await run({
+    environment, body: { action: "redeemPairingCode", token, extra: "x" },
+    headers: { "x-vercel-forwarded-for": ip, authorization: "Bearer a.b.c", "x-pos-employee-token": "e".repeat(43) },
+    answer: () => Response.json({ ok: true, data: { accessToken, refreshToken, storeNo: 12, tokenHash: "x" }, extra: 1 }),
+  });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.headers["Cache-Control"], "no-store");
+  assert.deepEqual(res.data, { ok: true, data: { accessToken, refreshToken, storeNo: 12 } });
+  assert.equal(calls.length, 1);
+  const [{ url, init }] = calls;
+  const raw = JSON.stringify({ action: "redeemPairingCode", token });
+  assert.equal(url, edge);
+  assert.equal(init.body, raw);
+  assert.equal(init.headers.apikey, demoKey);
+  assert.equal(init.headers.authorization, undefined);
+  assert.equal(init.headers["x-pos-employee-token"], undefined);
+  const digest = createHash("sha256").update(raw).digest("hex");
+  assert.equal(init.headers["x-pos-cafe-signature"], createHmac("sha256", demoIngress)
+    .update(`pos-cafe-otp-v1\n${init.headers["x-pos-cafe-time"]}\n${ip}\n${digest}`).digest("hex"));
+  for (const [refusedEnvironment, headers] of [[environment, {}],
+    [{ ...environment, POS_PUBLIC_DEMO_OTP_INGRESS_KEY: Buffer.alloc(16).toString("base64") }, { "x-vercel-forwarded-for": ip }]]) {
+    const refused = await run({ environment: refusedEnvironment, headers });
+    assert.equal(refused.res.statusCode, 503);
+    assert.deepEqual(refused.res.data, { ok: false, code: "PAIRING_UNAVAILABLE" });
+    assert.equal(refused.calls.length, 0);
   }
 });
 

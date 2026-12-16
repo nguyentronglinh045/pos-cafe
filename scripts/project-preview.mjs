@@ -1,5 +1,6 @@
 // Manual, Git-source Preview only. No Vercel SDK/CLI, production mutation or logs API.
 import {publicDemoClientKey} from '../api/owner-otp.js';
+import {domain as publicDemoDomain} from './project-public-demo.mjs';
 import {readFileSync, statSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -146,7 +147,7 @@ export function previewBuildEnvironment(env) {
     VITE_DATA_MODE:config.dataMode,VITE_SUPABASE_URL:config.url,VITE_SUPABASE_ANON_KEY:config.publishableKey,
     ...(matches(commitSha,SHA) ? { VITE_BUILD_SHA:commitSha.slice(0,7) } : {}),
     ...(config.dataMode==='supabase'?{VITE_OWNER_PROVISIONING:'1'}:{}),
-    ...(env.VERCEL_ENV==='preview'?{VITE_QR_PAIRING:'1'}:{}),
+    ...(demoKey?{VITE_PUBLIC_APP_ORIGIN:'https://'+publicDemoDomain}:{}),
     ...(env.VERCEL_ENV==='preview'&&config.dataMode==='supabase'?{VITE_FORGOT_STORE_KEY:'1'}:{}),
     ...(env.VERCEL_ENV==='preview'&&!demoKey&&config.dataMode==='supabase'?
       {VITE_FORGOT_OWNER_PIN:'1',VITE_OWNER_TRANSFER:'1',VITE_OWNER_EMAIL_CHANGE:'1'}:{}),

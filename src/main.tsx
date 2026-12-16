@@ -6,7 +6,7 @@ import { consumePairingTarget, startPairingLinkInbox } from "./app/pairingAttemp
 import "./tailwind.css";
 
 // Read once before the first render, so StrictMode never reads the pairing link or target twice.
-startPairingLinkInbox(import.meta.env.VITE_QR_PAIRING === "1");
+startPairingLinkInbox();
 consumePairingTarget();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
