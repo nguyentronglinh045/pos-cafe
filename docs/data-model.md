@@ -223,6 +223,17 @@ Cutover staging ngày 11/11/2026 bổ sung `public.stores.owner_account_id` bắ
 
 Workflow và stage seed có sẵn được gắn vào giao dịch tạo quán T06. Bảng provisioning, bản mã và dữ liệu OTP dùng ở lớp server theo ACL của SQL candidate. [Thiết kế bảng và ràng buộc](../openspec/changes/add-owner-account-and-store-provisioning/design.md) · [Giao dịch ghi quán](https://github.com/nguyentronglinh045/pos-cafe/blob/610f198d96765b01f3e0058bd793ccf5164a44a2/supabase/candidate/owner-provisioning-commit.sql#L190).
 
+## Ghép thiết bị bằng mã QR
+
+Ngày 16/12/2026 SQL của change ghép điện thoại bằng mã QR được áp lên staging ([biên bản](workflow/tasks/qr-device-pairing-2026-12-06/qrp-t15-staging.md)). Hai bảng mới nằm ngoài phép đếm 35 bảng của kiểm kê 26/10.
+
+| Bảng trong schema `private` | Vai trò |
+| --- | --- |
+| `store_pairing_codes` | Mã ghép của quán: SHA-256 của token (32 byte, duy nhất), thế hệ Store Key lúc tạo mã, người tạo (FK tới nhân viên cùng quán), lúc tạo, hạn đúng 300 giây sau lúc tạo, số lượt đã đổi và lần đổi gần nhất. Xóa theo quán. |
+| `store_pairing_attempts` | Một dòng cho mỗi lượt đổi mã đã qua giới hạn, theo mạng IPv4 /32 hoặc IPv6 /64 và thời điểm; dùng để giới hạn 30 lượt mỗi 10 phút, dòng cũ hơn 1 giờ được dọn. |
+
+Hai bảng bật RLS và thu hồi mọi quyền của các role API; chỉ hàm server truy cập. Mã bị từ chối khi hết hạn, khi thế hệ Store Key của quán đã đổi, hoặc khi quán tạm ngưng. [Thiết kế](../openspec/changes/add-qr-device-pairing/design.md) · [SQL](https://github.com/nguyentronglinh045/pos-cafe/blob/b895844e65f201d27b24c097e3d983edcf414da8/supabase/candidate/store-pairing-code.sql#L9).
+
 ## Nhóm Menu
 
 - `categories`: danh mục món.
