@@ -197,6 +197,7 @@ Tích hợp SQL + staging · QRP-R1, QRP-R5, QRP-R8 · UC-QRP-01, UC-QRP-03
     - sau `applied`, Linh chạy script trong terminal của mình: thử làm mới phiên của D1, rồi gọi thẳng RPC tạo mã qua HTTP bằng access token còn hạn và token phiên nhân viên của D1. Script đọc HTTP status và body thô, không dùng bảng đổi mã lỗi của app, và chỉ in HTTP status, trường `ok` và mã lỗi. Nếu tạo mã hoặc làm mới phiên thành công trái mong đợi, script chỉ in "có mã mới" hoặc "làm mới thành công", không in `data.token`, access token hay refresh token. Token chỉ nằm trong biến môi trường của lượt chạy, không ghi ra file hay chat;
     - Linh chạy truy vấn chỉ đọc trong SQL Editor của staging, đếm dòng `auth.sessions` của tài khoản quán thử có `created_at` trước `applied_at` của lượt đổi. Truy vấn không cần token;
     - Chủ A nhập PIN trên D2 và tạo mã ngay qua panel.
+    - Lượt chạy ngày 16/12/2026: Linh chọn để script Playwright điều khiển D1 giữ ba token trên trong bộ nhớ thay cho biến môi trường terminal; script đóng D1 ngay sau khi đọc token, không in hay ghi token. Xem [biên bản QRP-T15](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/qrp-t15-staging.md).
   - (e) Phần SQL, gọi `pairing_confirm_session` bằng vai trò `service_role`. Không ca nào ghi dòng nào.
     - (e1) quán A `active`, không có lượt đổi key, `p_key_generation` bằng thế hệ hiện tại;
     - (e2) quán A có lượt đổi key `pending`;

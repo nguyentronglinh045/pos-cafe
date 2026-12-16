@@ -58,7 +58,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 
 ## Trạng thái
 
-- Bộ spec đã được Linh duyệt ngày 14/12/2026 (DEC-QRP-15). Code cục bộ bắt đầu cùng ngày ở một phiên Claude Code riêng, trên nhánh `feat/qr-device-pairing-20261214`, chưa xong; chưa phát hành. Vòng review code QRP-T14 đạt ngày 16/12/2026 (vòng 2). Code QR vào `main` cùng ngày qua PR #89 (DEC-QRP-21). QRP-T15 đang làm: bước 1 (áp SQL), bước 2 (triển khai Edge Function), bước 3 (bật cờ QR trên Edge) và bước 4 (Preview từ `a7844fe`, cờ đã có hiệu lực) xong ngày 16/12/2026; TC-QRP-04 và TC-QRP-21 trên máy tính đạt cùng ngày; còn TC-QRP-09 (a), (d) và TC-QRP-19 ([biên bản QRP-T15](qr-device-pairing-2026-12-06/qrp-t15-staging.md)).
+- Bộ spec đã được Linh duyệt ngày 14/12/2026 (DEC-QRP-15). Code cục bộ bắt đầu cùng ngày ở một phiên Claude Code riêng, trên nhánh `feat/qr-device-pairing-20261214`, chưa xong; chưa phát hành. Vòng review code QRP-T14 đạt ngày 16/12/2026 (vòng 2). Code QR vào `main` cùng ngày qua PR #89 (DEC-QRP-21). QRP-T15 đang làm: bước 1 (áp SQL), bước 2 (triển khai Edge Function), bước 3 (bật cờ QR trên Edge) và bước 4 (Preview từ `a7844fe`, cờ đã có hiệu lực) xong ngày 16/12/2026; TC-QRP-04, TC-QRP-21 và TC-QRP-09 (a), (d) đạt cùng ngày; luồng đổi Store Key đã bật cho ca 09 rồi tắt lại; còn TC-QRP-19 ([biên bản QRP-T15](qr-device-pairing-2026-12-06/qrp-t15-staging.md)).
 - Tính năng này không thuộc bảng G01–G10. Ngày 12/12/2026 Linh chọn làm change này trước change giới hạn PIN; `docs/roadmap.md` có mục ghi thứ tự hai change.
 - `openspec validate add-qr-device-pairing --strict` đạt ở mọi candidate, từ vòng 1 tới vòng 40 (vòng 32 trên `30dc428`, vòng 33 trên bản sửa `160372c`, `acd23bd` chỉ đổi hồ sơ; vòng 34 trên `4296a2f`, vòng 35 trên `3a76f87`; vòng 36 trên `98ee285`; vòng 37 trên `e26ec7b`, vòng 38 trên `acc3302`; vòng 39 trên `f5866bb`; vòng 40 trên `50052c1`). Change `add-employee-pin-attempt-limit` mới có proposal nên chưa qua được lệnh này (thiếu delta spec), giống các change chỉ có proposal khác.
 - Review độc lập vòng spec (QRP-T14):
@@ -129,7 +129,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 
 **Việc chờ Linh.**
 - **Merge PR code QR vào `main` (DEC-QRP-21):** xong. AI mở [PR #89](https://github.com/nguyentronglinh045/pos-cafe/pull/89) ngày 16/12/2026 sau vòng spec 40; Linh merge cùng ngày, commit `a7844fe`. POS light CI dạng push trên `a7844fe` đạt (lần chạy 49715379516). Bản demo vẫn tắt QR.
-- **QRP-T15 bước 5:** TC-QRP-09 (a), (d) chạy cuối, sau khi bật luồng đổi Store Key trên staging (Linh chọn 16/12/2026); TC-QRP-19 chạy khi nhóm có điện thoại.
+- **QRP-T15 bước 5:** TC-QRP-19 chạy khi nhóm có điện thoại; quán 53 đã đổi key ngày 16/12/2026, ghép bằng Store Key mới.
 - **Luồng đổi Store Key trên staging đang tắt** (thiếu secret TTL, có từ trước; ghi chú E-09). TC-QRP-09 (d) cần luồng này; AI hỏi Linh trước ca đó.
 - **Đăng xuất Supabase CLI** (`npx supabase@3.6.0 logout`) khi xong các bước Edge của QRP-T15.
 - **Dọn sau spike QRP-T01:** nếu muốn, xóa truy vấn "Untitled query" mà Supabase tự lưu trong mục PRIVATE của SQL Editor staging, và đóng tab SQL Editor còn mở trong Chrome. Truy vấn này không đổi dữ liệu.

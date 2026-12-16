@@ -217,8 +217,34 @@ Linh yêu cầu "check lại xem" ngày 16/12/2026. AI chạy lại, chỉ đọ
 - **Phạm vi:** secret này bật luồng đổi key và lane thư đổi key cho cả project staging. Bản demo không có nút đổi key (build không có `VITE_OWNER_RECOVERY`); request vẫn cần phiên quán, phiên nhân viên và vai trò chủ.
 - **Tắt lại sau khi xong ca:** chờ 0 lượt mở và 0 thư mở, rồi `npx supabase@3.6.0 secrets unset POS_CAFE_STORE_ROTATION_ACCESS_TOKEN_TTL_SECONDS --remote=ineckiashpwloncxnbqx --workdir <cùng thư mục>`.
 
+## Bước 5c: TC-QRP-09 (a) và (d)
+
+- **Ngày:** 16/12/2026, khoảng 15:31–15:38 giờ Việt Nam.
+- **Đồng ý của Linh:** AI hỏi cách giữ token của D1 và thời điểm chạy. Linh chọn "Script giữ token" và "Chạy ngay".
+- **Lệch so với testplan (d):** testplan ghi Linh chép access token, refresh token và token phiên nhân viên của D1 vào biến môi trường terminal. Theo lựa chọn của Linh, script Playwright điều khiển D1 giữ ba giá trị này trong bộ nhớ: đọc từ request `permission_issue_pairing_code` của chính D1 và từ `localStorage`, rồi đóng cửa sổ D1 để SDK của D1 không tự làm mới hay xóa phiên trong lúc chạy. Script không in, không ghi file token; báo cáo chỉ có HTTP status, `ok`, mã lỗi và số giây còn lại của access token. Testplan TC-QRP-09 (d) đã ghi chú lượt chạy này.
+- **Cách chạy:** Linh chạy script trong tab terminal của mình. Các cửa sổ có nhãn MÁY D1, D2, E, F. Lần chạy đầu bị AI dừng ở bước xác nhận quán, trước mọi thao tác ghép hay đổi key, vì hai cửa sổ D1 và D2 nằm chồng lên nhau; AI thêm nhãn, xếp cửa sổ rồi chạy lại.
+  1. Trên D1 và D2, Linh ghép bằng Store Key cũ và nhập PIN chủ quán. Quán thử 53 chỉ có nhân viên "Chủ quán", nên "Quản lý A1" trong testplan được thay bằng chủ quán.
+  2. Trên D2, Linh mở Đổi Store Key, nhập tên quán, nhận OTP qua hộp thư của chủ quán và gõ OTP, chưa xác nhận.
+  3. Trên D1, Linh mở Ghép điện thoại: mã cấp lúc T0 = 15:33:57. Script giữ link mã và token của D1 (access token còn 3475 giây), rồi đóng D1.
+  4. Trên D2, Linh xác nhận OTP; lượt đổi key `applied` lúc T0+40,5 giây (theo `applied_at`), muộn hơn mốc T0+30 giây của testplan nhưng vẫn trước lúc đổi mã ở T0+60 giây. Linh lưu key mới vào trình quản lý mật khẩu và bấm "Dùng key mới trên máy này".
+  5. Script mở link mã trên máy E (hồ sơ trống) đúng T0+60 giây; sau đó gọi làm mới phiên và RPC tạo mã bằng token cũ của D1.
+  6. Trên D2, Linh nhập PIN và mở Ghép điện thoại. Trên máy F (hồ sơ trống), Linh ghép bằng Store Key mới.
+
+| Ca | Mong đợi | Kết quả |
+|---|---|---|
+| (a) | Đổi mã cấp trước lượt đổi key trả `PAIRING_CODE_INVALID`, không có phiên mới | Đạt: cổng `/api/owner-otp` trả 400 `PAIRING_CODE_INVALID`; màn ghép hiện "Mã QR đã hết hạn hoặc không còn hiệu lực. Nhờ quản lý mở mã mới trong Cài đặt."; không vào màn PIN; dòng mã thế hệ 0 có `redeem_count` = 0 |
+| (a) | Key mới vẫn ghép được bằng ô nhập | Đạt: máy F vào màn PIN |
+| (d) | Làm mới phiên D1 thất bại | Đạt: HTTP 400 `refresh_token_not_found`, không cấp phiên mới |
+| (d) | Không còn dòng `auth.sessions` của quán tạo trước `applied_at` | Đạt: 0 dòng (2 dòng tạo sau `applied_at`, của D2 và F) |
+| (d) | RPC tạo mã bằng token D1 trả HTTP 200, body `AUTH_REQUIRED`, không có dòng mã mới | Đạt: HTTP 200, `ok: false`, `AUTH_REQUIRED`; access token của D1 còn 3404 giây lúc gọi nên không phải lỗi hết hạn; không có dòng mã nào của D1 sau `applied_at` |
+| (d) | D2 tạo được mã, không gặp `AUTH_REQUIRED` | Đạt: D2 hiện mã QR; dòng mã thế hệ 1, cấp sau `applied_at` |
+
+- **Hậu kiểm SQL (AI, chỉ đọc):** lượt đổi key của quán 53 `completed` lúc 15:35:02, thế hệ 1; `stores.key_generation` = 1; thư `rotation_otp` và `rotation_store_key` đều `submitted`; toàn staging 0 thư `queued`/`sending`/`unknown`, 0 lượt đổi key `pending`/`applied`. Một truy vấn hậu kiểm đầu báo lỗi cột `created_at` không có trong `private.mail_dispatches` và không chạy; AI bỏ điều kiện đó và chạy lại.
+- **Tắt luồng đổi key:** sau khi hàng đợi trống, AI chạy `npx supabase@3.6.0 secrets unset POS_CAFE_STORE_ROTATION_ACCESS_TOKEN_TTL_SECONDS ... --yes`; output: đúng project, gỡ 1 secret. Trang Secrets còn 19 tên, không còn tên TTL, vẫn có `POS_CAFE_QR_PAIRING_ENABLED`. 18 probe giống hệt lúc cờ QR bật và chưa có TTL (P11 trở lại 503). Log Edge không có lỗi, không có `pair-token`, chuỗi 43 ký tự hay chuỗi dạng JWT.
+- **Giới hạn:** mốc "key mới hiện trên D2" lấy theo lúc Linh nhấn Enter; mốc chính xác dùng `applied_at` trong DB. Ảnh màn E lưu ở scratchpad của AI, không đưa vào repo.
+- **Dọn còn lại:** phiên của D2 và F (tạo sau khi đổi key) chưa thu hồi, gom vào bước dọn chung. Quán 53 giờ dùng Store Key mới, Linh giữ trong trình quản lý mật khẩu.
+
 ## Bước tiếp theo
 
-5b. TC-QRP-09 (a) và (d) trên Preview chế độ `supabase_rotation`; luồng đổi key đã bật ở bước 5b. Kiểm chỉ đọc trước bước 5b, ngày 16/12/2026: SQL của luồng đổi key đã có đủ trên staging (5 hàm lõi, 5 hàm OTP, 4 hàm thư, 6 bảng), đã có 4 lượt đổi key cũ, job `pos-cafe-owner-work` đang bật. Còn thiếu: secret `POS_CAFE_STORE_ROTATION_ACCESS_TOKEN_TTL_SECONDS` trên Edge, biến Config `POS_PREVIEW_OWNER_RECOVERY=1` trên Vercel (chỉ Preview) và một Preview mới chế độ `supabase_rotation`. Các bước theo `scripts/project-preview.README.md`; hỏi Linh trước mỗi bước ghi.
-5c. TC-QRP-19 trên điện thoại thật khi nhóm có mặt.
-6. Dọn sau khi chạy ca: bỏ ghép máy thử, thu hồi phiên đã cấp, tắt lại các cờ của luồng đổi key. Đăng xuất Supabase CLI.
+5d. TC-QRP-19 trên điện thoại thật khi nhóm có mặt, trên Preview `supabase` của bước 4 (`pos-cafe-gkpg…`). Quán 53 đã đổi key ở bước 5c; ghép bằng Store Key mới.
+6. Dọn sau khi chạy ca: bỏ ghép các máy thử, thu hồi phiên đã cấp. Đăng xuất Supabase CLI. Hỏi Linh về việc giữ hay tắt cờ `POS_CAFE_QR_PAIRING_ENABLED` sau QRP-T15.
