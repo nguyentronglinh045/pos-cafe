@@ -13,13 +13,13 @@ Mục 2–4 cập nhật ngày 17/11 theo luồng T06 trên Protected Preview v�
 
 ## 1. Landing
 
-Chọn ghép quán hoặc tạo quán. Đây là pre-login, chưa có authority nhân viên.
+Chọn ghép quán hoặc tạo quán. Đây là pre-login, chưa có authority nhân viên. Câu phụ của nút "Đã có quán" ghi người dùng có thể nhập Store Key hoặc ảnh mã QR.
 
 Nhãn phiên bản ở chân màn Landing và màn nhập PIN lấy số phiên bản từ ứng dụng và hiển thị thêm bảy ký tự đầu của mã commit khi bản build có mã. [Phạm vi và trạng thái phát hành](workflow/tasks/ui-build-version-2026-12-04.md).
 
 ## 2. Store Pairing
 
-Nhập Store Key để ghép thiết bị, sau đó chọn nhân viên và nhập PIN. Sau khi lưu Store Key trên màn tạo quán, máy đang tạo cũng về màn Ghép thiết bị với ô trống. Hai vòng TC-OWNER-104 đã dùng máy khác để ghép và vào POS. [Bằng chứng ghép](workflow/tasks/g01-g10-t06-staging-inventory-2026-11-17.md).
+Nhập Store Key để ghép thiết bị, sau đó chọn nhân viên và nhập PIN. Từ ngày 16/12/2026 màn này còn nhận mã QR: mở link trong mã thì màn hiện "Đang ghép máy bằng mã QR…" rồi sang màn nhập PIN; nút "Nhập ảnh mã QR" đọc ảnh mã trên máy, chỉ bật khi máy chưa ghép. Trong một lượt ghép, các nút khác bị tắt; bỏ lượt thì app tải lại trang. Ghép trong trình duyệt nhúng như Zalo thì màn nhập PIN nhắc rằng mở POS Cafe bằng Chrome hoặc Safari lần sau sẽ phải ghép lại. [Change QR](../openspec/changes/add-qr-device-pairing/proposal.md). Sau khi lưu Store Key trên màn tạo quán, máy đang tạo cũng về màn Ghép thiết bị với ô trống. Hai vòng TC-OWNER-104 đã dùng máy khác để ghép và vào POS. [Bằng chứng ghép](workflow/tasks/g01-g10-t06-staging-inventory-2026-11-17.md).
 
 ## 3. Create Store Form & Success
 
@@ -77,7 +77,7 @@ report.view: doanh thu, đơn paid, average ticket, top món, giờ và số/ti�
 
 ## 16. General Settings Drawer
 
-settings.manage: thông tin quán/hóa đơn; timezone có ràng buộc owner. Purpose display phục vụ tên quán không đòi quyền quản trị settings.
+settings.manage: thông tin quán/hóa đơn; timezone có ràng buộc owner. Purpose display phục vụ tên quán không đòi quyền quản trị settings. Mục "Ghép điện thoại bằng QR" hiện cho người có settings.manage khi máy đã ghép quán đang hoạt động: mã QR, giờ hết hạn và đếm ngược, nút sao chép và tải ảnh, lưu ý không đăng ảnh mã công khai, và nút "Hiện mã mới" khi panel dừng làm mới. [Mô tả tính năng](features.md#store--session).
 
 ## 17. Clear Demo Dialog
 
