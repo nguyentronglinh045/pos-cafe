@@ -467,8 +467,10 @@ Thủ công trên Preview + staging, quán thử · QRP-R5, QRP-R6, QRP-R10 · U
   - Quét bằng Zalo. Ghi lại Zalo có mở link kèm phần `#pair-token=` hay không, tức màn ghép có hiện "Đang ghép máy bằng mã QR…" hay không.
   - Gửi ảnh tải về qua Zalo, lưu ảnh trên iPhone (HEIC nếu máy lưu như vậy) và nhập ảnh.
   - Lặp lại thao tác ở màn ngang 568 × 320.
+  - Hai hoặc ba điện thoại quét cùng một mã trong khoảng 1 giây (design, Rủi ro "Nhiều máy đổi cùng một mã cùng lúc").
 - **Mong đợi.**
   - Ba cách quét đều vào màn nhập PIN quán thử. Zalo có gợi ý QRP-R10.
+  - Khi nhiều máy quét cùng lúc: ghi số máy vào được màn nhập PIN. Máy nhận `PAIRING_UNAVAILABLE` thì quét lại và ghi kết quả lần quét lại. Phần này để ghi nhận: máy phải quét lại vẫn tính đạt; quét lại vẫn lỗi thì AI báo Linh trước khi tính TC-QRP-19 đạt.
   - Camera hệ thống bỏ phần `#…` thì ca chưa đạt.
   - Nếu chỉ Zalo mở màn chào vì bỏ phần `#…`, còn camera iPhone, camera Android và lối nhập ảnh trên cùng máy đều đạt, AI ghi vào biên bản và hỏi Linh chọn: chấp nhận thành giới hạn đã biết, ghi vào design mục Rủi ro và proposal kèm ngày; hoặc dừng QRP-T15. Phần Zalo chỉ tính đạt sau khi Linh chọn chấp nhận.
   - Ảnh lưu từ Zalo trên iPhone nhập thành công. Nếu app báo `PAIRING_IMAGE_UNREADABLE`, ca chưa đạt; ghi định dạng file nhận được vào biên bản.
