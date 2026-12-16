@@ -461,7 +461,7 @@ Mock cấp mã ngay khi được gọi, trừ ca (e), (f'), (g), (g'). Khi tab h
 ## Quyền, bảo mật và thiết bị thật
 
 ### TC-QRP-19 — Thiết bị thật
-Thủ công trên Preview + staging, quán thử · QRP-R5, QRP-R6, QRP-R10 · UC-QRP-03, UC-QRP-04
+Thủ công trên Preview + staging, quán thử; theo DEC-QRP-22 chạy trên domain chính sau QRP-T16 · QRP-R5, QRP-R6, QRP-R10 · UC-QRP-03, UC-QRP-04
 - **Tiền điều kiện.** Điều kiện chung cho ca staging. Điện thoại mở được bản Preview mà không gặp màn đăng nhập của Vercel.
 - **Thực hiện.**
   - Quét mã hiện trên máy tính bằng camera iPhone (Safari) và Android (Chrome).
