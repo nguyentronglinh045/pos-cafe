@@ -201,8 +201,24 @@ Linh yêu cầu "check lại xem" ngày 16/12/2026. AI chạy lại, chỉ đọ
   - Ảnh màn PIN của máy B lưu ở scratchpad của AI, không đưa vào repo vì có URL Preview ở báo cáo đi kèm; biên bản chỉ ghi kết luận.
 - **Dọn:** các máy A, B, C là hồ sơ Chromium tạm, đã đóng cùng trình duyệt. Mã hết hạn lúc 14:41 và tự dọn. Phiên đã cấp cho A, B, C chưa thu hồi; gom vào bước dọn chung cuối QRP-T15.
 
+## Bước 5b: bật luồng đổi Store Key cho TC-QRP-09
+
+- **Ngày:** 16/12/2026, khoảng 14:45–15:12 giờ Việt Nam.
+- **Đồng ý của Linh:** Linh chọn "Bắt đầu chuẩn bị", rồi nhờ AI làm thay các bước tay: "bạn có thể thêm giúp tôi được không? hoặc làm sao giảm bước tôi phải thực hiện tay xuống ít nhất có thể". Linh nối thêm Chrome đăng nhập tài khoản Vercel của team vào Claude in Chrome; Linh duyệt environment `Preview`.
+- **Tiền kiểm (AI, chỉ đọc):** SQL luồng đổi key có đủ trên staging (5 hàm lõi, 5 hàm OTP, 4 hàm thư, 6 bảng); 4 lượt đổi key cũ đều `completed`, 0 lượt `pending`/`applied`; 0 thư `queued`/`sending`/`unknown`; quán 53 `active`, thế hệ 0, chưa đổi key lần nào; cron `pos-cafe-owner-work` chạy thành công. Trang Authentication → Sessions: access token hết hạn sau 3600 giây.
+- **Các bước, theo `scripts/project-preview.README.md`:**
+  1. AI thêm biến Config `POS_PREVIEW_OWNER_RECOVERY=1` trên Vercel, chỉ môi trường Preview, không giới hạn branch, qua Chrome của Linh. Trước đó biến chưa có. AI không bấm "Redeploy" mà Vercel gợi ý.
+  2. AI chạy workflow "Frontend Preview (manual)" lần [49748464984](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49748464984), `source_sha` `a7844fe`, `data_mode=supabase_rotation`. Biên nhận: `status: READY`, `ownerRecovery: true`, `productionRoutingUnchanged: true`, `declaredProtectionUnchanged: true`, Auth và hợp đồng quyền PASS. Deployment `dpl_5tsC…`; URL (che) `https://pos-cafe-d6k2…vercel.app`.
+  3. Ngay sau khi build xong, AI xóa biến `POS_PREVIEW_OWNER_RECOVERY` và tải lại trang: biến không còn; còn đúng ba biến `POS_PREVIEW_DATA_MODE`, `POS_PREVIEW_SUPABASE_URL`, `POS_PREVIEW_SUPABASE_PUBLISHABLE_KEY` như trước.
+  4. Bundle của Preview mới có mã `a7844fe`, chữ "Đổi Store Key", action `requestRotateStoreKeyOtp` và `redeemPairingCode`.
+  5. Kiểm lại ngay trước khi bật: 0 lượt đổi key mở, 0 thư mở, quán 53 thế hệ 0.
+  6. AI chạy `npx supabase@3.6.0 secrets set POS_CAFE_STORE_ROTATION_ACCESS_TOKEN_TTL_SECONDS=3600 --remote=ineckiashpwloncxnbqx --workdir <thư mục xuất a7844fe> --yes` trong tab terminal, dùng phiên CLI Linh đã đăng nhập; AI không thấy access token. Output: đúng project, đặt 1 secret.
+- **Kiểm sau khi bật:** trang Secrets có 20 tên, có tên mới và vẫn có `POS_CAFE_QR_PAIRING_ENABLED`. 18 probe: chỉ P11 (`requestRotateStoreKeyOtp` không đăng nhập) đổi từ 503 `A_SEND_UNAVAILABLE` sang 401 `AUTH_REQUIRED`, đúng với luồng đã bật; 17 probe còn lại giữ nguyên. Log có dòng khởi động mới, không có `Invalid store rotation configuration` hay lỗi.
+- **Phạm vi:** secret này bật luồng đổi key và lane thư đổi key cho cả project staging. Bản demo không có nút đổi key (build không có `VITE_OWNER_RECOVERY`); request vẫn cần phiên quán, phiên nhân viên và vai trò chủ.
+- **Tắt lại sau khi xong ca:** chờ 0 lượt mở và 0 thư mở, rồi `npx supabase@3.6.0 secrets unset POS_CAFE_STORE_ROTATION_ACCESS_TOKEN_TTL_SECONDS --remote=ineckiashpwloncxnbqx --workdir <cùng thư mục>`.
+
 ## Bước tiếp theo
 
-5b. TC-QRP-09 (a) và (d): cần luồng đổi Store Key trên staging. Kiểm chỉ đọc ngày 16/12/2026: SQL của luồng đổi key đã có đủ trên staging (5 hàm lõi, 5 hàm OTP, 4 hàm thư, 6 bảng), đã có 4 lượt đổi key cũ, job `pos-cafe-owner-work` đang bật. Còn thiếu: secret `POS_CAFE_STORE_ROTATION_ACCESS_TOKEN_TTL_SECONDS` trên Edge, biến Config `POS_PREVIEW_OWNER_RECOVERY=1` trên Vercel (chỉ Preview) và một Preview mới chế độ `supabase_rotation`. Các bước theo `scripts/project-preview.README.md`; hỏi Linh trước mỗi bước ghi.
+5b. TC-QRP-09 (a) và (d) trên Preview chế độ `supabase_rotation`; luồng đổi key đã bật ở bước 5b. Kiểm chỉ đọc trước bước 5b, ngày 16/12/2026: SQL của luồng đổi key đã có đủ trên staging (5 hàm lõi, 5 hàm OTP, 4 hàm thư, 6 bảng), đã có 4 lượt đổi key cũ, job `pos-cafe-owner-work` đang bật. Còn thiếu: secret `POS_CAFE_STORE_ROTATION_ACCESS_TOKEN_TTL_SECONDS` trên Edge, biến Config `POS_PREVIEW_OWNER_RECOVERY=1` trên Vercel (chỉ Preview) và một Preview mới chế độ `supabase_rotation`. Các bước theo `scripts/project-preview.README.md`; hỏi Linh trước mỗi bước ghi.
 5c. TC-QRP-19 trên điện thoại thật khi nhóm có mặt.
 6. Dọn sau khi chạy ca: bỏ ghép máy thử, thu hồi phiên đã cấp, tắt lại các cờ của luồng đổi key. Đăng xuất Supabase CLI.
