@@ -10,7 +10,20 @@ The delivery pipeline is automatic up to one owner approval:
    cancels an older one, and a run whose commit is no longer the head of `main`
    is skipped. It follows the project's current `mock` or `supabase`
    configuration and refuses the Store Key rotation flag.
-3. When that automatic Preview succeeds, `frontend-release.yml` starts by itself
+3. Every Preview run, automatic or manual, ends with a health check (stage
+   `HEALTH`) on the new deployment URL. It loads the page, finds the entry
+   bundle `/assets/index-*.js` and requires that bundle to contain the first
+   seven characters of the source SHA and, in `supabase` mode, the staging URL.
+   A 200 alone proves nothing, because the SPA rewrite answers 200 for any
+   path. It tries three times, 5 seconds apart, then fails the run with
+   `FRONTEND_PREVIEW_HEALTH`; the receipt records `healthCheck: "PASS"` and
+   `httpStatus: 200`. If Vercel Authentication or password protection is turned
+   on for Preview, create exactly one "Protection Bypass for Automation" secret
+   on the project. The check sends it in `x-vercel-protection-bypass` to the new
+   deployment only and never prints it. Without that secret the run fails at
+   `HEALTH` before any request to the deployment. Trusted IP protection would
+   block the GitHub runner and is not supported.
+4. When that automatic Preview succeeds, `frontend-release.yml` starts by itself
    and stops at the protected Production environment. The owner approves the
    run to publish that SHA. Only the newest source waits: a newer automatic run
    cancels the older one. Do not merge to `main` while an approved release is

@@ -38,7 +38,7 @@ const deployment={id:'dpl_preview',projectId,target:null,gitSource:{type:'github
   meta:{githubCommitSha:sha},readyState:'READY',url:'pos-cafe-preview.vercel.app'};
 const reject=(fn,code)=>assert.rejects(fn,error=>error.code==='FRONTEND_PREVIEW_'+code&&error.message===error.code);
 function fixture(options={}) {
-  let clock=0,mainReads=0,projectReads=0,configReads=0,polls=0;const calls=[],stages=[];
+  let clock=0,mainReads=0,projectReads=0,configReads=0,polls=0,healthReads=0;const calls=[],stages=[];
   const input={env:structuredClone(env),event:structuredClone(event),policy:structuredClone(policy)};
   if(Object.hasOwn(options,'dataMode'))input.event.inputs.data_mode=options.dataMode;
   const dependencies={now:()=>clock,sleep:async ms=>{clock+=ms;},onStage:stage=>stages.push(stage),fetch:async(url,request)=>{
@@ -62,6 +62,12 @@ function fixture(options={}) {
       if(parsed.pathname==='/auth/v1/settings')data={mailer_autoconfirm:true,disable_signup:true,external:{email:true},...options.authSettings};
       else if(parsed.pathname==='/rest/v1/rpc/permission_get_contract')data={permissionContractVersion:2,writeProtocolVersion:1,...options.contract};
       else assert.fail('Unexpected Supabase API path');
+    } else if(parsed.hostname==='pos-cafe-preview.vercel.app') {
+      assert.equal(request.method,'GET');assert.equal(request.body,undefined);
+      healthReads++;if(options.health)return options.health(parsed,request,healthReads);
+      if(parsed.pathname==='/')return new Response('<!doctype html><script type="module" crossorigin src="/assets/index-Ab12_c.js"></script>',{status:200});
+      if(parsed.pathname==='/assets/index-Ab12_c.js')return new Response(`const b="${sha.slice(0,7)}",u="${supabaseUrl}";`,{status:200});
+      return new Response('<!doctype html>',{status:200});
     } else {
       assert.equal(parsed.hostname,'api.vercel.com');assert.equal(parsed.searchParams.get('slug'),policy.preview.teamSlug);
       if(parsed.pathname==='/v9/projects/'+projectId){projectReads++;data=structuredClone(project);options.project?.(data,projectReads);}
@@ -190,9 +196,9 @@ test('successful fake Preview binds exact source/CI and sends exactly one minima
   assert.deepEqual(JSON.parse(post.body),{name:'pos-cafe',project:projectId,gitSource:{type:'github',repoId,ref:'main',sha}});
   assert.ok(f.calls.every(call=>call.redirect==='error'&&call.signal instanceof AbortSignal));
   assert.ok(f.calls.filter(call=>call.method!=='POST').every(call=>call.method==='GET'&&call.body===undefined));
-  assert.deepEqual(f.stages,['SOURCE','CI','FILES','PRODUCTION_GUARD','PREVIEW_GUARD','PROJECT','CONFIG','CREATE','POLL','RECHECK','COMPLETE']);
+  assert.deepEqual(f.stages,['SOURCE','CI','FILES','PRODUCTION_GUARD','PREVIEW_GUARD','PROJECT','CONFIG','CREATE','POLL','RECHECK','HEALTH','COMPLETE']);
   assert.equal(result.status,'READY');assert.equal(result.url,'https://pos-cafe-preview.vercel.app');assert.equal(result.applicationSmoke,'NOT_RUN');
-  assert.equal(result.httpStatus,null);assert.equal(result.productionRoutingUnchanged,true);assert.equal(result.declaredProtectionUnchanged,true);
+  assert.equal(result.httpStatus,200);assert.equal(result.healthCheck,'PASS');assert.equal(result.productionRoutingUnchanged,true);assert.equal(result.declaredProtectionUnchanged,true);
   assert.equal(Object.hasOwn(result,'routingUnchanged'),false);assert.match(result.productionRoutingSha256,/^[a-f0-9]{64}$/);
   for(const privateText of ['SYNTHETIC_PRIVATE_BYPASS','SYNTHETIC_GH_TOKEN','SYNTHETIC_VERCEL_TOKEN','historical-owner-before-transfer'])
     assert.equal(JSON.stringify(result).includes(privateText),false);
@@ -562,7 +568,7 @@ test('functional Preview checks public readiness before its one minimal Vercel P
   }
   assert.equal(result.dataMode,'supabase');assert.equal(result.supabaseProjectRef,'ineckiashpwloncxnbqx');
   assert.equal(result.authReadiness,'PASS');assert.equal(result.permissionContractReadiness,'PASS');
-  assert.equal(result.applicationSmoke,'NOT_RUN');assert.equal(result.httpStatus,null);assert.match(result.configurationSha256,/^[a-f0-9]{64}$/);
+  assert.equal(result.applicationSmoke,'NOT_RUN');assert.equal(result.httpStatus,200);assert.equal(result.healthCheck,'PASS');assert.match(result.configurationSha256,/^[a-f0-9]{64}$/);
   for(const value of [publishableKey,'SYNTHETIC_GH_TOKEN','SYNTHETIC_VERCEL_TOKEN','SYNTHETIC_PRIVATE_BYPASS'])assert.equal(JSON.stringify(result).includes(value),false);
 });
 
@@ -650,4 +656,51 @@ test('public demo accepts a manual or automatic main run and refuses other event
     await assert.rejects(deployPublicDemo({...env,GITHUB_EVENT_NAME:event},stop),/first request/);
   for(const event of ['push','pull_request','workflow_call'])
     await assert.rejects(deployPublicDemo({...env,GITHUB_EVENT_NAME:event},stop),/Unexpected source/);
+});
+
+const previewHost=call=>new URL(call.url).hostname==='pos-cafe-preview.vercel.app';
+const bundleOf=body=>(parsed)=>parsed.pathname==='/'?
+  new Response('<script type="module" src="/assets/index-Ab12_c.js"></script>',{status:200}):new Response(body,{status:200});
+
+test('health check loads the new deployment and proves its bundle carries this source',async()=>{
+  const f=fixture(),result=await f.run();
+  assert.deepEqual(f.calls.filter(previewHost).map(call=>new URL(call.url).pathname),['/','/assets/index-Ab12_c.js']);
+  assert.ok(f.calls.filter(previewHost).every(call=>call.redirect==='error'&&!Object.hasOwn(call.headers,'x-vercel-protection-bypass')));
+  assert.equal(result.healthCheck,'PASS');assert.equal(result.httpStatus,200);
+  const functional=fixture({dataMode:'supabase',envRows:functionalRows()});assert.equal((await functional.run()).healthCheck,'PASS');
+});
+
+test('an unhealthy or stale deployment fails HEALTH after bounded retries and never reports READY',async()=>{
+  const cases=[
+    {health:()=>new Response('missing',{status:404})},
+    {health:()=>new Response('<!doctype html><p>no app</p>',{status:200})},
+    {health:bundleOf('<!doctype html>')},
+    {health:bundleOf(`<!doctype html><p>${sha.slice(0,7)} ${supabaseUrl}</p>`)},
+    {health:bundleOf(`const b="${other.slice(0,7)}",u="${supabaseUrl}";`)},
+    {dataMode:'supabase',envRows:functionalRows(),health:bundleOf(`const b="${sha.slice(0,7)}";`)},
+    {health:()=>{throw new Error('SYNTHETIC_PRIVATE_NETWORK');}}];
+  for(const options of cases){
+    const f=fixture(options);await reject(f.run,'HEALTH');assert.equal(f.postCount(),1);
+    assert.equal(f.stages.at(-1),'HEALTH');assert.equal(f.stages.includes('COMPLETE'),false);
+    assert.equal(f.calls.filter(previewHost).filter(call=>new URL(call.url).pathname==='/').length,3);
+  }
+  const flaky=fixture({health:(parsed,request,reads)=>reads===1?new Response('busy',{status:503}):
+    parsed.pathname==='/'?new Response('<script type="module" src="/assets/index-Ab12_c.js"></script>',{status:200}):
+    new Response(`const b="${sha.slice(0,7)}";`,{status:200})});
+  assert.equal((await flaky.run()).healthCheck,'PASS');assert.equal(flaky.calls.filter(previewHost).length,3);
+});
+
+test('a protected Preview is read with its single automation bypass, sent only to the new deployment',async()=>{
+  const secret='SYNTHETIC_PRIVATE_BYPASS';
+  const f=fixture({project:data=>{data.ssoProtection={deploymentType:'preview'};}}),result=await f.run();
+  assert.ok(f.calls.filter(previewHost).every(call=>call.headers['x-vercel-protection-bypass']===secret));
+  assert.ok(f.calls.filter(call=>!previewHost(call)).every(call=>!JSON.stringify(call.headers??{}).includes(secret)));
+  assert.equal(JSON.stringify(result).includes(secret),false);
+  for(const mutate of [data=>{data.ssoProtection={deploymentType:'preview'};delete data.protectionBypass;},
+    data=>{data.passwordProtection={deploymentType:'preview'};data.protectionBypass={};},
+    data=>{data.ssoProtection={deploymentType:'preview'};data.protectionBypass.SYNTHETIC_SECOND_BYPASS_00={scope:'automation-bypass'};},
+    data=>{data.ssoProtection={deploymentType:'preview'};data.protectionBypass={short:{scope:'automation-bypass'}};}]) {
+    const refused=fixture({project:mutate});await reject(refused.run,'HEALTH');
+    assert.equal(refused.calls.some(previewHost),false);assert.equal(refused.stages.includes('COMPLETE'),false);
+  }
 });

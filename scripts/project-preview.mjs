@@ -10,6 +10,8 @@ import {hash, PROJECT_REPOSITORY, PROJECT_REPOSITORY_ID} from './project-ci-resu
 import {verifyReleaseRun,verifyReleaseFiles,verifyReleaseEnvironment,PRODUCTION_ENABLED} from './project-release.mjs';
 
 const MAX=2*1024*1024, POLL_MS=600000;
+const MAX_BUNDLE=8*1024*1024, HEALTH_ATTEMPTS=3, HEALTH_RETRY_MS=5000, HEALTH_MS=30000;
+const BYPASS_HEADER='x-vercel-protection-bypass';
 const SHA=/^[a-f0-9]{40}(?![\s\S])/, DIGEST=/^[a-f0-9]{64}(?![\s\S])/;
 const ID=/^dpl_[A-Za-z0-9]{1,128}(?![\s\S])/;
 const PROTECTION=['ssoProtection','passwordProtection','trustedIps','trustedSources','protectionBypass','optionsAllowlist'];
@@ -25,7 +27,7 @@ const ENV_ROW_KEYS=['key','value','type','target','visibility','id','createdAt',
   'securityIssues','decrypted','system','gitBranch','customEnvironmentIds','configurationId','contentHint','edgeConfigId','edgeConfigTokenId',
   'sunsetSecretId','lastEditedByDisplayName','lastEditedByPrincipal'];
 const ENV_ID=/^[A-Za-z0-9_-]{1,128}(?![\s\S])/;
-const CODES=['CONTEXT','POLICY','AUTH','SOURCE','CI','FILES','PRODUCTION_GUARD','PREVIEW_GUARD','PROJECT','CONFIG','READINESS','API','DEPLOYMENT','TIMEOUT','ROUTING','PROTECTION','BUILD','MODE','FAILED'];
+const CODES=['CONTEXT','POLICY','AUTH','SOURCE','CI','FILES','PRODUCTION_GUARD','PREVIEW_GUARD','PROJECT','CONFIG','READINESS','API','DEPLOYMENT','TIMEOUT','ROUTING','PROTECTION','HEALTH','BUILD','MODE','FAILED'];
 const fail=code=>{throw Object.assign(new Error('FRONTEND_PREVIEW_'+code),{code:'FRONTEND_PREVIEW_'+code});};
 const check=(ok,code)=>{if(!ok)fail(code);};
 const matches=(value,pattern)=>typeof value==='string'&&pattern.test(value);
@@ -238,6 +240,17 @@ function verifyDeployment(record,id,p,sourceSHA) {
   return record.readyState;
 }
 
+// A protected Preview is read with the project's single automation bypass
+// secret. It is sent only to the new deployment's own host and never reported.
+function healthBypass(project) {
+  if(!['ssoProtection','passwordProtection'].some(key=>project[key]!==null&&project[key]!==undefined))return null;
+  const bypass=project.protectionBypass;
+  const entries=bypass&&typeof bypass==='object'&&!Array.isArray(bypass)?
+    Object.entries(bypass).filter(([,value])=>value?.scope==='automation-bypass'):[];
+  check(entries.length===1&&matches(entries[0][0],/^[A-Za-z0-9_-]{16,128}(?![\s\S])/),'HEALTH');
+  return entries[0][0];
+}
+
 // An automatic run takes the source and CI run from the completed workflow_run
 // payload. The same API check as a manual dispatch then proves that run is a
 // successful main push run of ci.yml for that exact source.
@@ -282,6 +295,30 @@ export async function deployPreview({env,event,policy},dependencies={}) {
       }catch(error){if(error?.code?.startsWith('FRONTEND_PREVIEW_'))throw error;fail(controller.signal.aborted?'TIMEOUT':'API');}
       finally{clearTimeout(timer);controller.abort();}
     }
+    async function page(url,headers,limit,deadline) {
+      const remaining=deadline-now();check(remaining>0,'TIMEOUT');const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),Math.min(15000,remaining));
+      try {
+        const response=await request(url,{method:'GET',redirect:'error',signal:controller.signal,headers});
+        check(response.status===200&&response.body,'HEALTH');const length=response.headers.get('content-length');
+        check(length===null||(/^[0-9]+$/.test(length)&&Number(length)<=limit),'HEALTH');
+        const reader=response.body.getReader(),chunks=[];let size=0;
+        while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;check(size<=limit,'HEALTH');chunks.push(Buffer.from(value));}
+        check(!controller.signal.aborted&&now()<deadline,'TIMEOUT');return new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks,size));
+      }catch(error){if(error?.code?.startsWith('FRONTEND_PREVIEW_'))throw error;fail(controller.signal.aborted?'TIMEOUT':'HEALTH');}
+      finally{clearTimeout(timer);controller.abort();}
+    }
+    // The SPA rewrite answers 200 for any path, so the check proves content: the
+    // new deployment's entry bundle carries this source's build SHA and, in
+    // supabase mode, the staging project URL.
+    async function checkHealth(origin,headers) {
+      const deadline=now()+HEALTH_MS;
+      const html=await page(origin+'/',headers,MAX,deadline);
+      const asset=html.match(/<script\b[^>]+src="(\/assets\/index-[\w-]{1,64}\.js)"/)?.[1];check(asset,'HEALTH');
+      const bundle=await page(origin+asset,headers,MAX_BUNDLE,deadline);
+      check(!/^\s*</.test(bundle)&&bundle.includes(input.source_sha.slice(0,7))&&
+        (config.dataMode!=='supabase'||bundle.includes(config.url)),'HEALTH');
+    }
     const gh=path=>json(ghBase+path,env.GITHUB_TOKEN);
     const vercel=(path,method,body,deadline)=>json(vercelBase+path+(path.includes('?')?'&':'?')+'slug='+encodeURIComponent(p.teamSlug),env.VERCEL_TOKEN,method,body,deadline);
     const liveMain=async()=>{const ref=await gh('git/ref/heads/main');check(ref.object?.sha===input.source_sha,'SOURCE');};
@@ -323,16 +360,22 @@ export async function deployPreview({env,event,policy},dependencies={}) {
       if(verifyDeployment(deployment,created.id,p,input.source_sha)==='READY')break;
       check(now()<deadline,'TIMEOUT');await sleep(Math.min(5000,deadline-now()));
     }
-    stage('RECHECK');const after=snapshotProject(await vercel(`/v9/projects/${p.projectId}`),p);await liveMain();
+    stage('RECHECK');const project=await vercel(`/v9/projects/${p.projectId}`),after=snapshotProject(project,p);await liveMain();
     check(before.routing===after.routing,'ROUTING');check(before.protection===after.protection,'PROTECTION');
     const afterConfig=await readPreviewProjectConfiguration(vercel,p.projectId,expectedMode===AUTO_MODE?config.dataMode:expectedMode);
     check(config.configurationSha256===afterConfig.configurationSha256,'CONFIG');
-    const url=previewUrl(deployment.url);stage('COMPLETE');
+    const url=previewUrl(deployment.url);
+    stage('HEALTH');const bypass=healthBypass(project),healthHeaders=bypass?{[BYPASS_HEADER]:bypass}:{};
+    for(let attempt=1;;attempt++){
+      try{await checkHealth(url,healthHeaders);break;}
+      catch(error){if(attempt>=HEALTH_ATTEMPTS)throw error;await sleep(HEALTH_RETRY_MS);}
+    }
+    stage('COMPLETE');
     return {schemaVersion:'pos-frontend-preview-v1',status:'READY',sourceSHA:input.source_sha,ciRunId:input.ci_run_id,ciAttempt:Number(input.ci_attempt),
       projectId:p.projectId,deploymentId:created.id,url,productionRoutingUnchanged:true,declaredProtectionUnchanged:true,protectionFieldsChecked:PROTECTION.length,
       productionRoutingSha256:hash(before.routing),protectionSha256:hash(before.protection),dataMode:config.dataMode,supabaseProjectRef:config.projectRef,
       configurationSha256:config.configurationSha256,ownerRecovery:config.ownerRecovery,
-      authReadiness,permissionContractReadiness,httpStatus:null,applicationSmoke:'NOT_RUN'};
+      authReadiness,permissionContractReadiness,httpStatus:200,healthCheck:'PASS',applicationSmoke:'NOT_RUN'};
   }catch(error){throw finite(error);}
 }
 
