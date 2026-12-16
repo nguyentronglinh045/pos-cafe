@@ -227,7 +227,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Input:** QRP-T03, T05, T13 đã đạt cục bộ.
 - **Output:**
   - SQL và Edge Function áp lên staging.
-  - Preview bật cờ.
+  - Preview bật cờ, tạo từ commit đầu `main` sau khi PR code QR đã merge (DEC-QRP-21).
   - Biên bản TC-QRP-04, 09 (a), (d), 19, 21 trên quán thử.
 - **Phạm vi và quyền:**
   - Linh giao việc áp lên staging và triển khai Preview ngày 12/12/2026 (DEC-QRP-14 mục 11), chạy sau khi vòng code QRP-T14 đạt. Bước cần secret hoặc token thật do Linh làm.
@@ -236,6 +236,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - TC-QRP-09 (d) đổi Store Key của quán thử. Linh tự thao tác đổi key, giữ key mới trong trình quản lý mật khẩu, và tự chạy lời gọi cần token thật trong terminal của mình. Không ghi Store Key hay token vào biên bản, hồ sơ, commit hay chat.
 - **Điều kiện bắt đầu:**
   - Vòng code QRP-T14 đã `APPROVE`. Không chờ change `add-employee-pin-attempt-limit`, theo DEC-QRP-13.
+  - Bước tạo Preview chỉ chạy khi PR code QR vào `main` đã merge và POS light CI dạng push trên commit đầu `main` đạt (DEC-QRP-21). Áp SQL và triển khai Edge Function không chờ merge; biên bản ghi commit của bundle Edge đã triển khai, và nếu PR đổi `supabase/functions/owner-provisioning` trước khi merge thì triển khai lại từ commit đầu `main` trước khi chạy ca trên Preview.
   - AI hỏi lại Linh và được Linh đồng ý trước bước ghi đầu tiên lên staging (DEC-QRP-15).
   - Điện thoại mở được bản Preview, không bị màn đăng nhập của Vercel chặn. Nếu bị chặn thì hỏi Linh cách xử lý, không tự tắt bảo vệ.
 - **Cách kiểm:**
