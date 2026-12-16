@@ -218,7 +218,7 @@ Bản demo công khai trên domain chính SHALL chỉ bật tính năng ở bư�
 - cờ `VITE_QR_PAIRING` SHALL được gỡ khỏi mã; giao diện, lối xử lý link và cách bỏ lượt của luồng nhập Store Key luôn bật trên mọi bản build;
 - build demo SHALL có `VITE_PUBLIC_APP_ORIGIN=https://pos-cafe-azure.vercel.app`;
 - cổng SHALL chuyển `redeemPairingCode` của bản demo tới Edge Function bằng khóa ingress và khóa publishable của bản demo, theo cùng hợp đồng phản hồi như bản Preview;
-- các action khác đang bị cổng chặn trên bản demo MUST vẫn bị chặn.
+- các action khác đang bị cổng chặn trên bản demo MUST vẫn bị chặn, trừ cặp action quên Store Key `forgotStoreKey` và `confirmForgotStoreKeyReceipt`: từ ngày 16/12/2026, theo quyết định của Linh, build demo SHALL có `VITE_FORGOT_STORE_KEY=1` và cổng SHALL chuyển cặp action này tới Edge Function bằng khóa ingress và khóa publishable của bản demo, theo cùng hợp đồng phản hồi như bản Preview.
 
 Chế độ mock SHALL có port tương đương với đồng hồ tiêm được, để kiểm thử tự động không cần staging.
 
@@ -243,5 +243,5 @@ Chế độ mock SHALL có port tương đương với đồng hồ tiêm đư�
 - **THEN** QR chứa `https://pos-cafe-azure.vercel.app/#pair-token=<token>`, và điện thoại chưa ghép quét mã thì vào màn nhập PIN của quán
 
 #### Scenario: Action đang bị chặn trên bản demo vẫn bị chặn
-- **WHEN** bản demo, trước hoặc sau bước phát hành, nhận `forgotStoreKey`, `confirmForgotStoreKeyReceipt`, `requestOwnerPinResetOtp`, `requestOwnershipTransferOtp`, `requestCurrentOwnerEmailOtp` hoặc `requestNewOwnerEmailOtp` với body và header hợp lệ
+- **WHEN** bản demo, trước hoặc sau bước phát hành, nhận `requestOwnerPinResetOtp`, `requestOwnershipTransferOtp`, `requestCurrentOwnerEmailOtp` hoặc `requestNewOwnerEmailOtp` với body và header hợp lệ
 - **THEN** cổng trả 503 `A_SEND_UNAVAILABLE` và không gọi Edge Function
