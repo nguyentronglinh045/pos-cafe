@@ -141,7 +141,32 @@ Linh yêu cầu "check lại xem" ngày 16/12/2026. AI chạy lại, chỉ đọ
 - **SQL trên staging:** đủ 5 hàm; quyền EXECUTE đúng; `anon`, `authenticated` không đọc được hai bảng; `store_pairing_codes` và `store_pairing_attempts` đều 0 dòng, nên các lần probe P8 không ghi gì; không có lượt đổi Store Key nào đang `pending`.
 - **Giới hạn:** chưa có request nào có chữ ký đi qua Edge mới, vì mọi luồng có chữ ký đều ghi dữ liệu. Phần này được kiểm khi chạy các ca trên Preview.
 
+## Bước 3: bật cờ `POS_CAFE_QR_PAIRING_ENABLED=1`
+
+- **Ngày:** 16/12/2026.
+- **Đồng ý của Linh:** AI hỏi "Làm tiếp bước 3: bật cờ POS_CAFE_QR_PAIRING_ENABLED=1 trên Edge staging?". Linh trả lời "Làm bước 3".
+- **Rà trước:** khi cờ bật, lúc khởi động function chỉ tạo thêm hai client Supabase, không gọi mạng; `SUPABASE_ANON_KEY` có trên staging. Chỉ request `redeemPairingCode` có chữ ký ingress hợp lệ mới đi tới RPC. Lúc bật cờ chưa nơi nào gửi được request đó: demo còn build `6f17840`, chưa có Preview từ `a7844fe`.
+- **Người chạy:** Linh, trong terminal đã đăng nhập CLI:
+  `npx supabase@3.6.0 secrets set POS_CAFE_QR_PAIRING_ENABLED=1 --remote=ineckiashpwloncxnbqx --workdir <thư mục xuất a7844fe, không có file .env>`.
+  Output: đúng project `pos-cafe-permission-staging (ineckiashpwloncxnbqx)`, đặt đúng 1 secret.
+- **Kiểm sau khi bật (AI, chỉ đọc):**
+  - Trang Secrets có 19 tên; tên mới duy nhất là `POS_CAFE_QR_PAIRING_ENABLED`. AI không đọc giá trị.
+  - 18 probe giống hệt lúc cờ tắt. Probe không chữ ký không phân biệt được cờ bật hay tắt; xác nhận cờ có hiệu lực ở bước 4 (E-05).
+  - Log có các dòng `shutdown` và `booted` mới, không có dòng `QR pairing disabled`, không có lỗi hay exception.
+- **Tắt cờ (lùi lại):** `npx supabase@3.6.0 secrets unset POS_CAFE_QR_PAIRING_ENABLED --remote=ineckiashpwloncxnbqx --workdir <cùng thư mục>`.
+
+## Bước 4: tạo Preview và xác nhận cờ có hiệu lực
+
+- **Ngày:** 16/12/2026.
+- **Đồng ý của Linh:** sau bước 3, Linh trả lời "Đã bật cờ, bạn check trước rồi làm tiếp". AI chạy workflow; Linh duyệt environment `Preview` ("Đã duyệt").
+- **Workflow:** "Frontend Preview (manual)", lần chạy [49742069395](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49742069395), `--ref main`, `source_sha=a7844fed1eccfd364719eb335433621497bc2297`, `ci_run_id=49715379516`, `ci_attempt=1`, `data_mode=supabase`. Chưa dùng `supabase_rotation` (xem E-09).
+- **Biên nhận của script:** `status: READY`, `sourceSHA` đúng `a7844fe`, `dataMode: supabase`, `supabaseProjectRef: ineckiashpwloncxnbqx`, `productionRoutingUnchanged: true`, `declaredProtectionUnchanged: true`, `authReadiness: PASS`, `permissionContractReadiness: PASS`, `applicationSmoke: NOT_RUN`. `configurationSha256` trùng lần Preview `supabase` ngày 11/12/2026. Deployment `dpl_BozB…`; URL Preview (che): `https://pos-cafe-gkpg…vercel.app`.
+- **Kiểm của AI:**
+  - Mở Preview trong Chrome của Linh: màn đầu có lựa chọn "Đã có quán" với dòng "Nhập Store Key hoặc ảnh mã QR để ghép máy vào quán hiện có", chân trang ghi "Phiên bản 0.1.0 · a7844fe".
+  - Gửi `redeemPairingCode` với mã sai định dạng (10 ký tự) qua `/api/owner-otp` của Preview: 400 `PAIRING_CODE_INVALID`. Cổng Preview ký request; Edge mới nhận chữ ký, cờ QR đang bật, rồi chặn ở bước kiểm định dạng trước RPC (E-05). Nếu cờ tắt hoặc chữ ký sai, kết quả là 503 `PAIRING_UNAVAILABLE`. Như vậy khóa ingress của Preview khớp khóa của Edge.
+  - Truy vấn chỉ đọc sau đó: `store_pairing_codes` và `store_pairing_attempts` vẫn 0 dòng.
+
 ## Bước tiếp theo
 
-3. Bật cờ Edge `POS_CAFE_QR_PAIRING_ENABLED=1`. Hỏi Linh trước. Kiểm cờ có hiệu lực theo E-05.
-4. Tạo Preview. 5. Chạy các ca TC-QRP-04, 09 (a), (d), 19, 21. TC-QRP-09 (d) cần luồng đổi Store Key trên staging (E-09).
+5. Chạy các ca TC-QRP-04, 09 (a), (d), 19, 21 trên Preview với quán thử. Hỏi Linh trước; các bước cần token do Linh làm, bước trên điện thoại do thành viên khác của nhóm làm. TC-QRP-09 (d) cần luồng đổi Store Key trên staging (E-09).
+6. Dọn sau khi chạy ca: bỏ ghép máy thử, thu hồi phiên đã cấp. Đăng xuất Supabase CLI.
