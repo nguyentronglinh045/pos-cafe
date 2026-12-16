@@ -6,7 +6,7 @@ Mã FR/NFR tổng quan được giữ để truy vết; cập nhật mô tả th
 
 > Cột **Bằng chứng chính** là traceability nội bộ cho AI/developer. Khi viết báo cáo, không sao chép tên code, file, symbol hoặc migration từ cột này; chỉ dùng chúng để kiểm chứng rồi diễn đạt lại yêu cầu và thiết kế ở mức hệ thống.
 
-FR-01, FR-02 và NFR-02 cập nhật ngày 17/11/2026 theo T06. Protected Preview `610f198` đã kiểm luồng với staging. Các bản vá tiếp theo có bằng chứng riêng theo nguồn và môi trường. [Hồ sơ T06](workflow/tasks/g01-g10-t06-owner-implementation-2026-11-11.md).
+FR-01, FR-02 và NFR-02 cập nhật ngày 17/11/2026 theo T06. FR-02 cập nhật thêm ngày 16/12/2026 theo change ghép điện thoại bằng mã QR ([hồ sơ](workflow/tasks/qr-device-pairing-2026-12-06.md)). Protected Preview `610f198` đã kiểm luồng với staging. Các bản vá tiếp theo có bằng chứng riêng theo nguồn và môi trường. [Hồ sơ T06](workflow/tasks/g01-g10-t06-owner-implementation-2026-11-11.md).
 
 ## Cách nối yêu cầu với phần hiện hành
 
@@ -26,7 +26,7 @@ FR-01, FR-02 và NFR-02 cập nhật ngày 17/11/2026 theo T06. Protected Previe
 | Mã | Yêu cầu | Trạng thái | Bằng chứng chính |
 | --- | --- | --- | --- |
 | FR-01 | Xác minh email bằng OTP để tạo quán với tên, địa chỉ tùy chọn, PIN chủ tự chọn và lựa chọn dữ liệu mẫu. Server ghi quán, cấp Store Key và xử lý seed theo lựa chọn. | Có code và bằng chứng T06 trên Protected Preview/staging. Còn hồi quy trên bộ bản vá cuối. | [Luồng T06](features.md#tài-khoản-chủ-và-sở-hữu), [TC-OWNER-02/03/104](workflow/tasks/g01-g10-t06-staging-inventory-2026-11-17.md) |
-| FR-02 | Ghép thiết bị vào đúng quán bằng Store Key và lưu phiên thiết bị, rồi chọn nhân viên và nhập PIN để vào POS. Bước tạo quán qua OTP không tự ghép máy. | Đã ghép máy khác và mở POS bằng PIN ở hai vòng TC-OWNER-104. | [Màn ghép](screens.md#2-store-pairing), [bằng chứng T06](workflow/tasks/g01-g10-t06-staging-inventory-2026-11-17.md) |
+| FR-02 | Ghép thiết bị vào đúng quán bằng Store Key và lưu phiên thiết bị, rồi chọn nhân viên và nhập PIN để vào POS. Bước tạo quán qua OTP không tự ghép máy. Ngoài Store Key, máy chưa ghép có thể ghép bằng mã QR do máy đã ghép hiện trong Cài đặt: quét mã hoặc nhập ảnh mã, không cần biết Store Key; mỗi mã dùng được 5 phút. | Đã ghép máy khác và mở POS bằng PIN ở hai vòng TC-OWNER-104. Ghép bằng mã QR: đạt trên Preview dùng staging ngày 16/12/2026 (máy tính); đã phát hành lên domain chính cùng ngày; ca trên điện thoại thật chưa chạy. | [Màn ghép](screens.md#2-store-pairing), [bằng chứng T06](workflow/tasks/g01-g10-t06-staging-inventory-2026-11-17.md), [biên bản QR trên staging](workflow/tasks/qr-device-pairing-2026-12-06/qrp-t15-staging.md), [phiếu test QR trên domain chính](workflow/tasks/qr-device-pairing-2026-12-06/qrp-t16-production.md) |
 | FR-03 | Chọn nhân viên hiện hành và xác minh PIN trước khi vào POS | Đã triển khai | [screens.md](screens.md#4-passcode), `src/ports/permissions.ts:17`, `src/app/screens/PasscodeScreen.tsx:42` |
 | FR-04 | Giới hạn màn, đọc và thao tác theo catalog 15 quyền/authority | Đã triển khai | [features.md](features.md#role--permission), `src/core/permissionCatalog.ts:5`, `src/app/permissionUi.ts:17`; SQL candidate chưa nhận activation đích |
 | FR-05 | Quản lý nhân viên: lọc, tạo, sửa tên/role/trạng thái, reset PIN và chỉnh quyền | Đã triển khai | [screens.md](screens.md#12-employees-drawer), `src/app/drawers/admin/EmployeesDrawer.tsx:150`; phase22 là lịch sử UI cũ |
