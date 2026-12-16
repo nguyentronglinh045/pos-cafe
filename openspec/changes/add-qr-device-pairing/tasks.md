@@ -1,6 +1,6 @@
 # Các bước thực hiện ghép điện thoại bằng mã QR
 
-Trạng thái ngày 14/12/2026: QRP-T00 xong; code cục bộ bắt đầu cùng ngày, các task khác **chưa xong**. Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
+Trạng thái ngày 16/12/2026: QRP-T00 đến QRP-T14 xong; QRP-T15 xong trừ TC-QRP-19, ca này chuyển sang QRP-T16 (DEC-QRP-22); QRP-T16 đã phát hành lên domain chính ở commit `b895844`, còn TC-QRP-29 và TC-QRP-19 trên máy thật **chưa chạy**. Chi tiết ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md). Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
 
 Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên staging, cũng không cho phát hành demo. Ngày 12/12/2026 Linh trả lời "ok" cho phạm vi giao (DEC-QRP-14 mục 11): sau khi duyệt spec, làm code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt, và sau khi AI hỏi lại Linh và được Linh đồng ý trước bước ghi đầu tiên lên staging (DEC-QRP-15). Tính năng bật trên bản Preview từ QRP-T04 và QRP-T05. Phát hành lên domain chính là QRP-T16, theo DEC-QRP-12; Linh giao riêng; theo DEC-QRP-23, AI chạy workflow phát hành và Linh duyệt environment `production`.
 
@@ -206,6 +206,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Hồ sơ task và trạng thái tasks.md này.
 - **Điều kiện bắt đầu:** phần code tương ứng đã kiểm cục bộ.
 - **Cách kiểm:** đối chiếu từng câu mới với file và dòng trên commit đã kiểm. Kiểm link tương đối.
+- **Trạng thái:** xong ngày 16/12/2026, đối chiếu với `main@b895844`; cập nhật cùng lượt dọn PR #88 theo yêu cầu của Linh.
 
 ## QRP-T13 — Kiểm giao diện và hồi quy cục bộ
 - **Output:**

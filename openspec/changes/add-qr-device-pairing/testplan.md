@@ -1,6 +1,6 @@
 # Ca kiểm thử ghép điện thoại bằng mã QR
 
-**Trạng thái.** Kế hoạch ngày 06/12/2026, chưa có ca nào được viết hoặc chạy. Cột "Nơi hiện thực" điền khi viết test. Kết quả chạy ghi ở biên bản bàn giao, gắn source và môi trường. Kết quả trên mock không thay cho staging hay máy thật.
+**Trạng thái.** Kế hoạch ngày 06/12/2026. Ngày 16/12/2026: các ca tự động đã viết và chạy trên `main` (mục "Nơi hiện thực" của từng ca); TC-QRP-25 chạy ở spike QRP-T01; TC-QRP-04, TC-QRP-09 (a), (d) và TC-QRP-21 đạt trên staging ở QRP-T15; TC-QRP-19 và TC-QRP-29 chưa chạy, theo [phiếu test QRP-T16](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/qrp-t16-production.md). Cột "Nơi hiện thực" điền khi viết test. Kết quả chạy ghi ở biên bản bàn giao, gắn source và môi trường. Kết quả trên mock không thay cho staging hay máy thật.
 
 **Dữ liệu chung.**
 - **Quán A:** số quán 12, tên hiển thị "Cà phê Gió", múi giờ `Asia/Ho_Chi_Minh`, `status = active`. Store Key `12-<S_A>`, trong đó `S_A` là chuỗi bí mật 32 ký tự thật của quán (mock dùng một chuỗi 32 ký tự cố định).
@@ -45,7 +45,7 @@ Giao diện + tích hợp · QRP-R1 · UC-QRP-01
     - `expires_at − issued_at` = 300 giây;
     - `key_generation` bằng giá trị hiện tại của quán;
     - `token_hash` = SHA-256 của token.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/drawers/admin/PairingQrPanel.test.tsx`, `tests/contracts/storePairingCode.local.test.mjs`, `tests/qr-pairing-origin/qr-pairing-origin.spec.ts`, `tests/qr-pairing/qr-pairing-panel.spec.ts`.
 
 ### TC-QRP-02 — Ai thấy phần ghép điện thoại
 Giao diện · QRP-R1 · UC-QRP-01
@@ -54,7 +54,7 @@ Giao diện · QRP-R1 · UC-QRP-01
   - Chủ A và Quản lý A1 thấy `settings-section-pairing`.
   - Quản lý A2 và Thu ngân A không thấy phần này và không có lời gọi RPC tạo mã.
   - Phần quyền phía server kiểm ở TC-QRP-20.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/drawers/admin/PairingQrPanel.test.tsx`.
 
 ### TC-QRP-03 — Tự làm mới và dọn mã hết hạn
 Giao diện + mock + tích hợp SQL · QRP-R2, QRP-R8, QRP-R9 · UC-QRP-01
@@ -66,7 +66,7 @@ Giao diện + mock + tích hợp SQL · QRP-R2, QRP-R8, QRP-R9 · UC-QRP-01
   - (a) Tới T0+299,999 giây chỉ có lời gọi tạo mã lúc mở panel, và panel vẫn hiện mã cấp lúc T0. Lúc T0+300 giây panel ẩn mã đó và có đúng 1 lời gọi tạo mã mới. Panel hiện token khác token cũ, "Hết hạn lúc 15:10" và "Còn 5:00".
   - (b) Thành công, vì mã chưa tới giờ hết hạn.
   - (c) Sau lời gọi, quán A không còn dòng mã nào có `expires_at ≤` giờ server. Mã cấp lúc T0 vẫn còn. Mã hết hạn của quán B không bị xóa.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/drawers/admin/PairingQrPanel.test.tsx`, `tests/contracts/storePairingCode.local.test.mjs`.
 
 ### TC-QRP-04 — Điện thoại chưa ghép quét mã
 E2E mock + tích hợp staging · QRP-R4, QRP-R5 · UC-QRP-03
@@ -77,7 +77,7 @@ E2E mock + tích hợp staging · QRP-R4, QRP-R5 · UC-QRP-03
   - Màn `store-pairing-screen` hiện "Đang ghép máy bằng mã QR…" ở `pairing-status`. Sau đó có toast "Đã ghép thiết bị" và màn nhập PIN của quán A.
   - Không phản hồi mạng nào chứa chuỗi trong danh sách dò rò Store Key.
   - `redeem_count` tăng 1.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/qrPairingFlow.test.tsx`, `tests/qr-pairing/qr-pairing-link.spec.ts`. Kết quả phần staging và máy tính đạt ngày 16/12/2026 ở [biên bản QRP-T15](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/qrp-t15-staging.md).
 
 ### TC-QRP-05 — Ghép bằng ảnh tải từ panel
 E2E mock · QRP-R3, QRP-R6 · UC-QRP-02, UC-QRP-04
@@ -90,7 +90,7 @@ E2E mock · QRP-R3, QRP-R6 · UC-QRP-02, UC-QRP-04
   - Máy chưa ghép vào màn nhập PIN của quán A.
   - Script `jsqr` chỉ được tải sau khi bấm `pairing-import-button`.
   - Với tên quán 120 ký tự có dấu cách giữa các từ, dòng "Ghép máy vào quán <tên quán>" nằm trong tối đa 2 dòng, dòng đầu bắt đầu bằng "Ghép máy vào quán", dòng thứ hai kết thúc bằng “…”. Quán số 12345 có file `ghep-may-quan-12345-1505.png`.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/drawers/admin/PairingQrPanel.test.tsx`, `src/app/drawers/admin/pairingQrImage.test.ts`, `src/app/qrPairingFlow.test.tsx`, `src/core/pairingPanelTime.test.ts`, `tests/qr-pairing/qr-pairing-image.spec.ts`, `tests/qr-pairing/qr-pairing-panel.spec.ts`.
 
 ### TC-QRP-06 — Sao chép ảnh, không có sao chép link
 Giao diện · QRP-R3 · UC-QRP-02
@@ -103,7 +103,7 @@ Giao diện · QRP-R3 · UC-QRP-02
   - (b) Hiện "Không sao chép được ảnh. Hãy bấm Tải ảnh." Bấm tải vẫn tải được file PNG.
   - (c) Không có lời gọi `writeText`. Mọi lời gọi `write` chỉ chứa `image/png`.
   - Panel không có nút hay mục menu nào có chữ "link" hoặc "liên kết".
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/drawers/admin/PairingQrPanel.test.tsx`, `tests/qr-pairing/qr-pairing-panel.spec.ts`.
 
 ### TC-QRP-07 — Một mã cho nhiều máy
 Tích hợp SQL + mock + đơn vị Edge + thành phần + E2E mock · QRP-R1, QRP-R4, QRP-R5 · UC-QRP-03
@@ -162,7 +162,7 @@ Tích hợp SQL + mock + đơn vị Edge + thành phần + E2E mock · QRP-R1, Q
   - (h) 1 lời gọi `generateLink`, 1 lời gọi `verifyOtp`; lời gọi `pairing_confirm_session` mang `keyGeneration` = 0. Phản hồi `ok: true`.
   - (i) 1 lời gọi `generateLink`, 1 lời gọi `verifyOtp`, 0 lời gọi `pairing_confirm_session`. Phản hồi `PAIRING_UNAVAILABLE`, không có token.
   - Việc Auth có thay token khi nhiều máy quét cùng lúc hay không được đo ở TC-QRP-25.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `scripts/qr-pairing-edge.test.mjs`, `src/adapters/supabase/pairingAttemptStorage.test.ts`, `src/app/qrPairingFlow.test.tsx`, `tests/contracts/storePairingCode.local.test.mjs`, `tests/qr-pairing/qr-pairing-image.spec.ts`, `tests/qr-pairing/qr-pairing-link.spec.ts`.
 
 ## Luồng ngoại lệ
 
@@ -174,7 +174,7 @@ Tích hợp SQL + E2E mock · QRP-R2, QRP-R8 · UC-QRP-03
   - Màn hiện "Mã QR đã hết hạn hoặc không còn hiệu lực. Nhờ quản lý mở mã mới trong Cài đặt."
   - Ô `store-key-input` và nút `pairing-import-button` vẫn dùng được.
   - `redeem_count` không đổi.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/qrPairingFlow.test.tsx`, `tests/contracts/storePairingCode.local.test.mjs`, `tests/qr-pairing/qr-pairing-link.spec.ts`.
 
 ### TC-QRP-09 — Đổi Store Key
 Tích hợp SQL + staging · QRP-R1, QRP-R5, QRP-R8 · UC-QRP-01, UC-QRP-03
@@ -223,7 +223,7 @@ Tích hợp SQL + staging · QRP-R1, QRP-R5, QRP-R8 · UC-QRP-01, UC-QRP-03
   - (f2) Lượt đổi key của kết nối 2 chờ tới khi kết nối 1 commit. Kết nối 1 nhận `{ ok: true }`.
   - (g) Đổi mã trả `ok: true` với `keyGeneration` bằng thế hệ hiện tại.
   - Phần staging chạy (a) và (d), trên quán thử.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `tests/contracts/storePairingCode.local.test.mjs`. Kết quả (a), (d) trên staging đạt ngày 16/12/2026 ở [biên bản QRP-T15](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/qrp-t15-staging.md).
 
 ### TC-QRP-10 — Quán tạm ngưng
 Tích hợp SQL + giao diện · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
@@ -235,7 +235,7 @@ Tích hợp SQL + giao diện · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
   - (a) Trả `PAIRING_STORE_SUSPENDED`, điện thoại hiện "Quán đang tạm ngưng nên chưa ghép được máy."
   - (b) RPC báo `STORE_SUSPENDED`, client ánh xạ sang `PAIRING_STORE_SUSPENDED` và hiện cùng câu, không có dòng mã mới.
   - (c) Trả `PAIRING_CODE_INVALID`: mã hết hạn được kiểm trước trạng thái quán.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/drawers/admin/PairingQrPanel.test.tsx`, `src/app/qrPairingFlow.test.tsx`, `tests/contracts/storePairingCode.local.test.mjs`.
 
 ### TC-QRP-11 — Token sai hoặc không tồn tại
 Đơn vị Edge + tích hợp SQL + E2E mock · QRP-R5, QRP-R8, QRP-R9 · UC-QRP-03
@@ -253,7 +253,7 @@ Tích hợp SQL + giao diện · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
   - Ba token sai định dạng không tạo lời gọi RPC và không tạo bản ghi đếm.
   - Token chưa cấp tạo đúng 1 bản ghi đếm.
   - Hai link trên máy chưa ghép: thanh địa chỉ sạch, màn ghép hiện câu của `PAIRING_CODE_INVALID`, 0 yêu cầu `redeemPairingCode`.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `scripts/qr-pairing-edge.test.mjs`, `src/app/qrPairingFlow.test.tsx`, `tests/contracts/storePairingCode.local.test.mjs`, `tests/qr-pairing/qr-pairing-link.spec.ts`.
 
 ### TC-QRP-12 — Lỗi ingress, lỗi cấp phiên và lệch số quán
 Đơn vị Edge + đơn vị adapter + thành phần · QRP-R5, QRP-R8, QRP-R9, QRP-R11 · UC-QRP-03
@@ -299,7 +299,7 @@ Tích hợp SQL + giao diện · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
   - (h4) Có gọi đăng xuất cục bộ. Adapter trả `WRITE_PROTOCOL_UNSUPPORTED`, app mở màn yêu cầu cập nhật ứng dụng và không hiện câu "Hãy quét lại mã QR…". Sau khi dựng lại app, màn yêu cầu cập nhật không còn và app vào màn nhập PIN của quán A.
   - (i) Lúc 19 999 ms request chưa bị hủy. Lúc 20 000 ms request bị hủy qua signal và adapter báo `PAIRING_UNAVAILABLE`. 0 lời gọi `setSession`, adapter không tự chạy lại lượt đổi mã, không có phiên.
   - Log của Edge và của cổng không chứa token ghép, `hashed_token`, access token, refresh token, email hay `action_link`.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `scripts/qr-pairing-edge.test.mjs`, `src/adapters/supabase/devicePairingPort.test.ts`.
 
 ### TC-QRP-13 — Ảnh không dùng được
 Giao diện · QRP-R6 · UC-QRP-04
@@ -330,7 +330,7 @@ Giao diện · QRP-R6 · UC-QRP-04
   - (f), (h), (q): được đọc và có đúng 1 yêu cầu `redeemPairingCode`.
   - (r) `PAIRING_IMAGE_READER_UNAVAILABLE`, "Chưa tải được bộ đọc ảnh. Hãy kiểm tra mạng rồi tải lại trang để thử lại." 0 yêu cầu `redeemPairingCode`. Lượt ghép kết thúc: "Ghép thiết bị" và `pairing-import-button` bật lại; ô Store Key và "Quay lại" vẫn bật, như suốt lượt ghép.
   - (l) Trả đúng rộng và cao của từng ảnh mẫu, không giải mã ảnh. (p) ở mức đơn vị: `readImageDimensions` trả `null`.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/pairingImageReader.test.ts`, `src/app/qrPairingFlow.test.tsx`, `src/core/imageDimensions.test.ts`, `src/core/pairingLink.test.ts`, `tests/qr-pairing/qr-pairing-image.spec.ts`.
 
 ### TC-QRP-14 — Máy đã ghép gặp mã
 E2E mock + đơn vị · QRP-R4, QRP-R5, QRP-R7 · UC-QRP-03, UC-QRP-04, UC-QRP-05
@@ -358,7 +358,7 @@ E2E mock + đơn vị · QRP-R4, QRP-R5, QRP-R7 · UC-QRP-03, UC-QRP-04, UC-QRP-
   - (h1), (h2) màn tạo quán giữ nguyên và hiện "Tab này đang ở màn tạo quán nên chưa dùng được mã QR. Hãy rời màn tạo quán rồi quét lại mã, hoặc mở mã trong tab mới." (h2) màn tạo quán được khôi phục, và token không được đem đi đổi trước bước khôi phục. Ở (h1), (h2), lần mở link sau khi rời màn tạo quán có đúng 1 yêu cầu `redeemPairingCode` và máy vào quán A.
   - (i) Chỉ có toast lỗi sẵn có của query, không có thêm thông báo của luồng mã.
   - Ngoài `store-pairing-screen`, không màn nào có `pairing-import-button`.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/qrPairingFlow.test.tsx`, `src/features/session/sessionFlow.test.ts`.
 
 ### TC-QRP-15 — Lỗi khi tạo mã trên máy tính
 Giao diện + tích hợp mock · QRP-R1 · UC-QRP-01
@@ -380,7 +380,7 @@ Giao diện + tích hợp mock · QRP-R1 · UC-QRP-01
   - (f) `EMPLOYEE_ROLE_UNAVAILABLE`, "Vai trò này chưa được hỗ trợ trên ứng dụng."
   - (g) Adapter giữ `INITIAL_SEED_NOT_READY`; panel mock hiện "Quán đang chuẩn bị dữ liệu mẫu."
   - Không trường hợp nào còn hiện QR hay tạo dòng mã.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/drawers/admin/PairingQrPanel.test.tsx`.
 
 ## Giá trị biên
 
@@ -394,7 +394,7 @@ Tích hợp SQL + giao diện · QRP-R1, QRP-R8 · UC-QRP-01, UC-QRP-03
   - Lần 299,999 giây thành công. Lần 300,000 giây trả `PAIRING_CODE_INVALID`.
   - Panel vẫn hiện "Hết hạn lúc 15:05" và "Còn 5:00".
   - Với `Mars/Base`, hàm không ném lỗi và định dạng theo `Asia/Saigon`.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/drawers/admin/PairingQrPanel.test.tsx`, `src/core/pairingPanelTime.test.ts`.
 
 ### TC-QRP-17 — Ngưỡng 30 yêu cầu trong 10 phút
 Tích hợp SQL · QRP-R9 · UC-QRP-03
@@ -418,7 +418,7 @@ Tích hợp SQL · QRP-R9 · UC-QRP-03
   - Bước 7: hai địa chỉ đầu dùng chung một bộ đếm mạng `2001:db8::/64`. Địa chỉ thứ ba có bộ đếm riêng.
   - Bước 8: bản ghi T0−3601 giây bị xóa, bản ghi T0−3599 giây còn.
   - Bước 9: `::ffff:192.0.2.10` và `192.0.2.10` dùng chung bộ đếm của `192.0.2.10`, có 2 bản ghi. `::ffff:192.0.2.11` có bộ đếm riêng với 1 bản ghi, không dùng chung với `::ffff:192.0.2.10` dù hai địa chỉ cùng mạng IPv6 /64.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `tests/contracts/storePairingCode.local.test.mjs`.
 
 ### TC-QRP-18 — Dừng làm mới
 Giao diện + mock + đơn vị adapter · QRP-R2 · UC-QRP-01
@@ -456,7 +456,7 @@ Mock cấp mã ngay khi được gọi, trừ ca (e), (f'), (g), (g'). Khi tab h
   - (g) Từ T0 tới T0+5 giây panel hiện "Đang tạo mã QR…" và `pairing-warning` vẫn hiện lưu ý (DEC-QRP-19). Mã trả lúc T0+8 giây không được hiện ở đâu. Mở lại lúc T0+10 giây có 1 lời gọi tạo mã mới, và panel hiện mã của lời gọi đó.
   - (g') Lúc T0+5 giây signal của lời gọi đầu bị hủy. Mở lại có đúng 1 lời gọi mới lúc T0+6 giây. Từ T0+6 tới T0+9 giây chỉ có một lời gọi chưa bị hủy. Panel chỉ hiện mã của lời gọi mới; kết quả của lời gọi đầu, nếu mock vẫn trả lúc T0+8 giây, không được hiện.
   - (h) Từ T0 tới T0+299,999 giây chỉ có lời gọi tạo mã lúc mở panel, kể cả lúc tab hiện lại, và panel hiện cùng một token. Lúc T0+300 giây có 1 lời gọi.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/adapters/supabase/devicePairingPort.test.ts`, `src/app/drawers/admin/PairingQrPanel.test.tsx`.
 
 ## Quyền, bảo mật và thiết bị thật
 
@@ -496,7 +496,7 @@ Tích hợp SQL · QRP-R1, QRP-R5, QRP-R9 · UC-QRP-01, UC-QRP-03
   - (c), (d) `FORBIDDEN`.
   - (e) Thành công, đúng 1 dòng mã với `issued_by` = Quản lý A1.
   - Ngoài (e), không có dòng mã hay bản ghi đếm mới.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `tests/contracts/storePairingCode.local.test.mjs`.
 
 ### TC-QRP-21 — Không lộ và không đổi Store Key
 Tích hợp + E2E mock + staging · QRP-R3, QRP-R4, QRP-R5 · UC-QRP-02, UC-QRP-03
@@ -514,7 +514,7 @@ Tích hợp + E2E mock + staging · QRP-R3, QRP-R4, QRP-R5 · UC-QRP-02, UC-QRP-
   - Sau khi dùng, token không còn trong URL, storage hay log.
   - Store Key cũ vẫn ghép được. `key_generation` không đổi.
   - Phạm vi: chỉ các nơi do app và server kiểm soát. Lịch sử trình duyệt, app quét QR và clipboard của hệ điều hành nằm ngoài ca này (xem Rủi ro trong design.md).
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/drawers/admin/pairingQrImage.test.ts`, `tests/qr-pairing/qr-pairing-link.spec.ts`. Kết quả phần staging và máy tính đạt ngày 16/12/2026 ở [biên bản QRP-T15](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/qrp-t15-staging.md).
 
 ### TC-QRP-22 — Cô lập giữa các quán
 Tích hợp SQL + mock · QRP-R5, QRP-R8 · UC-QRP-03
@@ -522,7 +522,7 @@ Tích hợp SQL + mock · QRP-R5, QRP-R8 · UC-QRP-03
 - **Mong đợi.**
   - Mỗi dòng mã có `store_id` đúng quán đã cấp.
   - Mã A chỉ trả `storeId` của quán A, `storeNo` 12 và phiên quán A. Mã B chỉ trả quán B, 13 và phiên quán B.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/adapters/mock/devicePairingPort.test.ts`, `tests/contracts/storePairingCode.local.test.mjs`.
 
 ### TC-QRP-23 — Cờ tắt và phạm vi build
 E2E mock + thành phần + đơn vị Edge + đơn vị script build · QRP-R11 · UC-QRP-03
@@ -546,7 +546,7 @@ E2E mock + thành phần + đơn vị Edge + đơn vị script build · QRP-R11 
   - (d) Màn chào: câu phụ của nút "Đã có quán" là "Nhập Store Key hoặc ảnh mã QR để ghép máy vào quán hiện có." Màn ghép hiện "Nhập Store Key do quản lý cung cấp, hoặc quét mã QR trong Cài đặt của máy đã ghép." Khi mất phiên, thông báo là "Phiên ghép thiết bị đã mất hiệu lực. Hãy dùng Store Key hiện hành hoặc mã QR mới để ghép lại."
   - (e) Dòng hướng dẫn hiện đủ câu, không bị cắt bằng “…”: phần tử chữ có `scrollWidth` không lớn hơn `clientWidth`. Ca này thay cho phép đo trên jsdom, vì jsdom không tính bố cục.
   - (f) Không gọi `abandonPairingAttempt` và không tải lại trang; app sang màn chào hoặc màn tạo quán ngay, không có lớp "Đang tải lại…", như trước change này (DEC-QRP-17).
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `scripts/project-preview.test.mjs`, `scripts/qr-pairing-edge.test.mjs`, `src/app/qrPairingFlow.test.tsx`, `tests/qr-pairing/qr-pairing-link.spec.ts`. Theo DEC-QRP-17, PR #90 (QRP-T16) bỏ (a), (f) cùng cờ `VITE_QR_PAIRING`.
 
 ### TC-QRP-24 — Gợi ý trình duyệt nhúng
 Giao diện · QRP-R10 · UC-QRP-03
@@ -555,7 +555,7 @@ Giao diện · QRP-R10 · UC-QRP-03
   - Hai user agent đầu ghép thành công và màn PIN hiện "Bạn đang mở trong ứng dụng khác. Nếu lần sau mở POS Cafe bằng Chrome hoặc Safari, máy sẽ phải ghép lại."
   - User agent thứ ba không hiện câu này.
   - Thời điểm tới màn PIN không chờ thêm thao tác.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/qrPairingFlow.test.tsx`.
 
 ### TC-QRP-25 — Thử magic link trên staging
 Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
@@ -595,7 +595,7 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
   - `src/domain`, `src/core`, `src/ports` không import `qrcode-generator`, `jsqr` hay adapter.
   - `jsqr` nằm ở chunk tách riêng, không có trong chunk khởi động.
   - Ghi kích thước hai chunk liên quan.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/architectureBoundaries.test.ts`.
 
 ### TC-QRP-27 — Hợp đồng cổng `/api/owner-otp`
 Đơn vị cổng · QRP-R5, QRP-R9, QRP-R11 · UC-QRP-03
@@ -622,7 +622,7 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
   - (e3) Ở cả hai giai đoạn, mỗi action có đúng 1 lời gọi `fetchImpl`, với header `apikey` là khóa demo.
   - (f) 400 `PAIRING_CODE_INVALID`, 0 lời gọi `fetchImpl`.
   - (g) Mỗi trường hợp trả 503 `PAIRING_UNAVAILABLE`, 0 lời gọi `fetchImpl`.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `scripts/qr-pairing-gateway.test.mjs`.
 
 ### TC-QRP-28 — Origin trong mã
 Giao diện + đơn vị core · QRP-R4, QRP-R6 · UC-QRP-01, UC-QRP-04
@@ -634,7 +634,7 @@ Giao diện + đơn vị core · QRP-R4, QRP-R6 · UC-QRP-01, UC-QRP-04
   - (a) QR chứa `https://pos.example.test/#pair-token=<token>`.
   - (b) QR chứa `http://localhost:4173/#pair-token=<token>`.
   - (c) Cả hai ảnh đều được chấp nhận và có 1 yêu cầu `redeemPairingCode` mỗi ảnh.
-- **Nơi hiện thực.** Chưa viết.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/app/pairingImageReader.test.ts`, `src/app/qrPairingFlow.test.tsx`, `tests/qr-pairing-origin/qr-pairing-origin.spec.ts`, `tests/qr-pairing/qr-pairing-panel.spec.ts`.
 
 ### TC-QRP-29 — Smoke trên domain chính sau phát hành
 Tích hợp domain chính, quán thử, thiết bị thật · QRP-R4, QRP-R5, QRP-R11 · UC-QRP-01, UC-QRP-03
@@ -650,4 +650,4 @@ Tích hợp domain chính, quán thử, thiết bị thật · QRP-R4, QRP-R5, Q
   - (a) QR chứa `https://pos-cafe-azure.vercel.app/#pair-token=<token>` với token 43 ký tự. Biên bản che token.
   - (b) Điện thoại vào màn nhập PIN của quán thử mà không gõ Store Key. Thanh địa chỉ là `https://pos-cafe-azure.vercel.app/`.
 - **Dọn.** Gỡ ghép các máy thử, theo điều kiện chung.
-- **Nơi hiện thực.** Biên bản QRP-T16, chưa chạy.
+- **Nơi hiện thực.** Biên bản QRP-T16 ([phiếu test](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06/qrp-t16-production.md)), chưa chạy.
