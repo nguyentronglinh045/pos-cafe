@@ -82,7 +82,7 @@ export function takePendingLink(): PairingFragment | null {
 
 /**
  * Reads the address bar. Any fragment that mentions `pair-token` is removed at once, even a malformed
- * one or with the feature off; the result is kept only when the feature is on.
+ * one; the parsed result is returned.
  */
 export function capturePairingLink(location: Location, history: History): PairingFragment | null {
   const fragment = readPairingFragment(location.hash);
