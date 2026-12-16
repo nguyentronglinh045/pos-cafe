@@ -166,7 +166,43 @@ Linh yêu cầu "check lại xem" ngày 16/12/2026. AI chạy lại, chỉ đọ
   - Gửi `redeemPairingCode` với mã sai định dạng (10 ký tự) qua `/api/owner-otp` của Preview: 400 `PAIRING_CODE_INVALID`. Cổng Preview ký request; Edge mới nhận chữ ký, cờ QR đang bật, rồi chặn ở bước kiểm định dạng trước RPC (E-05). Nếu cờ tắt hoặc chữ ký sai, kết quả là 503 `PAIRING_UNAVAILABLE`. Như vậy khóa ingress của Preview khớp khóa của Edge.
   - Truy vấn chỉ đọc sau đó: `store_pairing_codes` và `store_pairing_attempts` vẫn 0 dòng.
 
+## Bước 5a: TC-QRP-04 và TC-QRP-21 trên máy tính
+
+- **Ngày:** 16/12/2026, khoảng 14:35–14:38 giờ Việt Nam.
+- **Đồng ý của Linh:** AI hỏi lịch chạy ca; Linh chọn "Chạy phần máy tính ngay", TC-QRP-19 chạy sau khi nhóm có mặt. Với TC-QRP-09 (d), Linh chọn "Bật cho ca (d), chạy cuối".
+- **Cách chạy:** AI viết script Playwright (Chromium 1.60 có sẵn trên máy, không cài thêm), để ở scratchpad, không đưa vào repo. Linh chạy trong tab terminal của mình:
+  - gõ xác nhận `quan-thu-53`;
+  - nhập Store Key vào ô ẩn; script chỉ giữ key trong bộ nhớ để dò rò theo danh sách ở testplan (`S_A`, `53-S_A`, `0053-S_A`, không phân biệt hoa thường);
+  - trên cửa sổ A, Linh ghép bằng Store Key, nhập PIN, mở Cài đặt → Ghép điện thoại;
+  - script đọc mã QR trong bộ nhớ, tải ảnh PNG của panel vào bộ nhớ rồi xóa, chờ tới T0+60 giây, mở link trên cửa sổ B (hồ sơ trống);
+  - trên cửa sổ C (hồ sơ trống), Linh ghép bằng Store Key cũ.
+  Script không in Store Key, mã ghép, PIN hay token; báo cáo chỉ có giá trị đúng/sai, độ dài, HTTP status và 8 ký tự hex đầu của SHA-256 mã ghép để đối chiếu bảng.
+- **Trước khi chạy (SQL chỉ đọc):** quán 53 `active`, `key_generation` = 0, hai bảng ghép 0 dòng, không có lượt đổi key `pending`.
+- **Người cấp mã:** quán thử 53 chỉ có nhân viên "Chủ quán", nên mã do chủ quán cấp (`issued_by` có vai trò `owner`). TC-QRP-04 không đòi người cấp là Quản lý.
+
+| Ca | Mong đợi | Kết quả |
+|---|---|---|
+| TC-QRP-04 | Link mã có origin Preview, token 43 ký tự | Đạt |
+| TC-QRP-04 | Mở link lúc T0+60 giây trên hồ sơ mới | Mở lúc T0+60 giây |
+| TC-QRP-04 | Lúc gửi `redeemPairingCode`, `location.href` không còn `#` | Đạt (`NO_HASH`) |
+| TC-QRP-04 | `pairing-status` hiện "Đang ghép máy bằng mã QR…", có toast "Đã ghép thiết bị", vào màn nhập PIN của quán A | Đạt; màn PIN ghi "Cửa hàng #0053", chân trang "Phiên bản 0.1.0 · a7844fe" |
+| TC-QRP-04 | Không phản hồi mạng nào chứa Store Key | Đạt: 17 phản hồi của máy B, 0 có key; lời gọi `/api/owner-otp` trả 200 |
+| TC-QRP-04 | `redeem_count` tăng 1 | Đạt: dòng mã có `redeem_count` = 1 |
+| TC-QRP-21 | Bảng chỉ có `token_hash` 32 byte, khác `sha256` của key | Đạt: 1 dòng mã quán 53, `token_hash` 32 byte, 8 ký tự hex đầu khớp SHA-256 của mã ghép (mã ghép khác key, link không chứa key); thời hạn 300 giây |
+| TC-QRP-21 | Không nơi nào có Store Key | Đạt: link mã, byte ảnh PNG, phản hồi mạng của A (`permission_issue_pairing_code` 200) và B, `localStorage`/`sessionStorage` của A và B đều không có |
+| TC-QRP-21 | Sau khi dùng, token không còn trong URL, storage, log | Đạt: URL của B không có `#` và token; storage A, B không có token; 0 phản hồi của B chứa token; log Edge không có chuỗi `pair-token` hay chuỗi 43 ký tự nào, không có lỗi |
+| TC-QRP-21 | Store Key cũ vẫn ghép được, `key_generation` không đổi | Đạt: máy C ghép bằng key cũ vào màn PIN; `key_generation` của quán và của dòng mã đều là 0 |
+
+- **Ảnh PNG:** tên `ghep-may-quan-0053-1441.png`, 720 × 960, mã QR trong ảnh trùng mã trên panel. Panel: mã 265 × 265 px, "Hết hạn lúc 14:41", "Còn 5:00".
+- **Bản ghi đếm:** `store_pairing_attempts` có 1 dòng sau lượt đổi mã.
+- **Giới hạn:**
+  - Chữ trong ảnh PNG chỉ được kiểm bằng nội dung mã QR và byte của file, không đọc chữ (OCR).
+  - Log Edge chỉ xem trên trang Logs của Dashboard (50 dòng gần nhất).
+  - Ảnh màn PIN của máy B lưu ở scratchpad của AI, không đưa vào repo vì có URL Preview ở báo cáo đi kèm; biên bản chỉ ghi kết luận.
+- **Dọn:** các máy A, B, C là hồ sơ Chromium tạm, đã đóng cùng trình duyệt. Mã hết hạn lúc 14:41 và tự dọn. Phiên đã cấp cho A, B, C chưa thu hồi; gom vào bước dọn chung cuối QRP-T15.
+
 ## Bước tiếp theo
 
-5. Chạy các ca TC-QRP-04, 09 (a), (d), 19, 21 trên Preview với quán thử. Hỏi Linh trước; các bước cần token do Linh làm, bước trên điện thoại do thành viên khác của nhóm làm. TC-QRP-09 (d) cần luồng đổi Store Key trên staging (E-09).
-6. Dọn sau khi chạy ca: bỏ ghép máy thử, thu hồi phiên đã cấp. Đăng xuất Supabase CLI.
+5b. TC-QRP-09 (a) và (d): cần luồng đổi Store Key trên staging. Kiểm chỉ đọc ngày 16/12/2026: SQL của luồng đổi key đã có đủ trên staging (5 hàm lõi, 5 hàm OTP, 4 hàm thư, 6 bảng), đã có 4 lượt đổi key cũ, job `pos-cafe-owner-work` đang bật. Còn thiếu: secret `POS_CAFE_STORE_ROTATION_ACCESS_TOKEN_TTL_SECONDS` trên Edge, biến Config `POS_PREVIEW_OWNER_RECOVERY=1` trên Vercel (chỉ Preview) và một Preview mới chế độ `supabase_rotation`. Các bước theo `scripts/project-preview.README.md`; hỏi Linh trước mỗi bước ghi.
+5c. TC-QRP-19 trên điện thoại thật khi nhóm có mặt.
+6. Dọn sau khi chạy ca: bỏ ghép máy thử, thu hồi phiên đã cấp, tắt lại các cờ của luồng đổi key. Đăng xuất Supabase CLI.
