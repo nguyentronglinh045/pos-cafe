@@ -130,6 +130,17 @@ Redeploy bản xuất LF của `e5147b9` bằng cùng lệnh, `--workdir` trỏ 
 - Probe không đi qua cổng `/api/owner-otp` có ký, nên chưa chạy thật một luồng chủ quán đầy đủ; các luồng đó không đổi theo phân tích ở E-02 và kết quả probe.
 - Bundle được dựng phía server (`--use-api`), có thể kéo bản mới hơn của các dependency phụ của `npm:@supabase/supabase-js@2.45.0` (E-08).
 
+## Kiểm lại sau bước 2
+
+Linh yêu cầu "check lại xem" ngày 16/12/2026. AI chạy lại, chỉ đọc:
+- **18 probe Edge:** giống hệt lần chạy ngay sau deploy.
+- **Bản demo `pos-cafe-azure.vercel.app`:** trang chính trả 200. Bundle đang phục vụ chứa mã build `6f17840` và không có chuỗi `redeemPairingCode`, tức demo vẫn là bản phát hành trước khi merge PR #89; demo chưa phát hành lại. Qua cổng `/api/owner-otp` của demo:
+  - `redeemPairingCode`: 400 `A_REQUEST_INVALID`, vì cổng bản cũ không biết action này. Sau lần phát hành demo kế tiếp từ `main`, cổng mới trả 503 `PAIRING_UNAVAILABLE` trên demo (TC-QRP-27 (e1)).
+  - `requestCreateStoreOtp` với email sai: 400 `A_EMAIL_INVALID`. Cổng đã chuyển request tới Edge mới và Edge trả lỗi kiểm email, trước bước kiểm chữ ký và trước RPC; đường từ demo tới Edge mới vẫn chạy.
+  - Action lạ: 400 `A_REQUEST_INVALID`.
+- **SQL trên staging:** đủ 5 hàm; quyền EXECUTE đúng; `anon`, `authenticated` không đọc được hai bảng; `store_pairing_codes` và `store_pairing_attempts` đều 0 dòng, nên các lần probe P8 không ghi gì; không có lượt đổi Store Key nào đang `pending`.
+- **Giới hạn:** chưa có request nào có chữ ký đi qua Edge mới, vì mọi luồng có chữ ký đều ghi dữ liệu. Phần này được kiểm khi chạy các ca trên Preview.
+
 ## Bước tiếp theo
 
 3. Bật cờ Edge `POS_CAFE_QR_PAIRING_ENABLED=1`. Hỏi Linh trước. Kiểm cờ có hiệu lực theo E-05.
