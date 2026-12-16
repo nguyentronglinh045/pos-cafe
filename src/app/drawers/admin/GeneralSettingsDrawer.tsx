@@ -174,7 +174,7 @@ export function GeneralSettingsDrawer() {
   const keepTransfer = !!transferScope && section === "transfer";
   const keepEmail = !!ownerEmailChange && !!transferScope && section === "email";
   // QRP-R1: everyone with settings.manage (the drawer already requires it) on a paired, active store.
-  const canPair = !!devicePairing && !!pairedStore && pairedStore.status !== "suspended";
+  const canPair = !!pairedStore && pairedStore.status !== "suspended";
   const sections = [...SECTIONS, ...(canPair ? [PAIRING_SECTION] : []), ...(canRotate ? [ROTATION_SECTION] : []),
     ...(ownerEmailChange && (canTransfer || keepEmail) ? [EMAIL_SECTION] : []),
     ...(ownershipTransfer && (canTransfer || keepTransfer) ? [TRANSFER_SECTION] : [])];
@@ -299,7 +299,7 @@ export function GeneralSettingsDrawer() {
                 <p>{activeSection.detail}</p>
               </div>
 
-              {visibleSection === "pairing" && devicePairing && canPair ? (
+              {visibleSection === "pairing" && canPair ? (
                 <PairingQrPanel key={pairedStore?.storeId} port={devicePairing} timeZone={settingsQuery.data?.timezone}
                   origin={qrPairingLinkOrigin()} storeName={settingsQuery.data?.displayName ?? ""} storeNo={pairedStore?.storeNo ?? 0} />
               ) : visibleSection === "rotation" && ownerRecovery && canRotate ? (

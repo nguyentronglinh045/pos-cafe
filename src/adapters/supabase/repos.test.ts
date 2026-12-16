@@ -47,7 +47,7 @@ const createRpcClient = (dataByRpc: Record<string, unknown> = {}) => ({
 describe("candidate Supabase composition", () => {
   it("exposes no raw business or legacy realtime repository", () => {
     const ports = createCandidateSupabasePorts(createRpcClient() as never);
-    expect(Object.keys(ports).sort()).toEqual(["auth", "permission", "print", "seed", "write"]);
+    expect(Object.keys(ports).sort()).toEqual(["auth", "devicePairing", "permission", "print", "seed", "write"]);
   });
 });
 

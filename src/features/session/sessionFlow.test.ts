@@ -55,7 +55,7 @@ describe("sessionFlow", () => {
     const TOKEN = "Q".repeat(20) + "r-_" + "z".repeat(20);
     const storeA = { storeId: "30000000-0000-4000-8000-0000000000a1", storeNo: 11 };
     const storeB = { storeId: "30000000-0000-4000-8000-0000000000b2", storeNo: 22 };
-    const qrPorts = () => createAppPorts({ mode: "mock", qrPairing: true }) as AppPorts & Required<Pick<AppPorts, "devicePairing">>;
+    const qrPorts = () => createAppPorts({ mode: "mock" });
 
     it("TC-QRP-14 (e): a device paired with store B never redeems the code", async () => {
       const ports = qrPorts();
@@ -77,10 +77,7 @@ describe("sessionFlow", () => {
       expect(redeem).toHaveBeenCalledExactlyOnceWith(TOKEN);
     });
 
-    it("reports PAIRING_UNAVAILABLE without the port or when the store session check fails", async () => {
-      const off = createAppPorts({ mode: "mock" }) as AppPorts;
-      await expect(pairStoreByCodeForSession(off, TOKEN)).rejects.toMatchObject({ code: "PAIRING_UNAVAILABLE" });
-
+    it("reports PAIRING_UNAVAILABLE when the store session check fails", async () => {
       const ports = qrPorts();
       const redeem = vi.spyOn(ports.devicePairing, "redeemCode");
       const read = vi.spyOn(ports.auth, "getStoreSession").mockRejectedValueOnce(new AppError("AUTH_REQUIRED", "x"));

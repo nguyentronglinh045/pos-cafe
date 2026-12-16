@@ -29,7 +29,7 @@ describe("production runtime ports", () => {
 
   it("always exposes the complete candidate permission bundle in mock mode", async () => {
     const ports = createAppPorts({ mode: "mock" });
-    expect(Object.keys(ports).sort()).toEqual(["auth", "permission", "print", "seed", "write"]);
+    expect(Object.keys(ports).sort()).toEqual(["auth", "devicePairing", "permission", "print", "seed", "write"]);
     expect(ports.permission).toMatchObject({
       authority: expect.any(Object), employeeAdmin: expect.any(Object), read: expect.any(Object),
       session: expect.any(Object), changes: expect.any(Object), signals: expect.any(Object),
@@ -44,12 +44,10 @@ describe("production runtime ports", () => {
     await expect(ports.permission!.session.startSession(cashier.id, "111111")).resolves.toBeTruthy();
   });
 
-  it("adds the QR pairing port only when VITE_QR_PAIRING is on", () => {
-    expect(createAppPorts({ mode: "mock" }).devicePairing).toBeUndefined();
-    expect(createAppPorts({ mode: "mock", qrPairing: true }).devicePairing).toBeDefined();
+  it("always adds the QR pairing port, in mock and in Supabase mode", () => {
+    expect(createAppPorts({ mode: "mock" }).devicePairing).toBeDefined();
     const supabase = { mode: "supabase" as const, supabaseUrl: "https://qrpairflag.supabase.co", supabaseAnonKey: "anon-test-key" };
-    expect(createAppPorts(supabase).devicePairing).toBeUndefined();
-    expect(createAppPorts({ ...supabase, qrPairing: true }).devicePairing).toBeDefined();
+    expect(createAppPorts(supabase).devicePairing).toBeDefined();
   });
 
   it("accepts only an exact http or https origin for VITE_PUBLIC_APP_ORIGIN", () => {

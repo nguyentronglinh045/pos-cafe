@@ -6,7 +6,7 @@ const projectId = "prj_7xwZL8MUEccVL2o0EvxoCtIYJ1en";
 const teamSlug = "24tx810010-hcmutes-projects";
 const repository = "nguyentronglinh045/pos-cafe";
 const repoId = 1263057386;
-const domain = "pos-cafe-azure.vercel.app";
+export const domain = "pos-cafe-azure.vercel.app";
 const staging = "https://ineckiashpwloncxnbqx.supabase.co";
 
 function requireState(ok, reason) {

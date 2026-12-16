@@ -192,7 +192,7 @@ describe("mock pairing test control", () => {
       pairStore: [{ result: { kind: "error", code: "AUTH_REQUIRED", message: "Phiên cửa hàng không hợp lệ." } }],
       tokens: [{ token: "c".repeat(43), result: { kind: "paired", storeNo: 42 } }],
     });
-    const ports = createAppPorts({ mode: "mock", qrPairing: true, qrPairingTestControl: control });
+    const ports = createAppPorts({ mode: "mock", qrPairingTestControl: control });
     await expect(ports.auth.pairStore("0001-X8F3QA")).rejects.toMatchObject({
       code: "AUTH_REQUIRED", message: "Phiên cửa hàng không hợp lệ.",
     });

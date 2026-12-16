@@ -82,19 +82,19 @@ export function takePendingLink(): PairingFragment | null {
 
 /**
  * Reads the address bar. Any fragment that mentions `pair-token` is removed at once, even a malformed
- * one or with the feature off; the result is kept only when the feature is on.
+ * one; the parsed result is returned.
  */
-export function capturePairingLink(location: Location, history: History, enabled: boolean): PairingFragment | null {
+export function capturePairingLink(location: Location, history: History): PairingFragment | null {
   const fragment = readPairingFragment(location.hash);
   if (!fragment) return null;
   history.replaceState(null, "", location.pathname + location.search);
-  return enabled ? fragment : null;
+  return fragment;
 }
 
 /** `pairingLinkInbox`: reads the fragment once before the first render, then on every `hashchange`. */
-export function startPairingLinkInbox(enabled: boolean, target: Window = window): () => void {
+export function startPairingLinkInbox(target: Window = window): () => void {
   const receive = () => {
-    const link = capturePairingLink(target.location, target.history, enabled);
+    const link = capturePairingLink(target.location, target.history);
     if (link) usePairingAttemptStore.setState({ pendingLink: link });
   };
   receive();

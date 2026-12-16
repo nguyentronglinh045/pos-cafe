@@ -35,12 +35,12 @@ async function redeemPairingCode(input, request, response, { env, fetchImpl, clo
   if (typeof input.token !== "string" || input.token.length > 64) {
     return response.status(400).json({ ok: false, code: "PAIRING_CODE_INVALID" });
   }
-  // The public demo stays closed until QRP-T16.
-  if (publicDemoClientKey(env)) return unavailable();
+  // Same ingress as the other actions: the public demo signs with its own key, a Preview with the Preview key.
   const ip = request.headers["x-vercel-forwarded-for"];
-  const key = Buffer.from(env.POS_CAFE_OTP_INGRESS_KEY ?? "", "base64");
-  const apiKey = env.POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY ?? "";
-  if (!previewReady(env, apiKey) || typeof ip !== "string" || !isIP(ip) || key.byteLength !== 32) return unavailable();
+  const demoKey = publicDemoClientKey(env);
+  const key = Buffer.from((demoKey ? env.POS_PUBLIC_DEMO_OTP_INGRESS_KEY : env.POS_CAFE_OTP_INGRESS_KEY) ?? "", "base64");
+  const apiKey = demoKey ?? env.POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY ?? "";
+  if ((!demoKey && !previewReady(env, apiKey)) || typeof ip !== "string" || !isIP(ip) || key.byteLength !== 32) return unavailable();
 
   const raw = JSON.stringify({ action: "redeemPairingCode", token: input.token });
   const now = String(clock());

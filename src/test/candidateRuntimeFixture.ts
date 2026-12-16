@@ -15,7 +15,7 @@ export async function createCandidateRuntimeFixture(options: { demoCredentials?:
       initialSeed: runtime.initialSeed,
       menuImages: runtime.menuImages, print: runtime.print,
     },
-    write: runtime.write, auth: runtime.auth, seed: runtime.seed, print: runtime.legacyPrint,
+    write: runtime.write, auth: runtime.auth, devicePairing: runtime.devicePairing, seed: runtime.seed, print: runtime.legacyPrint,
   };
   const employee = state.employees.find(candidate => candidate.role === (options.role ?? "owner"))!;
   if (options.overrides) employee.overrides = options.overrides;

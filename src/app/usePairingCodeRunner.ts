@@ -8,11 +8,11 @@ import { requireCompatibilityUpdate } from "./compatibilityGate";
 import { finishPairingAttempt, usePairingAttemptStore, type PairingAttempt } from "./pairingAttempt";
 
 /**
- * What every successful pairing on this tab does: same toast and next screen as the key flow. With QR
- * pairing on, an embedded browser also gets the hint on the PIN screen.
+ * What every successful pairing on this tab does: same toast and next screen as the key flow. An embedded
+ * browser also gets the hint on the PIN screen.
  */
-export function completePairing(qrPairing: boolean) {
-  if (qrPairing && typeof navigator !== "undefined" && isEmbeddedBrowser(navigator.userAgent)) {
+export function completePairing() {
+  if (typeof navigator !== "undefined" && isEmbeddedBrowser(navigator.userAgent)) {
     usePairingAttemptStore.setState({ embeddedHint: true });
   }
   toast.success("Đã ghép thiết bị");
@@ -31,7 +31,7 @@ export function usePairingCodeRunner() {
     mutate({ token, isAbandoned: () => attempt.abandoned }, {
       onSuccess: () => {
         if (!finishPairingAttempt(attempt)) return;
-        completePairing(true);
+        completePairing();
       },
       onError: error => {
         if (attempt.abandoned) return;

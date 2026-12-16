@@ -47,7 +47,6 @@ export const pairStoreForSession = async (ports: AppPorts, storeKey: string): Pr
  */
 export const pairStoreByCodeForSession = async (ports: AppPorts, token: string): Promise<StoreSession> => {
   assertCompatibilityCurrent();
-  if (!ports.devicePairing) throw pairingError("PAIRING_UNAVAILABLE");
   let current: StoreSession | null;
   try {
     current = await ports.auth.getStoreSession();

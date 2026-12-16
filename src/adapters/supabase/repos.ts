@@ -15,8 +15,7 @@ import { createSupabasePermissionRuntime } from "./newPermissionRuntime";
 import { SupabaseWriteOperationRepo } from "./writeOperationRepo";
 import { createSupabaseDevicePairingPort } from "./devicePairingPort";
 
-export const createSupabasePorts = (client: SupabaseAnyClient, supabaseUrl = "",
-  options: { qrPairing?: boolean } = {}): AppPorts => {
+export const createSupabasePorts = (client: SupabaseAnyClient, supabaseUrl = ""): AppPorts => {
   const runtime = createSupabasePermissionRuntime(client, supabaseUrl);
   const seed = runtime.seed;
 
@@ -26,7 +25,7 @@ export const createSupabasePorts = (client: SupabaseAnyClient, supabaseUrl = "",
     auth: runtime.auth,
     seed,
     print: new BrowserPrintPort(),
-    ...(options.qrPairing ? { devicePairing: createSupabaseDevicePairingPort({ client, auth: runtime.auth }) } : {}),
+    devicePairing: createSupabaseDevicePairingPort({ client, auth: runtime.auth }),
   };
 };
 

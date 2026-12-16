@@ -73,9 +73,9 @@ function deferred<T = void>() {
 }
 
 function makePorts(plan: MockPairingTestPlan = { tokens: [{ token: TOKEN_A, result: { kind: "paired", storeNo: 11 } },
-  { token: TOKEN_A2, result: { kind: "paired", storeNo: 11 } }] }, qrPairing = true) {
+  { token: TOKEN_A2, result: { kind: "paired", storeNo: 11 } }] }) {
   const control = createMockPairingTestControl(plan);
-  const ports = createAppPorts({ mode: "mock", qrPairing, qrPairingTestControl: control }) as Ports;
+  const ports = createAppPorts({ mode: "mock", qrPairingTestControl: control }) as Ports;
   return { ports, control };
 }
 
@@ -88,9 +88,9 @@ function renderApp(ports: AppPorts, reload = vi.fn(), unpairedCached = false) {
 }
 
 /** Opens `/#…` as a new page: the inbox reads the address bar before the first render. */
-function openLink(fragment: string, enabled = true) {
+function openLink(fragment: string) {
   window.history.replaceState(null, "", `/#${fragment}`);
-  stops.push(startPairingLinkInbox(enabled));
+  stops.push(startPairingLinkInbox());
 }
 
 /** Changes the fragment of the open page, as opening a link in the same tab does. */
@@ -214,7 +214,7 @@ describe("QR pairing link on the pairing screen", () => {
     const gate = deferred();
     const redeem = ports.devicePairing.redeemCode.bind(ports.devicePairing);
     vi.spyOn(ports.devicePairing, "redeemCode").mockImplementation(async token => { await gate.promise; return redeem(token); });
-    stops.push(startPairingLinkInbox(true));
+    stops.push(startPairingLinkInbox());
     renderApp(ports);
     await screen.findByTestId("landing-screen");
     await changeHash(`pair-token=${TOKEN_A}`);
@@ -231,7 +231,7 @@ describe("QR pairing link on the pairing screen", () => {
     const keyGate = deferred();
     const pair = ports.auth.pairStore.bind(ports.auth);
     vi.spyOn(ports.auth, "pairStore").mockImplementation(async key => { await keyGate.promise; return pair(key); });
-    stops.push(startPairingLinkInbox(true));
+    stops.push(startPairingLinkInbox());
     renderApp(ports);
     fireEvent.click(await screen.findByTestId("go-store-pairing"));
     fireEvent.change(screen.getByTestId("store-key-input"), { target: { value: KEY_B } });
@@ -286,7 +286,7 @@ describe("TC-QRP-14: a device that cannot take the code", () => {
     renderApp(ports);
     await screen.findByTestId("landing-screen");
     act(() => useAppStore.getState().beginRotatedStorePairing());
-    stops.push(startPairingLinkInbox(true));
+    stops.push(startPairingLinkInbox());
     await changeHash(`pair-token=${TOKEN_A}`);
     expect(toast.error).toHaveBeenCalledWith(ALREADY);
     act(() => useAppStore.getState().finishRotatedStorePairing("storePairing"));
@@ -322,7 +322,7 @@ describe("TC-QRP-14: a device that cannot take the code", () => {
 
   it("(h1): the create-store screen refuses the link, then the same link pairs after leaving it", async () => {
     const { ports, control } = makePorts();
-    stops.push(startPairingLinkInbox(true));
+    stops.push(startPairingLinkInbox());
     renderApp(ports);
     fireEvent.click(await screen.findByTestId("go-create-store"));
     await waitFor(() => expect(useAppStore.getState().screen).toBe("createStore"));
@@ -339,7 +339,7 @@ describe("TC-QRP-14: a device that cannot take the code", () => {
   it.each([false, true])("(h2), first half: a link read on load yields to the create-store screen this tab restores (session cached: %s)", async cached => {
     sessionStorage.setItem("pos.ownerCreate.attemptId", "01890a5d-ac96-774b-bcce-b302099a8057");
     const control = createMockPairingTestControl({ tokens: [{ token: TOKEN_A, result: { kind: "paired", storeNo: 11 } }] });
-    const ports = createAppPorts({ mode: "mock", ownerCreateMock: true, qrPairing: true, qrPairingTestControl: control }) as Ports;
+    const ports = createAppPorts({ mode: "mock", ownerCreateMock: true, qrPairingTestControl: control }) as Ports;
     expect(ports.storeProvisioning).toBeDefined();
     openLink(`pair-token=${TOKEN_A}`);
     // Cached: the table is checked in the first commit, so only the effect order keeps the restore first.
@@ -352,7 +352,7 @@ describe("TC-QRP-14: a device that cannot take the code", () => {
 
   it("(b): staff signed in on a paired device keep their session and the POS screen", async () => {
     const { ports, control } = makePorts();
-    stops.push(startPairingLinkInbox(true));
+    stops.push(startPairingLinkInbox());
     renderApp(ports);
     fireEvent.click(await screen.findByTestId("go-store-pairing"));
     fireEvent.change(screen.getByTestId("store-key-input"), { target: { value: "0001-X8F3QA" } });
@@ -376,7 +376,7 @@ describe("TC-QRP-14: a device that cannot take the code", () => {
   const createStorePorts = () => {
     sessionStorage.setItem("pos.ownerCreate.attemptId", "01890a5d-ac96-774b-bcce-b302099a8057");
     const control = createMockPairingTestControl({ tokens: [{ token: TOKEN_A, result: { kind: "paired", storeNo: 11 } }] });
-    const ports = createAppPorts({ mode: "mock", ownerCreateMock: true, qrPairing: true, qrPairingTestControl: control }) as Ports;
+    const ports = createAppPorts({ mode: "mock", ownerCreateMock: true, qrPairingTestControl: control }) as Ports;
     return { ports, control };
   };
 
@@ -539,35 +539,16 @@ describe("TC-QRP-07 (f6): abandoning an attempt reloads the page", () => {
     expect(usePairingAttemptStore.getState().pendingTarget).toBeNull();
   });
 
-  it.each([["Quay lại", "landing"], ["Tạo quán mới", "createStore"]] as const)(
-    "TC-QRP-23 (f): with the flag off a held key attempt leaves by “%s” as today", async (exit, target) => {
-      const { ports } = makePorts({}, false);
-      const gate = deferred();
-      const pair = ports.auth.pairStore.bind(ports.auth);
-      vi.spyOn(ports.auth, "pairStore").mockImplementation(async key => { await gate.promise; return pair(key); });
-      const abandon = vi.spyOn(ports.auth, "abandonPairingAttempt");
-      const { reload } = renderApp(ports);
-      fireEvent.click(await screen.findByTestId("go-store-pairing"));
-      fireEvent.change(screen.getByTestId("store-key-input"), { target: { value: KEY_B } });
-      fireEvent.click(screen.getByTestId("go-passcode"));
-      fireEvent.click(screen.getByRole("button", { name: new RegExp(exit) }));
-      expect(abandon).not.toHaveBeenCalled();
-      expect(reload).not.toHaveBeenCalled();
-      expect(screen.queryByTestId("pairing-reload-overlay")).toBeNull();
-      expect(sessionStorage.getItem(PAIRING_TARGET_KEY)).toBeNull();
-      await waitFor(() => expect(useAppStore.getState().screen).toBe(target));
-      await act(async () => { gate.resolve(); });
-    });
 });
 
-describe("TC-QRP-23: flag texts", () => {
+describe("TC-QRP-23: pairing texts", () => {
   const lose = (ports: AppPorts) => {
     let loseSession!: () => void;
     Object.assign(ports.auth, { onStoreSessionLost: ((listener: () => void) => { loseSession = listener; return () => undefined; }) as IAuthRepo["onStoreSessionLost"] });
     return () => loseSession();
   };
 
-  it("(d) flag on: landing caption, pairing instructions and session loss notice mention the QR code", async () => {
+  it("(d) landing caption, pairing instructions and session loss notice mention the QR code", async () => {
     const { ports } = makePorts();
     const loseSession = lose(ports);
     renderApp(ports);
@@ -584,24 +565,6 @@ describe("TC-QRP-23: flag texts", () => {
       .toBeInTheDocument();
   });
 
-  it("(a) flag off: the link is cleaned without a request and the three texts stay as today", async () => {
-    const { ports } = makePorts({}, false);
-    const loseSession = lose(ports);
-    openLink(`pair-token=${TOKEN_A}`, false);
-    expect(window.location.href).not.toContain("#");
-    expect(usePairingAttemptStore.getState().pendingLink).toBeNull();
-    renderApp(ports);
-    expect(await screen.findByText("Nhập Store Key để ghép máy vào quán hiện có.")).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId("go-store-pairing"));
-    expect(screen.getByTestId("store-pairing-instructions")).toHaveTextContent("Nhập Store Key do quản lý cung cấp để ghép thiết bị vào quán.");
-    expect(screen.queryByTestId("pairing-import-button")).toBeNull();
-    expect(screen.queryByTestId("pairing-status")).toBeNull();
-    fireEvent.change(screen.getByTestId("store-key-input"), { target: { value: KEY_B } });
-    fireEvent.click(screen.getByTestId("go-passcode"));
-    await screen.findByTestId("passcode-screen");
-    act(() => loseSession());
-    expect(await screen.findByText("Phiên ghép thiết bị đã mất hiệu lực. Hãy dùng Store Key hiện hành để ghép lại.")).toBeInTheDocument();
-  });
 });
 
 describe("TC-QRP-24: embedded browser hint", () => {
@@ -645,7 +608,7 @@ describe("UC-QRP-04: image import on the pairing screen", () => {
       return (await import("./pairingImageReader")).loadJsQr() as never;
     };
     const pairStore = vi.spyOn(ports.auth, "pairStore");
-    stops.push(startPairingLinkInbox(true));
+    stops.push(startPairingLinkInbox());
     await openPairingScreen(ports);
     await chooseImage(qrImageFile("a.png", linkOf(TOKEN_A)));
     await waitFor(() => expect(screen.getByTestId("pairing-status")).toHaveTextContent("Đang đọc mã…"));

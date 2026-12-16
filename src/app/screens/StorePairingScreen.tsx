@@ -21,7 +21,6 @@ export const PAIRING_IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,i
 export function StorePairingScreen() {
   const ports = usePorts();
   const { forgotStoreKey } = ports;
-  const qrPairing = Boolean(ports.devicePairing);
   const storeSessionQuery = useStoreSessionQuery();
   const attempt = usePairingAttemptStore(state => state.attempt);
   const status = usePairingAttemptStore(state => state.status);
@@ -53,14 +52,13 @@ export function StorePairingScreen() {
     }
     setError("");
     setNotice(null);
-    // The shared attempt and its abandon-by-reload belong to QR pairing; with the flag off the key flow
-    // stays as it is today (spec: the whole feature only with VITE_QR_PAIRING=1).
-    const current = qrPairing ? startPairingAttempt(ports.auth, "key") : null;
-    const ended = () => current === null || finishPairingAttempt(current);
-    pairMutation.mutate({ storeKey: key.trim(), isAbandoned: () => current?.abandoned === true }, {
+    // The key flow uses the same shared attempt and abandon-by-reload as link and image (design, Bỏ lượt ghép).
+    const current = startPairingAttempt(ports.auth, "key");
+    const ended = () => finishPairingAttempt(current);
+    pairMutation.mutate({ storeKey: key.trim(), isAbandoned: () => current.abandoned }, {
       onSuccess: () => {
         if (!ended()) return;
-        completePairing(qrPairing);
+        completePairing();
       },
       onError: (submitError) => {
         if (!ended()) return;
@@ -75,7 +73,7 @@ export function StorePairingScreen() {
 
   // UC-QRP-04: one attempt from the file choice to the redeem result; any read failure ends it.
   const importImage = (file: File | undefined) => {
-    if (!file || !qrPairing || !importReady || usePairingAttemptStore.getState().attempt) return;
+    if (!file || !importReady || usePairingAttemptStore.getState().attempt) return;
     setNotice(null);
     const current = startPairingAttempt(ports.auth, "image", { kind: "progress", message: PAIRING_READING_IMAGE_MESSAGE });
     readPairingImage(file, browserPairingImageReader([qrPairingPublicOrigin(), window.location.origin])).then(
@@ -90,7 +88,7 @@ export function StorePairingScreen() {
   };
 
   const leave = (target: PairingTarget) => {
-    if (qrPairing && abandonPairingAttempt(ports.auth, target)) return;
+    if (abandonPairingAttempt(ports.auth, target)) return;
     setNotice(null);
     usePairingAttemptStore.setState({ status: null });
     setScreen(target);
@@ -113,11 +111,11 @@ export function StorePairingScreen() {
 
         <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] max-[700px]:grid-cols-1">
           <div className="grid gap-4 p-[clamp(20px,4vw,40px)]">
-            <div className={`min-w-0 flex-[1_1_240px] grid gap-1 [&_h1]:m-0 [&_h1]:leading-[1.15] [&_h1]:tracking-normal [&_h2]:m-0 [&_h2]:leading-[1.15] [&_h2]:tracking-normal [&_h3]:m-0 [&_h3]:leading-[1.15] [&_h3]:tracking-normal [&_p]:mb-0 [&_p]:mt-1 [&_p]:text-xs [&_p]:text-pos-muted max-sm:[&_h1]:text-[17px] max-sm:[&_h2]:text-[15px] max-sm:[&_h3]:text-[15px] mb-5 ${qrPairing ? "[&_p]:whitespace-normal [&_p]:break-words" : "[&_p]:overflow-hidden [&_p]:text-ellipsis [&_p]:whitespace-nowrap"}`}>
+            <div className="min-w-0 flex-[1_1_240px] grid gap-1 [&_h1]:m-0 [&_h1]:leading-[1.15] [&_h1]:tracking-normal [&_h2]:m-0 [&_h2]:leading-[1.15] [&_h2]:tracking-normal [&_h3]:m-0 [&_h3]:leading-[1.15] [&_h3]:tracking-normal [&_p]:mb-0 [&_p]:mt-1 [&_p]:text-xs [&_p]:text-pos-muted max-sm:[&_h1]:text-[17px] max-sm:[&_h2]:text-[15px] max-sm:[&_h3]:text-[15px] mb-5 [&_p]:whitespace-normal [&_p]:break-words">
               <h2>Ghép thiết bị với quán</h2>
-              <p data-testid="store-pairing-instructions">{qrPairing
-                ? "Nhập Store Key do quản lý cung cấp, hoặc quét mã QR trong Cài đặt của máy đã ghép."
-                : "Nhập Store Key do quản lý cung cấp để ghép thiết bị vào quán."}</p>
+              <p data-testid="store-pairing-instructions">
+                Nhập Store Key do quản lý cung cấp, hoặc quét mã QR trong Cài đặt của máy đã ghép.
+              </p>
             </div>
 
             <div className="grid gap-1">
@@ -147,23 +145,21 @@ export function StorePairingScreen() {
               {loading ? "Đang ghép..." : "Ghép thiết bị"}
             </Button>
 
-            {qrPairing && <>
-              <Button variant="outlined" fullWidth startIcon={<ImageUp size={16} />} data-testid="pairing-import-button"
-                disabled={!importReady} onClick={() => importInput.current?.click()}>
-                Nhập ảnh mã QR
-              </Button>
-              <input ref={importInput} type="file" hidden accept={PAIRING_IMAGE_ACCEPT} data-testid="pairing-import-input"
-                disabled={!importReady}
-                onChange={event => {
-                  const file = event.currentTarget.files?.[0];
-                  event.currentTarget.value = "";
-                  importImage(file);
-                }} />
-              <p className={`m-0 min-h-5 text-sm ${status?.kind === "error" ? "text-pos-danger" : "text-pos-muted"}`}
-                data-testid="pairing-status" role={status?.kind === "error" ? "alert" : "status"} aria-live="polite">
-                {status?.message ?? ""}
-              </p>
-            </>}
+            <Button variant="outlined" fullWidth startIcon={<ImageUp size={16} />} data-testid="pairing-import-button"
+              disabled={!importReady} onClick={() => importInput.current?.click()}>
+              Nhập ảnh mã QR
+            </Button>
+            <input ref={importInput} type="file" hidden accept={PAIRING_IMAGE_ACCEPT} data-testid="pairing-import-input"
+              disabled={!importReady}
+              onChange={event => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                importImage(file);
+              }} />
+            <p className={`m-0 min-h-5 text-sm ${status?.kind === "error" ? "text-pos-danger" : "text-pos-muted"}`}
+              data-testid="pairing-status" role={status?.kind === "error" ? "alert" : "status"} aria-live="polite">
+              {status?.message ?? ""}
+            </p>
 
             {forgotStoreKey && <Button className="justify-self-start" disabled={loading} onClick={() => setForgotOpen(true)}
               data-testid="pairing-forgot-key">Quên Store Key?</Button>}

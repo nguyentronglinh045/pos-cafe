@@ -55,7 +55,7 @@ export function App({ reload }: { reload?: () => void } = {}) {
     {auth?.onStoreSessionLost && <StoreSessionLoss auth={auth} />}
     <ActiveApp />
     {/* After ActiveApp: its effects, including the create-store restore, run first on every commit. */}
-    {auth && ports.devicePairing && <PairingLinkDispatcher auth={auth} />}
+    {auth && <PairingLinkDispatcher auth={auth} />}
     <PairingReloadOverlay />
   </>;
 }
@@ -144,22 +144,19 @@ function ActiveApp() {
 
 function StoreSessionLoss({ auth }: { auth: IAuthRepo }) {
   const queryClient = useQueryClient();
-  const qrPairing = Boolean(useContext(PortsContext)?.devicePairing);
 
   useEffect(() => auth.onStoreSessionLost?.(() => {
     const app = useAppStore.getState();
     const cachedStore = queryClient.getQueryData<StoreSessionBootstrap>(sessionQueryKeys.storeSession);
     if (app.rePairingStore || cachedStore?.status !== "paired") return;
 
-    const notice = qrPairing
-      ? "Phiên ghép thiết bị đã mất hiệu lực. Hãy dùng Store Key hiện hành hoặc mã QR mới để ghép lại."
-      : "Phiên ghép thiết bị đã mất hiệu lực. Hãy dùng Store Key hiện hành để ghép lại.";
+    const notice = "Phiên ghép thiết bị đã mất hiệu lực. Hãy dùng Store Key hiện hành hoặc mã QR mới để ghép lại.";
     app.beginRotatedStorePairing(notice);
     void queryClient.cancelQueries();
     queryClient.clear();
     queryClient.setQueryData(sessionQueryKeys.storeSession, { status: "unpaired", session: null });
     app.finishRotatedStorePairing("storePairing", notice);
-  }), [auth, qrPairing, queryClient]);
+  }), [auth, queryClient]);
 
   return null;
 }
