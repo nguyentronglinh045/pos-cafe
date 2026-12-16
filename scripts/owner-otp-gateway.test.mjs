@@ -104,7 +104,9 @@ test("forgot key forwards only the signed recovery fields and returns a generic 
   const demoIngress = Buffer.alloc(32, 91);
   const demoEnv = { VERCEL: "1", VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production",
     VERCEL_GIT_COMMIT_REF: "main", VERCEL_GIT_COMMIT_SHA: sha, POS_PUBLIC_DEMO_SHA: sha,
-    POS_PUBLIC_DEMO_CLIENT_KEY: demoClientKey, POS_PUBLIC_DEMO_OTP_INGRESS_KEY: demoIngress.toString("base64") };
+    POS_PUBLIC_DEMO_CLIENT_KEY: demoClientKey, POS_PUBLIC_DEMO_OTP_INGRESS_KEY: demoIngress.toString("base64"),
+    // Decoys: Production may also hold the Preview keys; the demo must still sign with its own pair.
+    POS_CAFE_OTP_INGRESS_KEY: key.toString("base64"), POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY: publishableKey };
   // The public demo forwards forgotten-key requests too, signed with its own ingress key and client key.
   for (const [gatewayEnv, signingKey, apiKey] of [[env, key, publishableKey], [demoEnv, demoIngress, demoClientKey]]) {
     const calls = [];
