@@ -228,7 +228,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Output:**
   - SQL và Edge Function áp lên staging.
   - Preview bật cờ, tạo từ commit đầu `main` sau khi PR code QR đã merge (DEC-QRP-21).
-  - Biên bản TC-QRP-04, 09 (a), (d), 19, 21 trên quán thử.
+  - Biên bản TC-QRP-04, 09 (a), (d), 21 trên quán thử. TC-QRP-19 chạy trên domain chính sau QRP-T16 (DEC-QRP-22).
 - **Phạm vi và quyền:**
   - Linh giao việc áp lên staging và triển khai Preview ngày 12/12/2026 (DEC-QRP-14 mục 11), chạy sau khi vòng code QRP-T14 đạt. Bước cần secret hoặc token thật do Linh làm.
   - Thứ tự người chạy theo điều kiện chung của testplan: ca tự động do AI chạy trước; ca trên máy thật do các thành viên khác của nhóm làm sau khi bản Preview đã triển khai.
@@ -254,14 +254,14 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
     - Test TC-QRP-23 (c2) và TC-QRP-27 (e1) đổi sang mong đợi từ QRP-T16.
     - Hash mới trong `ci/release-policy.json` của mọi file thuộc `trustedFiles` mà PR sửa, tối thiểu `scripts/project-preview.mjs`, `api/owner-otp.js`, `scripts/project-public-demo.mjs`, và `package.json` nếu đổi script smoke.
   - Linh merge PR, rồi tự chạy workflow "Frontend public demo (manual)" với commit đầu `main` và tự duyệt environment `production`. AI không chạy workflow và không duyệt.
-  - Biên bản TC-QRP-29 trên domain chính: commit đã phát hành, người chạy, ngày, thiết bị và kết quả từng bước.
+  - Biên bản TC-QRP-29 và TC-QRP-19 trên domain chính: commit đã phát hành, người chạy, ngày, thiết bị và kết quả từng bước.
 - **Phạm vi và quyền:**
   - Cần Linh giao riêng việc merge và phát hành. Duyệt QRP-T00 không tự cho phép phát hành.
   - Chỉ dùng quán thử. Không ghi Store Key, mã ghép, PIN hay token vào biên bản, hồ sơ, commit hay chat.
   - TC-QRP-29 trên máy thật do các thành viên khác của nhóm làm sau khi Linh phát hành, theo điều kiện chung của testplan.
 - **Điều kiện bắt đầu:**
   - Vòng code QRP-T14 đã `APPROVE` cho candidate code của QRP-T02 đến QRP-T13.
-  - QRP-T15 đạt mọi ca trong biên bản. Ca chưa chạy tính là chưa đạt.
+  - QRP-T15 đạt mọi ca trong biên bản. Ca chưa chạy tính là chưa đạt. TC-QRP-19 không thuộc điều kiện này; nó chạy sau khi phát hành (DEC-QRP-22).
   - Không chờ change `add-employee-pin-attempt-limit`. Linh chấp nhận rủi ro PIN chưa có giới hạn trên domain chính ngày 12/12/2026 (DEC-QRP-13).
 - **Điều kiện merge PR và phát hành:**
   - Review PR này `APPROVE`.
@@ -271,6 +271,6 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Sau khi gỡ cờ, chạy lại toàn bộ kiểm cục bộ như QRP-T13 (vitest, `tsc -b`, build, smoke, `node --test`, UI audit) và một vòng AI review cho phần gỡ cờ. Hành vi khi bật cờ đã kiểm ở QRP-T15 không được đổi.
   - TC-QRP-23 (c2) và TC-QRP-27 (e1) theo mong đợi từ QRP-T16. TC-QRP-27 (e2), (e3) đạt: sáu action đang bị chặn trên demo vẫn bị chặn, hai action đang mở vẫn được chuyển tiếp.
   - Bước kiểm sau phát hành có sẵn của script (`verifyPublicSite`) đạt.
-  - TC-QRP-29.
+  - TC-QRP-29 và TC-QRP-19 trên domain chính, theo DEC-QRP-22.
 - **Lùi lại:** nếu TC-QRP-29 lỗi, Linh tắt nhanh bằng cờ Edge Function hoặc gỡ hẳn bằng revert, theo mục Rủi ro của design. Sau khi tắt nhanh, Linh kiểm cờ đã có hiệu lực theo cách ghi ở design và ghi kết quả vào biên bản. AI ghi lỗi vào hồ sơ task và báo lại trước khi phát hành lần nữa.
 - **Tài liệu cần cập nhật:** hồ sơ task và trạng thái tasks.md này.

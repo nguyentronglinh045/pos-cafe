@@ -1,6 +1,6 @@
 # Ghép điện thoại vào quán bằng mã QR
 
-Trạng thái ngày 16/12/2026: **đặc tả đã duyệt; vòng review code QRP-T14 đạt ngày 16/12/2026, chưa áp staging, chưa phát hành**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất, DEC-QRP-18 về UI audit, PostgreSQL cục bộ và các việc chờ, DEC-QRP-19 đổi cảnh báo trong panel QR thành lưu ý chung, DEC-QRP-20 về cách chạy spike QRP-T01, và ngày 16/12/2026 DEC-QRP-21 đưa code QR vào `main` trước QRP-T15. Spike QRP-T01 chạy ngày 15/12/2026 và đạt. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
+Trạng thái ngày 16/12/2026: **đặc tả đã duyệt; vòng review code QRP-T14 đạt ngày 16/12/2026; QRP-T15 trên staging và Preview xong ngày 16/12/2026, trừ TC-QRP-19 chuyển sang sau phát hành (DEC-QRP-22); chưa phát hành**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất, DEC-QRP-18 về UI audit, PostgreSQL cục bộ và các việc chờ, DEC-QRP-19 đổi cảnh báo trong panel QR thành lưu ý chung, DEC-QRP-20 về cách chạy spike QRP-T01, ngày 16/12/2026 DEC-QRP-21 đưa code QR vào `main` trước QRP-T15, và cùng ngày DEC-QRP-22 chạy TC-QRP-19 trên domain chính sau khi phát hành. Spike QRP-T01 chạy ngày 15/12/2026 và đạt. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 
 ## Why
 
@@ -384,6 +384,20 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
   - QRP-T15 tạo Preview từ commit đầu `main` sau khi merge, theo workflow hiện có.
   - QRP-T16 vẫn là một PR riêng gỡ cờ `VITE_QR_PAIRING`, đặt origin cho bản demo và bỏ dòng chặn ở cổng. Câu "sau khi PR vào `main`, mọi lượt phát hành sau đó đều bật QR" ở DEC-QRP-12 và QRP-T16 nói về PR của QRP-T16, không nói về PR của DEC-QRP-21.
 - Hệ quả: QRP-T15 thêm điều kiện bắt đầu và bước Preview từ `main`; hồ sơ thêm việc chờ Linh merge PR. Sau khi merge, mọi lượt phát hành demo vì lý do khác sẽ mang code QR ở trạng thái tắt.
+
+### DEC-QRP-22 — Chạy TC-QRP-19 trên domain chính sau khi phát hành
+
+- Trạng thái: đã chấp nhận ngày 16/12/2026.
+- Bối cảnh: ngày 16/12/2026 QRP-T15 đã chạy trên Preview các ca TC-QRP-04, 21, 09 (a), (d) và đạt; TC-QRP-19 trên điện thoại thật chưa chạy. Linh hỏi có thể phát hành lên production chưa, để các thành viên test trực tiếp trên production. AI trả lời: code trên `main` vẫn chặn QR ở bản demo nên cần PR QRP-T16 trước; QRP-T16 đòi QRP-T15 đạt mọi ca; khuyến nghị chạy TC-QRP-19 trên Preview song song với PR QRP-T16, và nêu rủi ro nếu chạy thẳng trên production.
+- Linh hỏi: "việc preview này theo lý thuyết thì ta có làm qua vừa nãy rồi đúng không? vậy thì đúng ra là ta nên deploy ra product chứ nhỉ? hay vẫn có case buộc phải test ?". AI giải thích các ca trên Preview chạy bằng trình duyệt máy tính; TC-QRP-19 kiểm điều chỉ điện thoại thật cho thấy (camera và Zalo có giữ phần `#pair-token=` không, ảnh HEIC, màn ngang, nhiều máy quét cùng lúc).
+- Linh chốt: "bạn vẫn deploy lên production giúp tôi (cho phép sử dụng tính năng quét QR này), ta sẽ test trên máy thật luôn và ghi lại các kết quả thì ổn không? các case bạn sẽ là người đưa ra và tôi sẽ đưa lại kết quả ?". AI trả lời ổn với điều kiện vẫn làm PR QRP-T16 và ghi quyết định này.
+- Cách làm:
+  - QRP-T15 kết thúc với TC-QRP-04, 21, 09 (a), (d) đạt trên Preview; TC-QRP-19 không chạy trên Preview.
+  - QRP-T16 bắt đầu không chờ TC-QRP-19. Điều kiện "QRP-T15 đạt mọi ca trong biên bản" áp cho các ca đã chạy ở QRP-T15.
+  - Sau khi phát hành, TC-QRP-19 chạy trên domain chính cùng TC-QRP-29, trên quán thử. AI soạn danh sách bước; các thành viên nhóm làm trên máy thật; Linh gửi lại kết quả; AI ghi biên bản.
+  - Mọi mong đợi và cách xử lý của TC-QRP-19 giữ nguyên, gồm điểm Linh chọn chấp nhận hay dừng nếu chỉ Zalo bỏ phần `#…`.
+- Rủi ro Linh chấp nhận: nếu camera hệ thống hoặc Zalo làm mất phần `#pair-token=`, lỗi xuất hiện trên domain chính trước khi nhóm biết. Bản demo chỉ dùng quán thử trên staging. Cách tắt nhanh giữ như QRP-T16 mục Lùi lại: gỡ cờ Edge `POS_CAFE_QR_PAIRING_ENABLED` hoặc revert.
+- Hệ quả: QRP-T15 (output, cách kiểm), QRP-T16 (điều kiện bắt đầu, cách kiểm), TC-QRP-19 (nơi chạy).
 
 ## Câu hỏi phải chốt
 
