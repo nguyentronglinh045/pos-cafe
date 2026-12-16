@@ -21,6 +21,8 @@ import { InitialSeedLifecycle } from "./InitialSeedLifecycle";
 import { ServerInitialSeedGate } from "./ServerInitialSeedGate";
 import { PortsContext } from "@/features/shared/portsContext";
 import { restoreOwnerCreateAttempt } from "./screens/useOwnerCreateCloseout";
+import { usePairingAttemptStore } from "./pairingAttempt";
+import { PairingLinkDispatcher } from "./PairingLinkDispatcher";
 
 export function CompatibilityUpdateGate({ reload = () => window.location.reload() }: { reload?: () => void }) {
   return <main className="fixed inset-0 z-[3000] grid place-content-center gap-5 bg-pos-bg p-6 text-center" data-testid="compatibility-update-gate">
@@ -29,13 +31,32 @@ export function CompatibilityUpdateGate({ reload = () => window.location.reload(
   </main>;
 }
 
-export function App() {
+/** Covers the page of an abandoned pairing attempt until the reload lands (design section Client). */
+export function PairingReloadOverlay() {
+  const reloading = usePairingAttemptStore(state => state.reloading);
+  if (!reloading) return null;
+  return <div className="fixed inset-0 grid place-content-center gap-5 bg-pos-bg p-6 text-center" style={{ zIndex: 10000 }}
+    data-testid="pairing-reload-overlay" role="dialog" aria-modal="true" aria-label="Đang tải lại">
+    <p className="m-0 text-lg font-semibold">Đang tải lại…</p>
+    <button type="button" className="rounded-pos bg-pos-primary px-5 py-3 font-bold text-white"
+      onClick={() => usePairingAttemptStore.getState().reload()}>Tải lại</button>
+  </div>;
+}
+
+export function App({ reload }: { reload?: () => void } = {}) {
   const updateRequired = useAppStore((state) => state.updateRequired);
-  const auth = useContext(PortsContext)?.auth;
+  const ports = useContext(PortsContext);
+  const auth = ports?.auth;
+  useEffect(() => {
+    if (reload) usePairingAttemptStore.setState({ reload });
+  }, [reload]);
   if (updateRequired) return <CompatibilityUpdateGate />;
   return <>
     {auth?.onStoreSessionLost && <StoreSessionLoss auth={auth} />}
     <ActiveApp />
+    {/* After ActiveApp: its effects, including the create-store restore, run first on every commit. */}
+    {auth && ports.devicePairing && <PairingLinkDispatcher auth={auth} />}
+    <PairingReloadOverlay />
   </>;
 }
 
@@ -123,19 +144,22 @@ function ActiveApp() {
 
 function StoreSessionLoss({ auth }: { auth: IAuthRepo }) {
   const queryClient = useQueryClient();
+  const qrPairing = Boolean(useContext(PortsContext)?.devicePairing);
 
   useEffect(() => auth.onStoreSessionLost?.(() => {
     const app = useAppStore.getState();
     const cachedStore = queryClient.getQueryData<StoreSessionBootstrap>(sessionQueryKeys.storeSession);
     if (app.rePairingStore || cachedStore?.status !== "paired") return;
 
-    const notice = "Phiên ghép thiết bị đã mất hiệu lực. Hãy dùng Store Key hiện hành để ghép lại.";
+    const notice = qrPairing
+      ? "Phiên ghép thiết bị đã mất hiệu lực. Hãy dùng Store Key hiện hành hoặc mã QR mới để ghép lại."
+      : "Phiên ghép thiết bị đã mất hiệu lực. Hãy dùng Store Key hiện hành để ghép lại.";
     app.beginRotatedStorePairing(notice);
     void queryClient.cancelQueries();
     queryClient.clear();
     queryClient.setQueryData(sessionQueryKeys.storeSession, { status: "unpaired", session: null });
     app.finishRotatedStorePairing("storePairing", notice);
-  }), [auth, queryClient]);
+  }), [auth, qrPairing, queryClient]);
 
   return null;
 }

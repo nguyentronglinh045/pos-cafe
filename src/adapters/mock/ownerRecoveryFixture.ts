@@ -18,6 +18,8 @@ export function ownerRecoveryFixture(state: MockPermissionState, auth: IAuthRepo
     },
     getStoreSession: () => auth.getStoreSession(),
     unpairStore: () => auth.unpairStore(),
+    beginPairingAttempt: () => auth.beginPairingAttempt(),
+    abandonPairingAttempt: () => auth.abandonPairingAttempt(),
   };
   const port: IOwnerRecoveryPort = {
     async requestRotationOtp(input) {

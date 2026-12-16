@@ -33,6 +33,8 @@ try {
     create schema auth;
     create table auth.users (id uuid primary key, email text, aud text default 'authenticated',
       role text default 'authenticated', raw_app_meta_data jsonb not null default '{}');
+    create table auth.sessions (id uuid primary key, user_id uuid not null references auth.users(id) on delete cascade,
+      created_at timestamptz not null default now());
     create function auth.uid() returns uuid language sql stable as $$
       select coalesce(nullif(current_setting('request.jwt.claim.sub',true),''),
         nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid;

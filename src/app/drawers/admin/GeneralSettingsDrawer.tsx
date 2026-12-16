@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AlertTriangle, Database, KeyRound, Mail, ReceiptText, Save, ShieldAlert, Store, Trash2, UsersRound } from "lucide-react";
+import { AlertTriangle, Database, KeyRound, Mail, QrCode, ReceiptText, Save, ShieldAlert, Store, Trash2, UsersRound } from "lucide-react";
 import { Button, TextField } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -21,8 +21,10 @@ import { ClearDemoDialog } from "./ClearDemoDialog";
 import { StoreKeyRotationPanel, useRotationOtpRequest, useRotationResult, type RotationOtpReceipt } from "./StoreKeyRotationPanel";
 import { OwnerEmailChangePanel } from "./OwnerEmailChangePanel";
 import { OwnershipTransferPanel } from "./OwnershipTransferPanel";
+import { PairingQrPanel } from "./PairingQrPanel";
+import { qrPairingLinkOrigin } from "../../qrPairingOrigin";
 
-type SettingsSection = "info" | "bill" | "demo" | "rotation" | "transfer" | "email";
+type SettingsSection = "info" | "bill" | "demo" | "pairing" | "rotation" | "transfer" | "email";
 interface SettingsForm {
   displayName: string;
   address: string;
@@ -35,6 +37,8 @@ const SECTIONS: Array<{ key: SettingsSection; label: string; desc: string; detai
   { key: "bill", label: "Hoá đơn", desc: "Chân hoá đơn, xem trước bill", detail: "Dòng chữ in ở cuối mỗi hoá đơn.", icon: <ReceiptText size={18} /> },
   { key: "demo", label: "Bảo trì dữ liệu", desc: "Dữ liệu mẫu, đặt lại", detail: "Chỉ ảnh hưởng dữ liệu mẫu — dữ liệu bạn tự tạo được giữ nguyên.", icon: <Database size={18} /> },
 ];
+const PAIRING_SECTION = { key: "pairing" as const, label: "Ghép điện thoại bằng QR", desc: "Mã QR sống 5 phút",
+  detail: "Điện thoại quét mã để ghép vào quán mà không cần nhập Store Key.", icon: <QrCode size={18} /> };
 const ROTATION_SECTION = { key: "rotation" as const, label: "Đổi Store Key", desc: "Tạo key mới khi nghi bị lộ",
   detail: "Chỉ chủ quán có thể đổi Store Key.", icon: <KeyRound size={18} /> };
 const EMAIL_SECTION = { key: "email" as const, label: "Đổi email chủ quán", desc: "Đổi email của tất cả quán cùng chủ",
@@ -59,7 +63,7 @@ export function GeneralSettingsDrawer() {
   const ownerEmployeeId = usePermissionSession(state => state.bundle?.snapshot.employeeId);
   const ownerStore = usePermissionSession(rotationOwnerStore);
   const ownerGeneration = usePermissionSession(state => state.generation);
-  const { ownerRecovery, forgotStoreKey, ownershipTransfer, ownerEmailChange, permission } = usePorts();
+  const { ownerRecovery, forgotStoreKey, ownershipTransfer, ownerEmailChange, permission, devicePairing } = usePorts();
   const queryClient = useQueryClient();
   const settingsQuery = useStoreSettingsQuery();
   const sessionQuery = useStoreSessionQuery();
@@ -169,7 +173,9 @@ export function GeneralSettingsDrawer() {
   // the in-memory flow, with its controls hidden until authority is verified.
   const keepTransfer = !!transferScope && section === "transfer";
   const keepEmail = !!ownerEmailChange && !!transferScope && section === "email";
-  const sections = [...SECTIONS, ...(canRotate ? [ROTATION_SECTION] : []),
+  // QRP-R1: everyone with settings.manage (the drawer already requires it) on a paired, active store.
+  const canPair = !!devicePairing && !!pairedStore && pairedStore.status !== "suspended";
+  const sections = [...SECTIONS, ...(canPair ? [PAIRING_SECTION] : []), ...(canRotate ? [ROTATION_SECTION] : []),
     ...(ownerEmailChange && (canTransfer || keepEmail) ? [EMAIL_SECTION] : []),
     ...(ownershipTransfer && (canTransfer || keepTransfer) ? [TRANSFER_SECTION] : [])];
   const activeSection = sections.find((s) => s.key === section) ?? SECTIONS[0];
@@ -293,7 +299,10 @@ export function GeneralSettingsDrawer() {
                 <p>{activeSection.detail}</p>
               </div>
 
-              {visibleSection === "rotation" && ownerRecovery && canRotate ? (
+              {visibleSection === "pairing" && devicePairing && canPair ? (
+                <PairingQrPanel key={pairedStore?.storeId} port={devicePairing} timeZone={settingsQuery.data?.timezone}
+                  origin={qrPairingLinkOrigin()} storeName={settingsQuery.data?.displayName ?? ""} storeNo={pairedStore?.storeNo ?? 0} />
+              ) : visibleSection === "rotation" && ownerRecovery && canRotate ? (
                 <StoreKeyRotationPanel key={otpScope} port={ownerRecovery} storeName={rotationStoreName ?? ""}
                   pendingOtp={currentReceipt} setPendingOtp={updatePendingOtp} otpRequest={otpRequest} rotationResult={rotationResult} />
               ) : visibleSection === "email" && ownerEmailChange && keepEmail ? (

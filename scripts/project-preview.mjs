@@ -146,6 +146,7 @@ export function previewBuildEnvironment(env) {
     VITE_DATA_MODE:config.dataMode,VITE_SUPABASE_URL:config.url,VITE_SUPABASE_ANON_KEY:config.publishableKey,
     ...(matches(commitSha,SHA) ? { VITE_BUILD_SHA:commitSha.slice(0,7) } : {}),
     ...(config.dataMode==='supabase'?{VITE_OWNER_PROVISIONING:'1'}:{}),
+    ...(env.VERCEL_ENV==='preview'?{VITE_QR_PAIRING:'1'}:{}),
     ...(env.VERCEL_ENV==='preview'&&config.dataMode==='supabase'?{VITE_FORGOT_STORE_KEY:'1'}:{}),
     ...(env.VERCEL_ENV==='preview'&&!demoKey&&config.dataMode==='supabase'?
       {VITE_FORGOT_OWNER_PIN:'1',VITE_OWNER_TRANSFER:'1',VITE_OWNER_EMAIL_CHANGE:'1'}:{}),

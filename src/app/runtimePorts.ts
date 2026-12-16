@@ -7,7 +7,9 @@ import { ownerEmailChangeFixture } from "@/adapters/mock/ownerEmailChangeFixture
 import { createEmailChangePort, createOwnershipTransferPort } from "@/adapters/supabase/ownershipTransferPort";
 import { forgotOwnerPinFixture, ownerRecoveryFixture } from "@/adapters/mock/ownerRecoveryFixture";
 import { ownershipTransferFixture } from "@/adapters/mock/ownershipTransferFixture";
+import { installMockPairingTestControl, type MockPairingTestControl } from "@/adapters/mock/devicePairingPort";
 import type { AppPorts } from "@/ports";
+export { qrPairingPublicOrigin } from "./qrPairingOrigin";
 import { usePermissionSession } from "@/features/shared/permissionSession";
 
 export type AppDataMode = "mock" | "supabase";
@@ -28,6 +30,10 @@ export type RuntimePortEnv = {
   ownershipTransfer?: boolean;
   ownershipTransferMock?: boolean;
   ownerRecoveryMock?: boolean;
+  /** `VITE_QR_PAIRING=1`: thêm port ghép điện thoại bằng mã QR. */
+  qrPairing?: boolean;
+  /** Điểm điều khiển test của port mock; chỉ có trên dev server ở chế độ mock. */
+  qrPairingTestControl?: MockPairingTestControl;
 };
 
 const hasSupabaseEnv = (env: RuntimePortEnv): boolean => Boolean(env.supabaseUrl && env.supabaseAnonKey);
@@ -53,7 +59,7 @@ export const createAppPorts = (env: RuntimePortEnv = {}): AppPorts => {
       url: env.supabaseUrl, anonKey: env.supabaseAnonKey,
       isCompatibilityBlocked: () => usePermissionSession.getState().compatibilityBlocked,
     });
-    const ports = createSupabasePorts(client, env.supabaseUrl);
+    const ports = createSupabasePorts(client, env.supabaseUrl, { qrPairing: env.qrPairing });
     if (!env.supabaseUrl || !env.supabaseAnonKey) return ports;
     const connection = { url: env.supabaseUrl, publicKey: env.supabaseAnonKey };
     return {
@@ -72,7 +78,7 @@ export const createAppPorts = (env: RuntimePortEnv = {}): AppPorts => {
   const runtime = createMockPermissionRuntime(state, env.ownerCreateMock ? {
     pair: pairMockOwnerStore, checkPin: checkMockOwnerPin,
     failSeedMenuAttempts: env.ownerCreateFixture ? 1 : 0,
-  } : undefined);
+  } : undefined, { pairingControl: env.qrPairing ? env.qrPairingTestControl : undefined });
   const recovery = env.mode === "mock" && env.ownerRecoveryMock ? ownerRecoveryFixture(state, runtime.auth) : undefined;
   return {
     permission: {
@@ -93,6 +99,7 @@ export const createAppPorts = (env: RuntimePortEnv = {}): AppPorts => {
     ...(env.mode === "mock" && env.ownerEmailChangeMock ? { ownerEmailChange: ownerEmailChangeFixture } : {}),
     ...(env.mode === "mock" && env.ownershipTransferMock ? { ownershipTransfer: ownershipTransferFixture } : {}),
     ...(env.mode === "mock" && env.ownerCreateMock ? { storeProvisioning: mockOwnerOtpPort } : {}),
+    ...(env.qrPairing ? { devicePairing: runtime.devicePairing } : {}),
     seed: runtime.seed,
     print: runtime.legacyPrint,
   };
@@ -106,6 +113,12 @@ export const createAppPortsFromViteEnv = (): AppPorts => {
   if (ownerCreateMock && !import.meta.env.DEV) {
     throw new OwnerCreateMockConfigError("Bản xem thử tạo quán chỉ chạy trên máy phát triển.");
   }
+  const qrPairing = import.meta.env.VITE_QR_PAIRING === "1";
+  const mockData = resolveAppDataMode({
+    mode: import.meta.env.VITE_DATA_MODE,
+    supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
+    supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+  }) === "mock";
   return (viteEnvPorts ??= createAppPorts({
     mode: import.meta.env.VITE_DATA_MODE,
     supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
@@ -122,5 +135,8 @@ export const createAppPortsFromViteEnv = (): AppPorts => {
     ownershipTransferMock: import.meta.env.DEV && params.get("ownership-transfer-mock") === "1",
     forgotOwnerPinMock: import.meta.env.DEV && params.get("forgot-owner-pin-mock") === "1",
     ownerRecoveryMock: import.meta.env.DEV && params.get("owner-recovery-mock") === "1",
+    qrPairing,
+    qrPairingTestControl: import.meta.env.DEV && qrPairing && mockData
+      ? installMockPairingTestControl(window as unknown as Record<string, unknown>) : undefined,
   }));
 };

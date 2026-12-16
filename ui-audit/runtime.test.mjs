@@ -53,10 +53,10 @@ test('audit matrix covers owner creation, recovery, takeaway and existing states
   const matrix = selectMatrix(config);
   assert.deepEqual(matrix.targets.map(target => target.name), config.states.map(state => state.name));
   assert.deepEqual(matrix.targets.map(target => target.name), [
-    'landing', 'store-pairing', 'owner-create-form', 'owner-create-receipt',
+    'landing', 'store-pairing', 'store-pairing-link-invalid', 'owner-create-form', 'owner-create-receipt',
     'passcode', 'forgot-owner-pin-passcode', 'forgot-owner-pin-dialog', 'forgot-owner-pin-otp',
     'floor', 'order-drawer', 'order-cart',
-    'menu-editor', 'report', 'employees', 'settings', 'forgot-store-key-pairing', 'forgot-store-key-settings',
+    'menu-editor', 'report', 'employees', 'settings', 'pairing-qr-panel', 'forgot-store-key-pairing', 'forgot-store-key-settings',
     'store-key-rotation', 'store-key-rotation-otp', 'store-key-rotation-result',
     'owner-email-current', 'owner-email-current-otp', 'owner-email-new', 'owner-email-new-otp', 'owner-email-done', 'owner-email-receipt',
     'ownership-transfer-warning', 'ownership-transfer-owner-otp', 'ownership-transfer-recipient', 'ownership-transfer-recipient-otp',
@@ -64,7 +64,7 @@ test('audit matrix covers owner creation, recovery, takeaway and existing states
     'takeaway-order', 'takeaway-payment', 'compatibility-update-gate',
     'create-store-preview-notice', 'required-pin-change',
   ]);
-  assert.equal(matrix.targets.length, 38);
+  assert.equal(matrix.targets.length, 40);
   assert.equal(matrix.viewports.length, 3);
   assert.deepEqual(matrix.viewports.map(vp => [vp.width, vp.height]), [[1024, 768], [1440, 900], [844, 390]]);
   const floor = matrix.targets.find(target => target.name === 'floor');

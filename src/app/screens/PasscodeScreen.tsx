@@ -9,12 +9,15 @@ import clsx from "clsx";
 import { isAppError } from "@/core/appError";
 import { usePorts } from "@/features/shared/portsContext";
 import { AppVersion } from "../components/AppVersion";
+import { usePairingAttemptStore } from "../pairingAttempt";
+import { PAIRING_EMBEDDED_BROWSER_HINT } from "@/core/pairingErrors";
 import { ForgotOwnerPinDialog } from "../components/ForgotOwnerPinDialog";
 export function PasscodeScreen() {
   const setScreen = useAppStore((state) => state.setScreen);
   const setCurrentEmployee = useAppStore((state) => state.setCurrentEmployee);
   const startEmployeeSession = useAppStore((state) => state.startEmployeeSession);
   const sessionNotice = useAppStore((state) => state.sessionNotice);
+  const embeddedHint = usePairingAttemptStore((state) => state.embeddedHint);
   const setSessionNotice = useAppStore((state) => state.setSessionNotice);
   const storeSessionQuery = useStoreSessionQuery();
   const storeSession = storeSessionQuery.data?.session;
@@ -147,6 +150,11 @@ export function PasscodeScreen() {
         </span>
       </header>
 
+      {embeddedHint && (
+        <p className="m-3 rounded-pos border border-pos-line bg-pos-surface px-4 py-3 text-center text-sm text-pos-muted" data-testid="embedded-browser-hint">
+          {PAIRING_EMBEDDED_BROWSER_HINT}
+        </p>
+      )}
       {sessionNotice && (
         <p className="m-3 rounded-pos border border-[#fde68a] bg-[#fffbeb] px-4 py-3 text-center text-sm font-semibold text-[#92400e]" role="alert" data-testid="session-notice">
           {sessionNotice}

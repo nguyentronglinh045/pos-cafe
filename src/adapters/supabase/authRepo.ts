@@ -7,6 +7,10 @@ import { parseStoreKey, storeEmailForNo } from "./storeKey";
 import type { SupabaseAnyClient } from "./repoShared";
 import { clearEmployeeCredential } from "./employeeCredential";
 import { writeError } from "@/core/writeErrors";
+import { pairingError } from "@/core/pairingErrors";
+import { pairingAttemptStorage } from "./pairingAttemptStorage";
+
+export type PairingSessionTokens = { accessToken: string; refreshToken: string };
 
 export class SupabaseAuthRepo implements IAuthRepo {
   private readonly localSignOuts = new Set<{ sessionRemoved: boolean }>();
@@ -32,6 +36,59 @@ export class SupabaseAuthRepo implements IAuthRepo {
     if (!session || session.storeNo !== parsed.storeNo) {
       await this.signOutLocally();
       throw new AppError("AUTH_REQUIRED", "Store Key không đúng.");
+    }
+  }
+
+  beginPairingAttempt(): void {
+    pairingAttemptStorage(this.client)?.markAttemptStart();
+  }
+
+  /** Synchronous on purpose: the page reloads right after (design section Client, step 3). */
+  abandonPairingAttempt(): void {
+    pairingAttemptStorage(this.client)?.abandonAttempt();
+    void this.client.auth.dispose?.();
+  }
+
+  /**
+   * Installs the session that the pairing gateway issued and checks it against `storeNo`. The abandoned
+   * check runs after `initialize()` and right before `setSession`, so an abandon between them is impossible.
+   * Any failure after `setSession` signs out locally; `WRITE_PROTOCOL_UNSUPPORTED` keeps its code.
+   */
+  async adoptPairingSession(tokens: PairingSessionTokens, storeNo: number): Promise<void> {
+    await this.client.auth.initialize();
+    const abandoned = () => pairingAttemptStorage(this.client)?.isAbandoned() === true;
+    if (abandoned()) throw pairingError("PAIRING_UNAVAILABLE");
+    let installed: boolean;
+    try {
+      const { data, error } = await this.client.auth.setSession({ access_token: tokens.accessToken, refresh_token: tokens.refreshToken });
+      installed = !error && Boolean(data.session);
+    } catch {
+      installed = false;
+    }
+    if (abandoned()) throw pairingError("PAIRING_UNAVAILABLE");
+    if (!installed) {
+      await this.signOutQuietly();
+      throw pairingError("PAIRING_UNAVAILABLE");
+    }
+    let session: StoreSession | null;
+    try {
+      session = await this.getStoreSession();
+    } catch (error) {
+      await this.signOutQuietly();
+      if (error instanceof AppError && error.code === "WRITE_PROTOCOL_UNSUPPORTED") throw error;
+      throw pairingError("PAIRING_UNAVAILABLE", error);
+    }
+    if (!session || session.storeNo !== storeNo) {
+      await this.signOutQuietly();
+      throw pairingError("PAIRING_UNAVAILABLE");
+    }
+  }
+
+  private async signOutQuietly(): Promise<void> {
+    try {
+      await this.signOutLocally();
+    } catch {
+      // The caller reports its own error; a session left behind belongs to the store that issued the code.
     }
   }
 

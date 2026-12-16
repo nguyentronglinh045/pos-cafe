@@ -3,3 +3,4 @@ export * from "./inputs";
 export * from "./models";
 export * from "./writeOperations";
 export * from "./permissions";
+export * from "./devicePairing";

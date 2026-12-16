@@ -1,17 +1,32 @@
-import { ArrowLeft, KeyRound, RotateCcw, Store } from "lucide-react";
+import { ArrowLeft, ImageUp, KeyRound, RotateCcw, Store } from "lucide-react";
 import { Button, TextField } from "@mui/material";
-import { useState } from "react";
-import toast from "react-hot-toast";
-import { usePairStoreMutation } from "@/features/session";
+import { useRef, useState } from "react";
+import { usePairStoreMutation, useStoreSessionQuery } from "@/features/session";
 import { usePorts } from "@/features/shared/portsContext";
 import { ForgotStoreKeyDialog } from "../components/ForgotStoreKeyDialog";
 import { useAppStore } from "../useAppStore";
 import { toToastError } from "../appErrors";
+import {
+  abandonPairingAttempt, finishPairingAttempt, startPairingAttempt, usePairingAttemptStore, type PairingTarget,
+} from "../pairingAttempt";
+import { completePairing, usePairingCodeRunner } from "../usePairingCodeRunner";
+import { browserPairingImageReader, readPairingImage } from "../pairingImageReader";
+import { qrPairingPublicOrigin } from "../qrPairingOrigin";
+import { PAIRING_READING_IMAGE_MESSAGE } from "@/core/pairingErrors";
 
 const sampleStoreKey = "0001-X8F3QA";
+/** Formats the picker offers; the reader checks the file signature, not `file.type` (design, Nhập ảnh). */
+export const PAIRING_IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/bmp";
 
 export function StorePairingScreen() {
-  const { forgotStoreKey } = usePorts();
+  const ports = usePorts();
+  const { forgotStoreKey } = ports;
+  const qrPairing = Boolean(ports.devicePairing);
+  const storeSessionQuery = useStoreSessionQuery();
+  const attempt = usePairingAttemptStore(state => state.attempt);
+  const status = usePairingAttemptStore(state => state.status);
+  const reloading = usePairingAttemptStore(state => state.reloading);
+  const importInput = useRef<HTMLInputElement>(null);
   const setScreen = useAppStore((state) => state.setScreen);
   const rePairingStore = useAppStore((state) => state.rePairingStore);
   const notice = useAppStore((state) => state.sessionNotice);
@@ -20,6 +35,7 @@ export function StorePairingScreen() {
   const [error, setError] = useState("");
   const [forgotOpen, setForgotOpen] = useState(false);
   const pairMutation = usePairStoreMutation();
+  const runPairingCode = usePairingCodeRunner();
 
   const validateKey = (value: string) => {
     const parts = value.split("-");
@@ -37,25 +53,55 @@ export function StorePairingScreen() {
     }
     setError("");
     setNotice(null);
-    pairMutation.mutate(key.trim(), {
+    // The shared attempt and its abandon-by-reload belong to QR pairing; with the flag off the key flow
+    // stays as it is today (spec: the whole feature only with VITE_QR_PAIRING=1).
+    const current = qrPairing ? startPairingAttempt(ports.auth, "key") : null;
+    const ended = () => current === null || finishPairingAttempt(current);
+    pairMutation.mutate({ storeKey: key.trim(), isAbandoned: () => current?.abandoned === true }, {
       onSuccess: () => {
-        toast.success("Đã ghép thiết bị");
-        setScreen("passcode");
+        if (!ended()) return;
+        completePairing(qrPairing);
       },
       onError: (submitError) => {
+        if (!ended()) return;
         setError(toToastError(submitError));
       },
     });
   };
 
-  const loading = rePairingStore || pairMutation.isPending;
+  // One pairing attempt per tab, shared by key, link and image (design section Client).
+  const loading = rePairingStore || pairMutation.isPending || attempt !== null || reloading;
+  const importReady = !loading && storeSessionQuery.data?.status === "unpaired";
+
+  // UC-QRP-04: one attempt from the file choice to the redeem result; any read failure ends it.
+  const importImage = (file: File | undefined) => {
+    if (!file || !qrPairing || !importReady || usePairingAttemptStore.getState().attempt) return;
+    setNotice(null);
+    const current = startPairingAttempt(ports.auth, "image", { kind: "progress", message: PAIRING_READING_IMAGE_MESSAGE });
+    readPairingImage(file, browserPairingImageReader([qrPairingPublicOrigin(), window.location.origin])).then(
+      token => {
+        if (current.abandoned) return;
+        runPairingCode(token, current);
+      },
+      readError => {
+        finishPairingAttempt(current, { kind: "error", message: toToastError(readError) });
+      },
+    );
+  };
+
+  const leave = (target: PairingTarget) => {
+    if (qrPairing && abandonPairingAttempt(ports.auth, target)) return;
+    setNotice(null);
+    usePairingAttemptStore.setState({ status: null });
+    setScreen(target);
+  };
 
 
   return (
     <main className="box-border grid min-h-[100dvh] w-full place-items-center overflow-y-auto overflow-x-hidden bg-pos-bg p-4" data-testid="store-pairing-screen">
       <div className="w-[min(960px,100%)] overflow-hidden rounded-pos border border-pos-line bg-pos-surface">
         <header className="flex items-center justify-between border-b border-pos-line bg-pos-surface px-5 py-3.5">
-          <button className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent px-0 py-1 text-sm font-semibold text-pos-primary hover:underline" disabled={rePairingStore} onClick={() => { setNotice(null); setScreen("landing"); }}>
+          <button className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent px-0 py-1 text-sm font-semibold text-pos-primary hover:underline" disabled={rePairingStore} onClick={() => leave("landing")}>
             <ArrowLeft size={16} />
             Quay lại
           </button>
@@ -67,9 +113,11 @@ export function StorePairingScreen() {
 
         <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] max-[700px]:grid-cols-1">
           <div className="grid gap-4 p-[clamp(20px,4vw,40px)]">
-            <div className="min-w-0 flex-[1_1_240px] grid gap-1 [&_h1]:m-0 [&_h1]:leading-[1.15] [&_h1]:tracking-normal [&_h2]:m-0 [&_h2]:leading-[1.15] [&_h2]:tracking-normal [&_h3]:m-0 [&_h3]:leading-[1.15] [&_h3]:tracking-normal [&_p]:mb-0 [&_p]:mt-1 [&_p]:overflow-hidden [&_p]:text-ellipsis [&_p]:whitespace-nowrap [&_p]:text-xs [&_p]:text-pos-muted max-sm:[&_h1]:text-[17px] max-sm:[&_h2]:text-[15px] max-sm:[&_h3]:text-[15px] mb-5">
+            <div className={`min-w-0 flex-[1_1_240px] grid gap-1 [&_h1]:m-0 [&_h1]:leading-[1.15] [&_h1]:tracking-normal [&_h2]:m-0 [&_h2]:leading-[1.15] [&_h2]:tracking-normal [&_h3]:m-0 [&_h3]:leading-[1.15] [&_h3]:tracking-normal [&_p]:mb-0 [&_p]:mt-1 [&_p]:text-xs [&_p]:text-pos-muted max-sm:[&_h1]:text-[17px] max-sm:[&_h2]:text-[15px] max-sm:[&_h3]:text-[15px] mb-5 ${qrPairing ? "[&_p]:whitespace-normal [&_p]:break-words" : "[&_p]:overflow-hidden [&_p]:text-ellipsis [&_p]:whitespace-nowrap"}`}>
               <h2>Ghép thiết bị với quán</h2>
-              <p>Nhập Store Key do quản lý cung cấp để ghép thiết bị vào quán.</p>
+              <p data-testid="store-pairing-instructions">{qrPairing
+                ? "Nhập Store Key do quản lý cung cấp, hoặc quét mã QR trong Cài đặt của máy đã ghép."
+                : "Nhập Store Key do quản lý cung cấp để ghép thiết bị vào quán."}</p>
             </div>
 
             <div className="grid gap-1">
@@ -99,10 +147,28 @@ export function StorePairingScreen() {
               {loading ? "Đang ghép..." : "Ghép thiết bị"}
             </Button>
 
+            {qrPairing && <>
+              <Button variant="outlined" fullWidth startIcon={<ImageUp size={16} />} data-testid="pairing-import-button"
+                disabled={!importReady} onClick={() => importInput.current?.click()}>
+                Nhập ảnh mã QR
+              </Button>
+              <input ref={importInput} type="file" hidden accept={PAIRING_IMAGE_ACCEPT} data-testid="pairing-import-input"
+                disabled={!importReady}
+                onChange={event => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  importImage(file);
+                }} />
+              <p className={`m-0 min-h-5 text-sm ${status?.kind === "error" ? "text-pos-danger" : "text-pos-muted"}`}
+                data-testid="pairing-status" role={status?.kind === "error" ? "alert" : "status"} aria-live="polite">
+                {status?.message ?? ""}
+              </p>
+            </>}
+
             {forgotStoreKey && <Button className="justify-self-start" disabled={loading} onClick={() => setForgotOpen(true)}
               data-testid="pairing-forgot-key">Quên Store Key?</Button>}
 
-            <button className="min-h-6 cursor-pointer border-0 bg-transparent py-0.5 text-left text-[13px] font-semibold text-pos-primary hover:underline" disabled={rePairingStore} onClick={() => { setNotice(null); setScreen("createStore"); }}>
+            <button className="min-h-6 cursor-pointer border-0 bg-transparent py-0.5 text-left text-[13px] font-semibold text-pos-primary hover:underline" disabled={rePairingStore} onClick={() => leave("createStore")}>
               Chưa có quán? Tạo quán mới
             </button>
           </div>

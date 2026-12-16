@@ -2,11 +2,15 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { AppError } from "@/core/appError";
 import { writeError } from "@/core/writeErrors";
 import { bindEmployeeCredential, type EmployeeCredential } from "./employeeCredential";
+import { bindPairingAttemptStorage, createPairingAttemptStorage, defaultAuthStorageKey, type AuthStorage } from "./pairingAttemptStorage";
 
 export type SupabaseEnv = {
   url?: string;
   anonKey?: string;
   isCompatibilityBlocked?: () => boolean;
+  /** Tests only: fetch and storage under the wrapper. Defaults are the browser ones. */
+  fetch?: typeof fetch;
+  authStorage?: AuthStorage;
 };
 
 export const PERMISSION_CONTRACT_HEADER = "x-pos-permission-contract";
@@ -37,7 +41,8 @@ export const createSupabaseBrowserClient = (env: SupabaseEnv = {}): SupabaseClie
   }
 
   const credential: EmployeeCredential = { token: null, generation: 0 };
-  const contractFetch = createPermissionContractFetch(url, fetch, env.isCompatibilityBlocked);
+  const contractFetch = createPermissionContractFetch(url, env.fetch ?? fetch, env.isCompatibilityBlocked);
+  const storage = createPairingAttemptStorage(defaultAuthStorageKey(url), env.authStorage);
   const client = createClient(url, anonKey, {
     global: { fetch: (input, init) => {
       const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
@@ -49,9 +54,11 @@ export const createSupabaseBrowserClient = (env: SupabaseEnv = {}): SupabaseClie
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: false,
+      storage,
     },
   });
   bindEmployeeCredential(client, credential);
+  bindPairingAttemptStorage(client, storage);
   let storeId: string | undefined;
   client.auth.onAuthStateChange((event, session) => {
     const nextStoreId = session?.user.id;

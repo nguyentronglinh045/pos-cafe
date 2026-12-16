@@ -1,0 +1,87 @@
+name: QR pairing SQL contracts
+# QRP-T03 on real PostgreSQL 16. PGlite runs one session only, so the cases that
+# need several concurrent connections (TC-QRP-07 (b), TC-QRP-09 (f1), (f2)) run here.
+# Disposable service container on the runner; no hosted database, no secrets.
+on:
+  push:
+    branches: ['feat/qr-device-pairing-*']
+  pull_request:
+    paths:
+      - '.github/workflows/qr-pairing-sql.yml'
+      - 'supabase/migrations/**'
+      - 'supabase/candidate/**'
+      - 'tests/contracts/ownerProvisioning.setup.local.mjs'
+      - 'tests/contracts/storePairingCode.local.test.mjs'
+      - 'scripts/permission-activation-*.mjs'
+      - 'scripts/owner-provisioning-bundle.mjs'
+      - 'scripts/permission-operator-error.mjs'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qr-pairing-sql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: QR pairing SQL contracts on PostgreSQL 16
+    if: github.repository_id == '1263057386'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16.15-bookworm
+        env:
+          POSTGRES_DB: pos_cafe_t06_contract_qrp
+          POSTGRES_PASSWORD: qrp-ci-fixture-only
+        ports: [127.0.0.1:55483:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pos_cafe_t06_contract_qrp"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      DSN: postgresql://postgres:qrp-ci-fixture-only@127.0.0.1:55483/pos_cafe_t06_contract_qrp
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Install dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build the contract schema
+        env:
+          POS_CAFE_T06_TEST_DSN: ${{ env.DSN }}
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          node tests/contracts/ownerProvisioning.setup.local.mjs
+          for file in owner-store-key-rotation.sql store-pairing-code.sql; do
+            docker exec -i "$POSTGRES_CONTAINER" psql -X -q -v ON_ERROR_STOP=1 -U postgres -d pos_cafe_t06_contract_qrp \
+              < "$GITHUB_WORKSPACE/supabase/candidate/$file"
+          done
+          docker exec "$POSTGRES_CONTAINER" psql -X -A -t -U postgres -d pos_cafe_t06_contract_qrp -c 'select version()'
+      - name: Run the QR pairing contracts
+        env:
+          POS_CAFE_QRP_TEST_DSN: ${{ env.DSN }}
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=spec tests/contracts/storePairingCode.local.test.mjs | tee "$RUNNER_TEMP/qrp.txt"
+          # DEC-QRP-18: the three concurrent cases are proven only here, so a skip, a todo or a
+          # renamed or removed case must fail the job, not pass it quietly.
+          grep -qx 'ℹ skipped 0' "$RUNNER_TEMP/qrp.txt"
+          grep -qx 'ℹ todo 0' "$RUNNER_TEMP/qrp.txt"
+          for name in 'TC-QRP-07 (b)' 'TC-QRP-09 (f1)' 'TC-QRP-09 (f2)'; do
+            grep -qF "✔ $name:" "$RUNNER_TEMP/qrp.txt"
+          done
+          {
+            echo '# QR pairing SQL contracts'
+            echo
+            echo '```'
+            grep -E '^\s*(✔|✖|﹣)|^ℹ (tests|pass|fail|skipped|todo)' "$RUNNER_TEMP/qrp.txt" || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

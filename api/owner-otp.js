@@ -15,6 +15,64 @@ export function publicDemoClientKey(env) {
   return env.POS_PUBLIC_DEMO_CLIENT_KEY;
 }
 
+// The Edge pairs each pairing code with exactly one HTTP status; anything else is unavailable.
+const pairingStatus = new Map([
+  ["PAIRING_CODE_INVALID", 400], ["PAIRING_STORE_SUSPENDED", 403], ["PAIRING_RATE_LIMITED", 429], ["PAIRING_UNAVAILABLE", 503],
+]);
+const accessTokenPattern = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+// QRP-T01 measured a 12-character base64url refresh token on staging (15/12/2026); this pattern is kept.
+const refreshTokenPattern = /^[A-Za-z0-9_-]{8,512}$/;
+
+function previewReady(env, apiKey) {
+  return env.VERCEL === "1" && env.VERCEL_ENV === "preview" && env.VERCEL_TARGET_ENV === "preview"
+    && env.POS_PREVIEW_DATA_MODE === "supabase"
+    && env.POS_PREVIEW_SUPABASE_URL === stagingUrl && env.POS_CAFE_OWNER_SUPABASE_PROJECT_REF === stagingProject
+    && publishableKey.test(apiKey) && apiKey === env.POS_PREVIEW_SUPABASE_PUBLISHABLE_KEY;
+}
+
+async function redeemPairingCode(input, request, response, { env, fetchImpl, clock }) {
+  const unavailable = () => response.status(503).json({ ok: false, code: "PAIRING_UNAVAILABLE" });
+  if (typeof input.token !== "string" || input.token.length > 64) {
+    return response.status(400).json({ ok: false, code: "PAIRING_CODE_INVALID" });
+  }
+  // The public demo stays closed until QRP-T16.
+  if (publicDemoClientKey(env)) return unavailable();
+  const ip = request.headers["x-vercel-forwarded-for"];
+  const key = Buffer.from(env.POS_CAFE_OTP_INGRESS_KEY ?? "", "base64");
+  const apiKey = env.POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY ?? "";
+  if (!previewReady(env, apiKey) || typeof ip !== "string" || !isIP(ip) || key.byteLength !== 32) return unavailable();
+
+  const raw = JSON.stringify({ action: "redeemPairingCode", token: input.token });
+  const now = String(clock());
+  const digest = createHash("sha256").update(raw).digest("hex");
+  const signature = createHmac("sha256", key).update(`pos-cafe-otp-v1\n${now}\n${ip}\n${digest}`).digest("hex");
+  try {
+    const reply = await fetchImpl(`${stagingUrl}/functions/v1/owner-provisioning`, {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(15_000), body: raw,
+      headers: {
+        "content-type": "application/json", apikey: apiKey,
+        "x-pos-cafe-ip": ip, "x-pos-cafe-time": now, "x-pos-cafe-signature": signature,
+      },
+    });
+    const result = await reply.json();
+    if (reply.status === 200 && result?.ok === true) {
+      const { accessToken, refreshToken, storeNo } = result.data ?? {};
+      if (typeof accessToken === "string" && accessToken.length <= 4096 && accessTokenPattern.test(accessToken)
+        && typeof refreshToken === "string" && refreshTokenPattern.test(refreshToken)
+        && Number.isSafeInteger(storeNo) && storeNo > 0) {
+        return response.status(200).json({ ok: true, data: { accessToken, refreshToken, storeNo } });
+      }
+      return unavailable();
+    }
+    if (result?.ok === false && pairingStatus.get(result.code) === reply.status) {
+      return response.status(reply.status).json({ ok: false, code: result.code });
+    }
+    return unavailable();
+  } catch {
+    return unavailable();
+  }
+}
+
 const issueErrors = new Set([
   "A_EMAIL_INVALID", "A_REQUEST_INVALID", "A_REQUEST_ID_STALE", "A_REQUEST_ID_REUSED",
   "CREATE_INTENT_ID_REUSED", "A_SEND_UNAVAILABLE",
@@ -35,6 +93,9 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
       input = typeof request.body === "string" ? JSON.parse(request.body) : request.body;
     } catch {
       return response.status(400).json({ ok: false, code: "A_REQUEST_INVALID" });
+    }
+    if (input && typeof input === "object" && !Array.isArray(input) && input.action === "redeemPairingCode") {
+      return redeemPairingCode(input, request, response, { env, fetchImpl, clock });
     }
     if (!input || typeof input !== "object" || Array.isArray(input) ||
       !["requestCreateStoreOtp", "requestRotateStoreKeyOtp", "requestOwnerPinResetOtp", "requestOwnershipTransferOtp", "requestCurrentOwnerEmailOtp", "requestNewOwnerEmailOtp",
@@ -73,10 +134,7 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
     const demoKey = publicDemoClientKey(env);
     const key = Buffer.from((demoKey ? env.POS_PUBLIC_DEMO_OTP_INGRESS_KEY : env.POS_CAFE_OTP_INGRESS_KEY) ?? "", "base64");
     const apiKey = demoKey ?? env.POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY ?? "";
-    if (((forgot || confirmForgot || pinReset || transfer || emailChange) && demoKey) || (!demoKey && (env.VERCEL !== "1" || env.VERCEL_ENV !== "preview" || env.VERCEL_TARGET_ENV !== "preview"
-      || env.POS_PREVIEW_DATA_MODE !== "supabase"
-      || env.POS_PREVIEW_SUPABASE_URL !== stagingUrl || env.POS_CAFE_OWNER_SUPABASE_PROJECT_REF !== stagingProject
-      || !publishableKey.test(apiKey) || apiKey !== env.POS_PREVIEW_SUPABASE_PUBLISHABLE_KEY))
+    if (((forgot || confirmForgot || pinReset || transfer || emailChange) && demoKey) || (!demoKey && !previewReady(env, apiKey))
       || typeof ip !== "string" || !isIP(ip) || key.byteLength !== 32) {
       return response.status(503).json({ ok: false, code: "A_SEND_UNAVAILABLE" });
     }

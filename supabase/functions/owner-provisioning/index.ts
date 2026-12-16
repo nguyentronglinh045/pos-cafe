@@ -92,6 +92,54 @@ function rotationConfig(): Parameters<typeof makeOwnerHandler>[0]["rotation"] {
     },
   };
 }
+// QRP-T01 (15/12/2026, staging): verifyOtp accepts the admin magic link with type "magiclink".
+const pairingVerifyType = "magiclink" as const;
+
+function pairingConfig(): Parameters<typeof makeOwnerHandler>[0]["pairing"] {
+  if (Deno.env.get("POS_CAFE_QR_PAIRING_ENABLED") !== "1") return undefined;
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  // Without the publishable key only QR pairing is off (redeem answers PAIRING_UNAVAILABLE); the other
+  // owner actions keep working, unlike a throw at module load (code review QRP-T14 round 1, CB-03).
+  if (!anonKey) {
+    console.error("QR pairing disabled: SUPABASE_ANON_KEY is missing");
+    return undefined;
+  }
+  const admin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: boundedFetch },
+  });
+  const isolated = () => createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: boundedFetch },
+  });
+  return {
+    // Same service role as the owner RPC client, but every call is bounded, so a hung RPC cannot hold the
+    // isolate past the gateway deadline and skip the session revoke.
+    async rpc(name, args) {
+      const result = await admin.rpc(name, args);
+      if (result.error) throw new Error("Pairing RPC unavailable");
+      return result.data;
+    },
+    auth: {
+      async generateMagicLink(email) {
+        const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+        if (error) return null;
+        return { userId: data.user?.id, verificationType: data.properties?.verification_type,
+          hashedToken: data.properties?.hashed_token };
+      },
+      async verifyOtp(hashedToken) {
+        const { data, error } = await isolated().auth.verifyOtp({ type: pairingVerifyType, token_hash: hashedToken });
+        if (error || !data.session) return { session: null, status: error?.status };
+        return { session: { userId: data.session.user?.id, accessToken: data.session.access_token,
+          refreshToken: data.session.refresh_token } };
+      },
+      async revokeSession(accessToken) {
+        const { error } = await isolated().auth.admin.signOut(accessToken, "local");
+        if (error) throw new Error("Pairing session revoke failed");
+      },
+    },
+  };
+}
 const edgeRuntime = (globalThis as typeof globalThis & { EdgeRuntime?: { waitUntil(work: Promise<unknown>): void } }).EdgeRuntime;
 const handler = makeOwnerHandler({
   async rpc(name, args) {
@@ -121,6 +169,7 @@ const handler = makeOwnerHandler({
   pinReset: Deno.env.get("POS_CAFE_FORGOT_OWNER_PIN_ENABLED") === "1" ? { identifyStore: identifyPairedStore } : undefined,
   emailChange: Deno.env.get("POS_CAFE_OWNER_EMAIL_CHANGE_ENABLED") === "1" ? { identifyStore: identifyPairedStore } : undefined,
   transfer: Deno.env.get("POS_CAFE_OWNER_TRANSFER_ENABLED") === "1" ? { identifyStore: identifyPairedStore } : undefined,
+  pairing: pairingConfig(),
   schedule(work) {
     edgeRuntime?.waitUntil(work().catch(() => undefined));
   },

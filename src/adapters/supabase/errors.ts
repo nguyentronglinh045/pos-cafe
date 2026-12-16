@@ -1,8 +1,11 @@
 import { AppError, type AppErrorCode, isAppError } from "@/core/appError";
 import { writeErrorMessages } from "@/core/writeErrors";
 import { permissionErrorMessages } from "@/core/permissionErrors";
+import { pairingErrorMessages } from "@/core/pairingErrors";
 
 const appErrorMessages: Record<AppErrorCode, string> = {
+  // Mã PAIRING_* đứng trước để "PAIRING_STORE_SUSPENDED" không bị khớp nhầm thành "STORE_SUSPENDED".
+  ...pairingErrorMessages,
   ...writeErrorMessages,
   ...permissionErrorMessages,
   AUTH_REQUIRED: "Phiên cửa hàng không hợp lệ.",

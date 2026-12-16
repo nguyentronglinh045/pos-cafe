@@ -1,5 +1,6 @@
 import { writeErrorMessages } from "@/core/writeErrors";
 import { permissionErrorMessages } from "@/core/permissionErrors";
+import { pairingErrorMessages } from "@/core/pairingErrors";
 import type { AppErrorCode } from "@/core/appError";
 import { AppError, isAppError } from "@/core/appError";
 
@@ -160,6 +161,9 @@ const UI_ERROR_BY_CODE: Record<AppErrorCode, UiError> = {
   }])),
   ...Object.fromEntries(Object.entries(permissionErrorMessages).map(([code, message]) => [code, {
     code, message, title: "Thông báo thao tác", severity: "warning", blocking: true, action: "retry",
+  }])),
+  ...Object.fromEntries(Object.entries(pairingErrorMessages).map(([code, message]) => [code, {
+    code, message, title: "Ghép thiết bị", severity: "warning", blocking: true, action: "retry",
   }])),
 } as Record<AppErrorCode, UiError>;
 

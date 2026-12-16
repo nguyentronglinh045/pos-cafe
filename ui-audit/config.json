@@ -5,7 +5,8 @@
     "env": {
       "VITE_DATA_MODE": "mock",
       "VITE_SUPABASE_URL": "",
-      "VITE_SUPABASE_ANON_KEY": ""
+      "VITE_SUPABASE_ANON_KEY": "",
+      "VITE_QR_PAIRING": "1"
     },
     "readyTimeoutMs": 120000
   },
@@ -31,6 +32,14 @@
         {
           "waitFor": "@store-pairing-screen"
         }
+      ]
+    },
+    {
+      "name": "store-pairing-link-invalid",
+      "describe": "link ma QR sai dinh dang mo man ghep va bao loi",
+      "route": "/#pair-token=abc",
+      "steps": [
+        { "waitFor": "@pairing-status" }
       ]
     },
     {
@@ -221,6 +230,15 @@
         {
           "waitFor": "@save-settings-button"
         }
+      ]
+    },
+    {
+      "name": "pairing-qr-panel",
+      "describe": "phan ghep dien thoai bang ma QR trong cai dat",
+      "extends": "settings",
+      "steps": [
+        { "click": "@settings-section-pairing" },
+        { "waitFor": "@pairing-qr-image" }
       ]
     },
     {

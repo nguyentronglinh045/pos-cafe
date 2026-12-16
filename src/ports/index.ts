@@ -37,6 +37,7 @@ import type {
 export type * from "./permissions";
 export type * from "./permissionPrint";
 export type * from "./storeProvisioning";
+export type * from "./devicePairing";
 
 export type InitialReceiptExecutionResult = {
   operation: OperationView;
@@ -48,6 +49,10 @@ export interface IAuthRepo {
   unpairStore(): Promise<void>;
   getStoreSession(): Promise<StoreSession | null>;
   onStoreSessionLost?(listener: () => void): () => void;
+  /** Đánh dấu đầu một lượt ghép (bằng key, link hoặc ảnh mã). Đồng bộ, không gọi mạng. */
+  beginPairingAttempt(): void;
+  /** Bỏ lượt ghép đang chạy trước khi tải lại trang: gỡ phiên do lượt này ghi. Đồng bộ, không gọi mạng. */
+  abandonPairingAttempt(): void;
 }
 
 export interface IEmployeeRepo {
@@ -158,6 +163,7 @@ export type AppPorts = {
   forgotOwnerPin?: import("./ownerRecovery").IForgotOwnerPinPort;
   ownerEmailChange?: import("./ownerEmailChange").IOwnerEmailChangePort;
   ownershipTransfer?: import("./ownershipTransfer").IOwnershipTransferPort;
+  devicePairing?: import("./devicePairing").IDevicePairingPort;
   seed: ISeedRepo;
   print: IPrintPort;
 };
