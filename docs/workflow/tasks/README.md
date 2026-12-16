@@ -2,6 +2,8 @@
 
 - [Ghép điện thoại vào quán bằng mã QR — đặc tả 06/12/2026, duyệt 14/12/2026, phát hành 16/12/2026, chờ test máy thật](qr-device-pairing-2026-12-06.md)
 
+- [Ảnh minh chứng in PT-210 của Ngọc liên quan PR #75](ngoc-pt210-print-evidence-2026-12-12.md)
+
 - [In nhiệt 58mm/80mm cho phiếu POS — PR #75](thermal-print-58mm-2026-12-09.md)
 
 - [Gói chạy lại Owner Create của Lâm — tuần 9, đính chính hồ sơ PR #74](lam-owner-create-week09-2026-12-05.md)
