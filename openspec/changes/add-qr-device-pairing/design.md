@@ -128,7 +128,7 @@ Vì sao cần hàm này. Pha `dispatch` đổi mật khẩu và xóa các phiên
 Khóa `for share` xếp lần đọc này trước hoặc sau trọn một bước chuyển của lượt đổi key, vì mọi bước chuyển giữ khóa `for update` trên cùng dòng quán tới hết giao dịch.
 
 - Không đổi RLS, policy hay cột của bảng hiện có. Không dùng realtime.
-- **Hoàn tác:** trước QRP-T16, tắt hai cờ là đủ để ngừng tính năng. Từ QRP-T16, cờ phía app đã gỡ (DEC-QRP-17); tắt cờ Edge chặn việc đổi mã lấy phiên, còn gỡ hẳn thì revert. Gỡ hẳn thì `drop function` ba RPC và `drop table` hai bảng. Dữ liệu mất đi chỉ là mã ngắn hạn và bản ghi đếm.
+- **Hoàn tác:** trước QRP-T16, tắt hai cờ là đủ để ngừng tính năng. Từ QRP-T16, cờ phía app đã gỡ (DEC-QRP-17); tắt cờ Edge chặn việc đổi mã lấy phiên, còn gỡ hẳn thì revert. Gỡ hẳn thì `drop function` ba RPC và hai hàm phụ `private.pairing_epoch_ms`, `private.pairing_source_net`, rồi `drop table` hai bảng. Dữ liệu mất đi chỉ là mã ngắn hạn và bản ghi đếm.
 
 ## Edge Function
 
