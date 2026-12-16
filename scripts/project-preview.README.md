@@ -1,12 +1,35 @@
 # Protected frontend Preview
 
-Run `.github/workflows/frontend-preview.yml` manually on `main` only after the
-required application/backend acceptance and independent reviews are complete.
+The delivery pipeline is automatic up to one owner approval:
+
+1. A merge to `main` runs `POS light CI` on the push.
+2. When that push run succeeds and its commit is still the head of `main`,
+   `.github/workflows/frontend-preview.yml` starts by itself (`workflow_run`). It
+   takes the source SHA and CI run/attempt from the event and verifies them
+   through the API exactly like a manual dispatch. A newer automatic run
+   cancels an older one, and a run whose commit is no longer the head of `main`
+   is skipped. It follows the project's current `mock` or `supabase`
+   configuration and refuses the Store Key rotation flag.
+3. When that automatic Preview succeeds, `frontend-release.yml` starts by itself
+   and stops at the protected Production environment. The owner approves the
+   run to publish that SHA. Only the newest source waits: a newer automatic run
+   cancels the older one. Do not merge to `main` while an approved release is
+   publishing, because the newer run would cancel it mid-publish.
+
+The Preview environment needs no reviewer. Keep its main-only branch policy,
+keep "Allow administrators to bypass" off and keep the existing Vercel project
+protection. If a reviewer rule is configured, it must name only the owner.
+The Production environment keeps its required owner review.
+
+Both workflows still accept a manual dispatch. Use the Preview dispatch for an
+approved rotation run (`supabase_rotation`) or another explicit `data_mode`.
 Supply the exact current main SHA and its successful **push** CI run/attempt.
 PR CI, an ancestor's CI, or a mock smoke result does not replace those gates.
-Keep the Preview environment approval and existing project protection enabled.
-The Preview workflow never promotes a deployment. The separate manual workflow
-`frontend-release.yml` publishes the approved main SHA on `pos-cafe-azure.vercel.app`
+A manual Preview never starts a release. Use the release dispatch when an
+automatic run was cancelled or its approval timed out.
+
+The Preview workflow never promotes a deployment. `frontend-release.yml`
+publishes the approved main SHA on `pos-cafe-azure.vercel.app`
 as a public demo backed by the same staging database. Its protected Production
 environment supplies VERCEL_TOKEN, the secret POS_PUBLIC_DEMO_OTP_INGRESS_KEY
 and the public variable POS_PUBLIC_DEMO_CLIENT_KEY. The release verifies staging
@@ -34,7 +57,9 @@ For an approved rotation acceptance run, add exactly one more public **Config**
 variable, `POS_PREVIEW_OWNER_RECOVERY=1`, scoped to Preview with no branch
 override. Dispatch with `data_mode=supabase_rotation`. The workflow requires the
 flag in this mode and refuses it in normal `supabase` mode. It records
-`ownerRecovery: true` for the validated project configuration. The fresh build
+`ownerRecovery: true` for the validated project configuration. While the flag is
+set, automatic Preview runs fail at `CONFIG` before creating a deployment, so a
+merge in that window gets no Preview or release until the flag is removed. The fresh build
 keeps a later Preview on the same SHA from reusing a bundle built with a
 different configuration.
 After the build reaches a terminal state, restore the variable to absent and

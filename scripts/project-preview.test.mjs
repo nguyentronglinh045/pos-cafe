@@ -3,6 +3,7 @@ import {deployPublicDemo,domain as publicDemoDomain} from './project-public-demo
 import assert from 'node:assert/strict';
 import {hash} from './project-ci-results.mjs';
 import {ignorePreview,previewBuildEnvironment,buildPreview,validatePreviewPolicy,previewProjectConfiguration,deployPreview} from './project-preview.mjs';
+import {verifyPreviewRun,selectReleaseRun} from './project-release.mjs';
 const sha='1'.repeat(40),other='2'.repeat(40),repo='nguyentronglinh045/pos-cafe',repoId=1263057386;
 const projectId='prj_7xwZL8MUEccVL2o0EvxoCtIYJ1en';
 const supabaseUrl='https://ineckiashpwloncxnbqx.supabase.co',publishableKey='sb_publishable_SYNTHETIC_PUBLIC_0123456789';
@@ -217,9 +218,9 @@ test('wrong or failed CI, changed canonical files and broken production lock nev
   const unprotected=fixture({production:{can_admins_bypass:true}});await reject(unprotected.run,'PRODUCTION_GUARD');assert.equal(unprotected.postCount(),0);
 });
 
-test('Preview requires exact owner approval protection and main-only branches before any provider request',async()=>{
+test('Preview accepts no reviewer or exactly the owner, and requires main-only branches before any provider request',async()=>{
   for(const mutate of [p=>{p.name='Production';},p=>{p.can_admins_bypass=true;},p=>{delete p.can_admins_bypass;},
-    p=>{p.protection_rules=[];},p=>{p.protection_rules.push(structuredClone(p.protection_rules[0]));},
+    p=>{p.protection_rules.push(structuredClone(p.protection_rules[0]));},
     p=>{p.protection_rules[0].prevent_self_review=true;},p=>{p.protection_rules[0].reviewers=[];},
     p=>{p.protection_rules[0].reviewers[0].reviewer.id=1;},p=>{p.protection_rules[0].reviewers[0].reviewer.login='other';},
     p=>{p.protection_rules[0].reviewers[0].type='Team';},p=>{p.deployment_branch_policy.custom_branch_policies=false;},
@@ -231,6 +232,8 @@ test('Preview requires exact owner approval protection and main-only branches be
     const f=fixture({previewBranches:branches});await reject(f.run,'PREVIEW_GUARD');assert.equal(f.postCount(),0);
   }
   assert.equal((await fixture({preview:p=>{p.name='preview';}}).run()).status,'READY');
+  for(const rules of [[],[{type:'branch_policy'}]])
+    assert.equal((await fixture({preview:p=>{p.protection_rules=rules;}}).run()).status,'READY');
 });
 
 test('project identity, repo ID, system env, framework and root must all be proved before POST',async()=>{
@@ -584,4 +587,67 @@ test('post-READY config drift cannot report success or trigger another deploymen
   }
   const noRetry=fixture({dataMode:'supabase',envRows:functionalRows(),postError:new Error('SYNTHETIC_PRIVATE_UNKNOWN_OUTCOME')});
   await reject(noRetry.run,'API');assert.equal(noRetry.postCount(),1);
+});
+
+const automatic=(options={})=>{const f=fixture(options);f.input.env.GITHUB_EVENT_NAME='workflow_run';
+  f.input.event={action:'completed',workflow_run:{id:123,run_attempt:1,head_sha:sha,event:'push',head_branch:'main'},
+    repository:{full_name:repo,id:repoId}};return f;};
+
+test('automatic Preview takes source and CI from workflow_run and follows the current mock or supabase config',async()=>{
+  const mock=automatic(),mockResult=await mock.run();
+  assert.equal(mockResult.status,'READY');assert.equal(mockResult.dataMode,'mock');assert.equal(mockResult.sourceSHA,sha);
+  assert.equal(mockResult.ciRunId,'123');assert.equal(mockResult.ciAttempt,1);assert.equal(mock.postCount(),1);
+  assert.ok(mock.calls.some(call=>new URL(call.url).pathname.endsWith('/actions/runs/123/attempts/1')));
+  const functional=automatic({envRows:functionalRows()}),functionalResult=await functional.run();
+  assert.equal(functionalResult.dataMode,'supabase');assert.equal(functionalResult.ownerRecovery,false);
+  assert.equal(functionalResult.authReadiness,'PASS');assert.equal(functional.postCount(),1);
+  const encrypted=automatic({envRows:encryptedConfigRows()});assert.equal((await encrypted.run()).dataMode,'supabase');
+});
+
+test('automatic Preview refuses the rotation flag, partial config and drift to another mode',async()=>{
+  for(const envRows of [[...functionalRows(),rotationFlag],[rotationFlag],functionalRows().slice(1)]) {
+    const f=automatic({envRows});await reject(f.run,'CONFIG');assert.equal(f.postCount(),0);
+  }
+  const drift=automatic({environment:(data,reads)=>{if(reads>1)data.envs=functionalRows();}});
+  await reject(drift.run,'CONFIG');assert.equal(drift.postCount(),1);assert.equal(drift.stages.includes('COMPLETE'),false);
+});
+
+test('automatic Preview context and CI run fail closed before any POST',async()=>{
+  for(const mutate of [f=>{f.input.event.action='requested';},f=>{delete f.input.event.workflow_run;},
+    f=>{f.input.event.workflow_run.id='123';},f=>{f.input.event.workflow_run.id=0;},f=>{f.input.event.workflow_run.run_attempt=0;},
+    f=>{f.input.event.workflow_run.head_sha=other;},f=>{f.input.event.workflow_run.head_sha=undefined;},
+    f=>{f.input.env.GITHUB_SHA=other;},f=>{f.input.event.repository.id=1;}]) {
+    const f=automatic();mutate(f);await reject(f.run,'CONTEXT');assert.equal(f.calls.length,0);
+  }
+  for(const runChange of [{conclusion:'failure'},{event:'pull_request'},{head_branch:'feature'},{head_sha:other},{run_attempt:2}]) {
+    const f=automatic({run:runChange});await reject(f.run,'CI');assert.equal(f.postCount(),0);
+  }
+  const manualAuto=fixture({dataMode:'auto'});await reject(manualAuto.run,'CONTEXT');assert.equal(manualAuto.calls.length,0);
+});
+
+test('automatic release starts only from a successful automatic Preview and picks the newest push CI run',()=>{
+  const preview={repository:{full_name:repo,id:repoId},head_repository:{full_name:repo,id:repoId},
+    path:'.github/workflows/frontend-preview.yml',event:'workflow_run',status:'completed',conclusion:'success',head_branch:'main',head_sha:sha};
+  assert.equal(verifyPreviewRun(preview,sha),true);
+  for(const change of [{event:'workflow_dispatch'},{conclusion:'failure'},{status:'in_progress'},{head_branch:'feature'},{head_sha:other},
+    {path:'.github/workflows/ci.yml'},{repository:{full_name:repo,id:1}},{head_repository:{full_name:'attacker/fork',id:1}}])
+    assert.throws(()=>verifyPreviewRun({...preview,...change},sha),/FRONTEND_RELEASE_BLOCKED/);
+  assert.throws(()=>verifyPreviewRun(preview,'not-a-sha'),/FRONTEND_RELEASE_BLOCKED/);
+  const ci=(id,attempt,change={})=>({id,run_attempt:attempt,head_sha:sha,event:'push',path:'.github/workflows/ci.yml',...change});
+  assert.deepEqual(selectReleaseRun({workflow_runs:[ci(5,1),ci(9,2),ci(7,1),ci(11,1,{event:'pull_request'}),ci(12,1,{head_sha:other}),
+    ci(13,1,{path:'.github/workflows/other.yml'})]},sha),{sourceSHA:sha,runId:'9',attempt:2});
+  for(const listing of [{workflow_runs:[]},{},null,{workflow_runs:[ci('9',1)]},{workflow_runs:[ci(9,0)]}])
+    assert.throws(()=>selectReleaseRun(listing,sha),/FRONTEND_RELEASE_BLOCKED/);
+});
+
+test('public demo accepts a manual or automatic main run and refuses other events before any request',async()=>{
+  const sha='a'.repeat(40);
+  const env={GITHUB_REPOSITORY:repo,GITHUB_REPOSITORY_ID:String(repoId),GITHUB_REF:'refs/heads/main',GITHUB_SHA:sha,GITHUB_WORKFLOW_SHA:sha,
+    GITHUB_RUN_ID:'123',GITHUB_TOKEN:'fixture',VERCEL_TOKEN:'fixture',DEMO_CLIENT_KEY:'sb_publishable_public_fixture_key',
+    DEMO_OTP_KEY:Buffer.alloc(32,3).toString('base64')};
+  const stop=async()=>{throw new Error('first request');};
+  for(const event of ['workflow_dispatch','workflow_run'])
+    await assert.rejects(deployPublicDemo({...env,GITHUB_EVENT_NAME:event},stop),/first request/);
+  for(const event of ['push','pull_request','workflow_call'])
+    await assert.rejects(deployPublicDemo({...env,GITHUB_EVENT_NAME:event},stop),/Unexpected source/);
 });

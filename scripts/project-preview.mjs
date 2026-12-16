@@ -1,4 +1,5 @@
-// Manual, Git-source Preview only. No Vercel SDK/CLI, production mutation or logs API.
+// Git-source Preview only, dispatched manually or started automatically after a
+// successful main push CI run. No Vercel SDK/CLI, production mutation or logs API.
 import {publicDemoClientKey} from '../api/owner-otp.js';
 import {domain as publicDemoDomain} from './project-public-demo.mjs';
 import {readFileSync, statSync} from 'node:fs';
@@ -17,6 +18,9 @@ const CONFIG_KEYS=['POS_PREVIEW_DATA_MODE','POS_PREVIEW_SUPABASE_URL','POS_PREVI
 const ROTATION_CONFIG_KEY='POS_PREVIEW_OWNER_RECOVERY';
 const ROTATION_CONFIG_KEYS=[...CONFIG_KEYS,ROTATION_CONFIG_KEY];
 const PREVIEW_MODES=['mock','supabase','supabase_rotation'];
+// An automatic run follows the project's current mock or supabase configuration.
+// It never accepts the rotation flag, so rotation acceptance stays a manual dispatch.
+const AUTO_MODE='auto';
 const ENV_ROW_KEYS=['key','value','type','target','visibility','id','createdAt','createdBy','updatedAt','updatedBy','comment',
   'securityIssues','decrypted','system','gitBranch','customEnvironmentIds','configurationId','contentHint','edgeConfigId','edgeConfigTokenId',
   'sunsetSecretId','lastEditedByDisplayName','lastEditedByPrincipal'];
@@ -52,14 +56,18 @@ export function validatePreviewPolicy(policy) {
   return p;
 }
 
+// The protected Preview needs no human approval: the main-only branch policy and
+// the Vercel project protection still apply. If a reviewer rule is configured,
+// it must name exactly the owner.
 export function verifyPreviewEnvironment(environment,branches,policy) {
   const rules=Array.isArray(environment?.protection_rules)?environment.protection_rules.filter(rule=>rule?.type==='required_reviewers'):[];
   const review=rules[0],reviewers=review?.reviewers;
   check(typeof environment?.name==='string'&&environment.name.toLowerCase()==='preview'&&environment.can_admins_bypass===false&&
     environment.deployment_branch_policy?.protected_branches===false&&environment.deployment_branch_policy.custom_branch_policies===true&&
-    rules.length===1&&review.prevent_self_review===false&&Array.isArray(reviewers)&&reviewers.length===1&&
-    reviewers[0]?.type==='User'&&reviewers[0].reviewer?.id===54500418&&reviewers[0].reviewer.login==='nguyentronglinh045'&&
-    Array.isArray(policy?.reviewers)&&policy.reviewers.length===1&&policy.reviewers[0]===reviewers[0].reviewer.login&&
+    Array.isArray(policy?.reviewers)&&policy.reviewers.length===1&&
+    (rules.length===0||rules.length===1&&review.prevent_self_review===false&&Array.isArray(reviewers)&&reviewers.length===1&&
+      reviewers[0]?.type==='User'&&reviewers[0].reviewer?.id===54500418&&reviewers[0].reviewer.login==='nguyentronglinh045'&&
+      policy.reviewers[0]===reviewers[0].reviewer.login)&&
     Array.isArray(branches)&&branches.length===1&&branches[0]?.name==='main'&&branches[0].type==='branch','PREVIEW_GUARD');
   return true;
 }
@@ -122,12 +130,25 @@ function resolvePreviewConfig(rows,publicValues,expectedMode) {
   return {...config,configurationSha256:hash(canonical(snapshot))};
 }
 
-export function previewProjectConfiguration(payload,expectedMode) {
+// Resolve an automatic run to mock or supabase from the listed keys only; the
+// closed row and wrapper checks then run for that exact mode. A rotation flag
+// resolves to supabase and is refused there.
+function resolveExpectedMode(payload,requestedMode) {
+  if(requestedMode!==AUTO_MODE)return requestedMode;
+  const rows=Array.isArray(payload)?payload:payload?.envs;
+  check(Array.isArray(rows)&&rows.length<=256,'CONFIG');
+  return rows.some(row=>typeof row?.key==='string'&&/^POS_PREVIEW_/i.test(row.key))?'supabase':'mock';
+}
+
+export function previewProjectConfiguration(payload,requestedMode) {
+  const expectedMode=resolveExpectedMode(payload,requestedMode);
   return resolvePreviewConfig(selectPreviewConfigRows(payload,expectedMode),{},expectedMode);
 }
 
-async function readPreviewProjectConfiguration(vercel,projectId,expectedMode) {
-  const rows=selectPreviewConfigRows(await vercel(`/v10/projects/${projectId}/env?decrypt=false`),expectedMode);
+async function readPreviewProjectConfiguration(vercel,projectId,requestedMode) {
+  const payload=await vercel(`/v10/projects/${projectId}/env?decrypt=false`);
+  const expectedMode=resolveExpectedMode(payload,requestedMode);
+  const rows=selectPreviewConfigRows(payload,expectedMode);
   const publicValues={};
   for(const row of rows){
     if(row.type!=='encrypted')continue;
@@ -217,17 +238,28 @@ function verifyDeployment(record,id,p,sourceSHA) {
   return record.readyState;
 }
 
+// An automatic run takes the source and CI run from the completed workflow_run
+// payload. The same API check as a manual dispatch then proves that run is a
+// successful main push run of ci.yml for that exact source.
+function automaticPreviewInput(event) {
+  const run=event?.workflow_run;
+  check(event?.action==='completed'&&run&&typeof run==='object'&&!Array.isArray(run)&&
+    Number.isSafeInteger(run.id)&&run.id>0&&Number.isSafeInteger(run.run_attempt)&&run.run_attempt>0,'CONTEXT');
+  return {source_sha:run.head_sha,ci_run_id:String(run.id),ci_attempt:String(run.run_attempt),data_mode:AUTO_MODE};
+}
+
 // Dependency injection controls transport/time only; the same closed auth,
 // source, pins, project and routing checks run in unit fakes and production.
 export async function deployPreview({env,event,policy},dependencies={}) {
   try {
-    const p=validatePreviewPolicy(policy),input=event?.inputs;
+    const p=validatePreviewPolicy(policy),automatic=env?.GITHUB_EVENT_NAME==='workflow_run';
+    const input=automatic?automaticPreviewInput(event):event?.inputs;
     check((exact(input,['source_sha','ci_run_id','ci_attempt'])||exact(input,['source_sha','ci_run_id','ci_attempt','data_mode'])&&
-      PREVIEW_MODES.includes(input.data_mode))&&matches(input.source_sha,SHA)&&
+      (automatic?input.data_mode===AUTO_MODE:PREVIEW_MODES.includes(input.data_mode)))&&matches(input.source_sha,SHA)&&
       matches(input.ci_run_id,/^[1-9][0-9]{0,19}(?![\s\S])/)&&matches(input.ci_attempt,/^[1-9][0-9]{0,3}(?![\s\S])/),'CONTEXT');
     const expectedMode=input.data_mode??'mock';
     check(env.GITHUB_ACTIONS==='true'&&env.RUNNER_ENVIRONMENT==='github-hosted'&&env.GITHUB_REPOSITORY===PROJECT_REPOSITORY&&
-      env.GITHUB_REPOSITORY_ID===String(PROJECT_REPOSITORY_ID)&&env.GITHUB_EVENT_NAME==='workflow_dispatch'&&env.GITHUB_REF==='refs/heads/main'&&
+      env.GITHUB_REPOSITORY_ID===String(PROJECT_REPOSITORY_ID)&&['workflow_dispatch','workflow_run'].includes(env.GITHUB_EVENT_NAME)&&env.GITHUB_REF==='refs/heads/main'&&
       env.GITHUB_SHA===input.source_sha&&env.GITHUB_WORKFLOW_SHA===input.source_sha&&event.repository?.full_name===PROJECT_REPOSITORY&&
       event.repository.id===PROJECT_REPOSITORY_ID,'CONTEXT');
     check(text(env.GITHUB_TOKEN,4096)&&!/[\s]/.test(env.GITHUB_TOKEN)&&text(env.VERCEL_TOKEN,4096)&&!/[\s]/.test(env.VERCEL_TOKEN),'AUTH');
@@ -293,7 +325,7 @@ export async function deployPreview({env,event,policy},dependencies={}) {
     }
     stage('RECHECK');const after=snapshotProject(await vercel(`/v9/projects/${p.projectId}`),p);await liveMain();
     check(before.routing===after.routing,'ROUTING');check(before.protection===after.protection,'PROTECTION');
-    const afterConfig=await readPreviewProjectConfiguration(vercel,p.projectId,expectedMode);
+    const afterConfig=await readPreviewProjectConfiguration(vercel,p.projectId,expectedMode===AUTO_MODE?config.dataMode:expectedMode);
     check(config.configurationSha256===afterConfig.configurationSha256,'CONFIG');
     const url=previewUrl(deployment.url);stage('COMPLETE');
     return {schemaVersion:'pos-frontend-preview-v1',status:'READY',sourceSHA:input.source_sha,ciRunId:input.ci_run_id,ciAttempt:Number(input.ci_attempt),

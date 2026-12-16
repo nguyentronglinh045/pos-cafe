@@ -41,7 +41,7 @@ export async function deployPublicDemo(env, request = json, checkSite = verifyPu
   const clientKey = env.DEMO_CLIENT_KEY;
   const ingress = env.DEMO_OTP_KEY;
   requireState(env.GITHUB_REPOSITORY === repository && env.GITHUB_REPOSITORY_ID === String(repoId)
-    && env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.GITHUB_REF === "refs/heads/main"
+    && ["workflow_dispatch", "workflow_run"].includes(env.GITHUB_EVENT_NAME) && env.GITHUB_REF === "refs/heads/main"
     && env.GITHUB_WORKFLOW_SHA === sha && /^[a-f0-9]{40}$/.test(sha ?? ""), "Unexpected source");
   requireState(env.VERCEL_TOKEN && env.GITHUB_TOKEN && /^sb_publishable_[\w-]{16,256}$/.test(clientKey ?? "")
     && /^[A-Za-z0-9+/]{43}=$/.test(ingress ?? "") && Buffer.from(ingress, "base64").length === 32, "Missing Production credentials");
