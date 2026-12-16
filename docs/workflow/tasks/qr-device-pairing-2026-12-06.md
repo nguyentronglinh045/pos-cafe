@@ -128,7 +128,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 **Linh duyệt bộ spec ngày 14/12/2026.** Linh hỏi còn phần nào cần Linh quyết định. AI liệt kê các việc còn chờ, trong đó có duyệt bộ spec ở QRP-T00, và nêu rằng duyệt nghĩa là chấp nhận cả các phần AI đề xuất chưa có câu hỏi riêng. Linh trả lời "Duyệt, giao code". Bộ được duyệt là candidate vòng 27, ở commit `438099c`. Ghi ở DEC-QRP-15 và QRP-T00, kèm một câu AI viết lệch với DEC-QRP-14 mục 11 về việc áp staging.
 
 **Việc chờ Linh.**
-- **Merge PR code QR vào `main` (DEC-QRP-21):** AI mở PR sau vòng spec 40; Linh merge khi CI của PR đạt. Bản demo vẫn tắt QR sau khi merge.
+- **Merge PR code QR vào `main` (DEC-QRP-21):** AI mở [PR #89](https://github.com/nguyentronglinh045/pos-cafe/pull/89) ngày 16/12/2026 sau vòng spec 40; Linh merge khi CI của PR đạt. Bản demo vẫn tắt QR sau khi merge.
 - **Dọn sau spike QRP-T01:** nếu muốn, xóa truy vấn "Untitled query" mà Supabase tự lưu trong mục PRIVATE của SQL Editor staging, và đóng tab SQL Editor còn mở trong Chrome. Truy vấn này không đổi dữ liệu.
 - **Push nhánh `docs-qr-device-pairing-20261206` và mở PR vào `docs`:** Linh đồng ý ngày 15/12/2026 (DEC-QRP-18); AI push và mở PR, Linh merge sau khi đọc.
 - **PostgreSQL thật cho ba ca cần nhiều kết nối:** xong ngày 15/12/2026. Smart App Control chặn PostgreSQL cục bộ, Linh chọn chạy trên CI; workflow `qr-pairing-sql.yml` chạy 18/18 đạt trên PostgreSQL 16.15, gồm TC-QRP-07 (b), TC-QRP-09 (f1), (f2) (DEC-QRP-18, lần chạy 49541847696). Thư mục `D:/Workspace/postgresql-16` không còn cần cho task; Linh gỡ khi muốn.
