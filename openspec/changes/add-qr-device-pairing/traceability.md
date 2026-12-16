@@ -47,7 +47,7 @@ Ghi chú theo vế của requirement:
   - IPv4 dạng ánh xạ kiểm ở TC-QRP-17 bước 9.
 - **QRP-R11:**
   - Bản demo trước và sau bước phát hành kiểm ở TC-QRP-23 (c2) và TC-QRP-27 (e1). Mỗi ca có mong đợi riêng cho hai giai đoạn.
-  - Sáu action đang bị chặn trên demo vẫn bị chặn, và hai action đang mở vẫn được chuyển tiếp, kiểm ở TC-QRP-27 (e2), (e3).
+  - Bốn action đang bị chặn trên demo vẫn bị chặn, và bốn action đang mở (gồm cặp quên Store Key mở từ 16/12/2026) vẫn được chuyển tiếp, kiểm ở TC-QRP-27 (e2), (e3).
   - Preview không đặt `VITE_PUBLIC_APP_ORIGIN` kiểm ở TC-QRP-23 (c1).
   - Dòng hướng dẫn của màn ghép, câu phụ ở màn chào và thông báo mất phiên theo cờ kiểm ở TC-QRP-23 (a), (d); dòng hướng dẫn không bị cắt ở khung 375 × 812 kiểm ở TC-QRP-23 (e).
   - Luồng nhập Store Key giữ hành vi cũ khi tắt cờ, trước QRP-T16, kiểm ở TC-QRP-23 (f). Phanh khẩn cấp phía server kiểm ở TC-QRP-23 (b) và TC-QRP-12 (e); vế Store Key vẫn ghép được không có ca riêng: luồng này gọi Supabase Auth trực tiếp (`pairStore` của `authRepo.ts`), không qua Edge Function. Việc gỡ cờ ở QRP-T16 kiểm bằng toàn bộ kiểm cục bộ chạy lại trong QRP-T16 (DEC-QRP-17).

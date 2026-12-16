@@ -606,8 +606,8 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
   - (d) Client gửi `{ action: "redeemPairingCode", token, extra: "x" }` kèm header `authorization` và `x-pos-employee-token`.
   - (e) Môi trường có khóa demo công khai hợp lệ:
     - (e1) client gửi `redeemPairingCode` như (d), Edge trả như (a); lặp lại khi thiếu `x-vercel-forwarded-for` và khi khóa ingress demo sai độ dài;
-    - (e2) gửi lần lượt sáu action đang bị chặn trên demo: `forgotStoreKey`, `confirmForgotStoreKeyReceipt`, `requestOwnerPinResetOtp`, `requestOwnershipTransferOtp`, `requestCurrentOwnerEmailOtp`, `requestNewOwnerEmailOtp`. Mỗi request phải hợp lệ để chỉ nhánh chặn demo trả 503: cùng env và cùng `x-vercel-forwarded-for` như (e3); `forgotStoreKey` có `receiptProtocol: 1`; `confirmForgotStoreKeyReceipt` có `receipt` đúng mẫu; action cần quyền quán có `authorization` dạng `Bearer` JWT; action cần phiên nhân viên có thêm `x-pos-employee-token` 43 ký tự. Đối chứng: gửi đúng sáu request đó với env Preview hợp lệ;
-    - (e3) gửi `requestCreateStoreOtp` và `requestRotateStoreKeyOtp` hợp lệ.
+    - (e2) gửi lần lượt bốn action đang bị chặn trên demo: `requestOwnerPinResetOtp`, `requestOwnershipTransferOtp`, `requestCurrentOwnerEmailOtp`, `requestNewOwnerEmailOtp`. Mỗi request phải hợp lệ để chỉ nhánh chặn demo trả 503: cùng env và cùng `x-vercel-forwarded-for` như (e3); action cần quyền quán có `authorization` dạng `Bearer` JWT; action cần phiên nhân viên có thêm `x-pos-employee-token` 43 ký tự. Đối chứng: gửi đúng bốn request đó với env Preview hợp lệ. Trước ngày 16/12/2026, nhóm này có thêm `forgotStoreKey` và `confirmForgotStoreKeyReceipt` (sáu action);
+    - (e3) gửi `requestCreateStoreOtp`, `requestRotateStoreKeyOtp`, `forgotStoreKey` có `receiptProtocol: 1` và `confirmForgotStoreKeyReceipt` có `receipt` đúng mẫu, đều hợp lệ. Hai action quên Store Key chuyển từ (e2) sang (e3) ngày 16/12/2026, theo quyết định của Linh bật quên Store Key trên bản demo.
   - (f) `token` dài 65 ký tự, và `token` là số.
   - (g) Môi trường Preview không hợp lệ theo cùng điều kiện các action khác: thiếu `x-vercel-forwarded-for`, khóa ingress sai độ dài, `POS_PREVIEW_SUPABASE_URL` khác staging.
 - **Mong đợi.**
@@ -622,7 +622,7 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
   - (e3) Ở cả hai giai đoạn, mỗi action có đúng 1 lời gọi `fetchImpl`, với header `apikey` là khóa demo.
   - (f) 400 `PAIRING_CODE_INVALID`, 0 lời gọi `fetchImpl`.
   - (g) Mỗi trường hợp trả 503 `PAIRING_UNAVAILABLE`, 0 lời gọi `fetchImpl`.
-- **Nơi hiện thực.** Trên `main@b895844`: `scripts/qr-pairing-gateway.test.mjs`.
+- **Nơi hiện thực.** Trên `main@b895844`: `scripts/qr-pairing-gateway.test.mjs`. Danh sách (e2), (e3) mới nằm ở PR #91 (nhánh `feat/forgot-store-key-demo-20261216`); PR này cũng cho `scripts/owner-otp-gateway.test.mjs` kiểm body, chữ ký, `apikey` và header receipt của cặp quên Store Key trên cả Preview và bản demo.
 
 ### TC-QRP-28 — Origin trong mã
 Giao diện + đơn vị core · QRP-R4, QRP-R6 · UC-QRP-01, UC-QRP-04
