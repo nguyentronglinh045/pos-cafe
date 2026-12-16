@@ -61,7 +61,76 @@ Tắt cờ Edge trước, rồi chạy lúc vắng request (script ở cuối [b
 - CI chạy file này trên PostgreSQL 16.15; trên staging 17.11 chỉ kiểm bằng hậu kiểm ở trên.
 - Supabase tự lưu truy vấn của tab SQL Editor vào mục PRIVATE ("Untitled query"). Các truy vấn không chứa khóa hay token.
 
+## Bước 2: triển khai Edge Function `owner-provisioning`, cờ QR tắt
+
+- **Ngày:** 16/12/2026.
+- **Đồng ý của Linh:** AI hỏi "Làm tiếp bước 2: triển khai Edge owner-provisioning từ a7844fe, cờ QR tắt?". Linh trả lời "Làm bước 2".
+- **Nguồn:** thư mục `supabase/functions/owner-provisioning` và `supabase/config.toml` ở commit `main` `a7844fe`, xuất bằng `git -c core.autocrlf=false archive` để giữ đúng byte của git (LF). AI so SHA-256 từng file với blob git: khớp.
+- **Người chạy:** Linh đăng nhập Supabase CLI 3.6.0 và chạy lệnh deploy trong terminal của mình; AI không thấy token. Lệnh:
+  `npx supabase@3.6.0 functions deploy owner-provisioning --remote=ineckiashpwloncxnbqx --use-api --no-verify-jwt --workdir <thư mục xuất a7844fe>`.
+  Output: đúng project, đúng một function, tải lên 6 file (`index.ts`, `smtp.ts`, `handler.ts`, `pairing.ts`, `rotation.ts`, `auth-create-error.ts`).
+
+### Rà trước khi deploy
+
+1. **Bản đang chạy:** tab Code của Dashboard có 5 file, deploy lần cuối 14 ngày trước. SHA-256 từng file khớp blob git ở `e5147b9` (commit cuối đổi function này trước QR). Vậy bản mới chỉ khác ở phần QR: `pairing.ts` mới, `handler.ts` và `index.ts` thêm dòng.
+2. **Cài đặt:** "Verify JWT with legacy secret" tắt, khớp `verify_jwt = false` trong `config.toml`. Secret `POS_CAFE_QR_PAIRING_ENABLED` chưa có; `SUPABASE_ANON_KEY` có. AI chỉ đọc tên secret, không đọc giá trị.
+3. **AI review độc lập:** một subagent reviewer kết luận `SAFE TO DEPLOY`, chín ghi chú không chặn. Xem [báo cáo](review-edge-qrp-t15.md).
+
+| Ghi chú | Nội dung | Xử lý |
+|---|---|---|
+| E-01 | Worktree có file CRLF do `core.autocrlf`, so byte sau deploy sẽ lệch giả | Deploy từ bản xuất LF của `a7844fe`; bản lùi lại `e5147b9` cũng xuất LF |
+| E-02 | Khi cờ tắt, mọi luồng cũ giữ nguyên hành vi; không có code mới throw lúc nạp module | Thông tin |
+| E-03 | Probe không ghi, giá trị mong đợi đúng | Thông tin |
+| E-04 | Thêm probe cấu hình và header | Thêm P11–P18 và ba header |
+| E-05 | Cách xác nhận cờ có hiệu lực mà không ghi | Dùng ở bước bật cờ |
+| E-06 | Lệnh deploy: có tên function, không `--prune`, `--remote=` có dấu bằng | Output xác nhận đúng project và một function |
+| E-07 | Lùi lại: bỏ cờ trước, redeploy `e5147b9` khi luồng cũ hồi quy | Bản xuất `e5147b9` để sẵn |
+| E-08 | Rủi ro cho demo thấp; chờ isolate cũ hết | Chạy probe hai lần sau deploy |
+| E-09 | Staging thiếu secret TTL của luồng đổi Store Key, luồng này đang tắt | Có từ trước; ảnh hưởng TC-QRP-09 (d), hỏi Linh trước ca đó |
+
+### Probe trước và sau deploy
+
+Script probe gửi 18 request tới function, không dùng khóa, không request nào đi tới RPC ghi dữ liệu (P9 gọi `owner_get_create_status`, chỉ đọc). So status, body và các header `access-control-allow-origin`, `access-control-allow-headers`, `content-type`, `cache-control`.
+
+| Probe | Trước | Sau |
+|---|---|---|
+| P1 OPTIONS | 204 | 204 |
+| P2 GET | 405 `A_REQUEST_INVALID` | như trước |
+| P3 body không phải JSON | 400 `A_REQUEST_INVALID` | như trước |
+| P4 `processOwnerWork` không ký | 403 | như trước |
+| P5 `forgotStoreKey` | 503 `A_SEND_UNAVAILABLE` | như trước |
+| P6 `prepareForgotStoreKey` email sai | 400 `A_EMAIL_INVALID` | như trước |
+| P7 `prepareForgotStoreKey` không ký | 503 `A_SEND_UNAVAILABLE` | như trước |
+| **P8 `redeemPairingCode` không ký** | 400 `A_REQUEST_INVALID` | **503 `PAIRING_UNAVAILABLE`** (mong đợi) |
+| P9 `getCreateStatus` lượt cũ | 200 `not_accepted` | như trước |
+| P10 `getCreateStatus` id sai | 400 `A_REQUEST_INVALID` | như trước |
+| P11 `requestRotateStoreKeyOtp` | 503 `A_SEND_UNAVAILABLE` (luồng tắt, E-09) | như trước |
+| P12 `canResetOwnerPin` | 401 `AUTH_REQUIRED` | như trước |
+| P13 `requestCurrentOwnerEmailOtp` | 401 `AUTH_REQUIRED` | như trước |
+| P14 `requestOwnershipTransferOtp` | 401 `AUTH_REQUIRED` | như trước |
+| P15 `requestCreateStoreOtp` không ký | 503 `A_SEND_UNAVAILABLE` | như trước |
+| P16 `verifyAndAcceptCreate` mã sai dạng | 400 `A_OTP_FORMAT_INVALID` | như trước |
+| P17 `confirmForgotStoreKeyReceipt` không ký | 503 `A_SEND_UNAVAILABLE` | như trước |
+| P18 body quá 8192 byte | 400 `A_REQUEST_INVALID` | như trước |
+
+Probe sau deploy chạy hai lần cách nhau khoảng 20 giây, hai lần giống hệt nhau. Ngoài P8, header và body của 17 probe còn lại giống hệt trước khi deploy.
+
+### Kiểm sau deploy
+
+- Tab Code của Dashboard có đúng 6 file; SHA-256 từng file khớp blob git ở `a7844fe`.
+- "Verify JWT with legacy secret" vẫn tắt.
+- Log của function có các dòng `booted` (30–52 ms), không có lỗi khởi động hay exception.
+
+### Lùi lại
+
+Redeploy bản xuất LF của `e5147b9` bằng cùng lệnh, `--workdir` trỏ tới bản đó; sau đó P8 phải quay về 400 `A_REQUEST_INVALID`.
+
+### Giới hạn
+
+- Probe không đi qua cổng `/api/owner-otp` có ký, nên chưa chạy thật một luồng chủ quán đầy đủ; các luồng đó không đổi theo phân tích ở E-02 và kết quả probe.
+- Bundle được dựng phía server (`--use-api`), có thể kéo bản mới hơn của các dependency phụ của `npm:@supabase/supabase-js@2.45.0` (E-08).
+
 ## Bước tiếp theo
 
-2. Triển khai Edge Function `owner-provisioning` từ `a7844fe` với `POS_CAFE_QR_PAIRING_ENABLED` chưa đặt, rồi kiểm các endpoint cũ. Hỏi Linh trước.
-3. Bật cờ Edge. 4. Tạo Preview. 5. Chạy các ca TC-QRP-04, 09 (a), (d), 19, 21.
+3. Bật cờ Edge `POS_CAFE_QR_PAIRING_ENABLED=1`. Hỏi Linh trước. Kiểm cờ có hiệu lực theo E-05.
+4. Tạo Preview. 5. Chạy các ca TC-QRP-04, 09 (a), (d), 19, 21. TC-QRP-09 (d) cần luồng đổi Store Key trên staging (E-09).
