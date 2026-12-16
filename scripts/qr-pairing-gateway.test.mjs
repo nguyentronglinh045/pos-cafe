@@ -157,8 +157,6 @@ test("TC-QRP-27 (e2), (e3): demo blocks stay unchanged and allowed demo actions 
   const bearer = { authorization: "Bearer test.claim.signature" };
   const employee = { ...bearer, "x-pos-employee-token": "e".repeat(43) };
   const blocked = [
-    [{ action: "forgotStoreKey", email: "fixture@invalid.test", receiptProtocol: 1 }, {}],
-    [{ action: "confirmForgotStoreKeyReceipt", receipt: "6f1c2d3e-4b5a-4c6d-8e7f-0123456789ab" }, {}],
     [{ action: "requestOwnerPinResetOtp" }, bearer],
     [{ action: "requestOwnershipTransferOtp" }, employee],
     [{ action: "requestCurrentOwnerEmailOtp" }, employee],
@@ -174,8 +172,11 @@ test("TC-QRP-27 (e2), (e3): demo blocks stay unchanged and allowed demo actions 
     const preview = await run({ body, headers, answer: refused });
     assert.equal(preview.calls.length, 1, body.action);
   }
+  // The forgotten-Store-Key pair was released to the public demo on 16/12/2026.
   for (const [body, extra] of [[{ action: "requestCreateStoreOtp", requestId: "example" }, {}],
-    [{ action: "requestRotateStoreKeyOtp" }, employee]]) {
+    [{ action: "requestRotateStoreKeyOtp" }, employee],
+    [{ action: "forgotStoreKey", email: "fixture@invalid.test", receiptProtocol: 1 }, {}],
+    [{ action: "confirmForgotStoreKeyReceipt", receipt: "6f1c2d3e-4b5a-4c6d-8e7f-0123456789ab" }, {}]]) {
     const demo = await run({ environment: demoEnv, body, headers: { "x-vercel-forwarded-for": ip, ...extra }, answer: refused });
     assert.equal(demo.calls.length, 1, body.action);
     assert.equal(demo.calls[0].init.headers.apikey, demoKey);

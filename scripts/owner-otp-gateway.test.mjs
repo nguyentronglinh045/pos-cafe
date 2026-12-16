@@ -99,40 +99,46 @@ test("forgot key forwards only the signed recovery fields and returns a generic 
   const receipt = "98765432-1234-4234-8234-987654321098";
   const confirm = { action: "confirmForgotStoreKeyReceipt", receipt };
   const ip = "192.0.2.45";
-  const handler = ownerOtpGateway({ env, clock, async fetchImpl(_url, init) {
-    const forwarded = JSON.parse(init.body);
-    const preparing = forwarded.action === "prepareForgotStoreKey";
-    assert.deepEqual(forwarded, preparing ? { action: "prepareForgotStoreKey", email: input.email } : confirm);
-    assert.equal(init.headers.authorization, undefined);
-    assert.equal(init.headers["x-pos-employee-token"], undefined);
-    const digest = createHash("sha256").update(init.body).digest("hex");
-    assert.equal(init.headers["x-pos-cafe-signature"], createHmac("sha256", key)
-      .update(`pos-cafe-otp-v1\n${clock()}\n${ip}\n${digest}`).digest("hex"));
-    return Response.json({ ok: true, address: "fixture", email: input.email, receipt: { storeKey: "fixture" } }, {
-      status: 202, headers: { "x-pos-cafe-forgot-receipt": receipt },
-    });
-  } });
-  const headers = { "x-vercel-forwarded-for": ip, authorization: "Bearer test.claim.signature", "x-pos-employee-token": "e".repeat(43) };
-  const result = response();
-  await handler({ method: "POST", body: input, headers }, result);
-  assert.equal(result.statusCode, 202);
-  assert.deepEqual(result.data, { ok: true });
-  assert.equal(result.headers["Cache-Control"], "no-store");
-  assert.equal(result.headers["x-pos-cafe-forgot-receipt"], receipt);
-  const confirmed = response();
-  await handler({ method: "POST", body: { ...confirm, email: "must-not-forward@invalid.test" }, headers }, confirmed);
-  assert.equal(confirmed.statusCode, 202);
-  assert.deepEqual(confirmed.data, { ok: true });
-  assert.equal(confirmed.headers["x-pos-cafe-forgot-receipt"], undefined);
   const sha = "a".repeat(40);
-  const demo = ownerOtpGateway({ env: { VERCEL: "1", VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production",
+  const demoClientKey = "sb_publishable_synthetic_demo_key";
+  const demoIngress = Buffer.alloc(32, 91);
+  const demoEnv = { VERCEL: "1", VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production",
     VERCEL_GIT_COMMIT_REF: "main", VERCEL_GIT_COMMIT_SHA: sha, POS_PUBLIC_DEMO_SHA: sha,
-    POS_PUBLIC_DEMO_CLIENT_KEY: publishableKey, POS_PUBLIC_DEMO_OTP_INGRESS_KEY: key.toString("base64") },
-  clock, fetchImpl() { assert.fail("Public demo must not forward forgotten-key requests"); } });
-  for (const body of [input, confirm]) {
-    const refused = response();
-    await demo({ method: "POST", body, headers }, refused);
-    assert.equal(refused.statusCode, 503);
+    POS_PUBLIC_DEMO_CLIENT_KEY: demoClientKey, POS_PUBLIC_DEMO_OTP_INGRESS_KEY: demoIngress.toString("base64"),
+    // Decoys: Production may also hold the Preview keys; the demo must still sign with its own pair.
+    POS_CAFE_OTP_INGRESS_KEY: key.toString("base64"), POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY: publishableKey };
+  // The public demo forwards forgotten-key requests too, signed with its own ingress key and client key.
+  for (const [gatewayEnv, signingKey, apiKey] of [[env, key, publishableKey], [demoEnv, demoIngress, demoClientKey]]) {
+    const calls = [];
+    const handler = ownerOtpGateway({ env: gatewayEnv, clock, async fetchImpl(url, init) {
+      calls.push(url);
+      const forwarded = JSON.parse(init.body);
+      const preparing = forwarded.action === "prepareForgotStoreKey";
+      assert.deepEqual(forwarded, preparing ? { action: "prepareForgotStoreKey", email: input.email } : confirm);
+      assert.equal(url, `https://${project}.supabase.co/functions/v1/owner-provisioning`);
+      assert.equal(init.headers.apikey, apiKey);
+      assert.equal(init.headers.authorization, undefined);
+      assert.equal(init.headers["x-pos-employee-token"], undefined);
+      const digest = createHash("sha256").update(init.body).digest("hex");
+      assert.equal(init.headers["x-pos-cafe-signature"], createHmac("sha256", signingKey)
+        .update(`pos-cafe-otp-v1\n${clock()}\n${ip}\n${digest}`).digest("hex"));
+      return Response.json({ ok: true, address: "fixture", email: input.email, receipt: { storeKey: "fixture" } }, {
+        status: 202, headers: { "x-pos-cafe-forgot-receipt": receipt },
+      });
+    } });
+    const headers = { "x-vercel-forwarded-for": ip, authorization: "Bearer test.claim.signature", "x-pos-employee-token": "e".repeat(43) };
+    const result = response();
+    await handler({ method: "POST", body: input, headers }, result);
+    assert.equal(result.statusCode, 202);
+    assert.deepEqual(result.data, { ok: true });
+    assert.equal(result.headers["Cache-Control"], "no-store");
+    assert.equal(result.headers["x-pos-cafe-forgot-receipt"], receipt);
+    const confirmed = response();
+    await handler({ method: "POST", body: { ...confirm, email: "must-not-forward@invalid.test" }, headers }, confirmed);
+    assert.equal(confirmed.statusCode, 202);
+    assert.deepEqual(confirmed.data, { ok: true });
+    assert.equal(confirmed.headers["x-pos-cafe-forgot-receipt"], undefined);
+    assert.equal(calls.length, 2);
   }
 });
 

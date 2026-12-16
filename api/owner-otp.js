@@ -134,7 +134,7 @@ export function ownerOtpGateway({ env = process.env, fetchImpl = fetch, clock = 
     const demoKey = publicDemoClientKey(env);
     const key = Buffer.from((demoKey ? env.POS_PUBLIC_DEMO_OTP_INGRESS_KEY : env.POS_CAFE_OTP_INGRESS_KEY) ?? "", "base64");
     const apiKey = demoKey ?? env.POS_CAFE_OWNER_SUPABASE_PUBLISHABLE_KEY ?? "";
-    if (((forgot || confirmForgot || pinReset || transfer || emailChange) && demoKey) || (!demoKey && !previewReady(env, apiKey))
+    if (((pinReset || transfer || emailChange) && demoKey) || (!demoKey && !previewReady(env, apiKey))
       || typeof ip !== "string" || !isIP(ip) || key.byteLength !== 32) {
       return response.status(503).json({ ok: false, code: "A_SEND_UNAVAILABLE" });
     }
