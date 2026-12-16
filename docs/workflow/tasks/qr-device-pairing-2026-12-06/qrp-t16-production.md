@@ -2,13 +2,21 @@
 
 Phiếu này dành cho các thành viên nhóm test trên điện thoại thật, sau khi Linh phát hành PR QRP-T16. Theo DEC-QRP-22, TC-QRP-19 chạy trên domain chính cùng TC-QRP-29. AI soạn các bước. Các thành viên làm trên máy thật rồi gửi kết quả cho Linh. AI ghi biên bản từ kết quả đó.
 
-Trạng thái ngày 16/12/2026: **chưa chạy**. PR QRP-T16 là [#90](https://github.com/nguyentronglinh045/pos-cafe/pull/90), chưa merge, chưa phát hành.
+Trạng thái ngày 16/12/2026: **đã phát hành, các ca trên máy thật chưa chạy**.
+
+## Phát hành (16/12/2026)
+
+- Linh merge PR [#90](https://github.com/nguyentronglinh045/pos-cafe/pull/90) vào `main`, commit merge `b895844`. POS light CI dạng push trên commit này đạt (run 49778789313, lần 1).
+- Theo DEC-QRP-23, AI chạy workflow "Frontend public demo (manual)" (run 49782216929). Preflight đạt, Linh duyệt environment `production`, cả hai job đạt.
+- Bước kiểm sau phát hành của script đạt: `READY`, domain `pos-cafe-azure.vercel.app`, sha `b895844`, deployment `dpl_DZYw…`, dữ liệu staging.
+- AI kiểm thêm, không dùng khóa và không ghi database:
+  - Bundle của trang chủ có build `b895844`, có nút nhập ảnh mã QR, có mục "Ghép điện thoại bằng QR" và có origin `https://pos-cafe-azure.vercel.app`.
+  - Khóa ingress: AI gửi `redeemPairingCode` với mã 1 ký tự qua cổng của bản demo và nhận 400 `PAIRING_CODE_INVALID`. Edge chỉ trả mã này sau khi chữ ký ingress hợp lệ; khóa lệch thì trả 503 `PAIRING_UNAVAILABLE`. Vậy khóa ingress của bản demo trùng khóa của Edge. Mã sai định dạng bị từ chối trước khi gọi database. Cùng phép thử trên Preview bước 4 cũng trả 400.
+  - Trước phát hành, cổng demo build `6f17840` trả 400 `A_REQUEST_INVALID` cho cùng yêu cầu.
 
 ## Chuẩn bị
 
-- **Domain:** `https://pos-cafe-azure.vercel.app/`.
-  - Trước khi test, Linh ghi commit đã phát hành ở mục Kết quả.
-  - Commit đó lấy từ dòng `READY` của workflow "Frontend public demo (manual)".
+- **Domain:** `https://pos-cafe-azure.vercel.app/`, commit `b895844`.
 - **Quán:** chỉ dùng quán thử số 53. Không dùng quán thật.
 - **Máy tính:** một máy tính ghép quán 53 trên domain chính, chủ quán đã nhập PIN.
   - Linh ghép bằng Store Key mới, không đọc key ra cho người khác.
@@ -96,7 +104,7 @@ Xoay điện thoại ngang, rồi làm lại C2 hoặc C3 và C5.
 
 ## Kết quả
 
-Commit đã phát hành: `________` (Linh ghi). Ngày test: `__/__/2026`.
+Commit đã phát hành: `b895844`. Ngày test: `__/__/2026`.
 
 | Ca | Người chạy | Máy (model, hệ điều hành, trình duyệt) | Kết quả | Ghi chú |
 | --- | --- | --- | --- | --- |
