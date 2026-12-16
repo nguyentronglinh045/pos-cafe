@@ -2,7 +2,7 @@
 
 Trạng thái ngày 14/12/2026: QRP-T00 xong; code cục bộ bắt đầu cùng ngày, các task khác **chưa xong**. Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
 
-Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên staging, cũng không cho phát hành demo. Ngày 12/12/2026 Linh trả lời "ok" cho phạm vi giao (DEC-QRP-14 mục 11): sau khi duyệt spec, làm code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt, và sau khi AI hỏi lại Linh và được Linh đồng ý trước bước ghi đầu tiên lên staging (DEC-QRP-15). Tính năng bật trên bản Preview từ QRP-T04 và QRP-T05. Phát hành lên domain chính là QRP-T16, theo DEC-QRP-12; Linh giao riêng và tự chạy workflow phát hành.
+Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên staging, cũng không cho phát hành demo. Ngày 12/12/2026 Linh trả lời "ok" cho phạm vi giao (DEC-QRP-14 mục 11): sau khi duyệt spec, làm code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt, và sau khi AI hỏi lại Linh và được Linh đồng ý trước bước ghi đầu tiên lên staging (DEC-QRP-15). Tính năng bật trên bản Preview từ QRP-T04 và QRP-T05. Phát hành lên domain chính là QRP-T16, theo DEC-QRP-12; Linh giao riêng; theo DEC-QRP-23, AI chạy workflow phát hành và Linh duyệt environment `production`.
 
 `ci/release-policy.json` ghim hash của mọi file trong `trustedFiles`. Change này sửa `package.json`, `package-lock.json`, `scripts/project-preview.mjs`, `ui-audit/config.json`, `api/owner-otp.js` và `scripts/project-public-demo.mjs` ([dòng 19–20, 27, 31, 75–76](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/ci/release-policy.json#L19-L76)). Deploy Preview và phát hành dừng ở bước kiểm file khi hash lệch. Mọi task sửa một file có trong `trustedFiles` phải cập nhật hash trong cùng PR; theo kế hoạch hiện tại là QRP-T04, T05, T08, T11, T13, T16. Linh review phần thay đổi hash như một thay đổi về độ tin cậy phát hành.
 
@@ -253,7 +253,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
     - Cổng `api/owner-otp.js` bỏ dòng chặn `redeemPairingCode` trên bản demo. Danh sách action bị chặn trên demo ở dòng 76 giữ nguyên.
     - Test TC-QRP-23 (c2) và TC-QRP-27 (e1) đổi sang mong đợi từ QRP-T16.
     - Hash mới trong `ci/release-policy.json` của mọi file thuộc `trustedFiles` mà PR sửa, tối thiểu `scripts/project-preview.mjs`, `api/owner-otp.js`, `scripts/project-public-demo.mjs`, và `package.json` nếu đổi script smoke.
-  - Linh merge PR, rồi tự chạy workflow "Frontend public demo (manual)" với commit đầu `main` và tự duyệt environment `production`. AI không chạy workflow và không duyệt.
+  - Linh merge PR. Sau khi POS light CI dạng push trên commit merge đạt, AI chạy workflow "Frontend public demo (manual)" với commit đầu `main`, và Linh tự duyệt environment `production` (DEC-QRP-23). AI không duyệt thay.
   - Biên bản TC-QRP-29 và TC-QRP-19 trên domain chính: commit đã phát hành, người chạy, ngày, thiết bị và kết quả từng bước.
 - **Phạm vi và quyền:**
   - Cần Linh giao riêng việc merge và phát hành. Duyệt QRP-T00 không tự cho phép phát hành.

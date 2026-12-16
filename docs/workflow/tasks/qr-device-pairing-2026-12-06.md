@@ -129,7 +129,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 
 **Việc chờ Linh.**
 - **Merge PR code QR vào `main` (DEC-QRP-21):** xong. AI mở [PR #89](https://github.com/nguyentronglinh045/pos-cafe/pull/89) ngày 16/12/2026 sau vòng spec 40; Linh merge cùng ngày, commit `a7844fe`. POS light CI dạng push trên `a7844fe` đạt (lần chạy 49715379516). Bản demo vẫn tắt QR.
-- **QRP-T16:** xác nhận khóa ingress của bản demo trùng khóa của Edge trên staging; merge PR #90 khi sẵn sàng phát hành ngay; chạy "Frontend public demo (manual)" và duyệt `production`. Sau đó nhóm chạy TC-QRP-29 và TC-QRP-19 theo phiếu test; quán 53 ghép bằng Store Key mới.
+- **QRP-T16:** xác nhận khóa ingress của bản demo trùng khóa của Edge trên staging; merge PR #90 khi sẵn sàng phát hành ngay; AI chạy "Frontend public demo (manual)", Linh duyệt `production` (DEC-QRP-23). Sau đó nhóm chạy TC-QRP-29 và TC-QRP-19 theo phiếu test; quán 53 ghép bằng Store Key mới.
 - **Luồng đổi Store Key trên staging đang tắt** (thiếu secret TTL, có từ trước; ghi chú E-09). TC-QRP-09 (d) cần luồng này; AI hỏi Linh trước ca đó.
 - **Đăng xuất Supabase CLI** (`npx supabase@3.6.0 logout`) khi xong các bước Edge của QRP-T15.
 - **Dọn sau spike QRP-T01:** nếu muốn, xóa truy vấn "Untitled query" mà Supabase tự lưu trong mục PRIVATE của SQL Editor staging, và đóng tab SQL Editor còn mở trong Chrome. Truy vấn này không đổi dữ liệu.
