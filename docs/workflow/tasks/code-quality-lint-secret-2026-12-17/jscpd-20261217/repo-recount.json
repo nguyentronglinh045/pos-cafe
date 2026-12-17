@@ -4,7 +4,120 @@
   "jscpdLines": 126882,
   "jscpdDuplicatedLines": 5449,
   "jscpdPercentage": 4.29,
-  "physicalLines": 120278,
-  "duplicatedLinesBothSides": 10287,
-  "percentageBothSides": 8.55
+  "physicalLines": 120279,
+  "duplicatedLinesBothSides": 9844,
+  "percentageBothSides": 8.18,
+  "adjustedSecondSides": 10,
+  "adjusted": [
+    {
+      "file": "src/adapters/supabase/seedBundle.ts",
+      "reported": [
+        156,
+        82
+      ],
+      "used": [
+        156,
+        167
+      ]
+    },
+    {
+      "file": "src/features/admin/menuEditorDraft.ts",
+      "reported": [
+        24,
+        504
+      ],
+      "used": [
+        24,
+        31
+      ]
+    },
+    {
+      "file": "src/adapters/mock/mockRepos.test.ts",
+      "reported": [
+        189,
+        185
+      ],
+      "used": [
+        189,
+        198
+      ]
+    },
+    {
+      "file": "tests/contracts/permissionFinancial.contract.test.ts",
+      "reported": [
+        510,
+        394
+      ],
+      "used": [
+        510,
+        517
+      ]
+    },
+    {
+      "file": "tests/contracts/permissionFinancial.contract.test.ts",
+      "reported": [
+        516,
+        443
+      ],
+      "used": [
+        516,
+        522
+      ]
+    },
+    {
+      "file": "src/domain/models.ts",
+      "reported": [
+        111,
+        24
+      ],
+      "used": [
+        111,
+        124
+      ]
+    },
+    {
+      "file": "src/app/requiredPinChange.test.tsx",
+      "reported": [
+        130,
+        62
+      ],
+      "used": [
+        130,
+        136
+      ]
+    },
+    {
+      "file": "src/app/requiredPinChange.test.tsx",
+      "reported": [
+        130,
+        63
+      ],
+      "used": [
+        130,
+        137
+      ]
+    },
+    {
+      "file": "scripts/permission-runtime-diagnostic-selftest.mjs",
+      "reported": [
+        75,
+        30
+      ],
+      "used": [
+        75,
+        80
+      ]
+    },
+    {
+      "file": "scripts/permission-pin-identity-runtime.mjs",
+      "reported": [
+        85,
+        84
+      ],
+      "used": [
+        85,
+        99
+      ]
+    }
+  ]
 }
