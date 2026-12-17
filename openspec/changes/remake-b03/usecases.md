@@ -118,7 +118,7 @@ INVALID_ORDER_ITEMS khi gọi flow trực tiếp với lựa chọn sai: “Các
 
 ### Luồng thay thế
 
-Nếu received124999, hiển thị “Còn thiếu 1 ₫.” theo formatVnd và khóa pay. Giữ điều kiện hiện/ẩn quick buttons khi insufficient. Quick set giữ hàm riêng, không tự áp giới hạn mới ngoài input/keypad.
+Nếu received124999, ô bên dưới ghi “Còn thiếu” với số tiền 1 ₫ theo formatVnd, ô nhập tô đỏ và pay bị khóa; quick buttons vẫn hiện (CX-02, cập nhật 17/12/2026). Nút x trong ô nhập đặt received=0. Quick set giữ hàm riêng, không tự áp giới hạn mới ngoài input/keypad.
 
 ### Luồng ngoại lệ
 

@@ -57,7 +57,9 @@ Với ca N01-03 B5 trên bản demo r03, bấm **Bỏ đơn** sẽ đóng màn �
 
 ## Việc chưa xử lý
 
-Chủ dự án đã chốt hướng làm cho tất cả các mục; chưa có code, làm sau. Khi làm từng mục, sửa luôn các tài liệu ghi ở cột cuối.
+Chủ dự án đã chốt hướng làm cho tất cả các mục; lúc lập bảng ngày 08/11/2026 chưa có code. Khi làm từng mục, sửa luôn các tài liệu ghi ở cột cuối. Cột "Hiện trạng" giữ nguyên theo mốc lập bảng.
+
+Cập nhật 17/12/2026: CX-02 và CX-03 đã vào `main` qua [PR #102](https://github.com/nguyentronglinh045/pos-cafe/pull/102) (Ngọc làm, `f655f5e`). Với đơn đã gửi, Linh chốt thêm việc đổi tiêu đề hộp thoại thành "Bỏ thay đổi chưa gửi?", làm ở [PR #105](https://github.com/nguyentronglinh045/pos-cafe/pull/105) (`5ebde59`).
 
 | Mã | Việc | Hiện trạng | Phương án | Tài liệu phải sửa khi làm |
 | --- | --- | --- | --- | --- |

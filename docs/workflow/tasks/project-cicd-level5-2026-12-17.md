@@ -53,6 +53,9 @@ Ngày 17/12/2026 Linh nêu muốn phần CI/CD lấy điểm cao nhất có th�
 | `12ef1be` | [49970595565](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49970595565) đạt | [49971669941](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49971669941) đỏ ở `RECHECK` vì #99 vào `main` trong lúc chạy | — |
 | `ccf5394` | [49971729276](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49971729276) đạt | [49972879658](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49972879658) đạt | 9 phút 48 giây |
 | `3ff59a0` | [49976230513](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976230513) đạt | [49977367434](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49977367434) đạt, `healthCheck: PASS` | 9 phút 50 giây |
+| `f655f5e` ([#102](https://github.com/nguyentronglinh045/pos-cafe/pull/102)) | [49996806247](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49996806247) đạt | [49998034502](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49998034502) đạt, `healthCheck: PASS` | 9 phút 13 giây |
+| `901f392` ([#104](https://github.com/nguyentronglinh045/pos-cafe/pull/104)) | [49999170331](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49999170331) đạt | [50000386634](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50000386634) đạt, `healthCheck: PASS` | 9 phút 24 giây |
+| `5ebde59` ([#105](https://github.com/nguyentronglinh045/pos-cafe/pull/105)) | [50002852341](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50002852341) đạt | [50004015205](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50004015205) đạt, `healthCheck: PASS` | 9 phút 10 giây |
 
 Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit không còn là đầu `main` trên lượt thật. Lượt `ac466d4` cho thấy CI push trên `main` bị hủy khi merge tiếp; việc hủy một lượt Preview tự động đang chạy vẫn chưa được quan sát.
 
@@ -65,7 +68,8 @@ Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit 
 ### Quét bảo mật, giám sát, container
 
 - Quét bảo mật trên `3ff59a0`: lượt [49976230634](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976230634) hoàn tất, gồm CodeQL cho JavaScript/TypeScript và GitHub Actions, và `npm audit`. Với CodeQL, lượt đạt chỉ có nghĩa là phân tích chạy xong, không có nghĩa là không có cảnh báo.
-- CodeQL đang có 13 cảnh báo mở trên `main@3ff59a0`: 9 mức cao, 4 mức trung bình, đều thuộc JavaScript/TypeScript. AI đọc từng vị trí: 11 cảnh báo nằm trong test hoặc script tự kiểm; 2 nằm trong script vận hành. Không có cảnh báo nào ở code ứng dụng chạy thật. Chưa cảnh báo nào được sửa hay đóng.
+- CodeQL có 13 cảnh báo mở trên `main@3ff59a0`: 9 mức cao, 4 mức trung bình, đều thuộc JavaScript/TypeScript. AI đọc từng vị trí: 11 cảnh báo nằm trong test hoặc script tự kiểm; 2 nằm trong script vận hành. Không có cảnh báo nào ở code ứng dụng chạy thật.
+- Xử lý cùng ngày: [PR #104](https://github.com/nguyentronglinh045/pos-cafe/pull/104) sửa 12 cảnh báo. Cảnh báo còn lại (`js/disabling-certificate-validation`) nằm trong một test cố ý tắt kiểm TLS để xác nhận công cụ từ chối chạy; AI đóng với lý do "used in tests" theo yêu cầu của Linh. Trên `main@5ebde59` không còn cảnh báo CodeQL nào mở: 12 đã sửa, 1 đã đóng. PR #104 chưa có review độc lập.
 - `npm audit`: còn 3 cảnh báo mức trung bình ở gói chỉ dùng khi phát triển (nhóm vitest), không bị ngưỡng hiện tại chặn.
 - Giám sát: lượt chạy tay [49976344398](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976344398) đạt và không mở issue. Test Node của `project-monitor` 7/7 đạt, gồm mở và đóng issue với API giả. Chưa quan sát lượt theo lịch và chưa thử mở issue thật.
 - Container: lượt [49976230577](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976230577) trên `3ff59a0` đạt: build image, chạy với root chỉ đọc và không có capability, kiểm trang chủ, bundle mang SHA ngắn, route SPA, `/api/` trả 404, asset thiếu trả 404 và user không phải root. CI không kiểm việc ghim digest và việc thiếu cấu hình Supabase; hai điểm này AI đối chiếu bằng cách đọc `Dockerfile`. Chưa chạy trên máy của nhóm.
@@ -89,11 +93,11 @@ Phân tích của AI theo tiêu chí TC2.6 trong bản rubric AI đọc ngày 16
 | Tiêu chí Mức 5 | Trạng thái ngày 17/12/2026 |
 | --- | --- |
 | Container | Có image được build và kiểm trong CI. Bản triển khai thật vẫn chạy trên Vercel, không dùng image này. |
-| Quét bảo mật | Có, trên mỗi PR vào `main` và mỗi lần push `main`; lịch hằng tuần đã cấu hình, chưa có lượt nào. Còn 13 cảnh báo CodeQL chưa xử lý. |
+| Quét bảo mật | Có, trên mỗi PR vào `main` và mỗi lần push `main`; lịch hằng tuần đã cấu hình, chưa có lượt nào. Không còn cảnh báo CodeQL nào mở trên `main@5ebde59`; còn 3 cảnh báo `npm audit` mức trung bình ở gói phát triển. |
 | Giám sát và cảnh báo | Đã cấu hình lịch 30 phút; mới có lượt chạy tay, chưa có lượt theo lịch và chưa mở issue thật. |
-| Từ commit tới staging không quá 15 phút | Ba lượt sau khi chia làn mất 9 phút 15 giây, 9 phút 48 giây và 9 phút 50 giây, tính từ lúc merge vào `main`. |
-| Ít nhất 10 lần triển khai tự động | Có 4 lượt thành công: `cc33494`, `59aa2c1`, `ccf5394`, `3ff59a0`. Còn thiếu 6. |
-| Tỷ lệ đạt từ 90% | Chưa đạt. Trong 40 lượt CI push gần nhất trên `main` tính tới `3ff59a0`, 34 lượt đạt ở lần chạy đầu (85%), 5 lượt đỏ ở lần đầu và 1 lượt bị hủy. |
+| Từ commit tới staging không quá 15 phút | Sáu lượt sau khi chia làn mất từ 9 phút 10 giây tới 9 phút 50 giây, tính từ lúc merge vào `main`. |
+| Ít nhất 10 lần triển khai tự động | Có 7 lượt thành công: `cc33494`, `59aa2c1`, `ccf5394`, `3ff59a0`, `f655f5e`, `901f392`, `5ebde59`. Còn thiếu 3. |
+| Tỷ lệ đạt từ 90% | Chưa đạt. Trong 40 lượt CI push gần nhất trên `main` tính tới `5ebde59`, 34 lượt đạt ở lần chạy đầu (85%), 5 lượt đỏ ở lần đầu và 1 lượt bị hủy. |
 
 Tỷ lệ trên tính theo lượt chạy, không phải giá trị M09 trong [cam kết metric](../../cam-ket-san-pham-va-metric-pos-cafe.md).
 
@@ -110,7 +114,6 @@ Tỷ lệ trên tính theo lượt chạy, không phải giá trị M09 trong [c
 
 ## Việc còn mở
 
-- Phân loại và xử lý 13 cảnh báo CodeQL.
 - Đề xuất của AI: ghi thêm các lượt Preview tự động thành công tới khi đủ 10, mỗi lượt kèm thời gian.
 - Quan sát một lượt giám sát theo lịch, một lượt quét bảo mật hằng tuần và một lần mở issue thật.
 - Tìm nguyên nhân hai lượt đỏ cũ ở `ui-audit`; từ `ccf5394` bản tóm tắt CI nêu được cặp màn và giai đoạn hỏng.

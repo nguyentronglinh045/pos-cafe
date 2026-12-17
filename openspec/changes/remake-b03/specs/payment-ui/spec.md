@@ -35,7 +35,7 @@ UI SHALL giữ chọn tất cả, chọn từng dòng và nút tăng theo chu k�
 
 ### Requirement: R04 — Nhập tiền mặt
 
-UI SHALL giữ direct input/keypad chỉ nhận chữ số và cắt tối đa9 chữ số; delete xóa một chữ số, có phím00. Quick Đúng tiền=due; +20k=due+20.000; +50k=due+50.000; 200k/500k cố định. Thiếu tiền khóa thanh toán.
+UI SHALL giữ direct input/keypad chỉ nhận chữ số và cắt tối đa9 chữ số; delete xóa một chữ số, có phím00. Quick Đúng tiền=due; +20k=due+20.000; +50k=due+50.000; 200k/500k cố định. Năm nút quick SHALL luôn hiện. Khi thiếu tiền, UI SHALL khóa thanh toán, đánh dấu ô nhập không hợp lệ bằng màu đỏ và `aria-invalid`, và ghi "Còn thiếu" kèm phép tính ở ô bên dưới. Nút x trong ô nhập SHALL đặt số tiền về 0. (CX-02, cập nhật 17/12/2026.)
 
 #### Scenario: Đơn125.000đ, khách đưa200.000đ
 

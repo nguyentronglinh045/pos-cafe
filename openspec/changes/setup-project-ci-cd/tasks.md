@@ -7,7 +7,7 @@
 - [x] CI ba làn và job gộp (PR #95), giới hạn `ui-audit` và vị trí lỗi (PR #99), test watcher (PR #100).
 - [x] Quét bảo mật (PR #96), giám sát bản demo (PR #97), image container (PR #98).
 - [x] Linh trả lời Q-CD-AUTO-02 ngày 17/12/2026: "Chỉ rotation cần".
-- [ ] Phân loại và xử lý 13 cảnh báo CodeQL đang mở trên `main@3ff59a0`.
+- [x] Xử lý 13 cảnh báo CodeQL của `main@3ff59a0`: 12 sửa ở PR #104, 1 đóng vì nằm trong test (17/12/2026).
 - [ ] Quan sát lượt giám sát theo lịch và một lần mở issue thật.
 - [ ] Ghi đủ 10 bản Preview tự động thành công kèm thời gian.
 

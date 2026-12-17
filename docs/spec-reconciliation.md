@@ -35,7 +35,7 @@ Ngày 08/11/2026 chủ dự án trả lời câu hỏi của Ngọc và Lâm. Ch
 | --- | --- | --- |
 | [floor-operations](#floor-operations) | Spec ghi bộ lọc chỉ làm nổi bật bàn khớp, app đang ẩn bàn không khớp. Spec ghi ô bàn hiện số đơn, app chỉ hiện tổng tiền | Giữ spec cho bộ lọc, sửa app ở CX-01. Đã sửa spec: số đơn xem ở danh sách đơn đang mở |
 | [order-management](#order-management) | Mốc 08/11: đơn mang đi xuất hiện sau lần gửi món đầu | Quy tắc này mô tả bản cũ. Ngày 03/12, [F04/T11](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md) chốt nháp trong phiên và chỉ ghi đơn cùng khoản thu khi xác nhận thành công. |
-| [payment](#payment) | Thiếu tiền thì app ẩn hàng nút nhanh | Đổi ở CX-02, sửa spec khi làm |
+| [payment](#payment) | Ở mốc 08/11, thiếu tiền thì app ẩn hàng nút nhanh | Đã đổi ở CX-02 ([PR #102](https://github.com/nguyentronglinh045/pos-cafe/pull/102), 17/12/2026) và cập nhật [remake-b03 R04](../openspec/changes/remake-b03/specs/payment-ui/spec.md) |
 | [order-history](#order-history) | Ở mốc demo tuần 5, Lịch sử dùng số thứ tự dòng. | CX-04 chốt dùng số đơn do database cấp và chia nhóm theo ngày kinh doanh. Đã cập nhật đặc tả và có [bản kiểm thử cục bộ](workflow/tasks/t11-f04-ban-mang-di-2026-12-03.md#triển-khai-cx-04). |
 | [reporting](#reporting) | Món bán chạy lấy doanh thu cả ngày | Đổi ở CX-05 |
 

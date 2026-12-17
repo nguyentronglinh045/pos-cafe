@@ -9,7 +9,7 @@
 | LV01, LV02 | LV-T01, LV-T02 | Test Node, [các lượt CI](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#bang-chung) |
 | LV03 | LV-T02 | Lượt `9ef887a` dừng ở giới hạn cũ; lượt `ccf5394` đạt với giới hạn mới |
 | LV04 | LV-T03 | Test Node |
-| LV05 | LV-T05 | Lượt 49976230634; 13 cảnh báo CodeQL còn mở |
+| LV05 | LV-T05 | Lượt 49976230634 (13 cảnh báo CodeQL); sau PR #104 không còn cảnh báo mở trên `main@5ebde59` |
 | LV06 | LV-T06 | Test Node, lượt chạy tay 49976344398; chưa có lượt theo lịch và issue thật |
 | LV07 | LV-T07 | Lượt 49976230577 và nội dung `Dockerfile` ở `main@3ff59a0` |
 | LV08 | Không có test | README vận hành trên `main`, câu trả lời Q-CD-AUTO-02 |
