@@ -51,6 +51,21 @@ describe("review: navigation and asynchronous reads", () => {
     expect(register).not.toHaveBeenCalled(); expect(execute).not.toHaveBeenCalled();
   });
 
+  it("names the discard action after what is lost: changes on a sent order, the whole order when it is new", async () => {
+    const { state, actor, renderUI } = await fixture();
+    const saved = state.orders.find(order => order.status === "open")!;
+    const before = structuredClone(state.orders);
+    useAppStore.setState({ currentEmployee: actor, drawer: "order", orderContext: { orderId: saved.id, tableId: saved.tableId, orderType: saved.orderType } });
+    renderUI(<CurrentDrawer />); await screen.findByTestId("order-drawer");
+    await screen.findByText(new RegExp(`Đơn #${saved.orderNo}`));
+    act(() => useAppStore.getState().setDraftItems([...useAppStore.getState().draftItems, { id: id(2), menuItemId: state.menu.menuItems[0].id, quantity: 1, options: [], quotedBasePrice: 30_000 }]));
+    act(() => useAppStore.getState().openDrawer("writeRecovery"));
+    expect(screen.queryByRole("button", { name: "Bỏ đơn" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ thay đổi" }));
+    expect(useAppStore.getState().drawer).toBe("writeRecovery");
+    expect(state.orders).toEqual(before);
+  });
+
   it("locking clears an unsent draft and revokes credentials without a discard prompt", async () => {
     const { state, actor, ports, renderUI } = await fixture(); const revoke = vi.spyOn(ports.permission!.session, "revokeSession");
     useAppStore.setState({ currentEmployee: actor, drawer: "order", orderContext: { orderId: null, tableId: null, orderType: "takeaway" } });
