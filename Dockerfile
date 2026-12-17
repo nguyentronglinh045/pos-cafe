@@ -7,7 +7,9 @@ RUN npm ci --no-fund --no-audit
 COPY . .
 ARG SOURCE_SHA=local
 ENV VITE_DATA_MODE=mock VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= VITE_BUILD_SHA=$SOURCE_SHA
-RUN npm run build
+# POS light CI already type-checks with tsc -b, including files left out of this
+# build context; only the bundle is needed here.
+RUN npx --no-install vite build
 
 # Runs as the image's unprivileged user and listens on 8080.
 FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
