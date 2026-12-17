@@ -1173,7 +1173,7 @@ const laneSet = () => Object.keys(PROJECT_LANES).map(lane => laneSummary(lane));
 test('lanes cover every required phase once, in order, and repeat only runner setup', () => {
   const all = Object.values(PROJECT_LANES).flat();
   assert.deepEqual([...new Set(all)].sort(), [...PROJECT_PHASES].sort());
-  for (const id of PROJECT_PHASES) assert.equal(all.filter(item => item === id).length, { install: 3, browser: 2 }[id] ?? 1, id);
+  for (const id of PROJECT_PHASES) assert.equal(all.filter(item => item === id).length, { install: 3, browser: 3 }[id] ?? 1, id);
   for (const phases of Object.values(PROJECT_LANES))
     assert.deepEqual(phases, PROJECT_PHASES.filter(id => phases.includes(id)));
   for (const lane of ['', 'all', '__proto__', null, undefined]) assert.throws(() => projectLanePhases(lane));

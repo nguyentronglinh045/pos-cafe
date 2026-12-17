@@ -15,7 +15,7 @@ export const PROJECT_PHASES = Object.freeze(['install', 'build', 'unit', 'toolin
 // the PROJECT_PHASES order; install and browser are per-runner setup, every
 // other phase belongs to exactly one lane.
 export const PROJECT_LANES = Object.freeze({
-  core: Object.freeze(['install', 'build', 'unit', 'tooling', 'node-tools', 'edge-resolution', 'permission-static', 'permission-pg16']),
+  core: Object.freeze(['install', 'build', 'unit', 'tooling', 'node-tools', 'browser', 'edge-resolution', 'permission-static', 'permission-pg16']),
   ui: Object.freeze(['install', 'browser', 'runtime-reporters', 'ui-tools', 'ui-remake-selftest', 'ui-audit-selftest',
     'smoke-discovery', 'smoke-preflight', 'smoke', 'ui-selftest']),
   audit: Object.freeze(['install', 'browser', 'ui-audit']),
