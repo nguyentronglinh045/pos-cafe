@@ -51,7 +51,7 @@ test('wrong bytes, dropped/swapped names, duplicate case and missing TC53 mappin
     m => m.cases[0].status='PENDING_T16',m => m.cases[0].variants[0].stage='candidate-e2e',
     m => m.cases[0].variants[0].project='other',m => m.cases[0].sourceHints=[]];
   for (const mutate of mutators) { const m=JSON.parse(manifest); mutate(m); stop(planPerm60(asJson(m),inventory),'PERM_PLAN_MANIFEST'); }
-  stop(planPerm60(manifest.replace('\n','\r\n'),inventory),'PERM_PLAN_MANIFEST');
+  stop(planPerm60(manifest.replaceAll('\n','\r\n'),inventory),'PERM_PLAN_MANIFEST');
   const source=JSON.parse(inventory);source.files[0].sha256='f'.repeat(64);
   stop(planPerm60(manifest,asJson(source)),'PERM_PLAN_SOURCE');
 });

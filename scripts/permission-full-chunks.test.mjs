@@ -92,10 +92,11 @@ test('canonical base64 rejects alternate padding bits, wrong sizes and invalid b
 
 test('duplicate decoded JSON keys, unknown/prototype keys and nested values are refused', () => {
   const encoded = encodeChunks('schema', binding);
-  code(() => decoder(encoded).push(encoded.frames[0].replace('{', '{"schema":"permission-full-chunk-v1",')), 'CHUNK_DUPLICATE_KEY');
-  code(() => decoder(encoded).push(encoded.frames[0].replace('{', '{"\\u0073chema":"permission-full-chunk-v1",')), 'CHUNK_DUPLICATE_KEY');
+  const withFirstKey = member => { assert.equal(encoded.frames[0][0], '{'); return '{' + member + ',' + encoded.frames[0].slice(1); };
+  code(() => decoder(encoded).push(withFirstKey('"schema":"permission-full-chunk-v1"')), 'CHUNK_DUPLICATE_KEY');
+  code(() => decoder(encoded).push(withFirstKey('"\\u0073chema":"permission-full-chunk-v1"')), 'CHUNK_DUPLICATE_KEY');
   for (const key of ['__proto__', 'toString', 'constructor']) {
-    code(() => decoder(encoded).push(encoded.frames[0].replace('{', `{${JSON.stringify(key)}:"x",`)), 'CHUNK_SCHEMA');
+    code(() => decoder(encoded).push(withFirstKey(`${JSON.stringify(key)}:"x"`)), 'CHUNK_SCHEMA');
   }
   code(() => decoder(encoded).push(change(encoded.frames[0], {index:{}})), 'CHUNK_JSON');
   code(() => decoder(encoded).push(encoded.frames[0] + ' trailing'), 'CHUNK_JSON');

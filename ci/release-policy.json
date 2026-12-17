@@ -54,11 +54,11 @@
     "scripts/project-preview.README.md": "47df6e105ee064fbb0ac3f57e13b0602e99b1037a741520c1b70f5ec02a365e5",
     "scripts/permission-runtime-candidate-diagnostic.mjs": "36e488f19e4e5e27656339a1d8e9bf8d904febc0ac8c36e7d6076435e0615f67",
     "scripts/permission-runtime-service-worker.mjs": "e377f42893ada170fe6e4152f943c77a09e95ee431570191cb5f74bc735ac426",
-    "scripts/permission-runtime-diagnostic-selftest.mjs": "8c8c8e283bfb1d187ab4aea2da4cb731899d90280d12c78b306789c1d827c5b2",
+    "scripts/permission-runtime-diagnostic-selftest.mjs": "2576bb8bb3f56732ac321c2856eadca98c47f3c116d49c823405716ef83174ed",
     "scripts/permission-runtime-isolated-receipt.mjs": "3d22da9bbdd39e48ad5cc87ffb0151dfb27847e85b1de5aeecad40ff4f3a6752",
     "scripts/permission-runtime-isolated-receipt-control.mjs": "8297474540f503e05941c93cf5d9bdba9070d66c69087bd522d135ecdbfe23b0",
     "scripts/permission-runtime-isolated-receipt.test.mjs": "24445f4e948cc3118e6c3ba455e0c2f1b18037573f0b883d72c5550e4cfd4cb9",
-    "scripts/permission-runtime-reporter-selftest.mjs": "1d0d61b253d67aa147eff37173d82324bab73635f27b5777582f73f7b6f9e288",
+    "scripts/permission-runtime-reporter-selftest.mjs": "2399441958862663c760a1fee51d6337519a31d20cc078bcd6acfd0ef3728a63",
     "scripts/permission-candidate-browser-control.mjs": "1e7c31100839603b9eb6839f8d0c27d40c8a2c8adade12556e5bab124f0b8b3d",
     "tests/supabase/permissionCandidateUi.ts": "833bd07efd50c6eb257613a635fffd24419cf9f69d860630bf99b08ec8ceca6a",
     "tests/supabase/permissionCandidateDiagnostics.ts": "3847aaebbb409953c6c893fd9d3c012ace19954890f15ccf547b6bba6ce5ef55",
@@ -73,7 +73,7 @@
     "scripts/permission-t04-image-browser.test.mjs": "a11c2ce46661341d9aed9214eccbfe161a50a237895b7820d94e6ceeccc9c785",
     "scripts/permission-t04-image-browser-control.mjs": "84f55a9a882f11bca1032f610366f6636993445c65b3dec8559731e0caa5121d",
     "api/owner-otp.js": "792f16eb278ab7a74a9bcbf7b6ebfeef32c2b7d461d2679626958489ef8d20fb",
-    "scripts/project-public-demo.mjs": "43493e6447444fe1cd3221b45d55a33ced50bf15b8a589c1c2cb014e1f463090",
+    "scripts/project-public-demo.mjs": "cada466552fa2666f662fbd7802bb3390df88f0f04c682a7f431d1a2124d8f9e",
     ".github/workflows/frontend-release.yml": "8492f8325d3cf35c25dd75ca78395f5591dbf9e6c4a7fdde86cc3148a16cce5a"
   },
   "preview": {

@@ -131,7 +131,9 @@ export function createOwnerRecoveryServer({ launchCode, recover, port = 5191, cl
   if (typeof launchCode !== 'string' || launchCode.length < 20 || typeof recover !== 'function')
     throw new Error('OWNER_RECOVERY_CONFIG_INVALID');
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('OWNER_RECOVERY_CONFIG_INVALID');
-  const script = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
+  // The page is our own file with exactly one plain inline script; anything else fails closed.
+  const parts = html.split(/<\/?script\b/i);
+  const script = parts.length === 3 && parts[1].startsWith('>') && parts[2].startsWith('>') ? parts[1].slice(1) : '';
   if (!script) throw new Error('OWNER_RECOVERY_CONFIG_INVALID');
   const scriptHash = createHash('sha256').update(script).digest('base64');
   const expectedCode = digest(launchCode);

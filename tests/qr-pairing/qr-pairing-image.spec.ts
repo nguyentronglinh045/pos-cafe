@@ -59,8 +59,9 @@ test("TC-QRP-05: the PNG downloaded from the panel pairs another browser; jsqr l
   await download.saveAs(file);
   const image = await (await import("node:fs/promises")).readFile(file);
   const link = await readQrInBrowser(owner, image);
-  const origin = new URL(ownerPage.url()).origin;
-  expect(link).toMatch(new RegExp(`^${origin.replace(/[.]/g, "\\.")}/#pair-token=[A-Za-z0-9_-]{43}$`));
+  const prefix = `${new URL(ownerPage.url()).origin}/#pair-token=`;
+  expect(link!.slice(0, prefix.length)).toBe(prefix);
+  expect(link!.slice(prefix.length)).toMatch(/^[A-Za-z0-9_-]{43}$/);
   const token = link!.split("=")[1];
   await owner.close();
 

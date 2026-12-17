@@ -20,6 +20,11 @@ async function json(url, options = {}) {
   return response.json();
 }
 
+// Whole URLs only: a longer host that merely starts with the expected one does not match.
+export function bundleTargets(bundle, backend) {
+  return new Set(bundle.match(/https:\/\/[a-z0-9]+\.supabase\.co(?![\w.-])/g)).has(backend);
+}
+
 async function verifyPublicSite() {
   const origin = "https://" + domain;
   const get = (path, options) => fetch(new URL(path, origin), { ...options, redirect: "error", signal: AbortSignal.timeout(20000) });
@@ -29,7 +34,7 @@ async function verifyPublicSite() {
   const asset = html.match(/<script\b[^>]+src="(\/assets\/index-[\w-]+\.js)"/)?.[1];
   requireState(asset, "Public homepage did not serve the application");
   const script = await get(asset);
-  requireState(script.ok && (await script.text()).includes(staging), "Public client does not target staging");
+  requireState(script.ok && bundleTargets(await script.text(), staging), "Public client does not target staging");
   // No email, request ID or store information. Edge rejects this before any write.
   const gateway = await get("/api/owner-otp", { method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ action: "requestCreateStoreOtp" }) });
