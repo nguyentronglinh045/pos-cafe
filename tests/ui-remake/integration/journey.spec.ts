@@ -27,7 +27,7 @@ for (const [width, height] of [[568, 320], [1920, 1080]]) {
     await expect(page.getByText("Bỏ đơn chưa gửi?", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Tiếp tục chỉnh sửa" }).click();
     await expect(page.getByTestId("order-total-amount")).toHaveAttribute("data-amount", "160000");
-    await page.getByTestId("order-close-button").click(); await page.getByRole("button", { name: "Bỏ đơn", exact: true }).click();
+    await page.getByTestId("order-close-button").click(); await page.getByRole("button", { name: "Bỏ thay đổi", exact: true }).click();
     await expect(page.getByTestId("order-drawer")).toHaveCount(0);
     await open(page, B02); await expect(page.getByTestId("order-total-amount")).toHaveAttribute("data-amount", "125000");
     await expect(chosenArea).toHaveAttribute("aria-pressed","true");
