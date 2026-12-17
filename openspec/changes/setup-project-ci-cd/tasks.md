@@ -8,7 +8,7 @@
 - [x] Bật secret scanning và push protection; thêm năm check bắt buộc cho `main` (AI bật qua API ngày 17/12/2026).
 - [ ] Thành viên khác review PR trên GitHub (mục 1).
 - [x] Đo mã trùng bằng jscpd theo cấu hình ghi lại (mục 3), trên `main@cf03111`; cấu hình ở `main@afec223` (PR #112).
-- [ ] Tách hộp thoại "Bỏ thay đổi?" của 4 drawer cài đặt thành component chung (PR #114, chưa merge).
+- [x] Tách hộp thoại "Bỏ thay đổi?" của 4 drawer cài đặt thành component chung (`main@86c9fd2`, PR #114).
 - [ ] Gộp các script worker trùng: không làm theo DEC-CQ-03.
 - [ ] Thêm lý do cho 4 chỗ tắt `react-hooks/exhaustive-deps` có từ trước (LQ02).
 
