@@ -4,7 +4,7 @@
 
 ## Preview tự động — 17/12/2026
 
-Với Preview, bước dispatch tay và người duyệt trong FP-T08 và CD-02 không còn áp: Preview tự động không chờ dispatch hay người duyệt (xem CICD-09). Tiền đề "sau full backend/oracle/review" của FP-T08 không còn áp cho Preview: ngày 17/12/2026 Linh chọn "Bỏ cho Preview" ở [Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01). Bước kiểm browser functional của FP-T08 vẫn là nghĩa vụ mở; application smoke vẫn NOT_RUN. CD-02 vẫn áp cho môi trường production.
+Với Preview, bước dispatch tay và người duyệt trong FP-T08 và CD-02 không còn áp: Preview tự động không chờ dispatch hay người duyệt (xem CICD-09). Tiền đề "sau full backend/oracle/review" của FP-T08 không còn áp cho Preview tự động: ngày 17/12/2026 Linh chọn "Bỏ cho Preview" khi được hỏi về Preview tự động ở [Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01); với lượt Preview chạy tay, tiền đề này vẫn giữ. Bước kiểm browser functional của FP-T08 vẫn là nghĩa vụ mở; application smoke vẫn NOT_RUN. CD-02 vẫn áp cho môi trường production.
 
 | TC | Kiểm chứng | Oracle |
 | --- | --- | --- |

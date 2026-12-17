@@ -9,8 +9,8 @@ Ngày 16/12/2026 Linh nêu: CI đạt ở lượt đầu khoảng 86%, đã có 
 <a id="dec-cd-auto-01"></a>
 ## DEC-CD-AUTO-01 — Chuyển giao liên tục tới Preview
 
-- Trạng thái: đã chấp nhận. Điều kiện full acceptance và hai review của FP01 không còn áp cho Preview: Ngày 17/12/2026 Linh trả lời Q-CD-AUTO-01 bằng lựa chọn "Bỏ cho Preview", xem [Q-CD-AUTO-01](#q-cd-auto-01).
-- Ngày đề xuất/chốt: 16/12/2026.
+- Trạng thái: đã chấp nhận. Điều kiện full acceptance và hai review của FP01 không còn áp cho Preview tự động: ngày 17/12/2026 Linh trả lời Q-CD-AUTO-01 bằng lựa chọn "Bỏ cho Preview", xem [Q-CD-AUTO-01](#q-cd-auto-01). Lượt Preview chạy tay (dispatch cho rotation hoặc dự phòng) không thuộc câu trả lời này và vẫn theo FP01.
+- Ngày đề xuất/chốt: 16/12/2026; phần FP01 cho Preview tự động chốt 17/12/2026.
 - Người đề xuất / người chốt: AI đề xuất hai phương án; Linh chốt bằng câu trả lời "Phương án A".
 - Phương án đã cân nhắc:
   - **A, Continuous Delivery:** Preview tự chạy sau mỗi lượt CI push thành công trên `main`, không cần duyệt; bản demo công khai tự khởi động nhưng giữ một bước duyệt môi trường `production`.
@@ -19,19 +19,19 @@ Ngày 16/12/2026 Linh nêu: CI đạt ở lượt đầu khoảng 86%, đã có 
 - Việc Linh làm và chốt thêm: Linh tự gỡ người duyệt của môi trường GitHub `Preview` (AI kiểm qua GitHub API ngày 16/12/2026: không có required reviewer hay wait timer, admin bypass tắt, chỉ nhánh `main`; `production` giữ người duyệt `nguyentronglinh045`). Sau khi AI đối chiếu rubric, Linh nói "Thêm health check". Linh merge PR #93 lúc 00:46:25 UTC ngày 17/12/2026.
 - Phần AI thiết kế trong phạm vi phương án A: điều kiện kích hoạt, cách hủy lượt cũ, chế độ dữ liệu của lượt tự động, cách kiểm HTTP (bundle chứa 7 ký tự đầu SHA và URL staging, 3 lần cách 5 giây, secret bypass) và nội dung AP01–AP05. Linh duyệt ở mức phương án và merge PR #93, không duyệt từng dòng yêu cầu.
 - Hệ quả và giới hạn chấp nhận: Preview không còn người duyệt; production vẫn cần Linh duyệt; các giới hạn ở mục [Giới hạn](#gioi-han).
-- Thay thế: các mệnh đề về Preview chạy tay và owner review trong CICD-05-PREVIEW, CICD-05 và FP01, "chỉ manual" của CICD-05 cho bước khởi động public demo, điều kiện full acceptance và hai review của FP01 cho Preview (theo Q-CD-AUTO-01, Linh chốt 17/12/2026), phần HTTP smoke của FP08, và phạm vi "chưa approval" của CICD-06; chi tiết ở [CICD-09](../../../openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md#cicd-09-auto-preview--17122026).
+- Thay thế: các mệnh đề về Preview chạy tay và owner review trong CICD-05-PREVIEW, CICD-05 và FP01, "chỉ manual" của CICD-05 cho bước khởi động public demo, điều kiện full acceptance và hai review của FP01 cho Preview tự động (theo Q-CD-AUTO-01, Linh chốt 17/12/2026; lượt Preview chạy tay không đổi), phần HTTP smoke của FP08, và phạm vi "chưa approval" của CICD-06; chi tiết ở [CICD-09](../../../openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md#cicd-09-auto-preview--17122026).
 
 <a id="q-cd-auto-01"></a>
 ## Q-CD-AUTO-01 — Điều kiện full acceptance trước Preview (Linh đã chốt 17/12/2026)
 
 - Tình huống cụ thể: từ `main@cc33494`, mỗi lượt CI push thành công của commit đầu `main` tạo một Preview theo cấu hình hiện tại của project (`supabase` ở lượt 49947451170), tức một functional deployment nối DB staging. URL Preview hiện mở được không cần đăng nhập.
-- Đã biết / chưa rõ: FP01 và quyết định ngày 23/10/2026 "Đủ toàn bộ gate rồi mới đưa web lên, dù qua đêm" yêu cầu full acceptance hiện hành và hai review độc lập trước khi tạo web deployment. Luồng tự động chỉ cần CI push thành công cùng các phép kiểm nguồn, file đã ghim, môi trường và cấu hình; nó không kiểm điều kiện full acceptance. README vận hành trên `main` cũng đã bỏ câu tương ứng trong PR #93 (AI viết, Linh merge). Việc bỏ điều kiện này cho Preview là hệ quả AI suy ra từ phương án A; Linh chưa xác nhận riêng. Trang này không xác minh các bản Preview chạy tay trước đó có đáp ứng điều kiện này hay không.
+- Đã biết / chưa rõ: FP01 và quyết định ngày 23/10/2026 "Đủ toàn bộ gate rồi mới đưa web lên, dù qua đêm" yêu cầu full acceptance hiện hành và hai review độc lập trước khi tạo web deployment. Luồng tự động chỉ cần CI push thành công cùng các phép kiểm nguồn, file đã ghim, môi trường và cấu hình; nó không kiểm điều kiện full acceptance. README vận hành trên `main` cũng đã bỏ câu tương ứng trong PR #93 (AI viết, Linh merge). Việc bỏ điều kiện này cho Preview là hệ quả AI suy ra từ phương án A; tại lúc hỏi, Linh chưa xác nhận riêng. Trang này không xác minh các bản Preview chạy tay trước đó có đáp ứng điều kiện này hay không.
 - Phương án A, bỏ điều kiện cho Preview: giữ luồng tự động của DEC-CD-AUTO-01; domain chính vẫn qua bước Linh duyệt `production`. Đổi lại bản Preview vừa qua CI, chưa qua full acceptance, chạy trên DB staging tại một URL ai có link cũng mở được.
 - Phương án B, giữ điều kiện: Preview quay về chạy tay sau khi đủ gate; mất phần tự động vừa làm, và tiêu chí triển khai tự động của rubric không còn cơ chế đáp ứng.
 - Khuyến nghị của AI: phương án A, vì Preview không phải domain chính, bước duyệt `production` vẫn giữ, và đây là mục đích của DEC-CD-AUTO-01. Đây là khuyến nghị, không phải lựa chọn của Linh.
 - Tác động: FP01 trong spec, tiền đề của FP-T08 trong testplan, dòng FP01 trong traceability.
-- Phần phải chờ / phần độc lập: trước khi Linh trả lời, mâu thuẫn giữa FP01 và luồng tự động được ghi là còn mở, và luồng tự động vẫn chạy trên `main` vì AI không tắt nó khi chưa có yêu cầu. Câu trả lời đã đóng mâu thuẫn này cho Preview.
-- Trả lời và nguồn/ngày: AI hỏi Linh ngày 17/12/2026 với hai lựa chọn "Bỏ cho Preview" và "Giữ điều kiện" (giữ thì quay về Preview chạy tay). Cùng ngày Linh chọn **"Bỏ cho Preview"**. Hệ quả: Preview tự động không cần full acceptance và hai review độc lập trước khi triển khai. Lựa chọn chỉ nói về Preview; mệnh đề FP01 với web deployment khác, gồm public demo, không bị câu trả lời này thay đổi, và domain chính vẫn qua bước Linh duyệt `production`. Kiểm browser chức năng trên Preview (FP-T08) vẫn là nghĩa vụ mở; application smoke vẫn NOT_RUN.
+- Phần phải chờ / phần độc lập: trước khi Linh trả lời, mâu thuẫn giữa FP01 và luồng tự động được ghi là còn mở, và luồng tự động vẫn chạy trên `main` vì AI không tắt nó khi chưa có yêu cầu. Câu trả lời đã đóng mâu thuẫn này cho Preview tự động.
+- Trả lời và nguồn/ngày: AI hỏi Linh ngày 17/12/2026 với hai lựa chọn "Bỏ cho Preview" và "Giữ điều kiện" (giữ thì quay về Preview chạy tay). Cùng ngày Linh chọn **"Bỏ cho Preview"**. Hệ quả: Preview tự động không cần full acceptance và hai review độc lập trước khi triển khai. Câu hỏi và lựa chọn chỉ nói về Preview tự động; mệnh đề FP01 với lượt Preview chạy tay (dispatch cho rotation hoặc dự phòng) và web deployment khác, gồm public demo, không bị câu trả lời này thay đổi, và domain chính vẫn qua bước Linh duyệt `production`. Kiểm browser chức năng trên Preview (FP-T08) vẫn là nghĩa vụ mở; application smoke vẫn NOT_RUN.
 - Quyết định liên quan: DEC-CD-AUTO-01.
 
 ## Luồng hiện hành
@@ -104,6 +104,7 @@ Phần này là phân tích của AI theo tiêu chí TC2.6 trong bản rubric c�
 ## Việc còn mở
 
 - Đã xong: Linh trả lời [Q-CD-AUTO-01](#q-cd-auto-01) ngày 17/12/2026.
+- Còn lệch: README vận hành trên `main` (`scripts/project-preview.README.md`, PR #93, AI viết) đã bỏ câu chỉ chạy Preview sau khi đủ acceptance và review độc lập cho cả lượt chạy tay, trong khi câu trả lời của Linh chỉ nói về Preview tự động. Cần Linh quyết: áp câu trả lời cho cả lượt chạy tay, hoặc AI thêm lại câu đó cho lượt chạy tay ở một PR vào `main`.
 - Đề xuất của AI: ghi thêm các lượt Preview tự động thành công cho đến khi đủ 5 bản, mỗi bản kèm lượt CI, thời điểm push và thời điểm Preview xong.
 - Kế hoạch [G01–G10](../g01-g10-plan.md) không đổi trong lượt này: thay đổi không hoàn tất mục T nào (T16 cần gói phát hành và kiểm bản giao riêng).
 
@@ -155,3 +156,13 @@ R-EVID vòng 2 trên `b5486b3` trả CHANGES_REQUESTED với 3 lỗi chặn ([b�
 Vòng 3 trên candidate `4111344`: R-EVID và R-SCOPE đều trả **APPROVE**, không còn lỗi chặn ([R-EVID](project-cd-auto-preview-2026-12-17/review-r3-evid.md), [R-SCOPE](project-cd-auto-preview-2026-12-17/review-r3-scope.md)). R-SCOPE ghi rõ APPROVE không có nghĩa là duyệt việc bỏ điều kiện full acceptance cho Preview. Sau vòng 3, AI áp hai đề xuất không chặn chung của hai reviewer vào Q-CD-AUTO-01: chế độ Preview ghi theo cấu hình hiện tại, và trường trả lời nêu rõ chưa hỏi riêng việc giữ luồng tự động trong lúc chờ.
 
 Sau vòng 3: Ngày 17/12/2026 Linh trả lời Q-CD-AUTO-01 bằng lựa chọn "Bỏ cho Preview". AI cập nhật DEC, Q-CD-AUTO-01, mệnh đề FP01 trong CICD-09, tiền đề FP-T08 trong testplan, ghi chú traceability, proposal, tasks, chỉ mục quyết định và chỉ mục công việc; hai reviewer kiểm lại phần đổi này.
+
+Vòng 4 trên candidate `f964705` (ghi câu trả lời của Linh): R-EVID trả **APPROVE**, R-SCOPE trả **CHANGES_REQUESTED** với một lỗi chặn ([R-EVID](project-cd-auto-preview-2026-12-17/review-r4-evid.md), [R-SCOPE](project-cd-auto-preview-2026-12-17/review-r4-scope.md)).
+
+| Finding | Mức | Xử lý |
+|---|---|---|
+| V4-01 | chặn | Câu hỏi nói về Preview tự động nhưng nhiều chỗ ghi "cho Preview" chung chung, phủ cả lượt chạy tay. Đổi thành "Preview tự động" ở DEC, Q, CICD-09, testplan, traceability, proposal và chỉ mục quyết định; ghi lượt Preview chạy tay vẫn theo FP01; ghi chỗ lệch với README vận hành trên `main` vào Việc còn mở. |
+| N4-a, R-EVID | không chặn | Dòng "Đã biết / chưa rõ" ghi "tại lúc hỏi, Linh chưa xác nhận riêng". |
+| N4-b | không chặn | Thêm ngày chốt phần FP01 vào DEC; sửa chữ hoa sau dấu hai chấm. |
+| N4-c | không chặn | Thêm một câu cuối header đối chiếu 25/10/2026 của spec, dẫn tới CICD-09. |
+| N4-d | không chặn | Claim trong `report-source-map.md` ghi Preview tự động không qua full acceptance. |
