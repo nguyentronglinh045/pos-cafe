@@ -69,7 +69,7 @@ Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit 
 
 - Quét bảo mật trên `3ff59a0`: lượt [49976230634](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976230634) hoàn tất, gồm CodeQL cho JavaScript/TypeScript và GitHub Actions, và `npm audit`. Với CodeQL, lượt đạt chỉ có nghĩa là phân tích chạy xong, không có nghĩa là không có cảnh báo.
 - CodeQL có 13 cảnh báo mở trên `main@3ff59a0`: 9 mức cao, 4 mức trung bình, đều thuộc JavaScript/TypeScript. AI đọc từng vị trí: 11 cảnh báo nằm trong test hoặc script tự kiểm; 2 nằm trong script vận hành. Không có cảnh báo nào ở code ứng dụng chạy thật.
-- Xử lý cùng ngày: [PR #104](https://github.com/nguyentronglinh045/pos-cafe/pull/104) sửa 12 cảnh báo. Cảnh báo còn lại (`js/disabling-certificate-validation`) nằm trong một test cố ý tắt kiểm TLS để xác nhận công cụ từ chối chạy; AI đóng với lý do "used in tests" theo yêu cầu của Linh. Trên `main@5ebde59` không còn cảnh báo CodeQL nào mở: 12 đã sửa, 1 đã đóng. PR #104 chưa có review độc lập.
+- Xử lý cùng ngày: [PR #104](https://github.com/nguyentronglinh045/pos-cafe/pull/104) sửa 12 cảnh báo. Cảnh báo còn lại (`js/disabling-certificate-validation`) nằm trong một test cố ý tắt kiểm TLS để xác nhận công cụ từ chối chạy; AI đóng với lý do "used in tests" theo yêu cầu của Linh. Trên `main@5ebde59` không còn cảnh báo CodeQL nào mở: 12 đã sửa, 1 đã đóng. Ba PR #102, #104, #105 không có review độc lập lúc merge; sau merge một subagent đã review thay đổi `3ff59a0..5ebde59` và không tìm thấy lỗi mới buộc sửa ([báo cáo](project-cicd-level5-2026-12-17/review-r3-cx-codeql.md)).
 - `npm audit`: còn 3 cảnh báo mức trung bình ở gói chỉ dùng khi phát triển (nhóm vitest), không bị ngưỡng hiện tại chặn.
 - Giám sát: lượt chạy tay [49976344398](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976344398) đạt và không mở issue. Test Node của `project-monitor` 7/7 đạt, gồm mở và đóng issue với API giả. Chưa quan sát lượt theo lịch và chưa thử mở issue thật.
 - Container: lượt [49976230577](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976230577) trên `3ff59a0` đạt: build image, chạy với root chỉ đọc và không có capability, kiểm trang chủ, bundle mang SHA ngắn, route SPA, `/api/` trả 404, asset thiếu trả 404 và user không phải root. CI không kiểm việc ghim digest và việc thiếu cấu hình Supabase; hai điểm này AI đối chiếu bằng cách đọc `Dockerfile`. Chưa chạy trên máy của nhóm.
@@ -144,3 +144,16 @@ Hai subagent không tham gia tạo nội dung, chỉ đọc: R-EVID kiểm đún
 | E7 | không chặn | Hai nhánh tạm còn trên GitHub | Chờ Linh đồng ý trước khi dọn |
 | F1–F3, N1, N2 | không chặn | Câu chữ của lượt chạy lặp, phạm vi review code, giới hạn thời gian ở CICD-03, báo cáo lưu thiếu vị trí và cách kiểm lại | Đã sửa sau vòng 2 |
 | N3 | không chặn | Diễn giải của AI ở LV08 cần báo cho Linh | Báo khi bàn giao |
+
+### Cập nhật sau PR #102, #104, #105
+
+Một subagent không tham gia tạo nội dung review bản cập nhật docs `04a3f90` và code `3ff59a0..5ebde59`: [báo cáo vòng 1](project-cicd-level5-2026-12-17/review-r3-cx-codeql.md).
+
+| Finding | Loại | Nội dung | Xử lý |
+| --- | --- | --- | --- |
+| D1 | chặn | Hồ sơ tuần 5 còn ba câu nói ngược với CX-02, CX-03 đã làm | Ghi mốc 08/11/2026 và trạng thái mới |
+| D2 | chặn | Mốc 5 bản Preview còn ghi chưa đạt | Đánh dấu xong, ghi mốc `cc33494`, trỏ sang hồ sơ này |
+| D3–D7 | không chặn | Mốc commit, câu chữ, CX-07 đã lỗi thời | Đã sửa |
+| C1 | không chặn, lỗi cũ của code | Trang khôi phục chủ quán không chạy trên checkout CRLF | Ghi ở `docs/limitations.md`; chưa sửa code |
+| C2 | không chặn | Phép so URL backend còn nhận dạng `host@host-khác` | Chưa sửa |
+| C3 | không chặn | `journey.spec.ts` và `qr-pairing-image.spec.ts` đã sửa nhưng chưa chạy | Còn mở |

@@ -26,7 +26,7 @@ Tra nhanh các nút hay gặp ([permissionUi.ts:6-23](https://github.com/nguyent
 
 ### Bỏ thay đổi chưa gửi
 
-Đóng màn đơn khi còn thay đổi chưa gửi thì app hỏi "Bỏ đơn chưa gửi?" với hai nút "Tiếp tục chỉnh sửa" và "Bỏ đơn". **Bỏ nghĩa là trở về bản đã lưu gần nhất trên server.** Quy tắc này giống nhau cho đơn tại bàn và đơn mang đi.
+Ở mốc 08/11/2026, đóng màn đơn khi còn thay đổi chưa gửi thì app hỏi "Bỏ đơn chưa gửi?" với hai nút "Tiếp tục chỉnh sửa" và "Bỏ đơn"; từ 17/12/2026 đơn đã gửi có tiêu đề và nút riêng ([CX-03](#việc-chưa-xử-lý)). **Bỏ nghĩa là trở về bản đã lưu gần nhất trên server.** Quy tắc này giống nhau cho đơn tại bàn và đơn mang đi.
 
 | Trường hợp | Kết quả khi bỏ |
 | --- | --- |
@@ -37,7 +37,7 @@ Tra nhanh các nút hay gặp ([permissionUi.ts:6-23](https://github.com/nguyent
 | Máy khác vừa sửa đơn này | Về bản mới nhất trên server, tức có cả phần máy khác vừa gửi |
 | Tải lại trang hoặc đóng tab | Hiện app không hỏi, phần chưa gửi mất luôn. Sẽ thêm cảnh báo trước khi tải lại hoặc đóng tab, xem [CX-09](#việc-chưa-xử-lý) |
 
-Với ca N01-03 B5 trên bản demo r03, bấm **Bỏ đơn** sẽ đóng màn đơn. Khi mở lại, đơn #24 vẫn là 125.000đ vì phần thêm chưa gửi đã được bỏ. Đây là kết quả r03 đã ghi, được đối chiếu với bản trả lời của chủ dự án. Với đơn đã gửi, [CX-03](#việc-chưa-xử-lý) chỉ đổi nhãn nút thành **Bỏ thay đổi**.
+Với ca N01-03 B5 trên bản demo r03, bấm **Bỏ đơn** sẽ đóng màn đơn. Khi mở lại, đơn #24 vẫn là 125.000đ vì phần thêm chưa gửi đã được bỏ. Đây là kết quả r03 đã ghi, được đối chiếu với bản trả lời của chủ dự án. Với đơn đã gửi, [CX-03](#việc-chưa-xử-lý) đổi nhãn nút thành **Bỏ thay đổi** và không đổi hành vi; ngày 17/12/2026 đổi thêm tiêu đề hộp thoại.
 
 ### Các câu khác
 
@@ -49,7 +49,7 @@ Với ca N01-03 B5 trên bản demo r03, bấm **Bỏ đơn** sẽ đóng màn �
 | Q-N01-4 bỏ nháp | [Hành vi đóng màn và quay về bản đã lưu](#bỏ-thay-đổi-chưa-gửi), kèm CX-03 và CX-09 |
 | Q-N01-5 số đơn trên bàn | "Số đơn" là số thứ tự đơn như #24, xem ở danh sách Đơn đang mở. Ô bàn chỉ ghi tên bàn và tổng tiền. Đã sửa [floor-operations](../../../openspec/specs/floor-operations/spec.md) |
 | Q-N01-6 nguồn kịch bản gọi món | Dùng [remake-b02](../../../openspec/changes/remake-b02/specs/order-workspace/spec.md) (B02-01…10) làm nguồn expected, vì bản này khớp giao diện hiện tại; không dùng bảng B02 cũ đã chuyển thành lịch sử |
-| Q-N01-7 nút nhanh khi thiếu tiền | N01-05 B4 giữ expected **Đúng tiền** đưa số tiền về 125.000đ trong fixture. Lượt r03 ghi lệch, chờ sửa [CX-02](#việc-chưa-xử-lý) |
+| Q-N01-7 nút nhanh khi thiếu tiền | N01-05 B4 giữ expected **Đúng tiền** đưa số tiền về 125.000đ trong fixture. Lượt r03 ghi lệch; đã sửa ở [CX-02](#việc-chưa-xử-lý) ngày 17/12/2026, kết quả r03 giữ làm lịch sử |
 | Q-N01-8 lọc bàn | N01-01 B4 giữ expected làm nổi bật bàn khớp và vẫn hiển thị các bàn khác. Lượt r03 ghi lệch, chờ sửa [CX-01](#việc-chưa-xử-lý) |
 | H-Q1 hướng dẫn | "Hướng dẫn hiện có" là [demo-runbook](../../demo-runbook.md), mục Flow Demo Chính. 20 góp ý của Lâm dùng để sửa file này |
 | H-Q3 thứ tự Báo cáo | Xem Báo cáo ở bước 11, sau khi trả xong cả hai phần; đã sửa runbook |
@@ -59,7 +59,7 @@ Với ca N01-03 B5 trên bản demo r03, bấm **Bỏ đơn** sẽ đóng màn �
 
 Chủ dự án đã chốt hướng làm cho tất cả các mục; lúc lập bảng ngày 08/11/2026 chưa có code. Khi làm từng mục, sửa luôn các tài liệu ghi ở cột cuối. Cột "Hiện trạng" giữ nguyên theo mốc lập bảng.
 
-Cập nhật 17/12/2026: CX-02 và CX-03 đã vào `main` qua [PR #102](https://github.com/nguyentronglinh045/pos-cafe/pull/102) (Ngọc làm, `f655f5e`). Với đơn đã gửi, Linh chốt thêm việc đổi tiêu đề hộp thoại thành "Bỏ thay đổi chưa gửi?", làm ở [PR #105](https://github.com/nguyentronglinh045/pos-cafe/pull/105) (`5ebde59`).
+Cập nhật 17/12/2026: CX-02 và CX-03 đã vào `main` qua [PR #102](https://github.com/nguyentronglinh045/pos-cafe/pull/102) (Ngọc làm, `f655f5e`). Với đơn đã gửi, Linh chốt thêm việc đổi tiêu đề hộp thoại thành "Bỏ thay đổi chưa gửi?", làm ở [PR #105](https://github.com/nguyentronglinh045/pos-cafe/pull/105) (`5ebde59`). Các phiếu kịch bản N01-03 và N01-05 của lượt r03 giữ nguyên làm lịch sử, chưa có bản mới theo chữ và nút mới. Với CX-07, bản demo công khai đã phát hành lại từ `main`, bản mới nhất lúc ghi là `901f392`.
 
 | Mã | Việc | Hiện trạng | Phương án | Tài liệu phải sửa khi làm |
 | --- | --- | --- | --- | --- |
