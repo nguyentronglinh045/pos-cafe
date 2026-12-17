@@ -12,7 +12,7 @@
 | LQ-T04 | Đọc `.gitleaksignore` | Mỗi dấu vân tay nằm dưới một nhóm có lý do; số dấu vân tay khớp số phát hiện đã phân loại. |
 | LQ-T05 | Đọc cài đặt qua API GitHub | Đúng sáu check bắt buộc, nhánh phải cập nhật trước khi merge; secret scanning và push protection bật. |
 
-Chưa có lượt CI nào đỏ vì lint, chưa có lượt quét theo lịch hằng tuần, và push protection chưa được thử bằng một lần push thật. LQ-T02 và LQ-T04 là kiểm bằng cách đọc, không có test tự động.
+Theo LQ-T02, `main@cf03111` chưa đạt: 11 chỗ tắt PR #110 thêm có lý do, 4 chỗ có từ trước thì chưa. Chưa có lượt CI nào đỏ vì lint, chưa có lượt quét theo lịch hằng tuần, và push protection chưa được thử bằng một lần push thật. LQ-T02 và LQ-T04 là kiểm bằng cách đọc, không có test tự động.
 
 ## CI song song, quét bảo mật, giám sát, container — 17/12/2026
 

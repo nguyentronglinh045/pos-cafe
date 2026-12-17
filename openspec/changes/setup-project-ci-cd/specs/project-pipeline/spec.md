@@ -4,12 +4,12 @@
 
 ## CICD-11-LINT-SECRET-SCAN — 17/12/2026
 
-Nguồn: [DEC-CQ-01](../../../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#dec-cq-01). Linh chọn ngày 17/12/2026 thêm linter và quét secret vào CI, bật secret scanning, push protection và thêm check bắt buộc; công cụ, quy tắc và danh sách check do AI chọn. Hiện thực ở `main@cf03111`; LQ05 và LQ06 là cài đặt GitHub, không nằm trong code. Mục này bổ sung CICD-10: trigger của job `Secret scan` theo LV05, và LQ05 thay câu "chỉ bắt buộc check `Build, unit, tooling and mock UI`" trong phần giới hạn của [hồ sơ CI Mức 5](../../../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#gioi-han).
+Nguồn: [DEC-CQ-01](../../../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#dec-cq-01). Linh chọn ngày 17/12/2026 thêm linter và quét secret vào CI, bật secret scanning, push protection và thêm check bắt buộc; công cụ, quy tắc và danh sách check do AI chọn. Hiện thực ở `main@cf03111`; LQ05 và LQ06 là cài đặt GitHub, không nằm trong code. Mục này bổ sung CICD-10: trigger của job `Secret scan` theo LV05. LQ05 bổ sung danh sách check bắt buộc của CICD-01 và thay câu "chỉ bắt buộc check `Build, unit, tooling and mock UI`" trong phần giới hạn của [hồ sơ CI Mức 5](../../../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#gioi-han).
 
 | ID | Yêu cầu SHALL |
 | --- | --- |
 | LQ01 | Workflow `Code quality` SHALL chạy job `Lint` (`npm run lint`, ESLint trên toàn repo trừ thư mục phụ thuộc, đầu ra build và báo cáo) khi có PR vào `main`, push `main` và chạy tay. Mọi lỗi lint SHALL làm job đỏ. Workflow không nhận secret của dự án và chỉ có quyền đọc nội dung repo. |
-| LQ02 | Quy tắc bị nới hoặc tắt toàn cục SHALL có chú thích lý do trong `eslint.config.js`. Chỗ tắt quy tắc theo dòng SHALL kèm lý do sau `--`. Chỗ tắt không còn tác dụng SHALL bị báo lỗi. |
+| LQ02 | Quy tắc bị nới hoặc tắt SHALL có chú thích lý do trong `eslint.config.js`. Chỗ tắt quy tắc theo dòng SHALL kèm lý do sau `--`. Chỗ tắt không còn tác dụng SHALL bị báo lỗi. Trên `main@cf03111` còn 4 chỗ tắt có từ trước chưa có lý do sau `--`, nên LQ02 chưa đạt đủ. |
 | LQ03 | `Security scan` SHALL có job `Secret scan`: tải gitleaks bản ghim và kiểm SHA-256 trước khi chạy; quét lịch sử của mọi nhánh và tag mà bước checkout tải về, với quy tắc mặc định; che giá trị trong log và báo cáo; đẩy báo cáo SARIF vào code scanning. Phát hiện không có trong `.gitleaksignore` SHALL làm job đỏ. |
 | LQ04 | Một dấu vân tay SHALL chỉ được thêm vào `.gitleaksignore` sau khi đọc vị trí và xác định không phải secret, và SHALL nằm dưới một dòng chú thích nêu lý do. |
 | LQ05 | Branch rule của `main` SHALL bắt buộc sáu check: `Build, unit, tooling and mock UI`, `Lint`, `Secret scan`, `CodeQL (javascript-typescript)`, `CodeQL (actions)`, `Dependency advisories`; nhánh phải cập nhật theo `main` trước khi merge. |

@@ -8,6 +8,7 @@
 - [x] Bật secret scanning và push protection; thêm năm check bắt buộc cho `main` (AI bật qua API ngày 17/12/2026).
 - [ ] Thành viên khác review PR trên GitHub (mục 1).
 - [ ] Báo cáo trùng lặp mã theo cấu hình ghi lại (mục 3).
+- [ ] Thêm lý do cho 4 chỗ tắt `react-hooks/exhaustive-deps` có từ trước (LQ02).
 
 ## CI song song, quét bảo mật, giám sát, container — 17/12/2026
 

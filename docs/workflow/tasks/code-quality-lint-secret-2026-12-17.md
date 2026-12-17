@@ -10,7 +10,7 @@ AI đối chiếu với repo và GitHub cùng ngày:
 
 | Điểm | Kết quả AI đọc được |
 | --- | --- |
-| PR có review | 0/104 PR đã merge (65 vào `main`, 39 vào `docs`) có review của người khác trên GitHub. Branch rule của `main` yêu cầu 0 lượt duyệt. |
+| PR có review | 0/104 PR đã merge vào `main` (65) và `docs` (39) có review của người khác trên GitHub; không tính 1 PR vào `ai-log`. Branch rule của `main` yêu cầu 0 lượt duyệt. |
 | Linter | `main@67da8ac` không có cấu hình hay lệnh lint. Kiểm tra kiểu của TypeScript không thay được linter. |
 | Quét secret | CI không có bước quét secret. Secret scanning và push protection của GitHub đang tắt. |
 | Trùng lặp mã | Script tạm của AI (không phải jscpd, không lưu cấu hình) ước khoảng 4,5% trên toàn repo và khoảng 1,3% trong `src`. Đây không phải số đo theo M08. |
@@ -31,13 +31,13 @@ AI đề xuất bốn mục: (1) thành viên khác review PR trên GitHub; (2) 
 
 | PR | Merge | Nội dung |
 | --- | --- | --- |
-| [#110](https://github.com/nguyentronglinh045/pos-cafe/pull/110) | `cf03111` | `eslint.config.js`, lệnh `npm run lint`, workflow `Code quality` với job `Lint`. Job `Secret scan` trong workflow `Security scan`, `.gitleaks.toml`, `.gitleaksignore`. Sửa lỗi lint trong 83 file mã, test và script, gồm cả một test đếm số file trong gói npm. Cập nhật hash ghim trong `ci/release-policy.json` và `ci/backend-only-tests.json`; thêm đoạn mô tả vào `README.md`. |
+| [#110](https://github.com/nguyentronglinh045/pos-cafe/pull/110) | `cf03111` | `eslint.config.js`, lệnh `npm run lint`, workflow `Code quality` với job `Lint`. Job `Secret scan` trong workflow `Security scan`, `.gitleaks.toml`, `.gitleaksignore`. Sửa lỗi lint trong 83 file mã, test và script. Trong 83 file này có `scripts/permission-ci1-intake.test.mjs`: số gói tarball đếm trong `package-lock.json` đổi từ 377 thành 477 do thêm devDependencies, không phải sửa lỗi lint. Cập nhật hash ghim trong `ci/release-policy.json` và `ci/backend-only-tests.json`; thêm đoạn mô tả vào `README.md`. |
 
 Phiên bản: ESLint 10.17.0, @eslint/js 10.0.1, typescript-eslint 8.76.0, eslint-plugin-react-hooks 7.1.1, globals 17.15.0. gitleaks 8.30.1 không nằm trong `package.json`; job tải bản phát hành chính thức và kiểm SHA-256 ghim trong workflow trước khi chạy.
 
 ## Cài đặt GitHub
 
-AI bật qua API ngày 17/12/2026, trước khi PR #110 merge:
+AI bật qua API ngày 17/12/2026, trước khi PR #110 merge (thứ tự theo phiên làm việc của AI; API chỉ cho xem trạng thái hiện tại):
 
 - Secret scanning: bật. Push protection: bật.
 - Check bắt buộc của `main`: trước đó chỉ có `Build, unit, tooling and mock UI`. Thêm `Lint`, `Secret scan`, `CodeQL (javascript-typescript)`, `CodeQL (actions)` và `Dependency advisories`. Giữ nguyên yêu cầu nhánh phải cập nhật theo `main` trước khi merge, áp dụng cả với admin. Số lượt duyệt bắt buộc vẫn là 0. `Container image` không bắt buộc.
@@ -85,11 +85,11 @@ Log và báo cáo SARIF chỉ chứa giá trị đã che. Push protection chưa 
 - `POS light CI` lượt [50043533780](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50043533780) và `Container image` lượt [50043533817](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50043533817) đạt.
 - Preview tự động lượt [50044987881](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50044987881) đạt, `healthCheck: PASS`; 9 phút 44 giây từ lúc merge (11:35:27 UTC) tới khi Preview xong (11:45:11 UTC).
 - Bản demo công khai lượt [50045202503](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50045202503): bước `preflight` đạt. Bước này kiểm nguồn và các hash ghim trong `ci/release-policy.json`, trong đó có hash PR #110 cập nhật. Khi AI ghi hồ sơ, lượt này đang chờ Linh duyệt môi trường `production`.
-- Test Node trong `scripts` trên máy Windows của AI: 40 ca hỏng, trùng danh sách khi chạy `main@67da8ac` trên cùng máy, trừ test đếm số file trong gói npm đã được cập nhật. Vitest không chạy được trên máy này vì Windows chặn file native của rolldown 1.5.1; unit test chỉ được kiểm trong `POS light CI`.
+- Test Node trong `scripts` trên máy Windows của AI: 40 ca hỏng, trùng danh sách khi chạy `main@67da8ac` trên cùng máy, trừ test đếm số gói tarball trong `package-lock.json` đã được cập nhật. Vitest không chạy được trên máy này vì Windows chặn file native của rolldown 1.5.1; unit test chỉ được kiểm trong `POS light CI`.
 
 ### Review
 
-- PR #110 merge không có review của người khác trên GitHub, và không có subagent review code trước merge.
+- PR #110 merge không có review của người khác trên GitHub, và không có subagent review code trước merge. Spec CICD-01 ghi chỉ merge sau CI đạt, review và `main` không lệch; Linh merge cùng ngày khi CI đạt, chưa có review.
 - Review sau merge: xem [Review độc lập](#review).
 
 <a id="tc24"></a>
@@ -109,11 +109,11 @@ Phân tích của AI; không phải đánh giá của giảng viên và không k
 <a id="gioi-han"></a>
 ## Giới hạn
 
-- Quy tắc nới toàn cục, lý do ghi trong `eslint.config.js`: cho phép `any` trong file test; bỏ qua biến và tham số bắt đầu bằng `_`, lỗi bắt trong `catch` không dùng tới; cho phép `catch {}` rỗng; tắt `no-control-regex` vì các phép kiểm đầu vào cố ý từ chối ký tự điều khiển; tắt `preserve-caught-error` vì công cụ ném lại mã lỗi cố định để dữ liệu riêng không vào log. Với React hooks chỉ bật hai quy tắc `rules-of-hooks` và `exhaustive-deps`.
-- 11 chỗ tắt quy tắc theo dòng, mỗi chỗ có chú thích lý do: 7 chỗ `react-hooks/exhaustive-deps` và 4 chỗ `no-unsafe-finally`. Thêm một khối tắt `no-useless-assignment` trong một test cố ý bỏ tham chiếu để giải phóng bộ đệm lớn. ESLint báo lỗi chỗ tắt thừa nhưng không bắt buộc ghi lý do.
+- Quy tắc nới, lý do ghi trong `eslint.config.js`. Toàn cục: bỏ qua biến và tham số bắt đầu bằng `_`, lỗi bắt trong `catch` không dùng tới và biến bị bỏ khi tách phần còn lại của object (`ignoreRestSiblings`); cho phép `catch {}` rỗng; tắt `no-control-regex` vì các phép kiểm đầu vào cố ý từ chối ký tự điều khiển; tắt `preserve-caught-error` vì công cụ ném lại mã lỗi cố định để dữ liệu riêng không vào log. Theo nhóm file: cho phép `any` trong file test; với `src` chỉ bật hai quy tắc React hooks `rules-of-hooks` và `exhaustive-deps`.
+- PR #110 thêm 11 chỗ tắt quy tắc theo dòng, mỗi chỗ có lý do sau `--`: 7 chỗ `react-hooks/exhaustive-deps` và 4 chỗ `no-unsafe-finally`; thêm một khối tắt `no-useless-assignment` trong một test cố ý bỏ tham chiếu để giải phóng bộ đệm lớn. Trên `main@cf03111` còn 4 chỗ tắt `react-hooks/exhaustive-deps` có từ trước PR #110 và chưa có lý do sau `--`: `src/app/InitialSeedLifecycle.tsx`, `src/app/drawers/admin/KitchenQueueDrawer.tsx`, `src/app/drawers/admin/OrderHistoryDrawer.tsx`, `src/app/screens/useOwnerCreateCloseout.ts`. ESLint báo lỗi chỗ tắt thừa nhưng không bắt buộc ghi lý do.
 - `.gitleaksignore` miễn trừ theo dấu vân tay (commit, file, quy tắc, dòng), nên phát hiện mới, kể cả ở cùng file, vẫn làm job đỏ. Nếu một phát hiện bị phân loại sai thì secret đó bị bỏ qua. gitleaks chỉ dùng quy tắc mặc định, chưa có quy tắc riêng cho dự án.
 - `Dependency advisories` nay là check bắt buộc: khi `npm audit` có cảnh báo mới vượt ngưỡng LV05, mọi merge vào `main` bị chặn tới khi nâng thư viện. CodeQL không đỏ theo số cảnh báo nên cảnh báo CodeQL mới không chặn merge.
-- Một số file PR #110 sửa có hash ghim trong các bản kê nguồn đóng băng của luồng quyền (`tests/permissions/prep-perm-source-inventory.json`, `tests/permissions/prep-pin-source-inventory.json`, `tests/permissions/full-pin19-cases.json`, `tests/permissions/full-pin19-integrated.json`, `scripts/permission-full-perm-plan.mjs`). Có hash khớp `main@67da8ac` và không còn khớp sau PR #110, ví dụ `src/app/drawers/admin/EmployeesDrawer.tsx` và `src/adapters/mock/permissionRepos.ts`; có hash đã lệch từ trước, ví dụ `package.json` và `src/app/screens/PasscodeScreen.tsx`. PR không cập nhật các bản kê này và CI không dùng chúng. Gate thủ công nào dùng các bản kê này cần lập lại bản kê trước khi chạy trên nguồn mới.
+- Một số file PR #110 sửa có hash ghim trong các bản kê nguồn đóng băng của luồng quyền (`tests/permissions/prep-perm-source-inventory.json`, `tests/permissions/prep-pin-source-inventory.json`, `tests/permissions/full-pin19-cases.json`, `tests/permissions/full-pin19-integrated.json`, `scripts/permission-full-perm-plan.mjs`). Có hash khớp `main@67da8ac` và không còn khớp sau PR #110, ví dụ `src/app/drawers/admin/EmployeesDrawer.tsx` và `src/adapters/mock/permissionRepos.ts`; có hash đã lệch từ trước, ví dụ `package.json` và `src/app/screens/PasscodeScreen.tsx`. PR không cập nhật các bản kê này. CI không đối chiếu các hash này với nguồn hiện tại; một số test trong CI chỉ đọc bản kê làm dữ liệu mẫu. Gate thủ công nào dùng các bản kê này cần lập lại bản kê trước khi chạy trên nguồn mới.
 - Chưa giải thích code của PR #110 cho Linh; chưa có phản hồi.
 
 ## Việc còn mở
@@ -121,8 +121,24 @@ Phân tích của AI; không phải đánh giá của giảng viên và không k
 - Mục 1: Lâm và Ngọc review PR trên GitHub. Có bắt buộc một lượt duyệt cho `main` hay không là quyết định của Linh, chưa hỏi.
 - Mục 3: báo cáo trùng lặp bằng jscpd với cấu hình ghi lại; gộp các script trùng.
 - Chọn cách đo lỗi Blocker/Critical cho M08.
+- Thêm lý do sau `--` cho 4 chỗ tắt `react-hooks/exhaustive-deps` có từ trước PR #110 để đủ LQ02.
 
 <a id="review"></a>
 ## Review độc lập và xử lý findings
 
-Chưa có.
+Một subagent không tham gia tạo nội dung, chỉ đọc, kiểm cả đúng sai so với code và GitHub lẫn phạm vi claim. Subagent không review lại code của PR #110.
+
+| Vòng | Candidate | Kết quả |
+| --- | --- | --- |
+| 1 | `0909012` | [CHANGES_REQUESTED](code-quality-lint-secret-2026-12-17/review-r1.md) |
+
+| Finding | Loại | Nội dung | Xử lý |
+| --- | --- | --- | --- |
+| Q1 | chặn | Số chỗ tắt quy tắc chỉ đúng với phần PR #110 thêm; 4 chỗ cũ chưa có lý do nên LQ02 chưa đạt | Ghi rõ phần PR thêm và 4 chỗ cũ; LQ02, LQ-T02, truy vết ghi chưa đạt đủ; thêm việc còn mở |
+| Q2 | không chặn | Câu "CI không dùng" bản kê | Sửa: CI không đối chiếu hash |
+| Q3 | không chặn | Mô tả sai test đếm tarball | Sửa |
+| Q4 | không chặn | Phạm vi đếm 0/104 | Ghi rõ không tính 1 PR vào `ai-log` |
+| Q5 | không chặn | CICD-01 chỉ nêu một check | CICD-11 ghi LQ05 bổ sung CICD-01; không sửa `README.md` và `AGENTS.md` của nhánh docs |
+| Q6 | không chặn | Gộp nhóm quy tắc nới | Tách toàn cục và theo nhóm file, thêm `ignoreRestSiblings` |
+| Q7 | không chặn | Merge chưa review lệch CICD-01 | Ghi dữ kiện ở mục Review |
+| Q8 | không chặn | Thứ tự bật cài đặt | Ghi nguồn là phiên làm việc của AI |
