@@ -1,0 +1,10 @@
+{
+  "files": 405,
+  "clones": 110,
+  "jscpdLines": 54241,
+  "jscpdDuplicatedLines": 920,
+  "jscpdPercentage": 1.7,
+  "physicalLines": 47641,
+  "duplicatedLinesBothSides": 2182,
+  "percentageBothSides": 4.58
+}
