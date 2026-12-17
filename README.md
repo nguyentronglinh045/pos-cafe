@@ -24,6 +24,8 @@ Trước khi tạo nhánh, mở PR hoặc thay đổi ref Git cho dự án, agen
 
 Workflow `Code quality` chạy ESLint (`npm run lint`, cấu hình ở `eslint.config.js`) khi push `main` và khi mở PR vào `main`. Workflow `Security scan` chạy CodeQL, `npm audit` và quét secret bằng gitleaks trên toàn bộ lịch sử Git của mọi nhánh (cấu hình ở `.gitleaks.toml`), khi push `main`, khi mở PR vào `main` và mỗi thứ Hai.
 
+Tỷ lệ mã trùng của mã sản phẩm (`src`, không tính test) đo bằng jscpd theo cấu hình `.jscpd.json`: chạy `npx --yes jscpd@4.3.0 src` ở thư mục gốc, báo cáo ghi vào `artifacts/jscpd/product`. `node scripts/jscpd-recount.mjs artifacts/jscpd/product/jscpd-report.json` đếm lại theo dòng thật, tính cả hai phía của mỗi đoạn trùng. Hai lệnh này không chạy trong CI.
+
 Workflow `Demo monitor` kiểm bản demo công khai khoảng 30 phút một lần (trang chủ, bundle, API, dịch vụ đăng nhập). Khi hỏng, workflow mở một issue "[Giám sát] Bản demo công khai không hoạt động" và tự đóng khi bản demo chạy lại. Kiểm tay: `node scripts/project-monitor.mjs --check-only`.
 
 Nhánh `docs` chỉ chứa tài liệu và minh chứng, không có mã để build hay test. Hồ sơ minh chứng phải ghi nhánh và commit SHA nguồn mà nó chụp. Phần mã chỉ được coi là đã qua CI khi hồ sơ dẫn link lần chạy CI của đúng commit đó.
