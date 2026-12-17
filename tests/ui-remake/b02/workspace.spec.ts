@@ -63,7 +63,7 @@ test('minimum: keyboard modifiers, focus, notes, keep/discard; touch menu and ca
   const line=page.getByTestId('order-cart-line').last();await line.getByTestId('b02-note').click();await line.getByTestId('b02-line-note').fill('Ít đá '.repeat(20));
   await page.getByTestId('order-close-button').click();const discard=page.getByTestId('b02-discard-dialog');await expect(discard).toBeVisible();
   await page.keyboard.press('Escape');await expect(discard).toBeHidden();await expect(page.getByTestId('order-total-amount')).toHaveAttribute('data-amount','160000');
-  await page.getByTestId('order-close-button').click();await discard.getByRole('button',{name:'Bỏ đơn',exact:true}).click();await expect(page.getByTestId('order-drawer')).toBeHidden();
+  await page.getByTestId('order-close-button').click();await expect(discard.getByRole('button',{name:'Bỏ đơn',exact:true})).toHaveCount(0);await discard.getByRole('button',{name:'Bỏ thay đổi',exact:true}).click();await expect(page.getByTestId('order-drawer')).toBeHidden();
   const touch=await context.browser()!.newContext({hasTouch:true,viewport:{width:568,height:320},locale:"vi-VN",timezoneId:"Asia/Ho_Chi_Minh",colorScheme:"light",reducedMotion:"reduce"});const t=await touch.newPage();
   try{await t.goto(new URL('/tests/ui-remake/b02/harness.html',page.url()).href);await t.getByTestId('b02-search').fill('Americano');await t.getByTestId('menu-item-'+AMERICANO).tap();await expect(t.getByTestId('order-total-amount')).toHaveAttribute('data-amount','160000');const cat=t.locator('.category-list button').last();await cat.tap();await geometry(t);}finally{await touch.close();}
 });

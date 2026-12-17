@@ -394,8 +394,7 @@
   gap: 8px;
   border: 1px solid var(--line-control);
   border-radius: 8px;
-  background: var(--surface);
-  padding-right: 10px
+  background: var(--surface)
 }
 .ui-remake .b03-remake .input-row input {
   min-width: 0;
@@ -413,6 +412,31 @@
   font-size: 12px;
   color: var(--muted);
   font-weight: 600
+}
+.ui-remake .b03-remake .input-row .clear-amount {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  outline-offset: -3px
+}
+.ui-remake .b03-remake .input-row .clear-amount:hover {
+  background: var(--primary-soft)
+}
+.ui-remake .b03-remake .input-row.is-insufficient {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  box-shadow: inset 0 0 0 1px var(--danger)
+}
+.ui-remake .b03-remake .input-row.is-insufficient input {
+  color: var(--danger)
+}
+.ui-remake .b03-remake .input-row.is-insufficient input:focus-visible {
+  outline-color: var(--danger)
 }
 .ui-remake .b03-remake .quick {
   display: grid;
@@ -699,7 +723,9 @@
 .ui-remake .b03-remake .change {
   flex-wrap: wrap
 }
+/* Never shrink: the cashier pane scrolls instead of cutting off the keypad and the shortfall. */
 .ui-remake .b03-remake .cash-inputs {
+  flex: none;
   overflow: hidden
 }
 /* 44px target, 24px visual mark as in the source design. */
@@ -752,14 +778,14 @@
   text-align: center;
   color: var(--muted)
 }
-.ui-remake .b03-remake .insufficient,.ui-remake .b03-remake .closed-notice {
+.ui-remake .b03-remake .closed-notice {
   padding: 12px;
   border: 1px solid var(--warning);
   border-radius: 8px;
   color: var(--warning);
   background: var(--warning-soft)
 }
-.ui-remake .b03-remake .is-insufficient strong {
+.ui-remake .b03-remake .change.is-insufficient strong {
   color: var(--danger);
   background: var(--danger-soft)
 }

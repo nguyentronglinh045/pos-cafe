@@ -112,13 +112,16 @@ test("kịch bản demo chính chạy liền mạch qua 14 bước", async ({ pa
     await page.getByTestId("payment-key-delete").click();
     await page.getByTestId("payment-key-delete").click();
     await expect(page.getByTestId("payment-received-amount")).toHaveAttribute("data-amount", "360");
-    await expect(page.getByTestId("payment-insufficient-warning")).toHaveAttribute("data-shortfall", "35640");
+    await expect(page.getByTestId("b03-change")).toContainText("Còn thiếu");
+    await expect(page.getByTestId("payment-change-summary-value")).toContainText("35.640");
+    await expect(page.getByTestId("payment-received-amount")).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByTestId("pay-button-footer")).toBeDisabled();
 
     await page.getByTestId("payment-key-0").click();
     await page.getByTestId("payment-key-0").click();
     await expect(page.getByTestId("payment-received-amount")).toHaveAttribute("data-amount", "36000");
-    await expect(page.getByTestId("payment-insufficient-warning")).toBeHidden();
+    await expect(page.getByTestId("b03-change")).toContainText("Tiền trả lại khách");
+    await expect(page.getByTestId("payment-received-amount")).not.toHaveAttribute("aria-invalid");
     await expect(page.getByTestId("pay-button-footer")).toBeEnabled();
     await page.getByTestId("pay-button-footer").click();
 

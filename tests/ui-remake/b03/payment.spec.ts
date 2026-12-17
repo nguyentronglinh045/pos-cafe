@@ -239,7 +239,7 @@ test("money input, quick options, insufficient and refetch intent", async ({
   await page.getByTestId("b03-quick-1").click();
   await expect(amount).toHaveValue("145.000");
   await amount.fill("124999");
-  await expect(page.getByTestId("payment-insufficient-warning")).toContainText("1");
+  await expect(page.getByTestId("payment-change-summary-value")).toHaveText(/^1\D*$/);
   await expect(page.getByTestId("pay-button-footer")).toBeDisabled();
   await amount.fill("999999999999");
   await expect(amount).toHaveValue("999.999.999");
@@ -249,6 +249,44 @@ test("money input, quick options, insufficient and refetch intent", async ({
   await page.evaluate(() => (window as any).b03.remote());
   await expect(page.getByTestId("pay-select-all")).not.toBeChecked();
   await expect(page.getByTestId("payment-amount-due-value")).toHaveAttribute("data-amount", "0");
+});
+test("insufficient cash keeps quick options, turns the field red and clears to zero", async ({
+  page
+}) => {
+  for (const [width, height] of [[568, 320], [844, 390], [1180, 820], [1366, 768]] as const) {
+    await fixture(page, "full", width, height);
+    const amount = page.getByTestId("payment-received-amount");
+    const quick = page.locator('[data-testid^="b03-quick-"]');
+    const box = page.getByTestId("b03-amount-box");
+    const pay = page.getByTestId("pay-button-footer");
+    const boxHeight = async () => (await box.boundingBox())!.height;
+    await expect(amount).toHaveValue("125.000");
+    await expect(quick).toHaveCount(5);
+    const enoughHeight = await boxHeight();
+    const enoughColor = await amount.evaluate(e => getComputedStyle(e).color);
+
+    await page.getByTestId("payment-clear-amount").click();
+    await expect(amount).toHaveValue("0");
+    await expect(amount).toHaveAttribute("aria-invalid", "true");
+    await expect(quick).toHaveCount(5);
+    await expect(page.getByTestId("b03-change")).toContainText("Còn thiếu");
+    await expect(page.getByTestId("payment-change-summary-value")).toContainText("125.000");
+    await expect(box.getByText(/Còn thiếu/)).toHaveCount(1);
+    expect(await amount.evaluate(e => getComputedStyle(e).color)).not.toBe(enoughColor);
+    expect(Math.abs(await boxHeight() - enoughHeight)).toBeLessThanOrEqual(1);
+    await expect(pay).toBeDisabled();
+    // The shortfall is stated only here, so the pane must scroll to it instead of cutting it off.
+    expect(await page.locator(".cash-inputs").evaluate(e => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+    await geometry(page);
+
+    await page.getByTestId("payment-key-5").click();
+    await expect(amount).toHaveValue("5");
+    await page.getByTestId("b03-quick-0").click();
+    await expect(amount).toHaveValue("125.000");
+    await expect(amount).not.toHaveAttribute("aria-invalid");
+    await expect(page.getByTestId("b03-change")).toContainText("Tiền trả lại khách");
+    await expect(pay).toBeEnabled();
+  }
 });
 test("offline, pending, unknown and conflict keep recovery/close reachable", async ({
   page,
