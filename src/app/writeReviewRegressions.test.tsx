@@ -60,6 +60,8 @@ describe("review: navigation and asynchronous reads", () => {
     await screen.findByText(new RegExp(`Đơn #${saved.orderNo}`));
     act(() => useAppStore.getState().setDraftItems([...useAppStore.getState().draftItems, { id: id(2), menuItemId: state.menu.menuItems[0].id, quantity: 1, options: [], quotedBasePrice: 30_000 }]));
     act(() => useAppStore.getState().openDrawer("writeRecovery"));
+    expect(screen.getByRole("heading", { name: "Bỏ thay đổi chưa gửi?" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Bỏ đơn chưa gửi?" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Bỏ đơn" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Bỏ thay đổi" }));
     expect(useAppStore.getState().drawer).toBe("writeRecovery");
