@@ -11,6 +11,19 @@ export const PROJECT_REPOSITORY_ID = 1263057386;
 // Current-main lane; UI tools are calibrated, app UI acceptance remains separate.
 export const PROJECT_PHASES = Object.freeze(['install', 'build', 'unit', 'tooling', 'node-tools', 'browser',
   'runtime-reporters', 'edge-resolution', 'permission-static', 'permission-pg16', 'ui-tools', 'ui-remake-selftest', 'ui-audit-selftest', 'smoke-discovery', 'smoke-preflight', 'smoke', 'ui-selftest', 'ui-audit']);
+// The phases run as three lanes on separate disposable runners. Each lane keeps
+// the PROJECT_PHASES order; install and browser are per-runner setup, every
+// other phase belongs to exactly one lane.
+export const PROJECT_LANES = Object.freeze({
+  core: Object.freeze(['install', 'build', 'unit', 'tooling', 'node-tools', 'browser', 'edge-resolution', 'permission-static', 'permission-pg16']),
+  ui: Object.freeze(['install', 'browser', 'runtime-reporters', 'ui-tools', 'ui-remake-selftest', 'ui-audit-selftest',
+    'smoke-discovery', 'smoke-preflight', 'smoke', 'ui-selftest']),
+  audit: Object.freeze(['install', 'browser', 'ui-audit']),
+});
+export const projectLanePhases = lane => {
+  if (typeof lane !== 'string' || !Object.hasOwn(PROJECT_LANES, lane)) throw new Error('PROJECT_CI_LANE_INVALID');
+  return PROJECT_LANES[lane];
+};
 export const PROJECTS = Object.freeze(['desktop', 'tablet-landscape', 'phone-landscape', 'small-landscape', 'portrait', 'demo-runbook']);
 export const hash = value => createHash('sha256').update(value).digest('hex');
 const reject = () => { throw new Error('PROJECT_CI_RESULT_INVALID'); };
@@ -881,12 +894,13 @@ function publicDiagnosticControls(value,binding,fingerprints){
     ||value.fullPipeline!==true||value.mutationChecks!==20||JSON.stringify(value.states)!==JSON.stringify(states))reject();
   return{sourceSHA:value.sourceSHA,lockSHA:value.lockSHA,run:7,pass:7,fullPipeline:true,mutationChecks:20,states};
 }
-export function publicSummary(binding, rows, fingerprints) {
+export function publicSummary(binding, rows, fingerprints, lane = null) {
+  const expected = lane === null ? PROJECT_PHASES : projectLanePhases(lane);
   if (binding.repository !== PROJECT_REPOSITORY || binding.repositoryID !== PROJECT_REPOSITORY_ID || !['push', 'pull_request'].includes(binding.event)
     || !/^[a-f0-9]{40}$/.test(binding.sourceSHA) || !/^[a-f0-9]{40}$/.test(binding.workflowSHA)
     || !(binding.prHeadSHA === null || /^[a-f0-9]{40}$/.test(binding.prHeadSHA))
     || !/^[1-9][0-9]*$/.test(binding.runId) || !Number.isSafeInteger(binding.attempt) || binding.attempt < 1) reject();
-  if (!rows.length || rows.length > PROJECT_PHASES.length || rows.some((row, index) => row.id !== PROJECT_PHASES[index]
+  if (!rows.length || rows.length > expected.length || rows.some((row, index) => row.id !== expected[index]
     || !['PASS', 'FAIL', 'ERROR'].includes(row.status) || !integer(row.elapsedMs)
     || !(row.exitCode === null || integer(row.exitCode)) || !/^[a-f0-9]{64}$/.test(row.invocationSHA)
     || !(row.reportSHA === null || /^[a-f0-9]{64}$/.test(row.reportSHA)))) reject();
@@ -929,10 +943,48 @@ export function publicSummary(binding, rows, fingerprints) {
           &&(!Object.hasOwn(NODE_FAILURE_PUBLIC_LIMITS,key)||id==='node-tools'&&nodeFailureFiles.has(diagnostic)&&value>0&&value<=NODE_FAILURE_PUBLIC_LIMITS[key]))),
       failedFiles: diagnostic.failedFiles.filter(path => /^(?:src|tests)\/[A-Za-z0-9_./-]+\.(?:ts|tsx|mjs)$/.test(path)
         || id==='node-tools'&&scriptTestPath(path)&&nodeFailureFiles.get(diagnostic)?.has(path)).slice(0, 32) } : null }));
-  return { schemaVersion: 'pos-cafe-light-ci-v2', verificationScope: 'LIGHT_NATIVE_PG16_AND_EDGE_RESOLUTION_ONLY', repository: PROJECT_REPOSITORY, repositoryID: PROJECT_REPOSITORY_ID,
+  // A lane is never a complete result; only mergeLaneSummaries emits v2.
+  return { schemaVersion: lane === null ? 'pos-cafe-light-ci-v2' : 'pos-cafe-light-ci-lane-v1', ...(lane === null ? {} : { lane }), verificationScope: 'LIGHT_NATIVE_PG16_AND_EDGE_RESOLUTION_ONLY', repository: PROJECT_REPOSITORY, repositoryID: PROJECT_REPOSITORY_ID,
     event: binding.event, sourceSHA: binding.sourceSHA, prHeadSHA: binding.prHeadSHA, workflowSHA: binding.workflowSHA,
     runId: binding.runId, attempt: binding.attempt,
     sourceFingerprint: fingerprints.source, lockSHA: fingerprints.lock,
-    overallStatus: phases.length === PROJECT_PHASES.length && phases.every(row => row.status === 'PASS') ? 'PASS' : 'FAIL',
+    overallStatus: phases.length === expected.length && phases.every(row => row.status === 'PASS') ? 'PASS' : 'FAIL',
     runURL: `https://github.com/${PROJECT_REPOSITORY}/actions/runs/${binding.runId}/attempts/${binding.attempt}`, phases };
+}
+
+// Rebuild the complete 18-phase result from one summary per lane. Every lane
+// must describe the same source, run and attempt; a missing, foreign or failed
+// lane can never produce PASS.
+const LANE_IDENTITY = ['verificationScope', 'repository', 'repositoryID', 'event', 'sourceSHA', 'prHeadSHA', 'workflowSHA', 'runId', 'attempt',
+  'sourceFingerprint', 'lockSHA', 'runURL', 'sourceProfile', 'hp1Execution', 'operatingCapBytes', 'minimumFreeBytes'];
+export function mergeLaneSummaries(summaries, binding) {
+  const names = Object.keys(PROJECT_LANES);
+  if (!Array.isArray(summaries) || summaries.length !== names.length
+    || JSON.stringify(summaries.map(item => item?.lane).sort()) !== JSON.stringify([...names].sort())) reject();
+  const lanes = names.map(name => summaries.find(item => item.lane === name)), first = lanes[0];
+  for (const item of lanes) {
+    const expected = PROJECT_LANES[item.lane];
+    if (item.schemaVersion !== 'pos-cafe-light-ci-lane-v1' || item.repository !== PROJECT_REPOSITORY || item.repositoryID !== PROJECT_REPOSITORY_ID
+      || !['PASS', 'FAIL'].includes(item.overallStatus) || typeof item.sourcePreserved !== 'boolean' || !integer(item.peakOwnedBytes)
+      || JSON.stringify(item.deferredFeatureGates) !== JSON.stringify(first.deferredFeatureGates)
+      || ['event', 'sourceSHA', 'prHeadSHA', 'workflowSHA', 'runId', 'attempt'].some(key => item[key] !== binding[key])
+      || LANE_IDENTITY.some(key => item[key] !== first[key])
+      || !Array.isArray(item.phases) || !item.phases.length || item.phases.length > expected.length
+      || item.phases.some((row, index) => row?.id !== expected[index] || !['PASS', 'FAIL', 'ERROR'].includes(row.status) || !integer(row.elapsedMs))
+      || (item.overallStatus === 'PASS') !== (item.sourcePreserved && item.phases.length === expected.length
+        && item.phases.every(row => row.status === 'PASS' && row.exitCode === 0))) reject();
+  }
+  const phases = PROJECT_PHASES.flatMap(id => {
+    const rows = lanes.flatMap(item => item.phases.filter(row => row.id === id));
+    // Setup repeats per runner: report a failed copy ahead of a passing one.
+    return rows.length ? [rows.find(row => row.status !== 'PASS') ?? rows[0]] : [];
+  });
+  const sourcePreserved = lanes.every(item => item.sourcePreserved);
+  const pass = sourcePreserved && lanes.every(item => item.overallStatus === 'PASS')
+    && JSON.stringify(phases.map(row => row.id)) === JSON.stringify(PROJECT_PHASES) && phases.every(row => row.status === 'PASS');
+  return { schemaVersion: 'pos-cafe-light-ci-v2', ...Object.fromEntries(LANE_IDENTITY.map(key => [key, first[key]])),
+    deferredFeatureGates: first.deferredFeatureGates, sourcePreserved, peakOwnedBytes: Math.max(...lanes.map(item => item.peakOwnedBytes)),
+    overallStatus: pass ? 'PASS' : 'FAIL',
+    lanes: lanes.map(item => ({ lane: item.lane, status: item.overallStatus, elapsedMs: item.phases.reduce((sum, row) => sum + row.elapsedMs, 0) })),
+    phases };
 }
