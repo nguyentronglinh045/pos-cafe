@@ -1,0 +1,40 @@
+name: Demo monitor
+
+# Checks the public demo and its sign-in backend. A failing check opens one
+# issue, which GitHub emails to the people watching the repository; the next
+# healthy check closes it. GitHub may start scheduled runs late and pauses the
+# schedule after 60 days without repository activity.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the public demo
+    if: github.repository == 'nguyentronglinh045/pos-cafe' && github.repository_id == '1263057386' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Check page, bundle, API and sign-in backend
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/project-monitor.mjs
