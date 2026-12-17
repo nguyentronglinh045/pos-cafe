@@ -2,6 +2,18 @@
 
 # Truy vết
 
+## CI song song, quét bảo mật, giám sát, container — 17/12/2026
+
+| Requirement | Test | Bằng chứng |
+| --- | --- | --- |
+| LV01, LV02 | LV-T01, LV-T02 | Test Node, [các lượt CI](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#bang-chung) |
+| LV03 | LV-T02 | Lượt `9ef887a` dừng ở giới hạn cũ; lượt `ccf5394` đạt với giới hạn mới |
+| LV04 | LV-T03, LV-T04 | Test Node, lượt chạy lặp 49961195195 nêu đúng file và dòng |
+| LV05 | LV-T05 | Lượt 49976230634 |
+| LV06 | LV-T06 | Test Node, lượt chạy tay 49976344398; chưa có lượt theo lịch và issue thật |
+| LV07 | LV-T07 | Lượt 49976230577 |
+| LV08 | Không có test | README vận hành trên `main`, câu trả lời Q-CD-AUTO-02 |
+
 ## Preview tự động — 17/12/2026
 
 | Requirement | Test | Bằng chứng |
@@ -12,7 +24,7 @@
 | AP04 | AP-T04, AP-T06 | Test Node, kiểm đột biến, receipt `healthCheck: PASS` |
 | AP05 | AP-T05, AP-T07 | Test Node, lượt public demo chờ duyệt |
 
-FP01 và FP08 trong bảng Functional Preview bên dưới không còn áp nguyên văn cho Preview; xem CICD-09. Với Preview tự động, bằng chứng "full backend/oracle manifest + hai APPROVE" của FP01 không còn bắt buộc (lượt Preview chạy tay vẫn cần) theo lựa chọn của Linh ngày 17/12/2026 ở [Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01); bằng chứng browser functional của FP08 vẫn chưa có.
+FP01 và FP08 trong bảng Functional Preview bên dưới không còn áp nguyên văn cho Preview; xem CICD-09. Với Preview tự động, bằng chứng "full backend/oracle manifest + hai APPROVE" của FP01 không còn bắt buộc (lượt Preview chạy tay lúc đó vẫn cần; từ Q-CD-AUTO-02 chỉ còn `supabase_rotation`) theo lựa chọn của Linh ngày 17/12/2026 ở [Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01); bằng chứng browser functional của FP08 vẫn chưa có.
 
 ## Repair trace — 23/10/2026
 

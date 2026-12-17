@@ -2,13 +2,28 @@
 
 # Project pipeline
 
+## CICD-10-PARALLEL-SECURITY-MONITOR-CONTAINER — 17/12/2026
+
+Nguồn: [DEC-CICD-L5-01](../../../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#dec-cicd-l5-01) và [Q-CD-AUTO-02](../../../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#q-cd-auto-02), Linh chốt ngày 17/12/2026; hiện thực ở `main@3ff59a0`. Mục này bổ sung CICD-02 và CICD-03 ở ba điểm: CI nhẹ chạy theo làn thay vì một job tuần tự; bản tóm tắt an toàn của từng làn được chuyển giữa các job bằng artifact giữ 1 ngày; danh sách file hỏng được nêu công khai gồm thêm file test trong `ui-audit` và `ui-remake` đã có trong Git. Các ràng buộc khác của CICD-01 tới CICD-09 không bị mục này thay đổi, trừ phần FP01 nêu ở LV08.
+
+| ID | Yêu cầu SHALL |
+| --- | --- |
+| LV01 | POS light CI SHALL chạy ba làn `core`, `ui`, `audit` trên ba runner. Hợp các bước của ba làn SHALL đủ 18 bước của CI nhẹ, không bỏ bước nào; mỗi làn giữ nguyên giới hạn tài nguyên và cách xuất kết quả của CI nhẹ. |
+| LV02 | Job gộp SHALL giữ tên check bắt buộc `Build, unit, tooling and mock UI`, luôn chạy kể cả khi một làn hỏng hoặc bị hủy, và chỉ đạt khi có đủ ba bản tóm tắt cùng nguồn, cùng run, cùng attempt và mọi bước đạt. |
+| LV03 | Bước `ui-audit` SHALL có giới hạn 600 giây cho lệnh con và 630 giây cho cả bước; các bước khác giữ giới hạn cũ. Số trạng thái và viewport kiểm không đổi. |
+| LV04 | Khi `ui-tools` hoặc `ui-audit` hỏng, bản tóm tắt công khai SHALL chỉ nêu file, dòng, số lượng và số thứ tự hữu hạn; SHALL không nêu nội dung lỗi, selector hay tên test. |
+| LV05 | `Security scan` SHALL chạy trên PR vào `main`, push `main` và hằng tuần: CodeQL cho JavaScript/TypeScript và GitHub Actions; `npm audit` từ chối mọi cảnh báo ở gói đi kèm sản phẩm và cảnh báo từ mức cao ở mọi gói. Workflow không nhận secret của dự án. |
+| LV06 | `Demo monitor` SHALL kiểm bản demo công khai theo lịch 30 phút: trang chủ, bundle, API và dịch vụ đăng nhập. Lỗi SHALL được thử tối đa 3 lần cách 20 giây trước khi mở issue; tối đa một issue cảnh báo đang mở; issue tự đóng khi demo hoạt động lại. Phép kiểm không đăng nhập, không ghi dữ liệu và không in URL backend hay khóa. |
+| LV07 | Image container SHALL build ở chế độ mock với image nền ghim digest, không chứa cấu hình Supabase, và chạy bằng user không phải root. CI SHALL chạy image rồi kiểm trang chủ, bundle mang SHA ngắn, route SPA, `/api/` trả 404 và asset thiếu trả 404. Image không được đẩy lên registry và không dùng để triển khai. |
+| LV08 | Lượt Preview chạy tay `supabase_rotation` SHALL chỉ chạy sau nghiệm thu backend và review độc lập của đợt rotation đó. Với lượt Preview chạy tay khác, mệnh đề full acceptance và hai review của FP01 không còn áp (Linh chọn "Chỉ rotation cần"). Public demo và bước duyệt `production` không đổi. Workflow không tự kiểm điều kiện của lượt rotation. |
+
 ## CICD-09-AUTO-PREVIEW — 17/12/2026
 
 Nguồn: [DEC-CD-AUTO-01](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#dec-cd-auto-01), Linh chọn phương án A ngày 16/12/2026; hiện thực ở `main@cc33494`. Mục này thay các mệnh đề sau:
 
 - CICD-05-PREVIEW (18/10/2026): yêu cầu environment Preview có owner review và câu "Workflow SHALL manual" được thay bởi AP01 và AP02.
 - CICD-05 — CD frontend được bảo vệ: "CD SHALL chỉ manual" được thay bởi AP01 cho Preview và AP05 cho public demo; public demo vẫn cần owner duyệt môi trường production.
-- FP01: "Giữ Preview manual/owner gate" được thay bởi AP01 và AP02. Mệnh đề "không tạo web deployment trước full acceptance hiện hành và hai review độc lập" không còn áp cho Preview tự động: ngày 17/12/2026 Linh chọn "Bỏ cho Preview" khi được hỏi về Preview tự động ở [Q-CD-AUTO-01](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01). Với lượt Preview chạy tay và web deployment khác, gồm public demo, mục này không thay mệnh đề đó.
+- FP01: "Giữ Preview manual/owner gate" được thay bởi AP01 và AP02. Mệnh đề "không tạo web deployment trước full acceptance hiện hành và hai review độc lập" không còn áp cho Preview tự động: ngày 17/12/2026 Linh chọn "Bỏ cho Preview" khi được hỏi về Preview tự động ở [Q-CD-AUTO-01](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01). Với lượt Preview chạy tay và web deployment khác, gồm public demo, mục này không thay mệnh đề đó; phần lượt Preview chạy tay được chốt sau ở [CICD-10](#cicd-10-parallel-security-monitor-container--17122026) (LV08).
 - FP08: "HTTP smoke vẫn NOT_RUN" được thay bởi AP04; application smoke vẫn NOT_RUN.
 - CICD-06: "chưa approval SHALL không thể đi qua đường CD" chỉ còn áp cho đường production; Preview không còn bước approval. Việc chặn Vercel tự triển khai theo Git không đổi.
 

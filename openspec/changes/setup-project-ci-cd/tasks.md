@@ -2,6 +2,14 @@
 
 # Thứ tự triển khai
 
+## CI song song, quét bảo mật, giám sát, container — 17/12/2026
+
+- [x] CI ba làn và job gộp (PR #95), giới hạn `ui-audit` và vị trí lỗi (PR #99), test watcher (PR #100).
+- [x] Quét bảo mật (PR #96), giám sát bản demo (PR #97), image container (PR #98).
+- [x] Linh trả lời Q-CD-AUTO-02 ngày 17/12/2026: "Chỉ rotation cần".
+- [ ] Quan sát lượt giám sát theo lịch và một lần mở issue thật.
+- [ ] Ghi đủ 10 bản Preview tự động thành công kèm thời gian.
+
 ## Preview tự động — 17/12/2026
 
 - [x] Trigger `workflow_run` cho Preview và public demo, guard môi trường Preview không reviewer, chế độ `auto`, chặng `HEALTH`; test Node 43/43 (PR #93, `main@cc33494`).

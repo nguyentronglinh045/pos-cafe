@@ -2,6 +2,12 @@
 
 # Thiết kế pipeline
 
+## CI ba làn, quét bảo mật, giám sát, container — 17/12/2026
+
+Theo [DEC-CICD-L5-01](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#dec-cicd-l5-01). Đoạn "Một job tránh giữ nhiều bộ dependencies/browser" và "Không cache/upload" ở mục CI nhẹ bên dưới không còn đúng từ `main@59aa2c1`: `PROJECT_LANES` trong `scripts/project-ci-results.mjs` chia 18 bước vào ba làn, mỗi làn cài riêng dependencies và trình duyệt nếu cần. Đánh đổi là tốn thêm thời gian máy để giảm thời gian chờ. Mỗi làn tải lên đúng một bản tóm tắt an toàn; job gộp dựng lại bản tóm tắt 18 bước cùng định dạng cũ, nên controller Preview và release không phải đổi. Job gộp dùng `always()` vì GitHub coi check bắt buộc bị bỏ qua là đạt.
+
+Giám sát chạy bằng GitHub Actions và báo qua issue, không thêm dịch vụ ngoài. Phép kiểm dựa vào nội dung vì SPA rewrite trả 200 cho mọi đường dẫn. Container chỉ chứa bản mock để chạy độc lập; đường triển khai vẫn là Vercel nên không thay controller đã ghim.
+
 ## Preview tự động và kiểm HTTP — 17/12/2026
 
 Theo [DEC-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#dec-cd-auto-01). Workflow Preview thêm trigger `workflow_run` sau `POS light CI` trên `main`; điều kiện job yêu cầu lượt CI là push thành công, cùng repository và `workflow_run.head_sha` bằng đầu `main`. Nhóm concurrency tách theo tên sự kiện: lượt tự động hủy lượt tự động cũ, lượt tay không bị lượt tự động hủy. Controller lấy SHA, run id và attempt từ payload rồi đi qua đúng các chặng của dispatch tay; chế độ `auto` đọc cấu hình project để chọn `mock` hoặc `supabase`.
