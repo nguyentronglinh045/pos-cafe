@@ -6,7 +6,7 @@ Candidate: code `091550f` (PR #112), docs `eb5e77b`. Reviewer: cùng subagent đ
 
 - Code: `.jscpd.json` đo đúng phạm vi đã nêu. Reviewer chạy lại jscpd 4.3.0 trên `091550f` vào thư mục tạm riêng: 46 đoạn trùng, 396 dòng, 1,15%. Script đếm lại ra 263 file, 28.980 dòng, 739 dòng trùng.
 - 263 file gồm 183 file `.ts` và 80 file `.tsx`; nhóm javascript và css trong báo cáo là phần tách ra từ file `.tsx`.
-- File bị bỏ qua: 3 file ở mã sản phẩm, 20 file ở toàn repo (4 file lớn, 16 file đều dưới 1.105 byte); giới hạn mặc định của jscpd là 1.000 dòng và 100 KB.
+- File bị bỏ qua: 3 file ở mã sản phẩm, 20 file ở toàn repo (4 file lớn, 16 file đều không quá 1.105 byte); giới hạn mặc định của jscpd là 1.000 dòng và 100 KB.
 - Số trong ba báo cáo, ví dụ trùng nhiều nhất, vị trí dòng phía đầu (khớp nội dung), CI của PR #112 lúc review, mọi link, anchor và ký tự xuống dòng của 15 file docs.
 
 ## Findings

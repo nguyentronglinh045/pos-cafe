@@ -125,11 +125,11 @@ Nguồn `main@cf03111`, đo trên máy Windows của AI.
 
 Hai cách đếm khác nhau vì jscpd 4 chỉ tính một phía của mỗi đoạn trùng. jscpd còn tách file `.tsx` thành phần tsx và các phần javascript, css nhúng, rồi cộng số dòng theo từng phần, nên tổng số dòng bị đếm lặp. Cột bên phải tính mọi dòng ở cả hai phía trên số dòng thật, nên chặt hơn.
 
-Cột bên phải phụ thuộc vị trí dòng jscpd báo. Phía đầu của mỗi đoạn trùng khớp nội dung file (subagent review kiểm). Phía sau đôi khi có vị trí không thể đúng: dòng cuối trước dòng đầu, hoặc vượt quá số dòng của file. Ví dụ một đoạn 8 dòng được báo là dòng 24–504 của `src/features/admin/menuEditorDraft.ts`, file chỉ có 169 dòng. Script thay các vị trí này bằng độ dài của phía đầu, tính từ dòng đầu được báo và cắt theo file: 2 phía ở mã sản phẩm, 6 ở `src` gồm test, 10 ở toàn repo. Vị trí hợp lệ được giữ, kể cả khi dài ngắn khác phía đầu, vì cùng một dãy token có thể nằm trên số dòng khác nhau. AI so nội dung các phía sau hợp lệ có độ dài khác phía đầu: ở phạm vi toàn repo, 71 trên 123 phía giống phía đầu trên 80% ký tự (bỏ khoảng trắng); số còn lại thấp hơn vì jscpd so theo token, không theo ký tự, nên phép so này chỉ là kiểm thô. Số của mã sản phẩm ít bị ảnh hưởng: 2,55% nếu tin hoàn toàn vị trí jscpd, 2,59% với quy tắc trên.
+Cột bên phải phụ thuộc vị trí dòng jscpd báo. Phía đầu của mỗi đoạn trùng khớp nội dung file (subagent review kiểm). Phía sau đôi khi có vị trí không thể đúng: dòng cuối trước dòng đầu, hoặc vượt quá số dòng của file. Ví dụ một đoạn 8 dòng được báo là dòng 24–504 của `src/features/admin/menuEditorDraft.ts`, file chỉ có 169 dòng. Script thay các vị trí này bằng độ dài của phía đầu, tính từ dòng đầu được báo và cắt theo file: 2 phía ở mã sản phẩm, 6 ở `src` gồm test, 10 ở toàn repo. Vị trí hợp lệ được giữ, kể cả khi dài ngắn khác phía đầu, vì cùng một dãy token có thể nằm trên số dòng khác nhau. AI so nội dung các phía sau hợp lệ có độ dài khác phía đầu: ở phạm vi toàn repo, 86 trên 123 phía giống phía đầu trên 80% (Python `difflib.SequenceMatcher(autojunk=False).ratio()` trên chuỗi đã bỏ khoảng trắng); số còn lại thấp hơn vì jscpd so theo token, không theo ký tự, nên phép so này chỉ là kiểm thô. Số của mã sản phẩm ít bị ảnh hưởng: 2,55% nếu tin hoàn toàn vị trí jscpd, 2,59% với quy tắc trên.
 
 Nơi trùng nhiều nhất:
 
-- Mã sản phẩm: các drawer cài đặt dùng chung khuôn (`GeneralSettingsDrawer`, `PaymentSettingsDrawer`, `MenuEditorDrawer`, `FloorEditorDrawer`) và các repo giả lập luồng quyền (`src/adapters/mock/permissionAdminRepo.ts`). 
+- Mã sản phẩm: các drawer cài đặt dùng chung khuôn (`GeneralSettingsDrawer`, `PaymentSettingsDrawer`, `MenuEditorDrawer`, `FloorEditorDrawer`) và các repo giả lập luồng quyền (`src/adapters/mock/permissionAdminRepo.ts`).
 - Toàn repo: các script worker của luồng quyền chép từ nhau. `scripts/permission-runtime-service-worker.mjs` và `scripts/permission-runtime-t04-worker.mjs` trùng 898 dòng; `scripts/permission-ci1-worker.mjs` và `scripts/permission-runtime-t04-worker.mjs` trùng 795 dòng (tổng dòng của các đoạn trùng theo jscpd).
 
 Báo cáo lưu ở [code-quality-lint-secret-2026-12-17/jscpd-20261217](code-quality-lint-secret-2026-12-17/jscpd-20261217): bảng của jscpd (`*.md`) và kết quả đếm lại (`*-recount.json`) cho ba phạm vi.
@@ -202,6 +202,7 @@ R1 và R2 sửa câu chữ sau vòng 2, chưa được review lại.
 | Vòng | Candidate | Kết quả |
 | --- | --- | --- |
 | 3 | code `091550f`, docs `eb5e77b` | [CHANGES_REQUESTED](code-quality-lint-secret-2026-12-17/review-r3.md) |
+| 4 | code `9aeb72c`, docs `28d81ff` | [APPROVE](code-quality-lint-secret-2026-12-17/review-r4.md) |
 
 | Finding | Loại | Nội dung | Xử lý |
 | --- | --- | --- | --- |
@@ -210,3 +211,10 @@ R1 và R2 sửa câu chữ sau vòng 2, chưa được review lại.
 | S3 | không chặn | Dẫn tới PR chưa merge | Sẽ sửa sau khi PR #112 merge |
 | S4 | không chặn | Thư mục chạy, dòng cuối không có ký tự xuống dòng | Ghi trong chú thích của script; cộng 1 dòng khi cần |
 | S5 | không chặn | CI của PR #112 chưa xong | Chờ check bắt buộc đạt |
+| T1 | không chặn (vòng 4) | Con số 71/123 phụ thuộc cách so chưa nêu | Ghi cách so, dùng `autojunk=False`: 86/123 |
+| T2 | không chặn (vòng 4) | `review-r3.md` ghi "dưới 1.105 byte" | Sửa thành "không quá" |
+| T3 | không chặn (vòng 4) | Trường `used` trong output của script chưa cắt theo file | Chưa sửa; số đếm không bị ảnh hưởng |
+| T4 | không chặn (vòng 4) | Khoảng trắng thừa | Đã xóa |
+| T5 | không chặn (vòng 4) | CI của PR #112 và S3 | Như S3, S5 |
+
+T1, T2, T4 sửa sau vòng 4, chưa được review lại.
