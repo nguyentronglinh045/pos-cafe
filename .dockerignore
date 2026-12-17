@@ -5,7 +5,8 @@
 !index.html
 !vite.config.ts
 !tsconfig*.json
-!tailwind.config.*
+!tailwind.*.ts
+!ui-remake/palette-a-v1.json
 !postcss.config.*
 !src
 !public
