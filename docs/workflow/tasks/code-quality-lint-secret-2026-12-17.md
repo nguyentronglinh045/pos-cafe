@@ -145,21 +145,21 @@ Báo cáo lưu ở [code-quality-lint-secret-2026-12-17/jscpd-20261217](code-qua
 
 ### Tách hộp thoại "Bỏ thay đổi?" (PR #114)
 
-[PR #114](https://github.com/nguyentronglinh045/pos-cafe/pull/114), nhánh `refactor/discard-changes-dialog-20261217` tách từ `main@afec223`, commit `60e5765`. PR chưa merge khi AI ghi hồ sơ.
+[PR #114](https://github.com/nguyentronglinh045/pos-cafe/pull/114), nhánh `refactor/discard-changes-dialog-20261217` tách từ `main@afec223`, commit `60e5765`. Linh merge ngày 17/12/2026 thành `main@86c9fd2`; cây mã của `main@86c9fd2` trùng với `60e5765`.
 
 - `src/app/components/DiscardChangesDialog.tsx`: hộp thoại xác nhận khi đóng drawer quản trị còn thay đổi chưa lưu, nhận tiêu đề, câu thông báo và hai hàm xử lý.
 - `GeneralSettingsDrawer`, `PaymentSettingsDrawer`, `MenuEditorDrawer`, `FloorEditorDrawer` dùng component này. Mỗi drawer giữ tiêu đề và câu thông báo cũ; giao diện, nhãn nút và hành vi giữ nguyên.
 - `src/app/components/DiscardChangesDialog.test.tsx`: kiểm nội dung, hai nút và việc bấm lớp phủ.
 - `EmployeesDrawer` và `DiscardDraftDialog` (màn POS) có hộp thoại tương tự nhưng khác giao diện và hành vi, không gộp.
 
-Đo lại mã sản phẩm bằng `.jscpd.json` trên commit `60e5765`:
+Đo lại mã sản phẩm bằng `.jscpd.json` trên commit `60e5765`, cùng cây mã với `main@86c9fd2`:
 
-| | `main@afec223` | Commit `60e5765` |
+| | `main@afec223` | `main@86c9fd2` |
 | --- | --- | --- |
 | jscpd báo | 1,15% (46 đoạn) | 0,90% (39 đoạn) |
 | Đếm cả hai phía | 2,59% (751 / 28.980 dòng) | 2,24% (650 / 28.982 dòng) |
 
-Kiểm tra trên máy của AI: `tsc -b` và `eslint .` đạt. Vitest không chạy được trên máy vì Windows Application Control chặn file native của rolldown; unit test và mock UI dựa vào CI của PR #114. Subagent review độc lập: [APPROVE](code-quality-lint-secret-2026-12-17/review-pr114.md), đã chạy lại jscpd và ra cùng số.
+Kiểm tra trên máy của AI: `tsc -b` và `eslint .` đạt. Vitest không chạy được trên máy vì Windows Application Control chặn file native của rolldown; unit test và mock UI dựa vào CI của PR #114. Subagent review độc lập: [APPROVE](code-quality-lint-secret-2026-12-17/review-pr114.md), đã chạy lại jscpd và ra cùng số. Mọi check của PR #114 đạt trên `60e5765`, gồm POS light CI lượt 50064396411. Báo cáo sau khi tách: [product-86c9fd2.md](code-quality-lint-secret-2026-12-17/jscpd-20261217/product-86c9fd2.md) và [product-86c9fd2-recount.json](code-quality-lint-secret-2026-12-17/jscpd-20261217/product-86c9fd2-recount.json).
 
 ### Giới hạn của phép đo
 
@@ -178,7 +178,7 @@ Phân tích của AI; không phải đánh giá của giảng viên và không k
 | Linter, 0 lỗi lint | Có. 0 lỗi trên `main@cf03111`; lỗi lint chặn merge vào `main`. |
 | Quét secret, 0 secret thực (M08) | Có, trên mỗi PR vào `main`, mỗi lần push `main` và hằng tuần (lịch hằng tuần chưa có lượt nào). Không còn phát hiện chưa xử lý trên 728 commit. Kết luận "0 secret thực" dựa trên việc AI phân loại 44 phát hiện ở lượt đầu. |
 | 0 lỗi Blocker/Critical còn mở (M08) | Chưa đo. ESLint không phân lỗi theo mức Blocker/Critical; chưa chọn công cụ. |
-| Tỷ lệ mã trùng ≤ 5% (M08); Mức 4 ≤ 5%, Mức 5 ≤ 3% | Mã sản phẩm: 1,15% theo jscpd, 2,59% khi đếm cả hai phía, đều dưới 3%. Toàn repo: 4,29% theo jscpd, 8,18% khi đếm cả hai phía. PR #114 (chưa merge) giảm mã sản phẩm còn 0,90% và 2,24%. Xem [Đo mã trùng](#ma-trung). |
+| Tỷ lệ mã trùng ≤ 5% (M08); Mức 4 ≤ 5%, Mức 5 ≤ 3% | Mã sản phẩm trên `main@86c9fd2` (sau PR #114): 0,90% theo jscpd, 2,24% khi đếm cả hai phía, đều dưới 3%; trên `main@cf03111` là 1,15% và 2,59%. Toàn repo trên `main@cf03111`: 4,29% theo jscpd, 8,18% khi đếm cả hai phía; PR #114 không đụng script nên không đo lại toàn repo. Xem [Đo mã trùng](#ma-trung). |
 | Build và kiểm tra kiểu (M08) | Đạt trong CI. |
 | PR có review | Không đổi: PR #110 cũng không có review của người khác. Mục 1 do nhóm làm. |
 
@@ -195,7 +195,7 @@ Phân tích của AI; không phải đánh giá của giảng viên và không k
 ## Việc còn mở
 
 - Mục 1: Lâm và Ngọc review PR trên GitHub. Có bắt buộc một lượt duyệt cho `main` hay không là quyết định của Linh, chưa hỏi.
-- Mục 3: đã đo bằng jscpd; cấu hình ở `main@afec223` (PR #112). PR #114 tách hộp thoại "Bỏ thay đổi?", chưa merge. Không gộp script worker theo [DEC-CQ-03](#dec-cq-03).
+- Mục 3: đã đo bằng jscpd; cấu hình ở `main@afec223` (PR #112). PR #114 tách hộp thoại "Bỏ thay đổi?", đã merge thành `main@86c9fd2`. Không gộp script worker theo [DEC-CQ-03](#dec-cq-03).
 - Chọn cách đo lỗi Blocker/Critical cho M08.
 - Thêm lý do sau `--` cho 4 chỗ tắt `react-hooks/exhaustive-deps` có từ trước PR #110 để đủ LQ02.
 
@@ -252,6 +252,6 @@ Vòng 5 kiểm lại số trước và sau PR #114, các ước tính trong DEC-
 | Finding | Loại | Nội dung | Xử lý |
 | --- | --- | --- | --- |
 | V1 | không chặn | Câu "script chỉ chạy trong workflow backend chạy tay" chưa đúng: một phần được unit test trong POS light CI | Sửa câu trong DEC-CQ-03 |
-| V2 | không chặn | PR #114 chưa merge, CI bắt buộc chưa xong | Sau khi merge: dẫn `main@<sha>`, đánh dấu task xong, bỏ điều kiện chặn trong `report-source-map.md` |
+| V2 | không chặn | PR #114 chưa merge, CI bắt buộc chưa xong | Sau khi PR #114 merge: dẫn `main@86c9fd2`, đánh dấu task xong, thay điều kiện chặn trong `report-source-map.md` bằng số trên `main@86c9fd2` |
 
 V1 sửa sau vòng 5, chưa được review lại.
