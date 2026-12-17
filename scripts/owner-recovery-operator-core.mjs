@@ -127,10 +127,12 @@ async function readJson(req) {
 }
 
 export function createOwnerRecoveryServer({ launchCode, recover, port = 5191, clock = Date.now,
-  html = readFileSync(htmlPath, 'utf8') }) {
+  html: source = readFileSync(htmlPath, 'utf8') }) {
   if (typeof launchCode !== 'string' || launchCode.length < 20 || typeof recover !== 'function')
     throw new Error('OWNER_RECOVERY_CONFIG_INVALID');
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('OWNER_RECOVERY_CONFIG_INVALID');
+  // Browsers turn CRLF into LF before checking the CSP hash, so a Windows checkout must be hashed as LF.
+  const html = source.replaceAll('\r\n', '\n');
   // The page is our own file with exactly one plain inline script; anything else fails closed.
   const parts = html.split(/<\/?script\b/i);
   const script = parts.length === 3 && parts[1].startsWith('>') && parts[2].startsWith('>') ? parts[1].slice(1) : '';
