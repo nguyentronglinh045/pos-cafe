@@ -9,7 +9,7 @@
 | LV01, LV02 | LV-T01, LV-T02 | Test Node, [các lượt CI](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#bang-chung) |
 | LV03 | LV-T02 | Lượt `9ef887a` dừng ở giới hạn cũ; lượt `ccf5394` đạt với giới hạn mới |
 | LV04 | LV-T03 | Test Node |
-| LV05 | LV-T05 | Lượt 49976230634 (13 cảnh báo CodeQL); sau PR #104 và việc đóng cảnh báo số 8, không còn cảnh báo mở trên `main@58fa70a` |
+| LV05 | LV-T05 | Lượt 49976230634 (13 cảnh báo CodeQL); sau PR #104 và việc đóng cảnh báo số 8, không còn cảnh báo mở trên `main@67da8ac` |
 | LV06 | LV-T06 | Test Node, lượt chạy tay 49976344398; chưa có lượt theo lịch và issue thật |
 | LV07 | LV-T07 | Lượt 49976230577 và nội dung `Dockerfile` ở `main@3ff59a0` |
 | LV08 | Không có test | README vận hành trên `main`, câu trả lời Q-CD-AUTO-02 |
@@ -81,7 +81,7 @@ Candidate19 bị package reviewer CHANGES_REQUESTED trước publish: metadata-o
 | CICD-03 trace25 DOM facts | Failed preflight observation | TC-CICD-TRACE25 | Fixed screen counts, v8 references, incomplete unknown, no HTML/text export |
 | CICD-03 trace26 expect facts | Assertion/timeout distinction | TC-CICD-TRACE26 | Exact fixed locator/call correlation, booleans/ordinals only, no configured-timeout false positive |
 | CICD-04 image26 backoff | Pinned image rate limit | TC-CICD-IMAGE26 | Up to3ECR attempts for rate limits, then1same-digest GHCR fallback under mirror30; at most4outerpulls, test retry0/caps unchanged |
-| CICD-03 protocol27 | Early expect failure investigation | TC-CICD-PROTOCOL27 | Preflight-only private CDP, finite crash signal, no normal detach false positive |
+| CICD-03 protocol27 | Early expect failure investigation | TC-CICD-PROTOCOL27 | Preflight-only private CDP, finite crash signal, no normal detach false positive; giới hạn báo cáo 96 MiB và mã `REPORT_LIMIT` có test trong `scripts/project-ci-results.test.mjs` (PR #108) |
 | CICD-04 diagnostic isolated21 | Internal namespace failure receipt | TC-CICD-ISOLATED21 | Exact run/attempt/source binding, finite primary/cleanup errors; no pilot PASS |
 
 TC-CICD-TRACE22 nối CICD-03: bounded refusal/metadata/IO counters và locator diagnostic; không thay acceptance hoặc privacy.

@@ -57,6 +57,7 @@ Ngày 17/12/2026 Linh nêu muốn phần CI/CD lấy điểm cao nhất có th�
 | `901f392` ([#104](https://github.com/nguyentronglinh045/pos-cafe/pull/104)) | [49999170331](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49999170331) đạt | [50000386634](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50000386634) đạt, `healthCheck: PASS` | 9 phút 24 giây |
 | `5ebde59` ([#105](https://github.com/nguyentronglinh045/pos-cafe/pull/105)) | [50002852341](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50002852341) đạt | [50004015205](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50004015205) đạt, `healthCheck: PASS` | 9 phút 10 giây |
 | `58fa70a` ([#107](https://github.com/nguyentronglinh045/pos-cafe/pull/107)) | [50013562372](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50013562372) đạt | [50014853196](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50014853196) đạt, `healthCheck: PASS` | 9 phút 11 giây |
+| `67da8ac` ([#108](https://github.com/nguyentronglinh045/pos-cafe/pull/108)) | [50017729195](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50017729195) đạt | [50019090788](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50019090788) đạt, `healthCheck: PASS` | 8 phút 51 giây |
 
 Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit không còn là đầu `main` trên lượt thật. Lượt `ac466d4` cho thấy CI push trên `main` bị hủy khi merge tiếp; việc hủy một lượt Preview tự động đang chạy vẫn chưa được quan sát.
 
@@ -64,6 +65,7 @@ Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit 
 
 - `ui-tools`: cùng commit `bde4bb2`, lượt [49958537078](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49958537078) đạt và lượt [49958548205](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49958548205) hỏng. AI chạy lặp làn `ui` trên nhánh tạm (lượt đầu chạy trọn làn, hai lượt sau dừng sau bước `ui-tools`): 5 trong 33 lượt hỏng, đều ở `ui-audit/watch.test.mjs` (lượt [49961195195](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49961195195) 3/14, lượt [49962331591](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49962331591) 2/19). Đo từng giai đoạn ở lượt thứ hai: test khởi động Vite với cache trống, phần tải trang của 17 lượt đạt mất 0,6–1,7 giây, hai lượt hỏng vượt giới hạn 2 giây. Sau khi nới lên 8 giây, lượt [49962829667](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49962829667) đạt 19/19. Hai lượt 49962331591 và 49962829667 hiện đỏ trên GitHub vì nhánh tạm cố ý dừng ngay sau bước `ui-tools`; các số 2/19 và 19/19 là kết quả riêng của bước đó, đọc từ log từng job.
 - `ui-audit`: 12 lượt đạt liên tiếp tính tới `cc33494`, gồm push và PR, mất 395–441 giây, sát giới hạn 450 giây; lượt của `9ef887a` đỏ đúng ở giới hạn và lượt của `12ef1be` mất 449,2 giây. Từ `ccf5394` giới hạn là 600 giây; hai lượt `ccf5394` và `3ff59a0` mất 460,4 và 463,7 giây.
+- `smoke-preflight`: lượt [50009408677](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50009408677) của nhánh PR #107 hỏng trong lần chạy đầu dù Playwright thoát mã 0; chạy lại cùng commit thì đạt. Bước này bật log `pw:protocol` nên báo cáo JSON chứa cả nội dung script trang tải về; hai lượt đạt có báo cáo 32.815.098 byte ([50014183438](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50014183438)) và 33.460.105 byte ([50017729195](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50017729195)), sát giới hạn đọc 33.554.432 byte (32 MiB). Lượt hỏng không lưu kích thước báo cáo, nên nguyên nhân quá cỡ là suy luận từ mã chẩn đoán và các số đo này. [PR #108](https://github.com/nguyentronglinh045/pos-cafe/pull/108) nâng giới hạn riêng của bước này lên 96 MiB, in kích thước báo cáo, giữ nguyên điều kiện đạt và không thêm chạy lại. Lượt này không thuộc 40 lượt push trên `main`.
 - Hai lượt đỏ cũ ở `ui-audit` ([45945781701](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/45945781701), [45751813514](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/45751813514)) dừng ở khoảng giây 339, không phải do quá giờ. Nguyên nhân chưa rõ.
 
 ### Quét bảo mật, giám sát, container
@@ -94,11 +96,11 @@ Phân tích của AI theo tiêu chí TC2.6 trong bản rubric AI đọc ngày 16
 | Tiêu chí Mức 5 | Trạng thái ngày 17/12/2026 |
 | --- | --- |
 | Container | Có image được build và kiểm trong CI. Bản triển khai thật vẫn chạy trên Vercel, không dùng image này. |
-| Quét bảo mật | Có, trên mỗi PR vào `main` và mỗi lần push `main`; lịch hằng tuần đã cấu hình, chưa có lượt nào. Không còn cảnh báo CodeQL nào mở trên `main@58fa70a`; còn 3 cảnh báo `npm audit` mức trung bình ở gói phát triển. |
+| Quét bảo mật | Có, trên mỗi PR vào `main` và mỗi lần push `main`; lịch hằng tuần đã cấu hình, chưa có lượt nào. Không còn cảnh báo CodeQL nào mở trên `main@67da8ac`; còn 3 cảnh báo `npm audit` mức trung bình ở gói phát triển. |
 | Giám sát và cảnh báo | Đã cấu hình lịch 30 phút; mới có lượt chạy tay, chưa có lượt theo lịch và chưa mở issue thật. |
-| Từ commit tới staging không quá 15 phút | Bảy lượt sau khi chia làn mất từ 9 phút 10 giây tới 9 phút 50 giây, tính từ lúc merge vào `main`. |
-| Ít nhất 10 lần triển khai tự động | Có 8 lượt thành công: `cc33494`, `59aa2c1`, `ccf5394`, `3ff59a0`, `f655f5e`, `901f392`, `5ebde59`, `58fa70a`. Còn thiếu 2. |
-| Tỷ lệ đạt từ 90% | Chưa đạt. Trong 40 lượt CI push gần nhất trên `main` tính tới `58fa70a`, 34 lượt đạt ở lần chạy đầu (85%), 5 lượt đỏ ở lần đầu và 1 lượt bị hủy. |
+| Từ commit tới staging không quá 15 phút | Tám lượt sau khi chia làn mất từ 8 phút 51 giây tới 9 phút 50 giây, tính từ lúc merge vào `main`. |
+| Ít nhất 10 lần triển khai tự động | Có 9 lượt thành công: `cc33494`, `59aa2c1`, `ccf5394`, `3ff59a0`, `f655f5e`, `901f392`, `5ebde59`, `58fa70a`, `67da8ac`. Còn thiếu 1. |
+| Tỷ lệ đạt từ 90% | Chưa đạt. Trong 40 lượt CI push gần nhất trên `main` tính tới `67da8ac`, 34 lượt đạt ở lần chạy đầu (85%), 5 lượt đỏ ở lần đầu và 1 lượt bị hủy. |
 
 Tỷ lệ trên tính theo lượt chạy, không phải giá trị M09 trong [cam kết metric](../../cam-ket-san-pham-va-metric-pos-cafe.md).
 
@@ -117,7 +119,6 @@ Tỷ lệ trên tính theo lượt chạy, không phải giá trị M09 trong [c
 
 - Đề xuất của AI: ghi thêm các lượt Preview tự động thành công tới khi đủ 10, mỗi lượt kèm thời gian.
 - Quan sát một lượt giám sát theo lịch, một lượt quét bảo mật hằng tuần và một lần mở issue thật.
-- Tìm nguyên nhân lượt [50009408677](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50009408677) của nhánh PR #107 hỏng ở `smoke-preflight` trong lần chạy đầu: Playwright thoát mã 0; theo mã chẩn đoán, file kết quả JSON có tồn tại nhưng không phân tích được hoặc bị từ chối, chưa xem được nội dung file. Chạy lại cùng commit thì đạt. Lượt này không thuộc 40 lượt push trên `main`.
 - Tìm nguyên nhân hai lượt đỏ cũ ở `ui-audit`; từ `ccf5394` bản tóm tắt CI nêu được cặp màn và giai đoạn hỏng.
 
 <a id="review"></a>
