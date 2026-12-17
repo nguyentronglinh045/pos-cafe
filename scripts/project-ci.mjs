@@ -14,6 +14,16 @@ export { ArchitectureCaseReporter as default } from './project-ci-results.mjs';
 
 const GiB = 1024 ** 3;
 const refuse = () => { throw new Error('PROJECT_CI_GUARD'); };
+// The preflight logs pw:protocol, so its output and JSON report each carry every
+// script body the page loads: 32-33 MB on a passing run in 12/2026, right at the
+// common 32 MiB bound. Only that phase gets room; the other phases stay below 32 MiB.
+export const reportMaxBytes = id => (id === 'smoke-preflight' ? 96 : 32) * 1024 ** 2;
+export function readReport(file, maxBytes) {
+  const info = lstatSync(file);
+  if (!info.isFile() || info.isSymbolicLink()) refuse();
+  if (info.size > maxBytes) throw Object.assign(new Error('PROJECT_CI_GUARD'), { code: 'REPORT_LIMIT' });
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
 // Failure-only runtime control. It never replaces the application preflight or
 // contributes a PASS to any required phase. No app code or network is loaded.
 export const BROWSER_PROBE_SOURCE = String.raw`
@@ -262,7 +272,7 @@ export async function main() {
       sourceFingerprint: fingerprints.source, lockSHA: fingerprints.lock }));
     let result = { exitCode: null, blocked: true }, counts = null, valid = false, failureCode = null;
     try {
-      result = await capturedCommand(command, args, { cwd: root, env, output, guard, timeoutMs });
+      result = await capturedCommand(command, args, { cwd: root, env, output, guard, timeoutMs, maxBytes: reportMaxBytes(id) });
       if (!result.blocked && readCounts) counts = readCounts(readFileSync(output, 'utf8'));
       if (trackedFingerprint(root, paths) !== fingerprints.source) guardRefuse('SOURCE_DRIFT');
       valid = !result.blocked && result.exitCode === 0;
@@ -323,11 +333,7 @@ export async function main() {
     console.log(`PROJECT_CI_PHASE ${id} ${valid ? 'PASS' : 'FAIL'}`);
     if (!valid) refuse();
   };
-  const json = name => {
-    const file = join(task, `${name}.json`), info = lstatSync(file);
-    if (!info.isFile() || info.isSymbolicLink() || info.size > 32 * 1024 ** 2) refuse();
-    return JSON.parse(readFileSync(file, 'utf8'));
-  };
+  const json = name => readReport(join(task, `${name}.json`), reportMaxBytes(name));
   try {
     await phase('install', 'npm', ['ci', '--no-fund']);
     await phase('build', 'npm', ['run', 'build']);
@@ -399,7 +405,11 @@ export async function main() {
     env.PLAYWRIGHT_JSON_OUTPUT_NAME = join(task, 'smoke-preflight.json');
     await phase('smoke-preflight', process.execPath, ['node_modules/playwright/cli.js', 'test', '--config=playwright.project-ci.config.ts', 'tests/smoke/pos-cafe.spec.ts:119',
       '--project=desktop', '--workers=1', '--retries=0', '--forbid-only', '--trace=retain-on-failure', '--reporter=line,json,./scripts/project-ci-results.mjs'],
-      () => smokePreflightCounts(json('smoke-preflight'), json('smoke-discovery')), 'smoke-preflight');
+      () => {
+        const report = json('smoke-preflight');
+        console.log(`PROJECT_CI_REPORT_BYTES smoke-preflight ${lstatSync(join(task, 'smoke-preflight.json')).size}`);
+        return smokePreflightCounts(report, json('smoke-discovery'));
+      }, 'smoke-preflight');
     env.DEBUG = 'pw:browser,pw:webserver';
     env.PLAYWRIGHT_JSON_OUTPUT_NAME = join(task, 'smoke.json');
     await phase('smoke', process.execPath, ['node_modules/playwright/cli.js', 'test', '--config=playwright.project-ci.config.ts', '--workers=2', '--retries=0', '--forbid-only', '--reporter=line,json,./scripts/project-ci-results.mjs'],
