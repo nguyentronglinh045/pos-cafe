@@ -140,7 +140,7 @@ Báo cáo lưu ở [code-quality-lint-secret-2026-12-17/jscpd-20261217](code-qua
 - Trạng thái: đã chấp nhận.
 - Ngày chốt: 17/12/2026.
 - Diễn biến: sau khi PR #112 merge, Linh hỏi AI đánh giá khả năng giảm mã trùng. AI xếp các cặp file trùng theo số dòng và ước tính mức giảm bằng cách bỏ từng nhóm đoạn trùng khỏi báo cáo rồi đếm lại. Ước tính: bỏ nhóm hộp thoại ở 4 drawer cài đặt thì mã sản phẩm còn khoảng 2,1% khi đếm cả hai phía; bỏ 10 cặp trùng nhiều nhất thì còn khoảng 1,2%; bỏ các cặp script của luồng quyền thì toàn repo còn khoảng 3,3%. AI khuyến nghị chỉ tách hộp thoại thành component chung, không gộp các cặp nhỏ (mỗi cặp khoảng 10 dòng) và không gộp script worker. Linh chọn "Tách hộp thoại chung".
-- Lý do AI nêu cho việc không gộp script worker: hai worker có hash ghim trong `ci/release-policy.json`, `scripts/permission-ci1-worker.mjs` nằm trong bản kê nguồn của luồng quyền; các script chỉ chạy trong workflow backend chạy tay trên môi trường Linux nặng; số toàn repo không phục vụ claim nào trong `report-source-map.md`.
+- Lý do AI nêu cho việc không gộp script worker: hai worker có hash ghim trong `ci/release-policy.json`, `scripts/permission-ci1-worker.mjs` nằm trong bản kê nguồn của luồng quyền; các script chỉ chạy đầy đủ trong workflow backend chạy tay trên môi trường Linux nặng, một phần được unit test trong POS light CI; số toàn repo không phục vụ claim nào trong `report-source-map.md`.
 - Phần chưa làm: các script worker vẫn trùng; toàn repo vẫn trên 5% khi đếm cả hai phía.
 
 ### Tách hộp thoại "Bỏ thay đổi?" (PR #114)
@@ -230,6 +230,7 @@ R1 và R2 sửa câu chữ sau vòng 2, chưa được review lại.
 | --- | --- | --- |
 | 3 | code `091550f`, docs `eb5e77b` | [CHANGES_REQUESTED](code-quality-lint-secret-2026-12-17/review-r3.md) |
 | 4 | code `9aeb72c`, docs `28d81ff` | [APPROVE](code-quality-lint-secret-2026-12-17/review-r4.md) |
+| 5 | code `60e5765` (PR #114), docs `ccafcd3` | APPROVE, hai ý không chặn V1, V2 bên dưới |
 
 | Finding | Loại | Nội dung | Xử lý |
 | --- | --- | --- | --- |
@@ -245,3 +246,12 @@ R1 và R2 sửa câu chữ sau vòng 2, chưa được review lại.
 | T5 | không chặn (vòng 4) | CI của PR #112 và S3 | Như S3, S5 |
 
 T1, T2, T4 sửa sau vòng 4, chưa được review lại.
+
+Vòng 5 kiểm lại số trước và sau PR #114, các ước tính trong DEC-CQ-03 và hash ghim của script worker; code của PR #114 do một subagent khác review ([APPROVE](code-quality-lint-secret-2026-12-17/review-pr114.md)).
+
+| Finding | Loại | Nội dung | Xử lý |
+| --- | --- | --- | --- |
+| V1 | không chặn | Câu "script chỉ chạy trong workflow backend chạy tay" chưa đúng: một phần được unit test trong POS light CI | Sửa câu trong DEC-CQ-03 |
+| V2 | không chặn | PR #114 chưa merge, CI bắt buộc chưa xong | Sau khi merge: dẫn `main@<sha>`, đánh dấu task xong, bỏ điều kiện chặn trong `report-source-map.md` |
+
+V1 sửa sau vòng 5, chưa được review lại.
