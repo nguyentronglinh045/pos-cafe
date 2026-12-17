@@ -1,0 +1,28 @@
+{
+  "$comment": "Duplication measure for metric M08: product code only (src without tests), jscpd default thresholds. Run from the repository root: npx --yes jscpd@4.3.0 src. Pass src on the command line: on Windows jscpd 4.3.0 finds no files when it reads the path from this file. gitignore is off because jscpd matches .gitignore patterns against absolute paths. Reports go to artifacts/jscpd/product, which git ignores.",
+  "path": [
+    "src"
+  ],
+  "format": [
+    "typescript",
+    "tsx",
+    "javascript",
+    "jsx"
+  ],
+  "ignore": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/src/test/**"
+  ],
+  "minTokens": 50,
+  "minLines": 5,
+  "gitignore": false,
+  "absolute": false,
+  "reporters": [
+    "console",
+    "json",
+    "markdown"
+  ],
+  "output": "artifacts/jscpd/product"
+}
