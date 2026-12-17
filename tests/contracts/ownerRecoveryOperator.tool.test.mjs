@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createOwnerRecoveryServer, createPgRecoveryExecutor, projectRecoveryResult,
   validateRecoveryRequest } from '../../scripts/owner-recovery-operator-core.mjs';
 
@@ -21,8 +22,8 @@ const request = () => ({ requestId: randomUUID(), storeId: randomUUID(), targetI
 let server;
 afterEach(async () => { if (server) await new Promise(resolve => server.close(resolve)); server = undefined; });
 
-async function start(recover) {
-  const app = createOwnerRecoveryServer({ launchCode, recover, port: 0 });
+async function start(recover, options = {}) {
+  const app = createOwnerRecoveryServer({ launchCode, recover, port: 0, ...options });
   server = app.server;
   const address = await app.listen();
   const base = `http://127.0.0.1:${address.port}`;
@@ -81,6 +82,23 @@ describe('owner recovery operator boundary', () => {
     const locked = await post('/api/lock', {}, { Cookie: cookie, 'X-CSRF-Token': session.csrf });
     expect(locked.status).toBe(200);
     expect((await post('/api/recover', request(), { Cookie: cookie, 'X-CSRF-Token': session.csrf })).status).toBe(403);
+  });
+
+  it('serves a CRLF checkout as LF so the CSP hash matches the script the browser runs', async () => {
+    const lf = readFileSync(new URL('../../operator/owner-recovery.html', import.meta.url), 'utf8')
+      .replaceAll('\r\n', '\n');
+    const crlf = lf.replaceAll('\n', '\r\n');
+    const { base } = await start(async () => undefined, { html: crlf });
+    const page = await fetch(base);
+    const body = await page.text();
+    expect(body).not.toContain('\r\n');
+    expect(body).toBe(lf);
+    const parts = body.split(/<\/?script\b/i);
+    expect(parts).toHaveLength(3);
+    const script = parts[1].slice(1);
+    expect(script).toContain('\n');
+    const hash = createHash('sha256').update(script).digest('base64');
+    expect(page.headers.get('content-security-policy')).toContain(`script-src 'sha256-${hash}';`);
   });
 
   it('validates target/case/PIN before DB and maps all recovery errors to exact safe messages', async () => {
