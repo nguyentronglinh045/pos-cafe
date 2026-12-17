@@ -58,6 +58,7 @@ Ngày 17/12/2026 Linh nêu muốn phần CI/CD lấy điểm cao nhất có th�
 | `5ebde59` ([#105](https://github.com/nguyentronglinh045/pos-cafe/pull/105)) | [50002852341](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50002852341) đạt | [50004015205](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50004015205) đạt, `healthCheck: PASS` | 9 phút 10 giây |
 | `58fa70a` ([#107](https://github.com/nguyentronglinh045/pos-cafe/pull/107)) | [50013562372](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50013562372) đạt | [50014853196](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50014853196) đạt, `healthCheck: PASS` | 9 phút 11 giây |
 | `67da8ac` ([#108](https://github.com/nguyentronglinh045/pos-cafe/pull/108)) | [50017729195](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50017729195) đạt | [50019090788](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50019090788) đạt, `healthCheck: PASS` | 8 phút 51 giây |
+| `cf03111` ([#110](https://github.com/nguyentronglinh045/pos-cafe/pull/110)) | [50043533780](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50043533780) đạt | [50044987881](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50044987881) đạt, `healthCheck: PASS` | 9 phút 44 giây |
 
 Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit không còn là đầu `main` trên lượt thật. Lượt `ac466d4` cho thấy CI push trên `main` bị hủy khi merge tiếp; việc hủy một lượt Preview tự động đang chạy vẫn chưa được quan sát.
 
@@ -96,10 +97,10 @@ Phân tích của AI theo tiêu chí TC2.6 trong bản rubric AI đọc ngày 16
 | Tiêu chí Mức 5 | Trạng thái ngày 17/12/2026 |
 | --- | --- |
 | Container | Có image được build và kiểm trong CI. Bản triển khai thật vẫn chạy trên Vercel, không dùng image này. |
-| Quét bảo mật | Có, trên mỗi PR vào `main` và mỗi lần push `main`; lịch hằng tuần đã cấu hình, chưa có lượt nào. Không còn cảnh báo CodeQL nào mở trên `main@67da8ac`; còn 3 cảnh báo `npm audit` mức trung bình ở gói phát triển. |
+| Quét bảo mật | Có, trên mỗi PR vào `main` và mỗi lần push `main`; lịch hằng tuần đã cấu hình, chưa có lượt nào. Không còn cảnh báo CodeQL nào mở trên `main@67da8ac`; còn 3 cảnh báo `npm audit` mức trung bình ở gói phát triển. Từ `main@cf03111` có thêm quét secret, và các job quét là check bắt buộc ([hồ sơ](code-quality-lint-secret-2026-12-17.md)). |
 | Giám sát và cảnh báo | Đã cấu hình lịch 30 phút; mới có lượt chạy tay, chưa có lượt theo lịch và chưa mở issue thật. |
-| Từ commit tới staging không quá 15 phút | Tám lượt sau khi chia làn mất từ 8 phút 51 giây tới 9 phút 50 giây, tính từ lúc merge vào `main`. |
-| Ít nhất 10 lần triển khai tự động | Có 9 lượt thành công: `cc33494`, `59aa2c1`, `ccf5394`, `3ff59a0`, `f655f5e`, `901f392`, `5ebde59`, `58fa70a`, `67da8ac`. Còn thiếu 1. |
+| Từ commit tới staging không quá 15 phút | Chín lượt sau khi chia làn mất từ 8 phút 51 giây tới 9 phút 50 giây, tính từ lúc merge vào `main`. |
+| Ít nhất 10 lần triển khai tự động | Có 10 lượt thành công: `cc33494`, `59aa2c1`, `ccf5394`, `3ff59a0`, `f655f5e`, `901f392`, `5ebde59`, `58fa70a`, `67da8ac`, `cf03111`. |
 | Tỷ lệ đạt từ 90% | Chưa đạt. Trong 40 lượt CI push gần nhất trên `main` tính tới `67da8ac`, 34 lượt đạt ở lần chạy đầu (85%), 5 lượt đỏ ở lần đầu và 1 lượt bị hủy. |
 
 Tỷ lệ trên tính theo lượt chạy, không phải giá trị M09 trong [cam kết metric](../../cam-ket-san-pham-va-metric-pos-cafe.md).
@@ -107,17 +108,17 @@ Tỷ lệ trên tính theo lượt chạy, không phải giá trị M09 trong [c
 <a id="gioi-han"></a>
 ## Giới hạn
 
-- Branch rule của `main` chỉ bắt buộc check `Build, unit, tooling and mock UI`. `Security scan` và `Container image` đỏ không chặn merge và không chặn Preview.
+- Tới `main@67da8ac`, branch rule của `main` chỉ bắt buộc check `Build, unit, tooling and mock UI`; `Security scan` và `Container image` đỏ không chặn merge. Từ 17/12/2026, trước khi PR #110 merge, các job của `Security scan` và job `Lint` là check bắt buộc ([hồ sơ](code-quality-lint-secret-2026-12-17.md)). `Container image` vẫn không bắt buộc. Preview chỉ chờ `POS light CI`.
 - Merge tiếp khi lượt trước chưa xong làm lượt trước bị hủy hoặc bị `RECHECK` từ chối, nên commit đó không có Preview.
 - Kết quả từng làn gắn với một lần chạy; khi chạy lại phải chọn "Re-run all jobs".
 - Khi bản demo hỏng kéo dài, mỗi lượt giám sát vẫn kết thúc ở trạng thái đỏ dù chỉ có một issue, nên GitHub có thể gửi nhiều email. Phép kiểm user trong workflow container chỉ so UID khác 0, nên vẫn đạt nếu lệnh đọc UID lỗi và trả rỗng.
 - Image là bản demo mock, không chứa cấu hình Supabase, không được đẩy lên registry và không dùng để triển khai. Chưa quét lỗ hổng của image nền.
 - Giám sát chỉ kiểm bản demo công khai có phản hồi và cấu hình đúng dạng; không đăng nhập, không kiểm nghiệp vụ. GitHub có thể chạy lịch trễ và tạm dừng lịch sau 60 ngày repo không hoạt động.
-- Dependabot alerts và secret scanning của GitHub đang tắt khi AI đọc qua API ngày 17/12/2026; chỉ chủ repo bật được.
+- Dependabot alerts và secret scanning của GitHub đang tắt khi AI đọc qua API ngày 17/12/2026. Cùng ngày, theo yêu cầu của Linh, AI bật secret scanning và push protection qua API ([hồ sơ](code-quality-lint-secret-2026-12-17.md)); Dependabot alerts vẫn tắt.
 
 ## Việc còn mở
 
-- Đề xuất của AI: ghi thêm các lượt Preview tự động thành công tới khi đủ 10, mỗi lượt kèm thời gian.
+- Đã xong ở `main@cf03111`: đủ 10 lượt Preview tự động thành công, mỗi lượt kèm thời gian.
 - Quan sát một lượt giám sát theo lịch, một lượt quét bảo mật hằng tuần và một lần mở issue thật.
 - Tìm nguyên nhân hai lượt đỏ cũ ở `ui-audit`; từ `ccf5394` bản tóm tắt CI nêu được cặp màn và giai đoạn hỏng.
 

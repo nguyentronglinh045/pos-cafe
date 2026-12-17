@@ -2,6 +2,14 @@
 
 # Thứ tự triển khai
 
+## Linter và quét secret — 17/12/2026
+
+- [x] ESLint, workflow `Code quality`, job `Secret scan`, sửa toàn bộ lỗi lint (PR #110, `main@cf03111`).
+- [x] Bật secret scanning và push protection; thêm năm check bắt buộc cho `main` (AI bật qua API ngày 17/12/2026).
+- [ ] Thành viên khác review PR trên GitHub (mục 1).
+- [ ] Báo cáo trùng lặp mã theo cấu hình ghi lại (mục 3).
+- [ ] Thêm lý do cho 4 chỗ tắt `react-hooks/exhaustive-deps` có từ trước (LQ02).
+
 ## CI song song, quét bảo mật, giám sát, container — 17/12/2026
 
 - [x] CI ba làn và job gộp (PR #95), giới hạn `ui-audit` và vị trí lỗi (PR #99), test watcher (PR #100).
@@ -9,7 +17,7 @@
 - [x] Linh trả lời Q-CD-AUTO-02 ngày 17/12/2026: "Chỉ rotation cần".
 - [x] Xử lý 13 cảnh báo CodeQL của `main@3ff59a0`: 12 sửa ở PR #104, 1 đóng vì nằm trong test (17/12/2026).
 - [ ] Quan sát lượt giám sát theo lịch và một lần mở issue thật.
-- [ ] Ghi đủ 10 bản Preview tự động thành công kèm thời gian.
+- [x] Ghi đủ 10 bản Preview tự động thành công kèm thời gian (đủ ở `main@cf03111`).
 
 ## Preview tự động — 17/12/2026
 

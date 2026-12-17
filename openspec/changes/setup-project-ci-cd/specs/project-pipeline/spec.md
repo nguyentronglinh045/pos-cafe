@@ -2,6 +2,19 @@
 
 # Project pipeline
 
+## CICD-11-LINT-SECRET-SCAN — 17/12/2026
+
+Nguồn: [DEC-CQ-01](../../../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#dec-cq-01). Linh chọn ngày 17/12/2026 thêm linter và quét secret vào CI, bật secret scanning, push protection và thêm check bắt buộc; công cụ, quy tắc và danh sách check do AI chọn. Hiện thực ở `main@cf03111`; LQ05 và LQ06 là cài đặt GitHub, không nằm trong code. Mục này bổ sung CICD-10: trigger của job `Secret scan` theo LV05. LQ05 bổ sung danh sách check bắt buộc của CICD-01 và thay câu "chỉ bắt buộc check `Build, unit, tooling and mock UI`" trong phần giới hạn của [hồ sơ CI Mức 5](../../../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#gioi-han).
+
+| ID | Yêu cầu SHALL |
+| --- | --- |
+| LQ01 | Workflow `Code quality` SHALL chạy job `Lint` (`npm run lint`, ESLint trên toàn repo trừ thư mục phụ thuộc, đầu ra build và báo cáo) khi có PR vào `main`, push `main` và chạy tay. Mọi lỗi lint SHALL làm job đỏ. Workflow không nhận secret của dự án và chỉ có quyền đọc nội dung repo. |
+| LQ02 | Quy tắc bị nới hoặc tắt SHALL có chú thích lý do trong `eslint.config.js`. Chỗ tắt quy tắc theo dòng SHALL kèm lý do sau `--`. Chỗ tắt không còn tác dụng SHALL bị báo lỗi. Trên `main@cf03111` còn 4 chỗ tắt có từ trước chưa có lý do sau `--`, nên LQ02 chưa đạt đủ. |
+| LQ03 | `Security scan` SHALL có job `Secret scan`: tải gitleaks bản ghim và kiểm SHA-256 trước khi chạy; quét lịch sử của mọi nhánh và tag mà bước checkout tải về, với quy tắc mặc định; che giá trị trong log và báo cáo; đẩy báo cáo SARIF vào code scanning. Phát hiện không có trong `.gitleaksignore` SHALL làm job đỏ. |
+| LQ04 | Một dấu vân tay SHALL chỉ được thêm vào `.gitleaksignore` sau khi đọc vị trí và xác định không phải secret, và SHALL nằm dưới một dòng chú thích nêu lý do. |
+| LQ05 | Branch rule của `main` SHALL bắt buộc sáu check: `Build, unit, tooling and mock UI`, `Lint`, `Secret scan`, `CodeQL (javascript-typescript)`, `CodeQL (actions)`, `Dependency advisories`; nhánh phải cập nhật theo `main` trước khi merge. |
+| LQ06 | Secret scanning và push protection của GitHub SHALL bật cho repo. |
+
 ## CICD-10-PARALLEL-SECURITY-MONITOR-CONTAINER — 17/12/2026
 
 Nguồn: [DEC-CICD-L5-01](../../../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#dec-cicd-l5-01) và [Q-CD-AUTO-02](../../../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#q-cd-auto-02), Linh chốt ngày 17/12/2026 việc làm Mức 5 và điều kiện của lượt rotation; chi tiết LV01 tới LV07 do AI thiết kế. Hiện thực ở `main@3ff59a0`. Mục này bổ sung CICD-02, CICD-03 và CICD-07 ở bốn điểm: CI nhẹ chạy theo làn thay vì một job tuần tự; bản tóm tắt an toàn của từng làn được chuyển giữa các job bằng artifact giữ 1 ngày, là ngoại lệ duy nhất mục này thêm vào "không upload cache/artifact/package" của CICD-07; danh sách file hỏng được nêu công khai gồm thêm file test trong `ui-audit` và `ui-remake` đã có trong Git; bước `ui-audit` có giới hạn riêng ở LV03 thay cho giới hạn 8 phút mỗi lệnh. Các ràng buộc khác của CICD-01 tới CICD-09 không bị mục này thay đổi, trừ phần FP01 nêu ở LV08. Artifact ảnh `permission-pin-ui-*` trong workflow có từ trước và không thuộc mục này.

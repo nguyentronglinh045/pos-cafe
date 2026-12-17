@@ -1,6 +1,8 @@
 # Chỉ mục công việc
 
-- [CI song song, quét bảo mật, giám sát và container — Linh chốt và merge 17/12/2026; còn chờ đủ 10 lần triển khai tự động](project-cicd-level5-2026-12-17.md)
+- [Linter, quét secret và check bắt buộc — Linh chốt và merge 17/12/2026; review PR và báo cáo trùng lặp chưa làm](code-quality-lint-secret-2026-12-17.md)
+
+- [CI song song, quét bảo mật, giám sát và container — Linh chốt và merge 17/12/2026; đủ 10 lần triển khai tự động ở `main@cf03111`](project-cicd-level5-2026-12-17.md)
 
 - [Chuyển giao liên tục tới Preview — quyết định 16/12/2026, chạy tự động lần đầu 17/12/2026, Linh chốt Q-CD-AUTO-01 ngày 17/12/2026](project-cd-auto-preview-2026-12-17.md)
 
