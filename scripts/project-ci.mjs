@@ -411,9 +411,10 @@ export async function main() {
       return { detectedFindings: 23 };
     });
     Object.assign(env,staticEnv);
+    // Passing audits take 395-441 s; the child stops itself at 600 s.
     try { await phase('ui-audit', process.execPath, ['scripts/permission-runtime-pin-ui.mjs'], output => uiCounts(output,
       JSON.parse(readFileSync(join(root, 'ui-audit/report.json'), 'utf8')),
-      JSON.parse(readFileSync(join(root, 'ui-audit/config.json'), 'utf8'))));
+      JSON.parse(readFileSync(join(root, 'ui-audit/config.json'), 'utf8'))), undefined, 630000);
     } finally { for(const [key,value]of Object.entries(previous)){if(value===undefined)delete env[key];else env[key]=value;} }
   } catch { /* Fixed phase status only; never echo raw errors. */ }
   const summary = { ...publicSummary(binding, rows, fingerprints, lane), sourceProfile: 'PERMISSION_APP_LIGHT',
