@@ -1,4 +1,4 @@
-import{readFileSync,writeFileSync,openSync,closeSync,unlinkSync,lstatSync,realpathSync,renameSync,fsyncSync,writeSync}from'node:fs';
+import{readFileSync,openSync,closeSync,unlinkSync,lstatSync,realpathSync,renameSync,fsyncSync,writeSync}from'node:fs';
 import{createReadStream}from'node:fs';
 import{createInterface}from'node:readline';
 import{resolve}from'node:path';

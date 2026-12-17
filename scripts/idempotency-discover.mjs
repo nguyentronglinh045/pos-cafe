@@ -1,6 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { assertManifest, requiredExecutions, caseCatalog } from '../tests/contracts/caseManifest.ts';
 import { checkDiscovery, readVitestTests, readPlaywrightTests } from '../tests/contracts/resultVerifier.ts';
 import { candidateFingerprint } from './idempotency-artifacts.mjs';

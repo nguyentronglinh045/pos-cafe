@@ -10,7 +10,7 @@ function relation(){
   // Real source counterexample:001 declares14 columns;008 drops3,7,8.
   const source=readFileSync(new URL('../supabase/migrations/001_schema_enums.sql',import.meta.url),'utf8');
   const block=source.split('create table public.option_groups (')[1].split('\n);')[0];
-  const names=[...block.matchAll(/^  ([a-z_]+) (?:uuid|text|integer|boolean|timestamptz|public\.option_select_type)\b/gm)].map(m=>m[1]);
+  const names=[...block.matchAll(/^ {2}([a-z_]+) (?:uuid|text|integer|boolean|timestamptz|public\.option_select_type)\b/gm)].map(m=>m[1]);
   assert.equal(names.length,14);
   const migration=readFileSync(new URL('../supabase/migrations/008_modifier_rework.sql',import.meta.url),'utf8');
   const dropped=[...migration.matchAll(/alter table public\.option_groups drop column if exists ([a-z_]+);/g)].map(m=>m[1]);

@@ -401,7 +401,6 @@
     }
 
     const vw = document.documentElement.clientWidth;
-    const vh = document.documentElement.clientHeight;
     const root = (opts.scopeToTopLayer && topLayerRoot()) || document.body || document.documentElement;
     window.__uiAuditScope = root === document.body ? null : cssPath(root);
     const all = Array.from(root.querySelectorAll('*')).filter(function (el) { return !skip(el); });

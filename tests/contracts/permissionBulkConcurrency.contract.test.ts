@@ -151,8 +151,6 @@ async function removeAuditGate() {
   await db.query("drop function if exists private.permission_tc44_gate()");
 }
 
-type BulkKind = "clear" | "seed";
-type RaceOrder = "financial_first" | "bulk_first";
 
 for (const bulkKind of ["clear", "seed"] as const) for (const raceOrder of ["financial_first", "bulk_first"] as const) {
   test(`TC-PERM-44/runtime bulk=${bulkKind}/order=${raceOrder} observes pos-write before identity locks`, async () => {

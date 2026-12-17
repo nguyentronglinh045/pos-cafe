@@ -28,7 +28,7 @@ export function shape(value) {
 export function jwtFacts(jwt) {
   if (typeof jwt !== "string") return { present: false };
   const parts = jwt.split(".");
-  let payload = null;
+  let payload;
   try { payload = JSON.parse(Buffer.from(parts[1] ?? "", "base64url").toString("utf8")); } catch { payload = null; }
   if (!payload || typeof payload !== "object") return { present: true, parts: parts.length, decodable: false };
   return {

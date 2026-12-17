@@ -695,8 +695,8 @@ export function privateDiagnostics(output, report, expectedFiles = [], root = ''
     BROWSER_CLOSED: /Target page, context or browser has been closed|Target closed|Browser closed|Connection closed/i,
     CONTEXT_DESTROYED: /Execution context was destroyed|Cannot find context with specified id/i,
     PROTOCOL_ERROR: /Protocol error|Target crashed/i,
-    FIXTURE_SETUP: /while setting up \"[^\r\n\"]{1,100}\"/i,
-    FIXTURE_TEARDOWN: /while tearing down \"[^\r\n\"]{1,100}\"/i })) {
+    FIXTURE_SETUP: /while setting up "[^\r\n"]{1,100}"/i,
+    FIXTURE_TEARDOWN: /while tearing down "[^\r\n"]{1,100}"/i })) {
     if (pattern.test(privateText)) codes.push(code);
   }
   const failedFiles = (report?.testResults ?? []).filter(file => file.status === 'failed').map(file => {
@@ -911,7 +911,7 @@ export function uiAuditFailureMetrics(output, config) {
   const metrics = { uiAuditCompletedPairs: 0, uiAuditSetupFailures: 0, uiAuditNewFindingPairs: 0 };
   let first = null;
   for (const line of output.split(/\r?\n/)) {
-    const pair = /^( ok |FAIL)  (\S+) +(\S+) +[0-9]+ finding\(s\), [0-9]+ new/.exec(line);
+    const pair = /^( ok |FAIL) {2}(\S+) +(\S+) +[0-9]+ finding\(s\), [0-9]+ new/.exec(line);
     const setup = /^SETUP-FAIL (\S+) +(\S+) +([a-z-]+):/.exec(line);
     if (pair?.[1] === ' ok ') metrics.uiAuditCompletedPairs++;
     else if (pair) { metrics.uiAuditNewFindingPairs++; first ??= { viewport: pair[2], state: pair[3] }; }

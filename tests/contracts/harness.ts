@@ -1,5 +1,4 @@
 import { mkdirSync, writeFileSync,appendFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import pg from 'pg';
 import { parseTestEnvironment, loadTestEnvironmentFile, withObserver, type TestEnvironment } from './preflight.ts';
 import { ids, T } from './fixtures.ts';

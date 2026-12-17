@@ -1,6 +1,6 @@
 if(!process.env.WEEK03_EVIDENCE_DIR)throw Error('Set WEEK03_EVIDENCE_DIR to a fresh output directory.');
-import fs from 'node:fs/promises';import path from 'node:path';import cp from 'node:child_process';import {pathToFileURL} from 'node:url';import crypto from 'node:crypto';
-const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),out=process.env.WEEK03_EVIDENCE_DIR+'/calibration-b01',cfg=JSON.parse(await fs.readFile('ui-remake/tasks/week03-b01-b02/b01.json','utf8'));
+import fs from 'node:fs/promises';import path from 'node:path';import cp from 'node:child_process';import {pathToFileURL} from 'node:url';
+const out=process.env.WEEK03_EVIDENCE_DIR+'/calibration-b01',cfg=JSON.parse(await fs.readFile('ui-remake/tasks/week03-b01-b02/b01.json','utf8'));
 await fs.mkdir(path.dirname(out),{recursive:true});await fs.mkdir(out);const plan=()=>JSON.parse(cp.execFileSync(process.execPath,['ui-remake/run.mjs','--config','ui-remake/tasks/week03-b01-b02/b01.json','--plan'],{encoding:'utf8',maxBuffer:16*1024**2})),before=plan();
 const{chromium}=await import(process.env.UI_REMAKE_PLAYWRIGHT_MODULE),{observePage,stabilizePage}=await import(pathToFileURL(path.resolve('ui-remake/capture.mjs'))),{compareAnchors}=await import(pathToFileURL(path.resolve('ui-remake/metrics.mjs'))),browser=await chromium.launch({channel:'chromium',headless:true});
 const scope={anchors:cfg.defaults.anchors.map(a=>({id:a.id,selector:a.reference})),criticalSelectors:cfg.defaults.criticalSelectors.map(a=>({id:a.id,selector:a.reference||a.selector})),minTargetPx:44,requiredFont:'Be Vietnam Pro'};

@@ -2,8 +2,8 @@ import{pullPinnedImage as ci1PullImage,imagePullRegistryOrdinal,dockerFailureFac
 // Local preparation source. Every effectful entry point requires future explicit
 // execution authorization on a public standard GitHub Linux runner.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync, lstatSync, statSync, statfsSync,
-  readdirSync, readlinkSync, chmodSync, symlinkSync, unlinkSync, openSync, closeSync, writeSync } from 'node:fs';
-import { resolve, join, dirname, basename, posix } from 'node:path';
+  readdirSync, readlinkSync, chmodSync, unlinkSync, openSync, closeSync, writeSync } from 'node:fs';
+import { resolve, join, basename, posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';

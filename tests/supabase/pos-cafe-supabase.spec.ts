@@ -246,6 +246,7 @@ test("TC-OWNER-112 unpair before PIN revokes A and preserves B", async ({ page, 
       const failedDevices = cleanup.flatMap((result, index) => result.status === "rejected" ? [index === 0 ? "A" : "B"] : []);
       if (failedDevices.length) {
         const note = `Could not confirm cleanup for ${failedDevices.join(", ")}.`;
+        // eslint-disable-next-line no-unsafe-finally -- a passing test must not hide a failed cleanup.
         if (verified) throw new Error(note);
         test.info().annotations.push({ type: "cleanup", description: note });
       }

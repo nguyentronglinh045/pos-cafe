@@ -1,4 +1,4 @@
-import{data,largeData,checked,result,record,demand,str,hex,sha,freeze}from'./permission-full-d1-data.mjs';
+import{data,largeData,checked,result,record,demand,str,hex,sha}from'./permission-full-d1-data.mjs';
 
 // Trusted tooling constructor, separate from data APIs. The parse capability
 // is supplied only by the audited read-only compiler loader. Application/data

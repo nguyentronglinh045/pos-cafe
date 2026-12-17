@@ -6,7 +6,7 @@ import {runHostedLogicalBackup,requireHp1ExecutionEnabled} from '../../../script
 import {readHostedBackup,deriveHostedReport,requireHostedCutover} from '../../../scripts/permission-hosted-compare.mjs';
 import {captureHostedInventory} from '../../../scripts/permission-hosted-catalog.mjs';
 import {hash,stable,strictJson,readRef,assert,LIMITS} from '../../../scripts/permission-hosted-schema.mjs';
-import {adapterHash,verifierHash,hostedMethodHash} from '../../../scripts/permission-hosted-profile.mjs';
+import {adapterHash,hostedMethodHash} from '../../../scripts/permission-hosted-profile.mjs';
 import {loadReleaseEvidence} from '../../../scripts/permission-release-cutover.mjs';
 import {observePermissionReleaseProofs} from '../../../scripts/permission-release-rehearsal.mjs';
 import {activationBundleManifest} from '../../../scripts/permission-activation-bundle.mjs';

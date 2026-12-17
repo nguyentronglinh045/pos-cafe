@@ -1,0 +1,37 @@
+name: Code quality
+
+# ESLint over every JavaScript and TypeScript file. Reads source only: no
+# environment, deployment or project secret is available to this job.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    if: github.repository == 'nguyentronglinh045/pos-cafe' && github.repository_id == '1263057386'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Install dependencies without running package scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      # Fails on any problem; the configuration is eslint.config.js.
+      - name: ESLint
+        run: npm run lint

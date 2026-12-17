@@ -30,7 +30,7 @@ export async function resetPermissionFixture(envFile, outputDirectory) {
 
   const db = new pg.Client({ connectionString: env.dsn, connectionTimeoutMillis: 5_000, statement_timeout: 30_000,
     application_name: 'pos-cafe-isolated-fixture-reset' });
-  let begun = false, resetCommitted = false;
+  let begun = false, resetCommitted;
   try {
     await db.connect();
     await db.query('begin'); begun = true;

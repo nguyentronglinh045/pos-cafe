@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { createCandidateRuntimeFixture } from "@/test/candidateRuntimeFixture";
-import { AppError } from "@/core/appError";
-import type { Employee } from "@/domain";
 import { submitOrderAndPrint, voidPaidOrder } from "./orderFlow";
 
 // 3f6c6266-12b8-4f8b-8564-44d00d9210f8: đơn đã thanh toán, businessDate 2026-06-11, total 77000, lockVersion 2.
@@ -10,7 +8,7 @@ const BUSINESS_DATE = "2026-06-11";
 
 describe("voidPaidOrder flow", () => {
   it("voids a paid order without touching money-facing fields", async () => {
-    const { business: state, ports, legacyPorts, actor: adminActor } = await createCandidateRuntimeFixture();
+    const { ports, legacyPorts, actor: adminActor } = await createCandidateRuntimeFixture();
     const before = await legacyPorts.order.getOrder(PAID_ORDER_ID);
 
     const result = await voidPaidOrder(ports, {

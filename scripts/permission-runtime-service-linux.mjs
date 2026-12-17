@@ -2,7 +2,7 @@ import{readFileSync,readlinkSync,lstatSync,statSync,statfsSync,realpathSync}from
 import{join,dirname}from'node:path';import{execFileSync}from'node:child_process';import{cpus,totalmem}from'node:os';
 import{coreDumpDisabled}from'./project-ci-launch.mjs';
 import{CI1_LIMITS,CI1_PROJECT,CI1_RUNTIME,ACTIVE_PROFILE,assertCi1WriteBoundary}from'./permission-runtime-service-policy.mjs';
-import{ci1LinuxRecipe,ci1SystemdProperty,ci1ContainersCoreDisabled}from'./permission-ci1-harness.mjs';
+import{ci1SystemdProperty,ci1ContainersCoreDisabled}from'./permission-ci1-harness.mjs';
 import{readStoppedServicePeer}from'./permission-runtime-service-peer.mjs';
 export{ci1LinuxRecipe,ci1SystemdProperty,ci1HarnessFailureFacts}from'./permission-ci1-harness.mjs';
 const refused=()=>{throw Error('PERMISSION_SERVICE_ENVELOPE_REFUSED');};

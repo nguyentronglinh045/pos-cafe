@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
 import { loginAsAdmin } from "../smoke/helpers.ts";
-import { createFixture, edgeFixture, one, openFixture, otp, pinA, start, uuid7, waitForVerificationLock } from "./ownerActionFixture.local.mjs";
+import { createFixture, edgeFixture, one, openFixture, otp, pinA, start, waitForVerificationLock } from "./ownerActionFixture.local.mjs";
 
 // Keep the POS shell local. Exercise the production email adapter with a synthetic paired
 // credential. The test routes its two endpoints to the real Edge handler and loopback SQL.

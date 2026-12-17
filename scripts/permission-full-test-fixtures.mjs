@@ -1,6 +1,6 @@
 // Synthetic test-data builders factored from reviewed R02; no I/O or execution.
 import {sha256}from'./permission-full-perm-plan.mjs';
-import {data,demand}from'./permission-full-d1-data.mjs';
+import {data}from'./permission-full-d1-data.mjs';
 export function createPermFixtureFactory(mapJson,inventoryJson){const map=data(mapJson),sourceInventory=data(inventoryJson);const json=JSON.stringify,clone=structuredClone;
 const artifact=value=>{const text=json(value);return {path:'artifacts/model/'+sha256(text).slice(0,16)+'.json',text,byteHash:sha256(text),contentHash:sha256(json(JSON.parse(text)))}};
 const descriptor=sourceInventory.files.find(row => row.path === 'supabase/migrations/017_permission_catalog_bridge.sql');

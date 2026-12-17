@@ -48,7 +48,7 @@ for (const action of ["resume", "cancel"] as const) {
   ] as const) {
     const tc = scenario.transition === "offline_online" ? "TC-IDEM-054" : "TC-IDEM-053";
     test(`${tc}/core/recovery=${action}/transition=${scenario.transition}/error=${scenario.code} keeps late errors inside the old lifetime`, async () => {
-      const { ports, cashier, state, client } = await fixture();
+      const { ports, cashier, client } = await fixture();
       let reject!: (reason: unknown) => void;
       const endpoint = vi.spyOn(ports.write, action === "resume" ? "execute" : "cancel")
         .mockImplementationOnce(() => new Promise<OperationView>((_, fail) => { reject = fail; }));

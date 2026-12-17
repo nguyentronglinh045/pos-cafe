@@ -30,7 +30,7 @@ const date = v => typeof v === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.
 // remain reserved in any directory and with extensions, irrespective of case.
 // Include DOS port superscript aliases and console/clock device spellings.
 const deviceComponent = p => /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]|conin\$|conout\$|clock\$)(?: *\.| *$)/i.test(p);
-const relative = v => text(v) && /^[A-Za-z0-9_.\/-]+$/.test(v) && !v.startsWith('/') && !v.endsWith('/')
+const relative = v => text(v) && /^[A-Za-z0-9_./-]+$/.test(v) && !v.startsWith('/') && !v.endsWith('/')
   && !v.includes('//') && !v.split('/').some(p => ['.', '..'].includes(p) || /[. ]$/.test(p) || deviceComponent(p));
 const absolute = v => text(v) && (/^\//.test(v) || /^[CD]:\//.test(v)) && !/[\\%:*?<>|]/.test(v.replace(/^[CD]:/, ''))
   && !v.includes('//') && !v.split('/').some(p => ['.', '..'].includes(p) || /[. ]$/.test(p) || (/^[CD]:\//.test(v) && deviceComponent(p)))

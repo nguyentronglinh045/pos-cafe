@@ -1,5 +1,4 @@
 type Fields = Record<string, unknown>;
-type Phase = "dispatch" | "probe" | "publish" | "finish";
 type Outcome = "confirmed" | "transport_not_called" | "ambiguous" | "probe_failed" | "database_failed";
 
 export type RotationAuth = {

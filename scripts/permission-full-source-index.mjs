@@ -1,4 +1,4 @@
-import{data,largeData,record,demand,identity,hex,uint,safePath,sha}from'./permission-full-d1-data.mjs';
+import{data,largeData,record,demand,identity,hex,uint,sha}from'./permission-full-d1-data.mjs';
 import{safeSourcePath}from'./permission-full-source-path.mjs';
 // Bounded source metadata is a separate primitive channel from the 256KiB
 // component models. It is not a custody/transport decoder or runtime evidence.

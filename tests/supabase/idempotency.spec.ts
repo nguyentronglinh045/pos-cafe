@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { ids, payPayload, splitPayload, createPayload, voidPayload } from '../contracts/fixtures.ts';
-import { pairAndUnlock, unlock, openPayment, openRecovery, watchWrites, installPrintCounter, printCount, closeReceipt, serverHarness as h } from './idempotencyHarness.ts';
+import { ids, payPayload } from '../contracts/fixtures.ts';
+import { pairAndUnlock, unlock, openPayment, openRecovery, watchWrites, installPrintCounter, printCount, serverHarness as h } from './idempotencyHarness.ts';
 
 test.afterEach(()=>h.clock(null));
 test('TC-IDEM-084/e2e an unsupported capability blocks writes without falling back to old RPCs or mock',async({page})=>{

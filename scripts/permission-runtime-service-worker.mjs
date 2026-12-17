@@ -4,8 +4,8 @@ import { ISOLATED_RECEIPT_FACT_BOUNDS, isolatedReceiptSafeFact, isolatedReceiptM
 // Local preparation source. Every effectful entry point requires future explicit
 // execution authorization on a public standard GitHub Linux runner.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync, lstatSync, statSync, statfsSync,
-  readdirSync, readlinkSync, chmodSync, symlinkSync, unlinkSync, openSync, closeSync, writeSync, rmSync } from 'node:fs';
-import { resolve, join, dirname, basename, posix } from 'node:path';
+  readdirSync, readlinkSync, chmodSync, unlinkSync, openSync, closeSync, writeSync, rmSync } from 'node:fs';
+import { resolve, join, basename, posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -14,7 +14,6 @@ import { coreDumpDisabled } from './project-ci-launch.mjs';
 import {installEdgeResolution,assertEdgeResolution} from './permission-edge-resolution.mjs';
 import { CI1_LIMITS, CI1_PROJECT, CI1_RUNTIME, ci1ProcessEnvironment, assertCi1Envelope, ci1TrustedRepository } from './permission-runtime-service-policy.mjs';
 import { ci1LinuxRecipe, readCi1LinuxEnvelope, ci1SystemdProperty, ci1HarnessFailureFacts } from './permission-runtime-service-linux.mjs';
-import { renderCi1Evidence } from './permission-ci1-evidence.mjs';
 import{t04TimeBudget}from'./permission-runtime-t04.mjs';
 import{renderServiceEvidence,serviceFailureFacts}from'./permission-runtime-service.mjs';
 import{SERVICE_DIAGNOSTIC_BOUNDS,serviceSafeFailureMetric}from'./permission-runtime-service-diagnostic.mjs';

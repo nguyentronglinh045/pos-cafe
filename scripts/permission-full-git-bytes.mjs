@@ -2,7 +2,7 @@
 // The caller supplies its explicitly authorized local source root. No install,
 // project import/config evaluation, Git object/index write, or network occurs.
 import fs from'node:fs';import path from'node:path';import{execFileSync}from'node:child_process';import{createHash}from'node:crypto';
-import{data,record,demand,safePath,sha}from'./permission-full-d1-data.mjs';
+import{data,record,demand,sha}from'./permission-full-d1-data.mjs';
 import{safeSourcePath}from'./permission-full-source-path.mjs';
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const lines=b=>Math.max(1,b.toString('utf8').replaceAll('\r\n','\n').replace(/\n$/,'').split('\n').length);

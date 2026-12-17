@@ -1,0 +1,7 @@
+# Secret scan configuration for gitleaks, run by the "Secret scan" job in
+# .github/workflows/security.yml. Keeps every default rule. Findings checked by
+# hand and found not to be secrets are listed one by one in .gitleaksignore.
+title = "POS Cafe secret scan"
+
+[extend]
+useDefault = true

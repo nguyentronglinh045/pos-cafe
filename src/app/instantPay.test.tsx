@@ -13,7 +13,7 @@ import { useAppStore } from "./useAppStore";
 const admin: Employee = { id: "30000000-0000-4000-8000-000000000011", name: "Chủ cửa hàng", role: "admin", isActive: true };
 
 // toHaveTextContent chuẩn hoá NBSP của Intl thành khoảng trắng thường.
-const vnd = (amount: number) => formatVnd(amount).replace(/ /g, " ");
+const vnd = (amount: number) => formatVnd(amount).replace(/\u00a0/g, " ");
 
 // Mở thẳng drawer thanh toán của 7e2f462b-e6ff-491a-85f8-9f4eb53d9c4c: Cà phê sữa ×2 (29k) + Bạc xỉu (32k) + Croissant (35k) = 125k.
 const renderPaymentDrawer = async (employee: Employee = admin, configure?: (state: MockState) => void) => {

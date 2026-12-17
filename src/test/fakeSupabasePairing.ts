@@ -62,7 +62,7 @@ export function createFakeSupabaseFetch(routes: Record<string, FakeHandler> = {}
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
     const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
     const text = typeof init?.body === "string" ? init.body : null;
-    let body: unknown = null;
+    let body: unknown;
     try { body = text ? JSON.parse(text) : null; } catch { body = text; }
     const grant = url.searchParams.get("grant_type");
     const request: FakeRequest = { method, path: url.pathname, search: url.search, body, signal: init?.signal };

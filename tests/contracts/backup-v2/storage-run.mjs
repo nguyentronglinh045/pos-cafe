@@ -38,6 +38,7 @@ try{
   save('storage-report',{utc:utc(),privateCapture:fileRef(path.join(input.privateRoot,'storage-capture.json')),checks,status:'BLOCKED',cleanupEligible:false,claim:'New API payload clone, database metadata compared separately; no global fence or atomic DB+Storage claim'});
 }catch(e){fatal=e.code??e.message;console.log('STORAGE_FAILED '+fatal);}
 finally{
+  // eslint-disable-next-line no-unsafe-finally -- never stop a container that is not the one this run started.
   if(api){const c=JSON.parse(rt.docker(['inspect',api.container]))[0];if(c.Id!==api.id||c.Image!==api.image||c.HostConfig.NetworkMode!=='container:'+db.id)throw Error('STOP_GUARD');rt.docker(['stop','--time','10',api.container]);}
   save('storage-teardown',{utc:utc(),api:api?{id:api.id,stopped:true,volumeRetained:true}:null,db:rt.stopOwned()});save('storage-result',{utc:utc(),checks,fatal,passed:!fatal&&checks.every(x=>x.passed)});
 }

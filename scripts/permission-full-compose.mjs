@@ -1,4 +1,4 @@
-import {data,largeData,checked,result,record,demand,identity,hex,uint,sha,safePath} from './permission-full-d1-data.mjs';
+import {data,largeData,checked,result,record,demand,identity,hex,uint,sha} from './permission-full-d1-data.mjs';
 import {planPin19,pin19Bounds} from './permission-full-pin-plan.mjs';
 import {planPerm60,perm60Bounds,pinnedStageMap,boundsTemplate} from './permission-full-perm-plan.mjs';
 import {checkPin19Evidence,checkIntegratedPinEvidence,createIntegratedPinReceiver} from './permission-full-pin-collect.mjs';

@@ -107,7 +107,7 @@ export async function runEdgeProbe(source,root,sourceSHA){
   const stop=error=>{failure??=error;child.kill('SIGKILL');};const timer=setTimeout(()=>stop(Object.assign(Error('EDGE_PROBE_COMMAND_TIMEOUT'),{code:'COMMAND_TIMEOUT'})),120000);
   const interval=setInterval(()=>{try{guard();}catch(error){stop(error);}},500);
   const take=chunk=>{output+=chunk.toString();if(Buffer.byteLength(output)>128*1024)stop(Object.assign(Error('EDGE_PROBE_OUTPUT_BOUND'),{code:'OUTPUT_BOUND'}));};child.stdout.on('data',take);child.stderr.on('data',take);
-  child.on('error',error=>{failure??=error;});child.on('close',(status,signal)=>{children.delete(child);clearTimeout(timer);clearInterval(interval);failure?reject(failure):done({status,signal,output});});
+  child.on('error',error=>{failure??=error;});child.on('close',(status,signal)=>{children.delete(child);clearTimeout(timer);clearInterval(interval);if(failure)reject(failure);else done({status,signal,output});});
  });
  let result,primary=null,stage=1;
  try{

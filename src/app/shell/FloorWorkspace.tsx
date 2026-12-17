@@ -50,6 +50,7 @@ export function FloorWorkspace() {
     background.forEach((element) => { element.inert = true; });
     return () => {
       background.forEach((element, index) => { element.inert = previous[index]; });
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- focus the toggle that exists when the panel closes, even if it was re-rendered.
       if (!useAppStore.getState().drawer) toggleRef.current?.focus();
     };
   }, [ordersOpen, compactOrders]);

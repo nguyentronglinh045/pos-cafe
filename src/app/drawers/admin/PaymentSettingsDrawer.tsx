@@ -31,7 +31,6 @@ const INITIAL_PAYMENT: PaymentForm = {
 
 export function PaymentSettingsDrawer() {
   const closeDrawer = useAppStore((state) => state.closeDrawer);
-  const currentEmployee = useAppStore((state) => state.currentEmployee);
   const allowed = usePermission("settings.manage");
 
   const [base, setBase] = useState<PaymentForm>(INITIAL_PAYMENT);

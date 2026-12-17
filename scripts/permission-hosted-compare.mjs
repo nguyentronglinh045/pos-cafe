@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import {assert,exact,list,unique,same,hash,stable,SHA,QUALIFIED,IDENT,LIMITS,int64,utc,strictJson,readRef,validateManifest,validateRef,assertPrivateRoot} from './permission-hosted-schema.mjs';
 import {checkImplementation,verifyExternalTrust,CERTIFIED_HOSTED_PROFILES,requireImplementedEnvironment} from './permission-hosted-profile.mjs';
@@ -40,7 +39,7 @@ export function correlateExporterLog(logs,exporter,importers){
  validateBackendIdentity(exporter);assert(typeof logs==='string','HOSTED_SNAPSHOT_INVALID');const lines=logs.split('\n'),statements=[];
  const prefix='HP1 pid='+exporter.pid+' app=';
  for(let index=0;index<lines.length;index++)if(lines[index].startsWith(prefix)){
-  const match=/^HP1 pid=\d+ app=([^ ]*) user=postgres db=postgres LOG:  statement: (.*)$/.exec(lines[index]);
+  const match=/^HP1 pid=\d+ app=([^ ]*) user=postgres db=postgres LOG: {2}statement: (.*)$/.exec(lines[index]);
   if(match)statements.push({index,app:match[1],sql:match[2].trim()});
  }
  const expected=['BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;',"SET LOCAL application_name='hp1_exporter';","SET LOCAL idle_in_transaction_session_timeout='180s';","SELECT json_build_object('token',pg_export_snapshot(),'visible',pg_current_snapshot()::text,'database',current_database(),'actor',current_user,'sessionUser',session_user,'pid',pg_backend_pid(),'serverVersion',version());","SELECT json_build_object('pid',pg_backend_pid(),'visible',pg_current_snapshot()::text,'readonly',current_setting('transaction_read_only'),'isolation',current_setting('transaction_isolation'));",'ROLLBACK;'];

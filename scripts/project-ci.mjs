@@ -270,7 +270,7 @@ export async function main() {
     const started = Date.now(), output = join(task, `${id}.log`);
     const invocationSHA = hash(JSON.stringify({ runId: binding.runId, attempt: binding.attempt, id, command, args,
       sourceFingerprint: fingerprints.source, lockSHA: fingerprints.lock }));
-    let result = { exitCode: null, blocked: true }, counts = null, valid = false, failureCode = null;
+    let result = { exitCode: null, blocked: true }, counts = null, valid, failureCode = null;
     try {
       result = await capturedCommand(command, args, { cwd: root, env, output, guard, timeoutMs, maxBytes: reportMaxBytes(id) });
       if (!result.blocked && readCounts) counts = readCounts(readFileSync(output, 'utf8'));

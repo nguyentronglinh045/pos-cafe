@@ -104,10 +104,12 @@ function EmployeesDrawer() {
   };
   useEffect(() => {
     if (selectedId === null && employees.length) applySelect(employees[0].id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- select the first employee once the list loads or the selection is cleared.
   }, [employees.length, selectedId]);
   useEffect(() => {
     if (selected && catalog && !dirty)
       setClean(formForEmployee(catalog, selected));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reload the form only when the saved employee changes on the server.
   }, [selected?.permissionRevision]);
   const previousRights = useRef(actor?.permissions);
   useEffect(() => {
@@ -131,6 +133,7 @@ function EmployeesDrawer() {
     }
     if (JSON.stringify(next) !== JSON.stringify(form)) notifyDiscard();
     setForm(next); setErrors({}); setDiscard(undefined);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- react only to a change of rights, not to each edit of the form.
   }, [actor, catalog, status, canManage, canEditPermissions]);
   const fieldErrors = (error: unknown) => {
     if (

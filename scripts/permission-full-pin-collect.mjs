@@ -1,5 +1,5 @@
 // Consistency model only. Supplied JSON is never filesystem/process authority or authenticated evidence.
-import {PIN19_INTERFACE as S,PIN19_PINS as P,assert,exact,string,integer,hash,choice,path,unique,parseText,manifestInput,model,sha256,contentHash} from './permission-full-pin-plan.mjs';
+import {PIN19_INTERFACE as S,PIN19_PINS as P,assert,exact,string,integer,hash,path,unique,parseText,manifestInput,model,sha256,contentHash} from './permission-full-pin-plan.mjs';
 import {data,largeData,record,demand,identity as sourceIdentity,hex as sourceHex,sha as sourceHash,checked,result} from './permission-full-d1-data.mjs';
 import {partitionDiscovery} from './permission-full-source.mjs';
 import {sourceIndex}from'./permission-full-source-index.mjs';

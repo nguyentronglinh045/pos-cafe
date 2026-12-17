@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,mkdirSync,lstatSync,realpathSync,statfsSync} from 'node:fs';
+import {readFileSync,writeFileSync,lstatSync,realpathSync,statfsSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';

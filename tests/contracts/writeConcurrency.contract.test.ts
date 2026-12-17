@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from 'vitest';
 import pg from 'pg';
 import { ContractHarness, businessOnly } from './harness.ts';
-import { ids, payPayload, splitPayload, updatePayload, voidPayload, createPayload, T } from './fixtures.ts';
+import { ids, payPayload, splitPayload, updatePayload, voidPayload, createPayload } from './fixtures.ts';
 const h=new ContractHarness();afterAll(()=>h.clock(null));
 
 for(const [boundary,moment,allowed] of [['minus_1ms','2026-09-08T11:59:59.999Z',true],['equal','2026-09-08T12:00:00.000Z',false],['plus_1ms','2026-09-08T12:00:00.001Z',false]] as const)test(`TC-IDEM-005/db/boundary=${boundary} enforces the employee expiry without expiring the pending operation`,async()=>{

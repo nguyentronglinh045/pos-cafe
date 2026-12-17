@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import type { NewLine, WritePayloadV1 } from "@/domain";
 import { createMockPorts, createMockState } from "@/adapters/mock/mockRepos";
 import { mockWriteState } from "@/adapters/mock/writeState";

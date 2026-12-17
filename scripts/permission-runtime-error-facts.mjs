@@ -180,7 +180,7 @@ export function runtimePlaywrightFailureFacts(error,file){
   const guardOrdinal=LEGACY_BROWSER_GUARD_CODES.findIndex(code=>message==='Error: '+code||message===code);
   if(failureFacts.errorCodeOrdinal===0&&guardOrdinal>=0)failureFacts.errorCodeOrdinal=28+guardOrdinal;
   // First fixed scenario/device/oracle combination: 24 * 2 * 10 = 480.
-  for(const m of message.matchAll(/(?:^|[\s'"\[,])(cycle-(?:10|[1-9])-(?:grant|revoke)|global-catalog-(?:grant|revoke)|lost-signal-grant|restored-signal-revoke)\/device([01]): REALTIME_TIMING_ORACLE_FAILED:([a-z0-9-]{1,64})(?=$|[\s'"\],.])/g)){
+  for(const m of message.matchAll(/(?:^|[\s'"[,])(cycle-(?:10|[1-9])-(?:grant|revoke)|global-catalog-(?:grant|revoke)|lost-signal-grant|restored-signal-revoke)\/device([01]): REALTIME_TIMING_ORACLE_FAILED:([a-z0-9-]{1,64})(?=$|[\s'"\],.])/g)){
    const phase=REALTIME_FAILURE_SCENARIOS.indexOf(m[1]),oracle=REALTIME_FAILURE_ORACLES.indexOf(m[3]);
    if(phase>=0&&oracle>=0){realtimeFirstFailureOrdinal=(phase*2+Number(m[2]))*10+oracle+1;break;}
   }

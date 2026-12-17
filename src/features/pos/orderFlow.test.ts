@@ -33,7 +33,7 @@ const pairedMockPorts = async () => {
 };
 
 const getMockOrder = async (): Promise<OrderDetail> => {
-  const ports = await pairedMockPorts();
+  await pairedMockPorts();
   return legacyPorts.order.getOrder("7e2f462b-e6ff-491a-85f8-9f4eb53d9c4c");
 };
 
