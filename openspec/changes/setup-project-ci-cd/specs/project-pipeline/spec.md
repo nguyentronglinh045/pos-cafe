@@ -80,7 +80,7 @@ Current main chưa có prepared backend source SHALL giữ fail-closed manual st
 Backend pilot SHALL chỉ chạy workflow_dispatch trên public standard GitHub Linux x64, trusted repo allowlist và exact workflow/source. SHALL giữ CPU 300%, RAM10GiB, swap0, PIDs2048, 18GiB filesystem, task20GiB, reserve30GiB và timeout hiện có, kiểm readback thực. SHALL dùng synthetic backend, đủ T09x1/T10x3 và safe evidence. Không thay acceptance full feature hoặc gọi Supabase hosted.
 
 ## CICD-05 — CD frontend được bảo vệ
-> Từ 17/12/2026 một phần mục này được thay cho Preview, xem [CICD-09](#cicd-09-auto-preview--17122026).
+> Từ 17/12/2026 "CD SHALL chỉ manual" được thay cho Preview và cho bước khởi động public demo; public demo vẫn cần owner duyệt môi trường production. Xem [CICD-09](#cicd-09-auto-preview--17122026).
 CD SHALL chỉ manual, chỉ frontend Vercel, bind exact reviewed source/CI run, và kiểm production environment required reviewers trước khi có thể dùng deploy credentials. Production enable SHALL mặc định false trong đợt setup; chưa enable thì không gọi deploy/promote hoặc alias APIs. Workflow SHALL không chạy SQL hoặc Supabase deploy.
 
 ## CICD-06 — Không vượt cổng

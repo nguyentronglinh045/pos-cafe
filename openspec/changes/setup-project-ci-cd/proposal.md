@@ -3,7 +3,7 @@
 Code đối chiếu `main@711a22e`. Đây là hồ sơ chính cho CI/CD; các checkpoint phía dưới giữ ngày/source riêng. Đọc [bản đồ evidence](../../../docs/testing.md#bản-đồ-bằng-chứng) và [integration mới nhất đã khảo sát](../../../docs/workflow/tasks/ui-main-docs-integration-2026-10-25.md) trước khi lấy một chữ “hiện hành” trong lịch sử làm trạng thái hôm nay.
 
 - CI nhẹ có source workflow/launcher; backend là manual theo profile/gate riêng. [CI cũ đã đối chiếu từng nhóm](../add-ci-pipeline/proposal.md), gồm cache, artifact, nhánh và schedule còn giới hạn.
-- Preview có quy trình manual;- Preview có quy trình manual (đã bị thay từ `main@cc33494`, xem mục 17/12/2026 bên dưới); functional backend acceptance và production vẫn tách khỏi tích hợp code. [CD cũ đã đối chiếu](../add-cd-deployment/proposal.md), gồm migration/rollback/health check còn phải kiểm theo lần phát hành.
+- Preview có quy trình manual (đã bị thay từ `main@cc33494`, xem mục 17/12/2026 bên dưới); functional backend acceptance và production vẫn tách khỏi tích hợp code. [CD cũ đã đối chiếu](../add-cd-deployment/proposal.md), gồm migration/rollback/health check còn phải kiểm theo lần phát hành.
 - Không bật cache/upload/nightly/deploy từ lượt docs. Hồ sơ và raw evidence lịch sử bên dưới giữ nguyên; trạng thái FAIL/NOT_RUN và quyền cũ không được đổi thành PASS/quyền mới.
 
 ## Preview tự động — 17/12/2026
