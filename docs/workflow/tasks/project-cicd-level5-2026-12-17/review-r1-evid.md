@@ -17,9 +17,9 @@
 
 | Mã | Loại | Nội dung |
 | --- | --- | --- |
-| E1 | chặn | 13 cảnh báo CodeQL đang mở (9 cao, 4 trung bình) không được nêu; job xanh không có nghĩa là không còn cảnh báo. |
-| E2 | chặn | Lượt 49962829667 và 49962331591 đỏ trên GitHub do nhánh tạm cố ý dừng sau `ui-tools`; docs ghi đạt mà không giải thích. |
-| E3 | chặn | LV04 và LV-T03 thiếu mã lỗi, mã HTTP, mã thoát và số đo tài nguyên. Không có rò rỉ. |
+| E1 | chặn | 13 cảnh báo CodeQL đang mở (9 cao, 4 trung bình) không được nêu; job xanh không có nghĩa là không còn cảnh báo. LV-T05 dẫn một ngưỡng CodeQL không có trong LV05. Kiểm lại: `gh api "repos/nguyentronglinh045/pos-cafe/code-scanning/alerts?state=open&per_page=100"`. |
+| E2 | chặn | Lượt 49962829667 và 49962331591 đỏ trên GitHub do nhánh tạm cố ý dừng sau `ui-tools`; docs ghi đạt mà không giải thích. Kiểm lại: đếm `PROJECT_CI_PHASE ui-tools` trong log từng job. |
+| E3 | chặn | LV04 và LV-T03 thiếu mã lỗi, mã HTTP, mã thoát và số đo tài nguyên. Không có rò rỉ. Kiểm lại: đối chiếu `publicSummary` trong `scripts/project-ci-results.mjs`. |
 | E4 | không chặn | Chưa nói tập 12 lượt của `ui-audit`. |
 | E5 | không chặn, code mức thấp | CI container không kiểm cấu hình Supabase; phép kiểm UID đạt giả khi lệnh lỗi. |
 | E6 | không chặn, code mức thấp | Giám sát đỏ ở mọi lượt khi demo hỏng kéo dài. |

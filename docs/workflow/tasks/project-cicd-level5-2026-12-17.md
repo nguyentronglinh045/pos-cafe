@@ -58,7 +58,7 @@ Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit 
 
 ### Test hỏng không ổn định
 
-- `ui-tools`: cùng commit `bde4bb2`, lượt [49958537078](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49958537078) đạt và lượt [49958548205](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49958548205) hỏng. AI chạy lặp làn `ui` tới bước `ui-tools` trên nhánh tạm: 5 trong 33 lượt hỏng, đều ở `ui-audit/watch.test.mjs` (lượt [49961195195](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49961195195) 3/14, lượt [49962331591](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49962331591) 2/19). Đo từng giai đoạn ở lượt thứ hai: test khởi động Vite với cache trống, phần tải trang của 17 lượt đạt mất 0,6–1,7 giây, hai lượt hỏng vượt giới hạn 2 giây. Sau khi nới lên 8 giây, lượt [49962829667](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49962829667) đạt 19/19. Hai lượt 49962331591 và 49962829667 hiện đỏ trên GitHub vì nhánh tạm cố ý dừng ngay sau bước `ui-tools`; các số 2/19 và 19/19 là kết quả riêng của bước đó, đọc từ log từng job.
+- `ui-tools`: cùng commit `bde4bb2`, lượt [49958537078](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49958537078) đạt và lượt [49958548205](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49958548205) hỏng. AI chạy lặp làn `ui` trên nhánh tạm (lượt đầu chạy trọn làn, hai lượt sau dừng sau bước `ui-tools`): 5 trong 33 lượt hỏng, đều ở `ui-audit/watch.test.mjs` (lượt [49961195195](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49961195195) 3/14, lượt [49962331591](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49962331591) 2/19). Đo từng giai đoạn ở lượt thứ hai: test khởi động Vite với cache trống, phần tải trang của 17 lượt đạt mất 0,6–1,7 giây, hai lượt hỏng vượt giới hạn 2 giây. Sau khi nới lên 8 giây, lượt [49962829667](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49962829667) đạt 19/19. Hai lượt 49962331591 và 49962829667 hiện đỏ trên GitHub vì nhánh tạm cố ý dừng ngay sau bước `ui-tools`; các số 2/19 và 19/19 là kết quả riêng của bước đó, đọc từ log từng job.
 - `ui-audit`: 12 lượt đạt liên tiếp tính tới `cc33494`, gồm push và PR, mất 395–441 giây, sát giới hạn 450 giây; lượt của `9ef887a` đỏ đúng ở giới hạn và lượt của `12ef1be` mất 449,2 giây. Từ `ccf5394` giới hạn là 600 giây; hai lượt `ccf5394` và `3ff59a0` mất 460,4 và 463,7 giây.
 - Hai lượt đỏ cũ ở `ui-audit` ([45945781701](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/45945781701), [45751813514](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/45751813514)) dừng ở khoảng giây 339, không phải do quá giờ. Nguyên nhân chưa rõ.
 
@@ -72,7 +72,7 @@ Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit 
 
 ### Giải thích code và review code
 
-- Sáu PR được merge khi CI của PR đạt; lúc merge chưa có subagent review độc lập cho code. Sau merge, R-EVID review toàn bộ thay đổi từ `cc33494` tới `3ff59a0` và không tìm thấy lỗi buộc sửa; hai điểm mức thấp ghi ở [Giới hạn](#gioi-han).
+- Sáu PR được merge khi CI của PR đạt; lúc merge chưa có subagent review độc lập cho code. Sau merge, R-EVID review thay đổi từ `cc33494` tới `3ff59a0`, trừ mã nguồn của các thư viện được nâng, và không tìm thấy lỗi buộc sửa; hai điểm mức thấp ghi ở [Giới hạn](#gioi-han).
 - Lượt giải thích code cho Linh: chưa thực hiện; phản hồi: chưa có.
 
 ### Kết luận đúng phạm vi
@@ -123,6 +123,7 @@ Hai subagent không tham gia tạo nội dung, chỉ đọc: R-EVID kiểm đún
 | Vòng | Candidate | R-EVID | R-SCOPE |
 | --- | --- | --- | --- |
 | 1 | `73b9beb` | [CHANGES_REQUESTED](project-cicd-level5-2026-12-17/review-r1-evid.md) | [CHANGES_REQUESTED](project-cicd-level5-2026-12-17/review-r1-scope.md) |
+| 2 | `316c5ea` | [APPROVE](project-cicd-level5-2026-12-17/review-r2-evid.md) | [APPROVE](project-cicd-level5-2026-12-17/review-r2-scope.md) |
 
 | Finding | Loại | Nội dung | Xử lý |
 | --- | --- | --- | --- |
@@ -137,3 +138,5 @@ Hai subagent không tham gia tạo nội dung, chỉ đọc: R-EVID kiểm đún
 | E4, S9–S16 | không chặn | Tập đo, lịch chưa quan sát, nguồn quyết định, câu chữ | Đã sửa |
 | E5, E6 | không chặn | Hai điểm code mức thấp ở container và giám sát | Ghi ở Giới hạn; chưa sửa code |
 | E7 | không chặn | Hai nhánh tạm còn trên GitHub | Chờ Linh đồng ý trước khi dọn |
+| F1–F3, N1, N2 | không chặn | Câu chữ của lượt chạy lặp, phạm vi review code, giới hạn thời gian ở CICD-03, báo cáo lưu thiếu vị trí và cách kiểm lại | Đã sửa sau vòng 2 |
+| N3 | không chặn | Diễn giải của AI ở LV08 cần báo cho Linh | Báo khi bàn giao |
