@@ -93,7 +93,9 @@ describe('owner recovery operator boundary', () => {
     const body = await page.text();
     expect(body).not.toContain('\r\n');
     expect(body).toBe(lf);
-    const script = /<script>([\s\S]*?)<\/script>/.exec(body)[1];
+    const parts = body.split(/<\/?script\b/i);
+    expect(parts).toHaveLength(3);
+    const script = parts[1].slice(1);
     expect(script).toContain('\n');
     const hash = createHash('sha256').update(script).digest('base64');
     expect(page.headers.get('content-security-policy')).toContain(`script-src 'sha256-${hash}';`);
