@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, mkdtempSync, ls
 import { resolve, join } from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { hash, sourceBinding, foundationAssertion, vitestCounts, nodeCounts, smokeCounts, smokePreflightCounts, uiCounts, publicSummary, privateDiagnostics, smokeTraceDiagnostics, guardFailureCode } from './project-ci-results.mjs';
+import { hash, sourceBinding, foundationAssertion, vitestCounts, nodeCounts, smokeCounts, smokePreflightCounts, uiCounts, publicSummary, mergeLaneSummaries, projectLanePhases, PROJECT_LANES, privateDiagnostics, smokeTraceDiagnostics, guardFailureCode } from './project-ci-results.mjs';
 import { lightOwnerMatches } from './project-ci-launch.mjs';
 import {edgeResolutionCounts} from './permission-edge-resolution.mjs';
 import { pinUiActionRoot } from './permission-pin-ui-policy.mjs';
@@ -156,12 +156,39 @@ export function gitCommitParents(text) {
   });
 }
 
+export function laneSummaryPath(directory, lane) {
+  projectLanePhases(lane);
+  return join(directory, `pos-light-lane-${lane}.json`);
+}
+// Required check: rebuild the 18-phase result from this attempt's lane files.
+export function mergeLanes(directory, inherited = process.env) {
+  if (inherited.GITHUB_ACTIONS !== 'true' || inherited.RUNNER_ENVIRONMENT !== 'github-hosted') refuse();
+  const root = resolve(process.cwd()), git = args => checkoutGit(root, args);
+  const binding = sourceBinding(inherited, JSON.parse(readFileSync(inherited.GITHUB_EVENT_PATH, 'utf8')),
+    git(['rev-parse', 'HEAD']).trim(), inherited.GITHUB_EVENT_NAME === 'pull_request' ? gitCommitParents(git(['cat-file', '-p', 'HEAD'])) : undefined);
+  return mergeLaneSummaries(Object.keys(PROJECT_LANES).map(lane => {
+    const file = laneSummaryPath(directory, lane), info = lstatSync(file);
+    if (!info.isFile() || info.isSymbolicLink() || info.size > 65536) refuse();
+    return JSON.parse(readFileSync(file, 'utf8'));
+  }), binding);
+}
+function publishSummary(summary, title) {
+  const rendered = JSON.stringify(summary, null, 2);
+  if (Buffer.byteLength(rendered) > 65536) refuse();
+  console.log(rendered);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+    `# ${title}\n\nScope: LIGHT_NATIVE_PG16_AND_EDGE_RESOLUTION_ONLY\n\n\`\`\`json\n${rendered}\n\`\`\`\n`);
+  if (summary.overallStatus !== 'PASS') process.exitCode = 1;
+  return rendered;
+}
+
 let admissionStep = 0;
 export async function main() {
   admissionStep = 1;
   if (process.platform !== 'linux' || process.env.GITHUB_ACTIONS !== 'true'
     || process.env.RUNNER_ENVIRONMENT !== 'github-hosted' || process.version !== 'v24.16.0') refuse();
   const root = resolve(process.cwd());
+  const lane = process.env.PROJECT_CI_LANE, lanePhases = projectLanePhases(lane);
   // The resource supervisor remains privileged outside this service; app tests
   // and browsers run as the checkout owner, with no root fallback.
   admissionStep = 2;
@@ -228,6 +255,8 @@ export async function main() {
   const rows = [];
   let unitFoundation;
   const phase = async (id, command, args, readCounts, diagnosticReport, timeoutMs = 480000) => {
+    // Another lane runs this phase on its own runner.
+    if (!lanePhases.includes(id)) return;
     const started = Date.now(), output = join(task, `${id}.log`);
     const invocationSHA = hash(JSON.stringify({ runId: binding.runId, attempt: binding.attempt, id, command, args,
       sourceFingerprint: fingerprints.source, lockSHA: fingerprints.lock }));
@@ -383,20 +412,21 @@ export async function main() {
       JSON.parse(readFileSync(join(root, 'ui-audit/config.json'), 'utf8'))));
     } finally { for(const [key,value]of Object.entries(previous)){if(value===undefined)delete env[key];else env[key]=value;} }
   } catch { /* Fixed phase status only; never echo raw errors. */ }
-  const summary = { ...publicSummary(binding, rows, fingerprints), sourceProfile: 'PERMISSION_APP_LIGHT',
+  const summary = { ...publicSummary(binding, rows, fingerprints, lane), sourceProfile: 'PERMISSION_APP_LIGHT',
     deferredFeatureGates: ['PERMISSION_FULL'], hp1Execution: 'RETIRED', sourcePreserved: trackedFingerprint(root, paths) === fingerprints.source,
     peakOwnedBytes: peak, operatingCapBytes: 5 * GiB, minimumFreeBytes: 30 * GiB };
   if (!summary.sourcePreserved) summary.overallStatus = 'FAIL';
-  const rendered = JSON.stringify(summary, null, 2);
-  if (Buffer.byteLength(rendered) > 65536) refuse();
-  console.log(rendered);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-    `# POS light CI\n\nScope: LIGHT_NATIVE_PG16_AND_EDGE_RESOLUTION_ONLY\n\n\`\`\`json\n${rendered}\n\`\`\`\n`);
-  if (summary.overallStatus !== 'PASS') process.exitCode = 1;
+  writeFileSync(laneSummaryPath(process.env.RUNNER_TEMP, lane), publishSummary(summary, `POS light CI lane: ${lane}`), { flag: 'wx', mode: 0o600 });
 }
 
+const entry = async () => {
+  if (process.argv.length === 2) return main();
+  if (process.argv.length !== 4 || process.argv[2] !== '--merge') refuse();
+  publishSummary(mergeLanes(process.argv[3]), 'POS light CI');
+};
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  main().catch(error => {
+  entry().catch(error => {
     console.log('PROJECT_CI_BLOCKED');
     if (Number.isInteger(admissionStep) && admissionStep >= 0 && admissionStep <= 9) console.log(`PROJECT_CI_ADMISSION ${admissionStep}`);
     if (Number.isInteger(error?.bindingGuard) && error.bindingGuard >= 1 && error.bindingGuard <= 6) console.log(`PROJECT_CI_BINDING_GUARD ${error.bindingGuard}`);
