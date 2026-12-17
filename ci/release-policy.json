@@ -17,7 +17,7 @@
     "playwright.config.ts": "8cfb980ecc404c408465c02ab9bd7e45923c898008e8844729c40f5b380908e8",
     "ci/smoke-applicability.json": "a9a59a75d15cc5b6d40555dd5848881e3a89c886582703a43eb009882aafddc8",
     "package.json": "d3f25ac69b6cc2bb540c6135da7f06713bbff89d161620a354d7da50e2126087",
-    "package-lock.json": "3459e226b1ca2ffb8337dd3dcb2777bc384b4d75869a9cded4fa97ce8e6acc7a",
+    "package-lock.json": "4de9095dc473cac903ab2140ee943559bc41b06a40ba8ebcf4d07c05232ce3cf",
     "tests/smoke/helpers.ts": "110b8b8327acf2198a324aea1adb292a4b84bab1cd45ae903359a9bce5a6577f",
     "vercel.json": "4896aa05e06f26b4136784d76df5ed77d12b366f8ab0e5e021a5c160cfefe5df",
     "ci/backend-only-tests.json": "758a2a7b5475753e037925e307fe0b513b0f2ae9af4cfd08427e82d47fa7fa8f",
