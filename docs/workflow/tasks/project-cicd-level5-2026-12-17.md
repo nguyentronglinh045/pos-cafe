@@ -70,7 +70,7 @@ Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit 
 
 - Quét bảo mật trên `3ff59a0`: lượt [49976230634](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976230634) hoàn tất, gồm CodeQL cho JavaScript/TypeScript và GitHub Actions, và `npm audit`. Với CodeQL, lượt đạt chỉ có nghĩa là phân tích chạy xong, không có nghĩa là không có cảnh báo.
 - CodeQL có 13 cảnh báo mở trên `main@3ff59a0`: 9 mức cao, 4 mức trung bình, đều thuộc JavaScript/TypeScript. AI đọc từng vị trí: 11 cảnh báo nằm trong test hoặc script tự kiểm; 2 nằm trong script vận hành. Không có cảnh báo nào ở code ứng dụng chạy thật.
-- Xử lý cùng ngày: [PR #104](https://github.com/nguyentronglinh045/pos-cafe/pull/104) sửa 12 cảnh báo. Cảnh báo còn lại (`js/disabling-certificate-validation`) nằm trong một test cố ý tắt kiểm TLS để xác nhận công cụ từ chối chạy; AI đóng với lý do "used in tests" theo yêu cầu của Linh. Trên `main@5ebde59` không còn cảnh báo CodeQL nào mở: 12 đã sửa, 1 đã đóng. PR #107 có thêm cảnh báo số 14 (`js/bad-tag-filter`) ở test mới, sửa trong chính PR trước khi merge. Ba PR #102, #104, #105 không có review độc lập lúc merge; sau merge một subagent đã review thay đổi `3ff59a0..5ebde59` và không tìm thấy lỗi mới buộc sửa ([báo cáo](project-cicd-level5-2026-12-17/review-r3-cx-codeql.md)).
+- Xử lý cùng ngày: [PR #104](https://github.com/nguyentronglinh045/pos-cafe/pull/104) sửa 12 cảnh báo. Cảnh báo còn lại (`js/disabling-certificate-validation`) nằm trong một test cố ý tắt kiểm TLS để xác nhận công cụ từ chối chạy; AI đóng với lý do "used in tests" theo yêu cầu của Linh. Trên `main@5ebde59` không còn cảnh báo CodeQL nào mở: 12 đã sửa, 1 đã đóng. PR #107 có thêm cảnh báo số 14 (`js/bad-tag-filter`) ở test mới, sửa trong chính PR trước khi merge. PR #107 không có review độc lập lúc merge; sau merge một subagent đã xem thay đổi `5ebde59..58fa70a` và không tìm thấy lỗi. Ba PR #102, #104, #105 không có review độc lập lúc merge; sau merge một subagent đã review thay đổi `3ff59a0..5ebde59` và không tìm thấy lỗi mới buộc sửa ([báo cáo](project-cicd-level5-2026-12-17/review-r3-cx-codeql.md)).
 - `npm audit`: còn 3 cảnh báo mức trung bình ở gói chỉ dùng khi phát triển (nhóm vitest), không bị ngưỡng hiện tại chặn.
 - Giám sát: lượt chạy tay [49976344398](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976344398) đạt và không mở issue. Test Node của `project-monitor` 7/7 đạt, gồm mở và đóng issue với API giả. Chưa quan sát lượt theo lịch và chưa thử mở issue thật.
 - Container: lượt [49976230577](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976230577) trên `3ff59a0` đạt: build image, chạy với root chỉ đọc và không có capability, kiểm trang chủ, bundle mang SHA ngắn, route SPA, `/api/` trả 404, asset thiếu trả 404 và user không phải root. CI không kiểm việc ghim digest và việc thiếu cấu hình Supabase; hai điểm này AI đối chiếu bằng cách đọc `Dockerfile`. Chưa chạy trên máy của nhóm.
@@ -117,7 +117,7 @@ Tỷ lệ trên tính theo lượt chạy, không phải giá trị M09 trong [c
 
 - Đề xuất của AI: ghi thêm các lượt Preview tự động thành công tới khi đủ 10, mỗi lượt kèm thời gian.
 - Quan sát một lượt giám sát theo lịch, một lượt quét bảo mật hằng tuần và một lần mở issue thật.
-- Tìm nguyên nhân lượt [50009408677](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50009408677) của nhánh PR #107 hỏng ở `smoke-preflight` trong lần chạy đầu: Playwright thoát mã 0 nhưng file kết quả JSON không đọc được. Chạy lại cùng commit thì đạt. Lượt này không thuộc 40 lượt push trên `main`.
+- Tìm nguyên nhân lượt [50009408677](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50009408677) của nhánh PR #107 hỏng ở `smoke-preflight` trong lần chạy đầu: Playwright thoát mã 0; theo mã chẩn đoán, file kết quả JSON có tồn tại nhưng không phân tích được hoặc bị từ chối, chưa xem được nội dung file. Chạy lại cùng commit thì đạt. Lượt này không thuộc 40 lượt push trên `main`.
 - Tìm nguyên nhân hai lượt đỏ cũ ở `ui-audit`; từ `ccf5394` bản tóm tắt CI nêu được cặp màn và giai đoạn hỏng.
 
 <a id="review"></a>
@@ -161,3 +161,12 @@ Một subagent không tham gia tạo nội dung review bản cập nhật docs `
 | C1 | không chặn, lỗi cũ của code | Trang khôi phục chủ quán không chạy trên checkout CRLF | Đã sửa ở [PR #107](https://github.com/nguyentronglinh045/pos-cafe/pull/107) ngày 17/12/2026 |
 | C2 | không chặn | Phép so URL backend còn nhận dạng `host@host-khác` | Chưa sửa |
 | C3 | không chặn | `journey.spec.ts` và `qr-pairing-image.spec.ts` đã sửa nhưng chưa chạy | Còn mở |
+
+### Cập nhật sau PR #107
+
+Subagent review APPROVE bản docs `0b76a7b1d3ab7949895b52caa75aaaac45204adc` và không tìm thấy lỗi ở code `5ebde59..58fa70a`. Reviewer đối chiếu các lượt chạy, 40 lượt CI push, cảnh báo CodeQL và `npm audit` qua GitHub, và mở trang khôi phục chủ quán bằng Chromium từ checkout CRLF của `58fa70a`. Chưa chạy lại vitest, bộ Playwright của PR và chưa thử với cơ sở dữ liệu.
+
+| Finding | Loại | Nội dung | Xử lý |
+| --- | --- | --- | --- |
+| P1 | không chặn | Câu về file JSON của lượt 50009408677 viết suy luận như dữ kiện | Đã ghi rõ là suy luận từ mã chẩn đoán |
+| P2 | không chặn | Chưa nêu tình trạng review của PR #107 | Đã bổ sung |
