@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { usePermission } from "@/features/shared/permissionSession";
 import { useAppStore } from "../../useAppStore";
 import { PortalDrawer } from "../../components/PortalDrawer";
-import { PortalPopup } from "../../components/PortalPopup";
+import { DiscardChangesDialog } from "../../components/DiscardChangesDialog";
 
 type PaymentMethodKey = "cash" | "qr" | "bank" | "other";
 interface PaymentForm {
@@ -224,21 +224,12 @@ export function PaymentSettingsDrawer() {
       </div>
 
       {confirmCancel && (
-        <PortalPopup
-          placement="Centered"
-          viewport="workspace"
-          overlayClassName="bg-slate-900/50"
-          onOutsideClick={() => setConfirmCancel(false)}
-        >
-          <div className="grid w-[min(360px,90vw)] gap-3 rounded-pos bg-pos-surface p-6 shadow-[0_20px_60px_rgb(0_0_0_/_25%)] [&_h3]:m-0 [&_p]:m-0 [&_p]:text-sm [&_p]:text-pos-muted" onClick={(e) => e.stopPropagation()}>
-            <h3>Bỏ thay đổi?</h3>
-            <p>Các chỉnh sửa thanh toán chưa lưu sẽ bị huỷ.</p>
-            <div className="flex flex-wrap justify-end gap-2.5 [&_.MuiButton-root]:min-w-24">
-              <Button variant="outlined" onClick={() => setConfirmCancel(false)}>Ở lại</Button>
-              <Button variant="contained" color="error" onClick={() => { setConfirmCancel(false); closeDrawer(); }}>Bỏ thay đổi</Button>
-            </div>
-          </div>
-        </PortalPopup>
+        <DiscardChangesDialog
+          title="Bỏ thay đổi?"
+          message="Các chỉnh sửa thanh toán chưa lưu sẽ bị huỷ."
+          onStay={() => setConfirmCancel(false)}
+          onDiscard={() => { setConfirmCancel(false); closeDrawer(); }}
+        />
       )}
     </PortalDrawer>
   );
