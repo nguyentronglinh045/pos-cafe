@@ -11,6 +11,7 @@
 | LQ03 | LQ-T03 | Lượt 50039578543 (44 phát hiện), 50040157456 và 50043533759 |
 | LQ04 | LQ-T04 | `.gitleaksignore` ở `main@cf03111`: 43 dấu vân tay, 13 nhóm |
 | LQ05, LQ06 | LQ-T05 | Đọc API GitHub ngày 17/12/2026 |
+| LQ07 | LQ-T06 | [Báo cáo jscpd](../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#ma-trung) trên `main@cf03111` |
 
 ## CI song song, quét bảo mật, giám sát, container — 17/12/2026
 

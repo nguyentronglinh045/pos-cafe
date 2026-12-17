@@ -92,6 +92,55 @@ Log và báo cáo SARIF chỉ chứa giá trị đã che. Push protection chưa 
 - PR #110 merge không có review của người khác trên GitHub, và không có subagent review code trước merge. Spec CICD-01 ghi chỉ merge sau CI đạt, review và `main` không lệch; Linh merge cùng ngày khi CI đạt, chưa có review.
 - Review sau merge: xem [Review độc lập](#review).
 
+<a id="ma-trung"></a>
+## Đo mã trùng bằng jscpd — 17/12/2026
+
+<a id="dec-cq-02"></a>
+### DEC-CQ-02 — Chạy jscpd cho mục 3
+
+- Trạng thái: đã chấp nhận.
+- Ngày chốt: 17/12/2026.
+- Diễn biến: Linh hỏi yêu cầu tỷ lệ mã trùng (Mức 4 ≤ 5%, Mức 5 ≤ 3%) là gì. AI giải thích cách đo và khuyến nghị đo mã sản phẩm (`src`, không tính test) như M08 ghi, kèm số toàn repo để đối chiếu. Linh trả lời "Chạy jscpd". Linh không chọn riêng phạm vi; phạm vi do AI đề xuất.
+- Phần chưa làm: gộp các script trùng, nửa sau của mục 3.
+
+### Code trên `main`
+
+[PR #112](https://github.com/nguyentronglinh045/pos-cafe/pull/112), nhánh `chore/jscpd-duplication-20261217` tách từ `main@cf03111`, commit `9aeb72c`. PR chưa merge khi AI ghi hồ sơ.
+
+- `.jscpd.json`: đo `src`, bỏ `*.test.ts`, `*.test.tsx`, `*.spec.ts` và `src/test`; ngưỡng mặc định của jscpd là 50 token và 5 dòng.
+- `scripts/jscpd-recount.mjs`: đọc báo cáo JSON của jscpd, đếm số dòng thật của các file đã quét và hợp các dòng ở cả hai phía của mỗi đoạn trùng. Phía sau có vị trí không hợp lệ được thay theo quy tắc nêu ở dưới.
+- `README.md`: cách chạy `npx --yes jscpd@4.3.0 src`, rồi chạy script đếm lại. Hai lệnh không chạy trong CI.
+
+jscpd không nằm trong `package.json`. AI dùng bản 4.3.0, viết bằng JavaScript, cài vào thư mục tạm (18 MB). AI không dùng bản 5.x vì bản này chạy bằng file native, có thể bị Windows chặn như rolldown.
+
+### Kết quả
+
+Nguồn `main@cf03111`, đo trên máy Windows của AI.
+
+| Phạm vi | File | jscpd báo | Đếm lại cả hai phía |
+| --- | --- | --- | --- |
+| Mã sản phẩm: `src` trừ test (cấu hình `.jscpd.json`) | 263 | 1,15%: 46 đoạn trùng, 396 dòng | 2,59%: 751 / 28.980 dòng |
+| `src` gồm test | 405 | 1,70%: 110 đoạn, 920 dòng | 3,62%: 1.724 / 47.641 dòng |
+| Toàn repo, mọi file JS và TS được theo dõi | 964 | 4,29%: 427 đoạn, 5.449 dòng | 8,18%: 9.844 / 120.279 dòng |
+
+Hai cách đếm khác nhau vì jscpd 4 chỉ tính một phía của mỗi đoạn trùng. jscpd còn tách file `.tsx` thành phần tsx và các phần javascript, css nhúng, rồi cộng số dòng theo từng phần, nên tổng số dòng bị đếm lặp. Cột bên phải tính mọi dòng ở cả hai phía trên số dòng thật, nên chặt hơn.
+
+Cột bên phải phụ thuộc vị trí dòng jscpd báo. Phía đầu của mỗi đoạn trùng khớp nội dung file (subagent review kiểm). Phía sau đôi khi có vị trí không thể đúng: dòng cuối trước dòng đầu, hoặc vượt quá số dòng của file. Ví dụ một đoạn 8 dòng được báo là dòng 24–504 của `src/features/admin/menuEditorDraft.ts`, file chỉ có 169 dòng. Script thay các vị trí này bằng độ dài của phía đầu, tính từ dòng đầu được báo và cắt theo file: 2 phía ở mã sản phẩm, 6 ở `src` gồm test, 10 ở toàn repo. Vị trí hợp lệ được giữ, kể cả khi dài ngắn khác phía đầu, vì cùng một dãy token có thể nằm trên số dòng khác nhau. AI so nội dung các phía sau hợp lệ có độ dài khác phía đầu: ở phạm vi toàn repo, 86 trên 123 phía giống phía đầu trên 80% (Python `difflib.SequenceMatcher(autojunk=False).ratio()` trên chuỗi đã bỏ khoảng trắng); số còn lại thấp hơn vì jscpd so theo token, không theo ký tự, nên phép so này chỉ là kiểm thô. Số của mã sản phẩm ít bị ảnh hưởng: 2,55% nếu tin hoàn toàn vị trí jscpd, 2,59% với quy tắc trên.
+
+Nơi trùng nhiều nhất:
+
+- Mã sản phẩm: các drawer cài đặt dùng chung khuôn (`GeneralSettingsDrawer`, `PaymentSettingsDrawer`, `MenuEditorDrawer`, `FloorEditorDrawer`) và các repo giả lập luồng quyền (`src/adapters/mock/permissionAdminRepo.ts`).
+- Toàn repo: các script worker của luồng quyền chép từ nhau. `scripts/permission-runtime-service-worker.mjs` và `scripts/permission-runtime-t04-worker.mjs` trùng 898 dòng; `scripts/permission-ci1-worker.mjs` và `scripts/permission-runtime-t04-worker.mjs` trùng 795 dòng (tổng dòng của các đoạn trùng theo jscpd).
+
+Báo cáo lưu ở [code-quality-lint-secret-2026-12-17/jscpd-20261217](code-quality-lint-secret-2026-12-17/jscpd-20261217): bảng của jscpd (`*.md`) và kết quả đếm lại (`*-recount.json`) cho ba phạm vi.
+
+### Giới hạn của phép đo
+
+- Rubric và M08 không nói đếm một phía hay cả hai phía; cũng không ghi công cụ. Người chấm chạy công cụ hoặc phạm vi khác có thể ra số khác.
+- jscpd mặc định bỏ qua file trên 1.000 dòng hoặc trên 100 KB. Ở phạm vi toàn repo, 4 file lớn không có trong báo cáo: `scripts/permission-full-perm-plan.mjs` (275 KB), `scripts/project-ci-results.mjs`, `scripts/project-ci-results.test.mjs`, `tests/supabase/ownerPinOnboardingCloseout.spec.ts`; ngoài ra 16 file nhỏ (đều dưới 1,2 KB) cũng không có. Ở phạm vi mã sản phẩm chỉ thiếu 3 file dưới 100 byte.
+- Trên Windows, jscpd 4.3.0 không tìm thấy file nào khi đọc đường dẫn từ file cấu hình, nên phải truyền `src` trên dòng lệnh. jscpd cũng so mẫu trong `.gitignore` với đường dẫn tuyệt đối, nên cấu hình tắt `gitignore`.
+- Phép đo không chạy trong CI, nên tỷ lệ có thể tăng mà không có check nào báo.
+
 <a id="tc24"></a>
 ## Đối chiếu TC2.4 và M08
 
@@ -102,7 +151,7 @@ Phân tích của AI; không phải đánh giá của giảng viên và không k
 | Linter, 0 lỗi lint | Có. 0 lỗi trên `main@cf03111`; lỗi lint chặn merge vào `main`. |
 | Quét secret, 0 secret thực (M08) | Có, trên mỗi PR vào `main`, mỗi lần push `main` và hằng tuần (lịch hằng tuần chưa có lượt nào). Không còn phát hiện chưa xử lý trên 728 commit. Kết luận "0 secret thực" dựa trên việc AI phân loại 44 phát hiện ở lượt đầu. |
 | 0 lỗi Blocker/Critical còn mở (M08) | Chưa đo. ESLint không phân lỗi theo mức Blocker/Critical; chưa chọn công cụ. |
-| Tỷ lệ mã trùng ≤ 5% (M08) | Chưa có báo cáo theo cấu hình ghi lại (mục 3 chưa làm). |
+| Tỷ lệ mã trùng ≤ 5% (M08); Mức 4 ≤ 5%, Mức 5 ≤ 3% | Mã sản phẩm: 1,15% theo jscpd, 2,59% khi đếm cả hai phía, đều dưới 3%. Toàn repo: 4,29% theo jscpd, 8,18% khi đếm cả hai phía. Xem [Đo mã trùng](#ma-trung). |
 | Build và kiểm tra kiểu (M08) | Đạt trong CI. |
 | PR có review | Không đổi: PR #110 cũng không có review của người khác. Mục 1 do nhóm làm. |
 
@@ -119,7 +168,7 @@ Phân tích của AI; không phải đánh giá của giảng viên và không k
 ## Việc còn mở
 
 - Mục 1: Lâm và Ngọc review PR trên GitHub. Có bắt buộc một lượt duyệt cho `main` hay không là quyết định của Linh, chưa hỏi.
-- Mục 3: báo cáo trùng lặp bằng jscpd với cấu hình ghi lại; gộp các script trùng.
+- Mục 3: đã đo bằng jscpd; PR #112 đưa cấu hình vào `main`, chưa merge. Còn gộp các script worker trùng nếu muốn giảm số toàn repo.
 - Chọn cách đo lỗi Blocker/Critical cho M08.
 - Thêm lý do sau `--` cho 4 chỗ tắt `react-hooks/exhaustive-deps` có từ trước PR #110 để đủ LQ02.
 
@@ -147,3 +196,25 @@ Một subagent không tham gia tạo nội dung, chỉ đọc, kiểm cả đún
 | R2 | không chặn (vòng 2) | Claim chưa chặn ý mọi chỗ tắt đều có lý do | Thêm vào danh sách "Không viết" |
 
 R1 và R2 sửa câu chữ sau vòng 2, chưa được review lại.
+
+### Đo mã trùng (PR #112 và phần docs này)
+
+| Vòng | Candidate | Kết quả |
+| --- | --- | --- |
+| 3 | code `091550f`, docs `eb5e77b` | [CHANGES_REQUESTED](code-quality-lint-secret-2026-12-17/review-r3.md) |
+| 4 | code `9aeb72c`, docs `28d81ff` | [APPROVE](code-quality-lint-secret-2026-12-17/review-r4.md) |
+
+| Finding | Loại | Nội dung | Xử lý |
+| --- | --- | --- | --- |
+| S1 | chặn | Script tin vị trí phía sau sai của jscpd; số đếm cả hai phía bị thổi phồng | Script thay vị trí không hợp lệ và liệt kê chúng (commit `9aeb72c`); sửa số ở bảng, TC2.4, `report-source-map.md`; LQ-T06 thêm kiểm vị trí |
+| S2 | không chặn | Chưa nêu giới hạn của cột đếm cả hai phía | Thêm đoạn giải thích và quy tắc |
+| S3 | không chặn | Dẫn tới PR chưa merge | Sẽ sửa sau khi PR #112 merge |
+| S4 | không chặn | Thư mục chạy, dòng cuối không có ký tự xuống dòng | Ghi trong chú thích của script; cộng 1 dòng khi cần |
+| S5 | không chặn | CI của PR #112 chưa xong | Chờ check bắt buộc đạt |
+| T1 | không chặn (vòng 4) | Con số 71/123 phụ thuộc cách so chưa nêu | Ghi cách so, dùng `autojunk=False`: 86/123 |
+| T2 | không chặn (vòng 4) | `review-r3.md` ghi "dưới 1.105 byte" | Sửa thành "không quá" |
+| T3 | không chặn (vòng 4) | Trường `used` trong output của script chưa cắt theo file | Chưa sửa; số đếm không bị ảnh hưởng |
+| T4 | không chặn (vòng 4) | Khoảng trắng thừa | Đã xóa |
+| T5 | không chặn (vòng 4) | CI của PR #112 và S3 | Như S3, S5 |
+
+T1, T2, T4 sửa sau vòng 4, chưa được review lại.

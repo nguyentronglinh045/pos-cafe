@@ -14,7 +14,7 @@ File này là technical decision record rút gọn. Mỗi quyết định nêu r
 | Data/state | Supabase JS 2.108.1, TanStack Query 5.101.0, Zustand 4.5.7 |
 | UI | MUI 5.18.0, Tailwind 3.4.19, Recharts 2.15.4, react-hot-toast 2.6.0, Lucide 0.468.0 |
 | Test | Vitest 4.1.11, Playwright 1.60.0, Testing Library React 15.0.7 |
-| Chất lượng mã | ESLint 10.17.0, typescript-eslint 8.76.0, eslint-plugin-react-hooks 7.1.1 (từ `main@cf03111`, 17/12/2026); gitleaks 8.30.1 chỉ chạy trong CI, không nằm trong `package.json` |
+| Chất lượng mã | ESLint 10.17.0, typescript-eslint 8.76.0, eslint-plugin-react-hooks 7.1.1 (từ `main@cf03111`, 17/12/2026); gitleaks 8.30.1 chỉ chạy trong CI; jscpd 4.3.0 đo mã trùng qua `npx`, không chạy trong CI. Hai công cụ này không nằm trong `package.json` |
 
 Vite 8 yêu cầu Node `^20.19.0 || >=22.12.0`; môi trường build/deploy phải thỏa engine này.
 

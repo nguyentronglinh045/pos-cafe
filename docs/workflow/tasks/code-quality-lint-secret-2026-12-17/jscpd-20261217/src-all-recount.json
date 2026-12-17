@@ -1,0 +1,79 @@
+{
+  "files": 405,
+  "clones": 110,
+  "jscpdLines": 54241,
+  "jscpdDuplicatedLines": 920,
+  "jscpdPercentage": 1.7,
+  "physicalLines": 47641,
+  "duplicatedLinesBothSides": 1724,
+  "percentageBothSides": 3.62,
+  "adjustedSecondSides": 6,
+  "adjusted": [
+    {
+      "file": "src/adapters/supabase/seedBundle.ts",
+      "reported": [
+        156,
+        82
+      ],
+      "used": [
+        156,
+        167
+      ]
+    },
+    {
+      "file": "src/features/admin/menuEditorDraft.ts",
+      "reported": [
+        24,
+        504
+      ],
+      "used": [
+        24,
+        31
+      ]
+    },
+    {
+      "file": "src/adapters/mock/mockRepos.test.ts",
+      "reported": [
+        189,
+        185
+      ],
+      "used": [
+        189,
+        198
+      ]
+    },
+    {
+      "file": "src/domain/models.ts",
+      "reported": [
+        111,
+        24
+      ],
+      "used": [
+        111,
+        124
+      ]
+    },
+    {
+      "file": "src/app/requiredPinChange.test.tsx",
+      "reported": [
+        130,
+        62
+      ],
+      "used": [
+        130,
+        136
+      ]
+    },
+    {
+      "file": "src/app/requiredPinChange.test.tsx",
+      "reported": [
+        130,
+        63
+      ],
+      "used": [
+        130,
+        137
+      ]
+    }
+  ]
+}

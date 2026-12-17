@@ -11,6 +11,7 @@
 | LQ-T03 | Lượt `Secret scan` trên PR khi chưa có `.gitleaksignore`, sau khi có, và trên `main` | Lượt đầu đỏ, có phát hiện với giá trị đã che; hai lượt sau đạt; log không chứa giá trị gốc. |
 | LQ-T04 | Đọc `.gitleaksignore` | Mỗi dấu vân tay nằm dưới một nhóm có lý do; số dấu vân tay khớp số phát hiện đã phân loại. |
 | LQ-T05 | Đọc cài đặt qua API GitHub | Đúng sáu check bắt buộc, nhánh phải cập nhật trước khi merge; secret scanning và push protection bật. |
+| LQ-T06 | Chạy jscpd theo `.jscpd.json` rồi chạy `scripts/jscpd-recount.mjs`; đối chiếu vị trí dòng của cả hai phía với nội dung file | Báo cáo có số file, số đoạn trùng, tỷ lệ của jscpd. Script liệt kê mọi phía có vị trí không hợp lệ và không đếm dòng ngoài file. Không có oracle "dưới ngưỡng". |
 
 Theo LQ-T02, `main@cf03111` chưa đạt: 11 chỗ tắt PR #110 thêm có lý do, 4 chỗ có từ trước thì chưa. Chưa có lượt CI nào đỏ vì lint, chưa có lượt quét theo lịch hằng tuần, và push protection chưa được thử bằng một lần push thật. LQ-T02 và LQ-T04 là kiểm bằng cách đọc, không có test tự động.
 
