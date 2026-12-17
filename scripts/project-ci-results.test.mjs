@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import SmokeFailureReporter, { uiAuditFailureMetrics, PROJECT_LANES, projectLanePhases, mergeLaneSummaries, foundationAssertion, smokeStepDiagnostic, smokeTraceDiagnostics, smokeTraceEvents, smokeTraceSnapshotFacts, smokeTraceExpectFacts, sourceBinding, vitestCounts, nodeCounts, smokeCounts, smokePreflightCounts, uiCounts, publicSummary, privateDiagnostics, nodeTapFailureDiagnostics, NODE_FAILURE_ERRNOS, guardFailureCode, PROJECTS, PROJECT_PHASES, hash } from './project-ci-results.mjs';
-import ArchitectureCaseReporter, { capturedCommand, trackedFingerprint, lightEnvironment, checkoutGit, allocatedBytes, coreLimitDisabled, browserRuntimeControlCanStart, gitCommitParents } from './project-ci.mjs';
+import ArchitectureCaseReporter, { capturedCommand, trackedFingerprint, lightEnvironment, checkoutGit, allocatedBytes, coreLimitDisabled, browserRuntimeControlCanStart, gitCommitParents, readReport, reportMaxBytes } from './project-ci.mjs';
 import { lightService, lightOwnerMatches, withLightCorePattern, stopLightUnit, coreDumpDisabled, linuxCorePatternAdapter } from './project-ci-launch.mjs';
 import { verifyReleaseRun, verifyReleaseEnvironment, verifyReleaseFiles, PRODUCTION_ENABLED } from './project-release.mjs';
 
@@ -1120,7 +1120,7 @@ function t02Phase(root,rows,overrides={}) {
   const body=source.slice(source.indexOf('  const phase = async ('),source.indexOf('  const json = name =>'));
   assert.ok(body.startsWith('  const phase = async (')&&body.endsWith('  };\n'));
   const dependencies={root,task:root,rows,binding,lanePhases:PROJECT_PHASES,fingerprints:{source:digest,lock:digest},paths:[],env:process.env,
-    capturedCommand,hash,trackedFingerprint:()=>digest,guard(){},guardFacts:{},guardFailureCode,lstatSync,readFileSync,
+    capturedCommand,reportMaxBytes,hash,trackedFingerprint:()=>digest,guard(){},guardFacts:{},guardFailureCode,lstatSync,readFileSync,
     privateDiagnostics,join,json:name=>JSON.parse(readFileSync(join(root,name+'.json'),'utf8')),
     refuse(){throw Error('PROJECT_CI_REFUSED');},guardRefuse(){throw Error('RESOURCE_SOURCE_DRIFT');},...overrides};
   return new Function(...Object.keys(dependencies),body+'\nreturn phase;')(...Object.values(dependencies));
@@ -1162,6 +1162,37 @@ test('T02 TC19: failed desktop preflight keeps terminal attribution and trace di
   const safe=publicSummary(binding,rows,{source:digest,lock:digest});assert.equal(safe.overallStatus,'FAIL');
   assert.equal(safe.phases.at(-1).id,'smoke-preflight');assert.equal(safe.phases.at(-1).diagnostic.metrics.traceConsoleErrors,1);
   assert.equal(safe.phases.some(p=>p.id==='smoke'),false);assert.equal(JSON.stringify(safe).includes('FAKE_TRACE_PRIVATE_TOKEN'),false);
+});
+
+test('a passing preflight above 32 MiB is read, and an oversized report keeps its own failure code', async t => {
+  const root=mkdtempSync(join(tmpdir(),'pos-ci-report-limit-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const cgroup=join(root,'cgroup');mkdirSync(cgroup);for(const name of ['cgroup.procs','cgroup.stat'])writeFileSync(join(cgroup,name),'');
+  const spec=projectName=>({file:'pos-cafe.spec.ts',line:119,title:'POS mock flow keeps primary actions visible on landscape viewports',
+    tests:[{projectName,expectedStatus:'passed',status:'expected',results:[{status:'passed',retry:0,errors:[],stderr:[]}]}]});
+  const discovery={suites:[{specs:PROJECTS.map(spec)}],errors:[]};
+  const report={suites:[{specs:[spec('desktop')]}],errors:[],stats:{expected:1,unexpected:0,skipped:0,flaky:0}};
+  // The worker's protocol log reaches both the captured output and the report.
+  const log='x'.repeat(33*1024**2);
+  report.suites[0].specs[0].tests[0].results[0].stderr.push({text:log});
+  writeFileSync(join(root,'smoke-preflight.json'),JSON.stringify(report));
+  // The production reader line, with only its directory replaced.
+  const source=readFileSync(new URL('./project-ci.mjs',import.meta.url),'utf8');
+  const line=/^  const json = name => .*;$/m.exec(source)?.[0];assert.ok(line);
+  const reader=limit=>new Function('task','join','readReport','reportMaxBytes',line+'\nreturn json;')(root,join,readReport,limit);
+  const run=(outputBytes,limit)=>{
+    const rows=t02PhaseRows('smoke-preflight'),json=reader(limit);
+    const phase=t02Phase(root,rows,{json,reportMaxBytes:limit,cgroup,browserRuntimeControlCanStart:()=>false,smokeTraceDiagnostics});
+    return {rows,done:phase('smoke-preflight',process.execPath,['--eval',`process.stdout.write('x'.repeat(${outputBytes}))`],
+      ()=>smokePreflightCounts(json('smoke-preflight'),discovery),'smoke-preflight')};
+  };
+  const passing=run(log.length,reportMaxBytes);await passing.done;
+  assert.equal(passing.rows.at(-1).status,'PASS');assert.deepEqual(passing.rows.at(-1).counts,{run:1,pass:1,fail:0,skip:0});
+  rmSync(join(root,'smoke-preflight.log'));
+  const oversized=run(1,()=>32*1024**2);await assert.rejects(()=>oversized.done,/PROJECT_CI_REFUSED/);
+  assert.equal(oversized.rows.at(-1).status,'FAIL');assert.ok(oversized.rows.at(-1).diagnostic.codes.includes('REPORT_LIMIT'));
+  const safe=publicSummary(binding,oversized.rows,{source:digest,lock:digest});
+  assert.ok(safe.phases.at(-1).diagnostic.codes.includes('REPORT_LIMIT'));assert.equal(safe.overallStatus,'FAIL');
+  for(const id of PROJECT_PHASES.filter(id=>id!=='smoke-preflight'))assert.equal(reportMaxBytes(id),32*1024**2,id);
 });
 
 const laneSummary = (lane, change = {}) => ({ ...publicSummary(binding, PROJECT_LANES[lane].map(id => ({ id, status: 'PASS', elapsedMs: 2, exitCode: 0,
