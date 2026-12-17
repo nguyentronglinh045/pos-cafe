@@ -24,7 +24,7 @@ for (const [width, height] of [[568, 320], [1920, 1080]]) {
     await page.getByTestId("menu-item-80cfbd5a-a538-4da6-888d-2f732b7b8e2d").click();
     await expect(page.getByTestId("order-total-amount")).toHaveAttribute("data-amount", "160000");
     await page.getByTestId("order-close-button").click();
-    await expect(page.getByText("Bỏ đơn chưa gửi?", { exact: true })).toBeVisible();
+    await expect(page.getByText("Bỏ thay đổi chưa gửi?", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Tiếp tục chỉnh sửa" }).click();
     await expect(page.getByTestId("order-total-amount")).toHaveAttribute("data-amount", "160000");
     await page.getByTestId("order-close-button").click(); await page.getByRole("button", { name: "Bỏ thay đổi", exact: true }).click();
