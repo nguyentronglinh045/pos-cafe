@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import SmokeFailureReporter, { foundationAssertion, smokeStepDiagnostic, smokeTraceDiagnostics, smokeTraceEvents, smokeTraceSnapshotFacts, smokeTraceExpectFacts, sourceBinding, vitestCounts, nodeCounts, smokeCounts, smokePreflightCounts, uiCounts, publicSummary, privateDiagnostics, nodeTapFailureDiagnostics, NODE_FAILURE_ERRNOS, guardFailureCode, PROJECTS, PROJECT_PHASES, hash } from './project-ci-results.mjs';
+import SmokeFailureReporter, { PROJECT_LANES, projectLanePhases, mergeLaneSummaries, foundationAssertion, smokeStepDiagnostic, smokeTraceDiagnostics, smokeTraceEvents, smokeTraceSnapshotFacts, smokeTraceExpectFacts, sourceBinding, vitestCounts, nodeCounts, smokeCounts, smokePreflightCounts, uiCounts, publicSummary, privateDiagnostics, nodeTapFailureDiagnostics, NODE_FAILURE_ERRNOS, guardFailureCode, PROJECTS, PROJECT_PHASES, hash } from './project-ci-results.mjs';
 import ArchitectureCaseReporter, { capturedCommand, trackedFingerprint, lightEnvironment, checkoutGit, allocatedBytes, coreLimitDisabled, browserRuntimeControlCanStart, gitCommitParents } from './project-ci.mjs';
 import { lightService, lightOwnerMatches, withLightCorePattern, stopLightUnit, coreDumpDisabled, linuxCorePatternAdapter } from './project-ci-launch.mjs';
 import { verifyReleaseRun, verifyReleaseEnvironment, verifyReleaseFiles, PRODUCTION_ENABLED } from './project-release.mjs';
@@ -932,10 +932,13 @@ test('fresh capture retains output privately; guard refusal stops dependent proc
 });
 
 test('light supervisor constrains descendants and passes no credential environment', () => {
-  const args = lightService({ ...env, GITHUB_TOKEN: 'FAKE_PRIVATE_TOKEN' }, '/node', '/source', 1001);
+  const laneEnv = { ...env, PROJECT_CI_LANE: 'core' };
+  const args = lightService({ ...laneEnv, GITHUB_TOKEN: 'FAKE_PRIVATE_TOKEN' }, '/node', '/source', 1001);
+  assert.ok(args.includes('--setenv=PROJECT_CI_LANE=core'));
+  for (const lane of [undefined, '', 'toString', 'core\nUser=0', 'all']) assert.throws(() => lightService({ ...laneEnv, PROJECT_CI_LANE: lane }, '/node', '/source', 1001));
   assert.ok(args.includes('--property=User=1001'));
   assert.equal(lightOwnerMatches(1001,1001),true);assert.equal(lightOwnerMatches(0,0),false);assert.equal(lightOwnerMatches(1001,1002),false);
-  for(const uid of [0,-1,1.5,NaN,'1001','1001\nUser=0']) assert.throws(()=>lightService(env,'/node','/source',uid));
+  for(const uid of [0,-1,1.5,NaN,'1001','1001\nUser=0']) assert.throws(()=>lightService(laneEnv,'/node','/source',uid));
   assert.ok(args.includes('--property=KillMode=control-group'));
   assert.ok(args.includes('--property=MemorySwapMax=0'));
   assert.ok(args.includes('--property=LimitCORE=0'));
@@ -1116,7 +1119,7 @@ function t02Phase(root,rows,overrides={}) {
   const source=readFileSync(new URL('./project-ci.mjs',import.meta.url),'utf8');
   const body=source.slice(source.indexOf('  const phase = async ('),source.indexOf('  const json = name =>'));
   assert.ok(body.startsWith('  const phase = async (')&&body.endsWith('  };\n'));
-  const dependencies={root,task:root,rows,binding,fingerprints:{source:digest,lock:digest},paths:[],env:process.env,
+  const dependencies={root,task:root,rows,binding,lanePhases:PROJECT_PHASES,fingerprints:{source:digest,lock:digest},paths:[],env:process.env,
     capturedCommand,hash,trackedFingerprint:()=>digest,guard(){},guardFacts:{},guardFailureCode,lstatSync,readFileSync,
     privateDiagnostics,join,json:name=>JSON.parse(readFileSync(join(root,name+'.json'),'utf8')),
     refuse(){throw Error('PROJECT_CI_REFUSED');},guardRefuse(){throw Error('RESOURCE_SOURCE_DRIFT');},...overrides};
@@ -1159,4 +1162,64 @@ test('T02 TC19: failed desktop preflight keeps terminal attribution and trace di
   const safe=publicSummary(binding,rows,{source:digest,lock:digest});assert.equal(safe.overallStatus,'FAIL');
   assert.equal(safe.phases.at(-1).id,'smoke-preflight');assert.equal(safe.phases.at(-1).diagnostic.metrics.traceConsoleErrors,1);
   assert.equal(safe.phases.some(p=>p.id==='smoke'),false);assert.equal(JSON.stringify(safe).includes('FAKE_TRACE_PRIVATE_TOKEN'),false);
+});
+
+const laneSummary = (lane, change = {}) => ({ ...publicSummary(binding, PROJECT_LANES[lane].map(id => ({ id, status: 'PASS', elapsedMs: 2, exitCode: 0,
+  invocationSHA: digest, reportSHA: digest, counts: null })), { source: digest, lock: digest }, lane), sourceProfile: 'PERMISSION_APP_LIGHT',
+  deferredFeatureGates: ['PERMISSION_FULL'], hp1Execution: 'RETIRED', sourcePreserved: true, peakOwnedBytes: { core: 1, ui: 3, audit: 2 }[lane],
+  operatingCapBytes: 5, minimumFreeBytes: 30, ...change });
+const laneSet = () => Object.keys(PROJECT_LANES).map(lane => laneSummary(lane));
+
+test('lanes cover every required phase once, in order, and repeat only runner setup', () => {
+  const all = Object.values(PROJECT_LANES).flat();
+  assert.deepEqual([...new Set(all)].sort(), [...PROJECT_PHASES].sort());
+  for (const id of PROJECT_PHASES) assert.equal(all.filter(item => item === id).length, { install: 3, browser: 2 }[id] ?? 1, id);
+  for (const phases of Object.values(PROJECT_LANES))
+    assert.deepEqual(phases, PROJECT_PHASES.filter(id => phases.includes(id)));
+  for (const lane of ['', 'all', '__proto__', null, undefined]) assert.throws(() => projectLanePhases(lane));
+});
+
+test('a lane summary is never a complete CI result', () => {
+  const lane = laneSummary('audit');
+  assert.equal(lane.schemaVersion, 'pos-cafe-light-ci-lane-v1'); assert.equal(lane.lane, 'audit'); assert.equal(lane.overallStatus, 'PASS');
+  const rows = lane.phases.map(row => ({ ...row, counts: null }));
+  assert.throws(() => publicSummary(binding, rows, { source: digest, lock: digest }));
+  assert.equal(publicSummary(binding, rows.slice(0, -1), { source: digest, lock: digest }, 'audit').overallStatus, 'FAIL');
+  assert.throws(() => publicSummary(binding, rows, { source: digest, lock: digest }, 'core'));
+});
+
+test('merged lanes rebuild the ordered 18-phase v2 summary', () => {
+  const result = mergeLaneSummaries(laneSet().reverse(), binding);
+  assert.equal(result.schemaVersion, 'pos-cafe-light-ci-v2'); assert.equal(result.overallStatus, 'PASS'); assert.equal(result.sourcePreserved, true);
+  assert.deepEqual(result.phases.map(row => row.id), PROJECT_PHASES); assert.equal(result.peakOwnedBytes, 3);
+  assert.deepEqual(result.lanes.map(item => [item.lane, item.status, item.elapsedMs]),
+    Object.entries(PROJECT_LANES).map(([lane, phases]) => [lane, 'PASS', phases.length * 2]));
+  for (const key of ['sourceSHA', 'runId', 'attempt', 'workflowSHA', 'event']) assert.equal(result[key], binding[key]);
+});
+
+test('merge fails closed for missing, duplicated, foreign, stale or failed lanes', () => {
+  assert.throws(() => mergeLaneSummaries(laneSet().slice(1), binding));
+  assert.throws(() => mergeLaneSummaries([laneSummary('core'), laneSummary('core'), laneSummary('audit')], binding));
+  assert.throws(() => mergeLaneSummaries([...laneSet(), laneSummary('ui')], binding));
+  for (const change of [{ attempt: binding.attempt + 1 }, { runId: '999999' }, { sourceSHA: 'e'.repeat(40) }, { sourceFingerprint: 'e'.repeat(64) },
+    { lockSHA: 'e'.repeat(64) }, { schemaVersion: 'pos-cafe-light-ci-v2' }, { repositoryID: 1 }, { sourcePreserved: false }, { overallStatus: 'FAIL' }, { phases: [] }])
+    assert.throws(() => mergeLaneSummaries([laneSummary('core'), laneSummary('ui', change), laneSummary('audit')], binding), JSON.stringify(change));
+  const short = laneSummary('ui'); short.phases.pop();
+  assert.throws(() => mergeLaneSummaries([laneSummary('core'), short, laneSummary('audit')], binding));
+  short.overallStatus = 'FAIL';
+  const missing = mergeLaneSummaries([laneSummary('core'), short, laneSummary('audit')], binding);
+  assert.equal(missing.overallStatus, 'FAIL'); assert.equal(missing.phases.length, PROJECT_PHASES.length - 1);
+  const setup = laneSummary('audit', { overallStatus: 'FAIL' }); setup.phases = [{ ...setup.phases[0], status: 'FAIL', exitCode: 1 }];
+  const failed = mergeLaneSummaries([laneSummary('core'), laneSummary('ui'), setup], binding);
+  assert.equal(failed.overallStatus, 'FAIL'); assert.equal(failed.phases[0].id, 'install'); assert.equal(failed.phases[0].status, 'FAIL');
+  const drift = laneSummary('core', { sourcePreserved: false, overallStatus: 'FAIL' });
+  assert.equal(mergeLaneSummaries([drift, laneSummary('ui'), laneSummary('audit')], binding).overallStatus, 'FAIL');
+});
+
+test('the required check always runs after the lanes and cannot be skipped into success', () => {
+  const text = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  const lane = text.slice(text.indexOf('\n  lane:\n'), text.indexOf('\n  light:\n')), light = text.slice(text.indexOf('\n  light:\n'));
+  assert.ok(lane.includes('lane: [' + Object.keys(PROJECT_LANES).join(', ') + ']')); assert.ok(lane.includes('fail-fast: false'));
+  assert.match(light, /\n    name: Build, unit, tooling and mock UI\n    needs: lane\n    if: always\(\) && /);
+  assert.ok(light.includes('project-ci.mjs --merge "$RUNNER_TEMP/lanes"') && light.includes('test "$LANE_RESULT" = success'));
 });

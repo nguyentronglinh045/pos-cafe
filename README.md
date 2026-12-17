@@ -18,7 +18,7 @@ Trước khi tạo nhánh, mở PR hoặc thay đổi ref Git cho dự án, agen
 
 | Nhánh | CI tự động | Kiểm tra trước khi merge |
 | --- | --- | --- |
-| `main` | Có. Workflow `POS light CI` chạy khi push và khi mở hoặc cập nhật PR. Check `Build, unit, tooling and mock UI` phải đạt mới merge được. | CI và review PR. |
+| `main` | Có. Workflow `POS light CI` chạy khi push và khi mở hoặc cập nhật PR. Ba làn `Lane core`, `Lane ui`, `Lane audit` chạy song song; check `Build, unit, tooling and mock UI` gộp kết quả ba làn và phải đạt mới merge được. Khi cần chạy lại, chọn "Re-run all jobs" vì kết quả từng làn gắn với một lần chạy. | CI và review PR. |
 | `docs` | Không. [Spec CI](https://github.com/nguyentronglinh045/pos-cafe/blob/docs/openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md) (mục CICD-01) quy định nhánh `docs` không kích hoạt push CI. Nhánh cũng không chứa file workflow nên PR vào `docs` không có check nào. | Review thủ công theo checklist bên dưới. |
 | `ai-log` | Không. | Chỉ đăng bản khai báo đã được người thực hiện duyệt. |
 

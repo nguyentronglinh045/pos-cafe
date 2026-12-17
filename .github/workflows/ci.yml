@@ -15,11 +15,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  light:
-    name: Build, unit, tooling and mock UI
+  # Three lanes run the light phases in parallel, each on its own runner.
+  # PROJECT_LANES in scripts/project-ci-results.mjs assigns every phase.
+  lane:
+    name: Lane ${{ matrix.lane }}
     if: github.repository == 'nguyentronglinh045/pos-cafe' && github.repository_id == '1263057386'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [core, ui, audit]
+    env:
+      PROJECT_CI_LANE: ${{ matrix.lane }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -31,9 +39,17 @@ jobs:
           package-manager-cache: false
       - name: Run bounded CI and publish safe summary
         run: node scripts/project-ci-launch.mjs
+      - name: Keep the safe lane summary for the required check
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: light-lane-${{ matrix.lane }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pos-light-lane-${{ matrix.lane }}.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Validate only the three safe synthetic PIN photos after unit release
         id: pin-ui-export
-        if: always()
+        if: always() && matrix.lane == 'audit'
         run: node scripts/permission-runtime-pin-ui.mjs --export-check
       - name: Retain only reviewed allowlist for PIN visual classification
         if: always() && steps.pin-ui-export.outputs.ready == 'true'
@@ -50,3 +66,36 @@ jobs:
           compression-level: 0
           overwrite: false
           include-hidden-files: false
+
+  # The branch rule requires this exact check name. always() matters: a skipped
+  # required check counts as passing, so a failed or cancelled lane must still
+  # reach this job and fail it. Use "Re-run all jobs"; lane files are per attempt.
+  light:
+    name: Build, unit, tooling and mock UI
+    needs: lane
+    if: always() && github.repository == 'nguyentronglinh045/pos-cafe' && github.repository_id == '1263057386'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every lane
+        if: needs.lane.result != 'success'
+        run: echo 'PROJECT_CI_LANE_NOT_SUCCESSFUL'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: light-lane-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lanes
+          merge-multiple: true
+      - name: Rebuild the 18-phase summary from the three lanes
+        env:
+          LANE_RESULT: ${{ needs.lane.result }}
+        run: |
+          node scripts/project-ci.mjs --merge "$RUNNER_TEMP/lanes"
+          test "$LANE_RESULT" = success
