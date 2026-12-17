@@ -1,7 +1,8 @@
 name: Security scan
 
-# Static analysis and dependency advisories. Reads source only: no environment,
-# deployment or project secret is available to these jobs.
+# Static analysis, dependency advisories and a secret scan of the whole Git
+# history. Reads source only: no environment, deployment or project secret is
+# available to these jobs.
 on:
   push:
     branches: [main]
@@ -62,3 +63,43 @@ jobs:
         run: npm audit --package-lock-only --omit=dev --audit-level=low
       - name: Refuse high or critical advisories in all dependencies
         run: npm audit --package-lock-only --audit-level=high
+
+  secrets:
+    name: Secret scan
+    if: github.repository == 'nguyentronglinh045/pos-cafe' && github.repository_id == '1263057386'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      # SHA-256 of gitleaks_8.30.1_linux_x64.tar.gz from the release's checksums file.
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      # Full history of every branch, so a secret removed in a later commit is still found.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install gitleaks and check its checksum
+        run: |
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --output "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          printf '%s  %s\n' "$GITLEAKS_SHA256" "$archive" | sha256sum --check --status
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
+      # Uses the default rules plus the allowlist in .gitleaks.toml. --redact keeps
+      # any finding's value out of the log and the report.
+      - name: Scan every commit on every branch
+        run: |
+          "$RUNNER_TEMP/gitleaks/gitleaks" git . --config .gitleaks.toml --log-opts="--all" \
+            --redact --verbose --no-banner --exit-code 1 \
+            --report-format sarif --report-path gitleaks.sarif
+      - name: Show findings in the Security tab
+        if: always() && hashFiles('gitleaks.sarif') != ''
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: gitleaks.sarif
+          category: gitleaks

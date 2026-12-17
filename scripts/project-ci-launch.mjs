@@ -27,6 +27,7 @@ export function withLightCorePattern(adapter, action) {
   } finally {
     adapter.beforeRestore?.();
     adapter.write(previous);
+    // eslint-disable-next-line no-unsafe-finally -- a failed restore must fail the run even when the action threw.
     if (adapter.read() !== previous) throw new Error('PROJECT_CI_CORE_PATTERN_RESTORE_FAILED');
   }
 }

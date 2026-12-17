@@ -3,13 +3,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MockState } from "@/adapters/mock";
 import { activateCandidateUi, createCandidateRuntimeFixture } from "@/test/candidateRuntimeFixture";
-import type { Employee } from "@/domain";
 import { PortsContext } from "@/features/shared/portsContext";
 import { useAppStore } from "../useAppStore";
 import { FloorWorkspace } from "./FloorWorkspace";
 import { usePermissionSession } from "@/features/shared/permissionSession";
-
-const admin: Employee = { id: "30000000-0000-4000-8000-000000000011", name: "Chủ cửa hàng", role: "admin", isActive: true };
 
 const renderWorkspace = async (configureState?: (state: MockState) => void, options: Parameters<typeof createCandidateRuntimeFixture>[0] = {}) => {
   const fixture = await createCandidateRuntimeFixture(options); const state = fixture.business; const ports = fixture.ports;

@@ -1,11 +1,10 @@
 import type { AuthorityBundle, AuthorityRevision, EmployeeAdminView, PermissionCode, PermissionEmployee } from "@/domain/permissions";
 import type { CoreReport, FloorPlan, MenuCatalog, OrderDetail, OrderHistoryFilter, ReceiptSnapshot, ReportFilter } from "@/domain";
-import type { IEmployeeAdminReadRepo, IPermissionAuthorityRepo, IPermissionReadRepo, PermissionFoundationPorts, ReportSummaryFilter } from "@/ports/permissions";
+import type { IPermissionAuthorityRepo, IPermissionReadRepo, PermissionFoundationPorts, ReportSummaryFilter } from "@/ports/permissions";
 import { AppError } from "@/core/appError";
 import { createAuthoritySnapshot, hasCatalogPermission } from "@/core/permissionAuthority";
 import { configuredPermissions } from "@/core/permissionOverrides";
 import { validatePermissionCatalog } from "@/core/permissionCatalog";
-import { permissionUuid } from "@/core/permissionInputs";
 import { parsePermissionHistoryFilter, parsePermissionReportFilter, parsePermissionReportSummaryFilter, validatePermissionReadOrderId } from "@/core/permissionReadInputs";
 import { clone } from "./mockState";
 import { createMockPermissionState, type MockPermissionState } from "./permissionState";
@@ -118,21 +117,6 @@ class MockPermissionAuthorityRepo implements IPermissionAuthorityRepo {
     validatePermissionCatalog(state.catalog);
     return state.employees.filter(e => e.storeId === state.storeId && e.isActive && state.catalog.roles.some(r => r.code === e.role && r.enabled))
       .map(e => ({ id: e.id, name: e.name }));
-  }
-}
-
-class MockEmployeeAdminReadRepo implements IEmployeeAdminReadRepo {
-  constructor(private readonly context: MockPermissionContext) {}
-  async listEmployees(): Promise<EmployeeAdminView[]> {
-    this.context.requireAny(["employee.manage", "employee.permission.edit"]);
-    return this.context.state.employees.filter(e => e.storeId === this.context.state.storeId).map(e => this.context.employeeView(e));
-  }
-  async getEmployee(targetId: string): Promise<EmployeeAdminView> {
-    this.context.requireAny(["employee.manage", "employee.permission.edit"]);
-    const id = permissionUuid(targetId);
-    const employee = this.context.state.employees.find(e => e.id === id && e.storeId === this.context.state.storeId);
-    if (!employee) return this.context.notFound();
-    return this.context.employeeView(employee);
   }
 }
 

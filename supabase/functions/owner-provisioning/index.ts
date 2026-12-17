@@ -76,7 +76,7 @@ function rotationConfig(): Parameters<typeof makeOwnerHandler>[0]["rotation"] {
         const jwt = data.session?.access_token;
         if (!jwt) return false;
         let matches = false;
-        let cleaned = false;
+        let cleaned: boolean;
         try {
           if (!error && data.user?.id === storeId) {
             const store = await isolated.rpc(storeSessionRpc);

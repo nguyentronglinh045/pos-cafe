@@ -1,5 +1,5 @@
 import {types}from'node:util';
-import{data,checked,result,record,demand,identity,hex,uint,sha,freeze,D1Error}from'./permission-full-d1-data.mjs';
+import{data,checked,result,record,demand,identity,hex,uint,freeze,D1Error}from'./permission-full-d1-data.mjs';
 import{PROFILES,assessBudget}from'./permission-full-budget-plan.mjs';
 import{initialProvisionInput,provisionPlan,lifecyclePlan}from'./permission-full-provision-plan.mjs';
 import{pinnedStageMap}from'./permission-full-perm-plan.mjs';

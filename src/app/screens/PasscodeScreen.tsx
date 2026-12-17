@@ -1,6 +1,6 @@
 import { Button } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useActiveEmployeesQuery, useStoreSessionQuery, useUnpairStoreMutation, useVerifyEmployeeMutation } from "@/features/session";
 import { useAppStore } from "../useAppStore";
@@ -24,7 +24,7 @@ export function PasscodeScreen() {
   const pairedStoreId = storeSession?.status === "suspended" ? undefined : storeSession?.storeId;
   const { forgotOwnerPin } = usePorts();
   const employeesQuery = useActiveEmployeesQuery();
-  const visibleEmployees = employeesQuery.data ?? [];
+  const visibleEmployees = useMemo(() => employeesQuery.data ?? [], [employeesQuery.data]);
   const verifyMutation = useVerifyEmployeeMutation();
   const unpairMutation = useUnpairStoreMutation();
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>("");

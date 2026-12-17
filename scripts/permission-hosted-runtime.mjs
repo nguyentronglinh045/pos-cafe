@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {LocalBackupRuntime,literal,quote} from './permission-backup-v2-local.mjs';
+import {LocalBackupRuntime} from './permission-backup-v2-local.mjs';
 import {assert,hash,stable,SHA,fail} from './permission-hosted-schema.mjs';
 import {CERTIFIED_HOSTED_PROFILES} from './permission-hosted-profile.mjs';
 import {globalsReplayPlan} from './permission-hosted-globals.mjs';
@@ -63,7 +63,6 @@ export class HostedLocalRuntime extends LocalBackupRuntime {
  }
  logs(target){this.guard(target);const p=path.join(this.privateRoot,'logs-'+randomUUID()+'.txt');
   // docker logs puts server output on stderr: capture both privately, never print.
-  const args=['docker','logs',target.container];
   const bytes=this.command(['bash','-ceu','docker logs "$1" 2>&1','hp1-logs',target.container]);
   fs.writeFileSync(p,bytes,{flag:'wx',mode:0o600});return bytes.toString('utf8');
  }

@@ -85,7 +85,7 @@ export function writeIsolatedReceipt(file, value, identity, sourceSHA, validate)
 // No readFileSync/parse-by-path: bounded fd reads, no-follow, and both fd/path
 // identity checks prevent a replaced, linked, growing or unsafe file being used.
 export function readIsolatedReceipt(file, identity, sourceSHA, validate) {
-  let info, parent, fd, size = 0;
+  let info, parent, fd, size;
   try { assertIsolatedReceiptIdentity(identity, sourceSHA); }
   catch { return outcome(ISOLATED_RECEIPT_READ.BINDING); }
   try { info = lstatSync(file, { bigint: true }); size = boundSize(info); }

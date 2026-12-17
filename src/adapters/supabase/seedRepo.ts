@@ -9,6 +9,11 @@ import type { SupabaseAnyClient } from "./repoShared";
 const stale = () => new AppError("EMPLOYEE_SESSION_REQUIRED", "Phiên nhân viên không còn hợp lệ. Vui lòng đăng nhập lại.");
 const unavailable = () => new AppError("PERMISSION_UPDATE_UNAVAILABLE", "Chưa hoàn tất dữ liệu mẫu. Bạn vẫn có thể vào quán hoặc chọn thử lại.");
 const stages: InitialSeedStage[] = ["employee", "menu", "floor"];
+// Shape the RPC is expected to return; status() checks every field before use.
+type RawSeedStage = { stage: InitialSeedStage; stageId: unknown; status: "pending" | "committed"; committedAt: string | null };
+type RawSeedStatus = Omit<InitialSeedStatus, "workflowId" | "workflowRevision" | "runGeneration" | "stages"> & {
+  workflowId: unknown; workflowRevision: unknown; runGeneration: unknown; stages: RawSeedStage[];
+};
 const errorCodes = new Set(["ENTITY_ID_CONFLICT", "INITIAL_SEED_ATTEMPT_STALE", "PERMISSION_UPDATE_UNAVAILABLE", "EMPLOYEE_SESSION_REQUIRED", "PIN_CHANGE_REQUIRED", "FORBIDDEN"]);
 
 /** Every write uses a durable server workflow; a new adapter cannot restart committed stages. */
@@ -33,7 +38,7 @@ export class SupabaseSeedRepo implements ISeedRepo, IInitialSeedRepo {
     }
   }
 
-  private status(data: any): InitialSeedStatus {
+  private status(data: RawSeedStatus | null | undefined): InitialSeedStatus {
     try {
       if (!data || !["skipped", "pending", "in_progress", "needs_retry", "completed"].includes(data.status)
         || typeof data.autoEligible !== "boolean" || !Array.isArray(data.stages)
@@ -42,7 +47,7 @@ export class SupabaseSeedRepo implements ISeedRepo, IInitialSeedRepo {
         workflowId: permissionUuid(data.workflowId), status: data.status,
         workflowRevision: permissionRevision(data.workflowRevision), runGeneration: permissionRevision(data.runGeneration),
         autoEligible: data.autoEligible, lastErrorCode: data.lastErrorCode,
-        stages: data.stages.map((stage: any) => {
+        stages: data.stages.map((stage) => {
           if (!stages.includes(stage.stage) || !["pending", "committed"].includes(stage.status)
             || (stage.status === "pending" ? stage.committedAt !== null : typeof stage.committedAt !== "string" || !Number.isFinite(Date.parse(stage.committedAt)))) throw new Error();
           return { stage: stage.stage, stageId: permissionUuid(stage.stageId), status: stage.status, committedAt: stage.committedAt };

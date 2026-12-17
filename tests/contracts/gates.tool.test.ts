@@ -4,7 +4,7 @@ import { mkdtempSync,mkdirSync,readFileSync,writeFileSync,renameSync,rmSync } fr
 import { tmpdir } from 'node:os';
 import { resolve,join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { checkDiscovery,checkResults,readVitestTests,checkExecutionOptions } from './resultVerifier.ts';
+import { checkResults,readVitestTests,checkExecutionOptions } from './resultVerifier.ts';
 import { loadTestEnvironmentFile,parseTestEnvironment,preflight } from './preflight.ts';
 import { ContractHarness } from './harness.ts';
 import { createPayload,ids } from './fixtures.ts';

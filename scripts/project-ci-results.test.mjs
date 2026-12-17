@@ -332,7 +332,7 @@ test('renderer crash protocol signals stay finite and never expose captured prot
     'pw:protocol SEND {"method":"Inspector.targetCrashed"}',
     'pw:protocol RECV {"id":1,"result":{"body":"pw:api Page crashed"}}',
     'pw:protocol RECV {"id":1,"result":{"body":"pw:browser Received signal 11"}}',
-    'pw:protocol RECV {"id":1,"result":{"body":"\\\"method\\\":\\\"Inspector.targetCrashed\\\""}}'])
+    'pw:protocol RECV {"id":1,"result":{"body":"\\"method\\":\\"Inspector.targetCrashed\\""}}'])
     assert.equal(privateDiagnostics(line,null).codes.includes('BROWSER_RENDERER_CRASH'),false);
 });
 
@@ -1177,7 +1177,7 @@ test('a passing preflight above 32 MiB is read, and an oversized report keeps it
   writeFileSync(join(root,'smoke-preflight.json'),JSON.stringify(report));
   // The production reader line, with only its directory replaced.
   const source=readFileSync(new URL('./project-ci.mjs',import.meta.url),'utf8');
-  const line=/^  const json = name => .*;$/m.exec(source)?.[0];assert.ok(line);
+  const line=/^ {2}const json = name => .*;$/m.exec(source)?.[0];assert.ok(line);
   const reader=limit=>new Function('task','join','readReport','reportMaxBytes',line+'\nreturn json;')(root,join,readReport,limit);
   const run=(outputBytes,limit)=>{
     const rows=t02PhaseRows('smoke-preflight'),json=reader(limit);
@@ -1251,7 +1251,7 @@ test('the required check always runs after the lanes and cannot be skipped into 
   const text = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
   const lane = text.slice(text.indexOf('\n  lane:\n'), text.indexOf('\n  light:\n')), light = text.slice(text.indexOf('\n  light:\n'));
   assert.ok(lane.includes('lane: [' + Object.keys(PROJECT_LANES).join(', ') + ']')); assert.ok(lane.includes('fail-fast: false'));
-  assert.match(light, /\n    name: Build, unit, tooling and mock UI\n    needs: lane\n    if: always\(\) && /);
+  assert.match(light, /\n {4}name: Build, unit, tooling and mock UI\n {4}needs: lane\n {4}if: always\(\) && /);
   assert.ok(light.includes('project-ci.mjs --merge "$RUNNER_TEMP/lanes"') && light.includes('test "$LANE_RESULT" = success'));
 });
 

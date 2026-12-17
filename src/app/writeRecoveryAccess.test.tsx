@@ -79,7 +79,7 @@ test("TC-IDEM-006/core/cache=store_change a different store cannot display the e
 });
 
 test("TC-IDEM-006/core/cache=late_response a completed read from A cannot repopulate cache after the session changes", async () => {
-  const { ports, client, denied, state } = await fixture();
+  const { ports, client, denied } = await fixture();
   const result = await ports.write.get(id(4)); let release!: () => void;
   vi.spyOn(ports.write, "get").mockImplementationOnce(() => new Promise(resolve => { release = () => resolve(result); }));
   fireEvent.click(await screen.findByTestId(`operation-${id(4)}`)); await waitFor(() => expect(release).toBeDefined());
@@ -94,7 +94,7 @@ test("TC-IDEM-006/core/cache=late_response a completed read from A cannot repopu
 
 for (const transition of ["employee_change", "permission_denied"] as const) {
   test(`TC-IDEM-006/core/cache=late_reprint/transition=${transition} a delayed receipt cannot bypass lost recovery access`, async () => {
-    const { ports, client, denied, state, showDetail } = await fixture(); await showDetail();
+    const { ports, client, denied, showDetail } = await fixture(); await showDetail();
     const document = await ports.permission!.print.prepareReceiptReprint(id(1)); let release!: () => void;
     vi.spyOn(ports.permission!.print, "prepareReceiptReprint").mockImplementationOnce(() => new Promise(resolve => { release = () => resolve(document); }));
     fireEvent.click(screen.getByTestId("write-recovery-reprint")); await waitFor(() => expect(release).toBeDefined());

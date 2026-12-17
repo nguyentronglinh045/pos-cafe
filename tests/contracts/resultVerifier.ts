@@ -3,7 +3,7 @@ import { executionId, requiredExecutions, type RequiredExecution } from './caseM
 export type DiscoveredTest = { name: string; file: string; backend: string };
 export type ExecutionResult = DiscoveredTest & { status: string; durationMs?: number };
 
-function backendForFile(file: string, name: string) {
+function backendForFile(file: string, _name: string) {
   const normalized = file.replaceAll('\\', '/');
   if (normalized.includes('/contracts/') && normalized.endsWith('.contract.test.ts')) return 'db';
   if (normalized.includes('/contracts/') && normalized.endsWith('.tool.test.ts')) return 'tool';

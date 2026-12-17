@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {runStaticProfile,staticProfileCounts} from './permission-runtime-static.mjs';
 import {runtimeStageCatalog} from './permission-runtime-catalog.mjs';
 import {prepareRuntimeDirectory} from './permission-runtime-stage.mjs';
-import {mkdtempSync,mkdirSync,symlinkSync,existsSync,unlinkSync,rmSync} from 'node:fs';
+import {mkdtempSync,symlinkSync,existsSync,unlinkSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const ids=runtimeStageCatalog().filter(s=>s.runtimeProfile==='STATIC').map(s=>s.stage);

@@ -285,7 +285,7 @@ function passingService(sourceSHA,runId='123',profile='PIN_IDENTITY_SERVER'){
 }
 test('V4 valid service proof settles success; renderer rejects a skipped required case and proof drift fails closed',()=>v4Fixture(f=>{
  initializeBatch(f.file);const r=reserveHeavyProfile(f.file,{...f.context,profile:'PIN_IDENTITY_SERVER'}),runtime=passingService(f.context.sourceSHA);
- const valid=terminal(f,r,{conclusion:'success',mutate:x=>x.observation.evidence=[runtime]});
+ terminal(f,r,{conclusion:'success',mutate:x=>x.observation.evidence=[runtime]});
  const bad=terminal(f,r,{conclusion:'success',mutate:x=>{x.observation.evidence=[structuredClone(runtime)];x.observation.evidence[0].stages[0].skip=1;}});assert.throws(()=>settleBatchDispatch(f.file,bad));
  const restored=terminal(f,r,{conclusion:'success',mutate:x=>x.observation.evidence=[runtime]});settleBatchDispatch(f.file,restored);
  const s=inspectBatch(f.file,{now:f.context.now});assert.equal(s.pending.length,0);assert.deepEqual(s.blockedSources,[]);

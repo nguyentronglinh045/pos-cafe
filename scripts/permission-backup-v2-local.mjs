@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { sha256, fail, IDENT } from './permission-backup-v2-core.mjs';
+import { sha256, fail } from './permission-backup-v2-core.mjs';
 
 export const quote = x => { if(typeof x!=='string'||!/^[a-z_][a-z0-9_$-]*$/.test(x))fail('BACKUP_V2_IDENTIFIER_UNSUPPORTED');return '"'+x+'"'; };
 export const literal = x => "'"+x.replaceAll("'","''")+"'";
@@ -53,10 +53,10 @@ export class LocalBackupRuntime {
   sql(e,text,role='postgres',db='postgres'){this.guard(e);return this.command(this.ps(e,role,db),text+'\n').toString('utf8').trim();}
   session(e,role='postgres') {
     this.guard(e);const args=this.ps(e,role),p=spawn(process.platform==='win32'?'wsl.exe':args[0],process.platform==='win32'?['-d','Ubuntu-24.04','--exec',...args]:args.slice(1),{windowsHide:true,stdio:['pipe','pipe','pipe']});
-    let out='',err='',pending,closed=false;
+    let out='',pending,closed=false;
     const done=new Promise(resolve=>p.on('close',code=>{closed=true;if(pending){clearTimeout(pending.timer);pending.reject(Object.assign(Error('BACKUP_V2_SESSION_EOF'),{code:'BACKUP_V2_SESSION_EOF'}));pending=null;}resolve(code);}));
     p.stdout.on('data',b=>{out+=b;if(pending&&out.includes(pending.marker)){const a=pending;pending=null;const result=out.slice(0,out.indexOf(a.marker)).trim();out=out.slice(out.indexOf(a.marker)+a.marker.length);clearTimeout(a.timer);a.resolve(result);}});
-    p.stderr.on('data',b=>{err+=b;fs.appendFileSync(path.join(this.privateRoot,'sessions-errors.log'),b,{mode:0o600});});p.stdin.on('error',()=>{});
+    p.stderr.on('data',b=>{fs.appendFileSync(path.join(this.privateRoot,'sessions-errors.log'),b,{mode:0o600});});p.stdin.on('error',()=>{});
     return {send:text=>{if(pending||closed)fail('BACKUP_V2_SESSION_STATE');const marker='V2_'+randomUUID().replaceAll('-','');return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending=null;p.stdin.end();reject(Error('BACKUP_V2_SESSION_TIMEOUT'));},30000);pending={marker,timer,resolve,reject};fs.appendFileSync(path.join(this.privateRoot,'sessions.jsonl'),JSON.stringify({utc:utc(),target:e.id,role,text})+'\n',{mode:0o600});p.stdin.write(text+'\n\\echo '+marker+'\n');});},close:async()=>{if(!closed)p.stdin.end('ROLLBACK;\n\\q\n');await done;},done};
   }
   copyIn(e,src,dest){this.guard(e);if(!/^\/lab\/[a-zA-Z0-9_.-]+$/.test(dest))fail('BACKUP_V2_PATH');this.docker(['exec','-i',e.container,'bash','-ceu','umask 077; cat > '+dest],fs.readFileSync(src));}

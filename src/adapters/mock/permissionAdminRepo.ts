@@ -637,7 +637,7 @@ export class MockPermissionAdminRepo implements IEmployeeAdminRepo {
 
     const before = clone(target);
     let proposed: PermissionEmployee | null = null;
-    let credentialChanged = false;
+    let credentialChanged: boolean;
     try {
       if (target.id === actor.id) throw new AppError("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này.");
       if (target.role === "owner") throw permissionError("OWNER_PROTECTED");

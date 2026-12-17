@@ -4,7 +4,7 @@ import{runtimeHash,validateRuntimeStage}from'./permission-runtime-results.mjs';
 import{assertRuntimeDiagnosticBinding,COMPATIBILITY_EXTRA_IDENTITY}from'./permission-runtime-error-facts.mjs';
 import{t04RunnerFailureFacts,t04FailureFacts,t04SafeFailureMetric,t04ParentFailureFacts}from'./permission-runtime-t04.mjs';
 import{serviceRunnerFailureFacts,serviceSafeFailureMetric}from'./permission-runtime-service-diagnostic.mjs';import{serviceFailureFacts}from'./permission-runtime-service.mjs';
-import{diagnosticMarker,finiteDiagnosticFacts,collectRuntimeDiagnosticFacts}from'./permission-runtime-diagnostic-transport.mjs';
+import{diagnosticMarker,collectRuntimeDiagnosticFacts}from'./permission-runtime-diagnostic-transport.mjs';
 import{projectTc18WrapperReceipt}from'./permission-runtime-tc18-diagnostic.mjs';
 import{ci1FailureExport as t04FailureExport}from'./permission-runtime-t04-worker.mjs';
 import{ci1FailureExport as serviceFailureExport}from'./permission-runtime-service-worker.mjs';

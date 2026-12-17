@@ -177,7 +177,7 @@ test("owner persists menu, floor and store settings changes through real candida
     expect(uploaded.status()).toBe(201);
     const clientInfo = uploaded.request().headers()["x-client-info"] ?? "";
     const lockedVersion: string = JSON.parse(readFileSync("package-lock.json", "utf8")).packages["node_modules/@supabase/supabase-js"].version;
-    expect(clientInfo.split(/[\/; ]/)).toContain(lockedVersion);
+    expect(clientInfo.split(/[/; ]/)).toContain(lockedVersion);
     expect(clientInfo).toMatch(/(?:supabase-js-web\/|(?:^|[; ])runtime=web(?:;|$))/);
     expect(uploaded.request().headers()["x-pos-permission-contract"]).toBeUndefined();
     const body = await uploaded.json();

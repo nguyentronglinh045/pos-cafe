@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { CI1_PROJECT, CI1_RUNTIME } from './permission-ci1-policy.mjs';
+import { CI1_RUNTIME } from './permission-ci1-policy.mjs';
 import { ci1ImagesIntake, ci1PinnedImageProof } from './permission-ci1-intake.mjs';
 import { ci1PreservationMask } from './permission-ci1-diagnostics.mjs';
 import {ci1PreservationSurfaces,ci1CatalogFailureMarker} from './permission-ci1-preservation.mjs';

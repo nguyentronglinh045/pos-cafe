@@ -297,6 +297,7 @@ function ReceiptPreviewContent() {
     });
     window.addEventListener("offline", cancel);
     return () => { cancel(); controller.current = null; stop(); stopAuthority(); window.removeEventListener("offline", cancel); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- eligible() reads only preview and live store state; rerunning would cancel a print in progress.
   }, [preview, ports]);
 
   if (!preview || authority.status !== "verified") return null;

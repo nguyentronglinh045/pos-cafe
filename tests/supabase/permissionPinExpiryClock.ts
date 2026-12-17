@@ -182,7 +182,7 @@ export async function installPinExpiryClock(db: QueryClient) {
     async proof() {
       const live = await catalog(db);
       const other = await otherFunctions(db);
-      let liveMatches = false;
+      let liveMatches: boolean;
       if (restored) liveMatches = equal(live, baseline) && equal(other, otherBaseline);
       else {
         try { assertFixtureClockDelta(baseline, live, otherBaseline, other); liveMatches = true; }

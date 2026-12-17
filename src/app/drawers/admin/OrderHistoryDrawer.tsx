@@ -91,6 +91,7 @@ export function OrderHistoryDrawer() {
     if (!lost) return;
     if (voidConfirmOpen || isVoiding) toast("Quyền của bạn đã thay đổi. Phần đang thao tác không còn được phép đã đóng; dữ liệu chưa lưu của phần đó đã được bỏ.");
     closeVoidConfirm(); setVoidSnapshot(null); setVoidReasonCode("wrong_order"); setVoidReasonNote("");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- react only when the void right is lost, not when the dialog opens or closes.
   }, [canVoid, authorityStatus]);
 
   const timezone = settingsQuery.data?.timezone ?? DEFAULT_TIMEZONE;

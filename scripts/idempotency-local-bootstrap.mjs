@@ -1,5 +1,5 @@
 import { randomBytes, createHmac, createHash } from 'node:crypto';
-import { writeFileSync, readdirSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { writeFileSync, readdirSync, readFileSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import pg from 'pg';
 

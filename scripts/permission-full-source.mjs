@@ -1,4 +1,4 @@
-import {data,checked,result,record,demand,safePath,str,hex,uint,sha,identity} from './permission-full-d1-data.mjs';
+import {data,checked,result,record,demand,safePath,str,hex,sha,identity} from './permission-full-d1-data.mjs';
 
 // No source/config module is imported to inspect it. The tokenizer records
 // executable and type edges plus opaque/dynamic cases separately. Unresolved

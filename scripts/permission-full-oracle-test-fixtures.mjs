@@ -1,6 +1,6 @@
 // Synthetic oracle declarations factored from D1 tests, no I/O.
 import{ORACLE_CONTRACT as C}from'./permission-full-oracles.mjs';
-export function createOracleFixtures(S){const H='a'.repeat(64),J=JSON.stringify;
+export function createOracleFixtures(S){const H='a'.repeat(64);
 const gate=()=>({sourceIdentity:S,controls:['required-pin-form','logout','change-store'],appShellVisible:false,cacheVisible:false,protectedRequests:0,ttlBefore:300,ttlAfter:300,appliedGeneration:null,currentGeneration:'g2'});
 const surface=()=>({sourceIdentity:S,restricted:Object.entries(C.restrictedOperations).map(([name,c])=>({name,payloadKeys:[...c.payload],projectionKeys:[...c.projection],authorityExposed:false,businessEffects:0})),metadata:Object.entries(C.publicMetadata).map(([name,keys])=>({name,projectionKeys:[...keys],tenantScoped:['permission_get_store_session','permission_list_roster'].includes(name),authorityExposed:false,effects:0})),prelogin:C.preloginLifecycle.map(name=>({name,restrictedCredentialAuthorizes:false,normalAuthorityExposed:false,standaloneSeedBypass:false})),protectedDenials:[{route:'permission_get_authority',code:'PIN_CHANGE_REQUIRED',bodyExposed:false,businessEffects:0}]});
 const errors=()=>({sourceIdentity:S,rows:C.messages.map(c=>({id:c.id,code:c.code,trigger:c.trigger,message:c.message,businessBefore:H,businessAfter:H,clientAutoWrites:0,secretPersisted:false,rawBackendText:false}))});

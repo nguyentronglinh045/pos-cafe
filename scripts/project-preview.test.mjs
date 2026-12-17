@@ -389,7 +389,7 @@ test('functional build accepts only the complete pinned public group and isolate
 });
 
 test('provider config requires a complete unpaginated list and never reads old VITE values',()=>{
-  const oldRow={key:'VITE_SUPABASE_ANON_KEY',get value(){assert.fail('Legacy value must remain unread');}};
+  const oldRow={key:'VITE_SUPABASE_ANON_KEY',get value(){return assert.fail('Legacy value must remain unread');}};
   assert.equal(previewProjectConfiguration([oldRow],'mock').dataMode,'mock');
   const first=previewProjectConfiguration(functionalRows(),'supabase');
   assert.equal(first.projectRef,'ineckiashpwloncxnbqx');assert.match(first.configurationSha256,/^[a-f0-9]{64}$/);

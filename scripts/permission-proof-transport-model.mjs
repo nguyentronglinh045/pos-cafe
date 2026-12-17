@@ -70,7 +70,7 @@ export function decode(text, field) {
   // JSON.parse accepts duplicate object keys. Refuse them instead of silently
   // letting one binding/hash shadow another. Grammar is already checked above.
   const stack = [];
-  const tokens = /"(?:[^"\\]|\\[\s\S])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}\[\]:,]/g;
+  const tokens = /"(?:[^"\\]|\\[\s\S])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}[\]:,]/g;
   for (const match of text.matchAll(tokens)) {
     const token = match[0];
     if (token === '{') stack.push({ object: true, keys: new Set(), key: true });

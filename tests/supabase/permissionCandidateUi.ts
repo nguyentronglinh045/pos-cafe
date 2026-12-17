@@ -19,6 +19,7 @@ export async function withCandidateCleanup<T>(body: () => Promise<T>, cleanup: (
   let failed = false;
   try { return await body(); }
   catch (error) { failed = true; throw error; }
+  // eslint-disable-next-line no-unsafe-finally -- report a cleanup failure only when the body itself succeeded.
   finally { try { await cleanup(); } catch (error) { if (!failed) throw error; } }
 }
 

@@ -1,6 +1,5 @@
-import { readFileSync, writeFileSync, existsSync, realpathSync, statSync, lstatSync, statfsSync, readlinkSync } from 'node:fs';
-import { resolve, join, dirname } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { readFileSync, existsSync, realpathSync, statSync, lstatSync, statfsSync, readlinkSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { cpus, totalmem } from 'node:os';
 import { coreDumpDisabled } from './project-ci-launch.mjs';

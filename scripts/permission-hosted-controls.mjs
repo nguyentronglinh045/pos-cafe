@@ -1,4 +1,4 @@
-import {assert,exact,list,unique,same,SHA,UUID,QUALIFIED,utc,validateRef,hash,stable} from './permission-hosted-schema.mjs';
+import {assert,exact,list,unique,same,SHA,UUID,QUALIFIED,utc,validateRef,hash} from './permission-hosted-schema.mjs';
 
 export const STORAGE_INGRESS=Object.freeze(['http','signed-upload','upsert','copy-move-delete','tus-existing','s3-multipart','direct-admin','service-role','dashboard-operator','backend','background-gc']);
 const blocked=reason=>({status:'BLOCKED',reason});

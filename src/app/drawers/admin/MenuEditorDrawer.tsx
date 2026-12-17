@@ -82,6 +82,7 @@ export function MenuEditorDrawer() {
     if (menuQuery.data && !seeded) {
       seedDraftFromMenu(menuQuery.data);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- seed the draft once per loaded menu; seedDraftFromMenu is recreated each render.
   }, [menuQuery.data, seeded]);
 
   // --- Category ops ---

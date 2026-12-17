@@ -160,7 +160,7 @@ export function deriveBackupV2Report(manifest, data) {
   for(const id of CATALOG_IDS) check('catalog:'+id,same(a.catalog[id],b.catalog[id]));
   if(!exactSet(b.sequenceState?.map(s=>s.name),names) || !exactSet(p.pristineAfter?.map(s=>s.name),names)) invalid();
   for(const s of seq) check('sequence:'+s.name,same(s,b.sequenceState.find(x=>x.name===s.name))&&same(s,p.pristineAfter.find(x=>x.name===s.name)));
-  let allocations=[];
+  let allocations;
   const approval=data.consumerApproval;
   const approved=object(approval)&&approval.schemaVersion===2&&approval.kind==='explicit-local-consumer-contract'
     && approval.sourceId===env.source&&approval.sourceFingerprint===manifest.binding.sourceFingerprint
