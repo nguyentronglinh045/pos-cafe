@@ -2,6 +2,14 @@
 
 # Thiết kế pipeline
 
+## Preview tự động và kiểm HTTP — 17/12/2026
+
+Theo [DEC-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#dec-cd-auto-01). Workflow Preview thêm trigger `workflow_run` sau `POS light CI` trên `main`; điều kiện job yêu cầu lượt CI là push thành công, cùng repository và `workflow_run.head_sha` bằng đầu `main`. Nhóm concurrency tách theo tên sự kiện: lượt tự động hủy lượt tự động cũ, lượt tay không bị lượt tự động hủy. Controller lấy SHA, run id và attempt từ payload rồi đi qua đúng các chặng của dispatch tay; chế độ `auto` đọc cấu hình project để chọn `mock` hoặc `supabase`.
+
+Sau `RECHECK` thêm chặng `HEALTH`. SPA rewrite trả 200 cho mọi đường dẫn, nên phép kiểm dựa vào nội dung: bundle entry phải chứa SHA ngắn do build ghi vào và URL staging khi ở `supabase`. Phương án chỉ kiểm mã 200 bị loại vì không phân biệt được bản cũ hay trang dự phòng. Secret bypass chỉ dùng khi project khai báo bảo vệ, đúng một secret, chỉ gửi tới origin của deployment mới.
+
+Workflow public demo thêm trigger `workflow_run` sau `Frontend Preview`; preflight đọc lại lượt Preview và chọn lượt CI push thành công mới nhất của cùng SHA. Nhóm concurrency `pos-frontend-release` hủy lượt đang chạy khi lượt tự động mới tới, kể cả lượt đã duyệt đang publish; đánh đổi này được ghi trong README vận hành.
+
 ## Image hook/JWT fixture repair — 23/10/2026
 
 Projection ưu tiên hook/runner facts khi required row chỉ skipped; public schema chỉ fixed bounded ordinals/status/source allowlist, unknown0, không raw exception/stack/SQL/JWT/key. Hook step, primary failure và cleanup failure được giữ riêng; không gán known cleanup code làm primary unknown.

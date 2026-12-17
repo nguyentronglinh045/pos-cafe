@@ -2,6 +2,13 @@
 
 # Thứ tự triển khai
 
+## Preview tự động — 17/12/2026
+
+- [x] Trigger `workflow_run` cho Preview và public demo, guard môi trường Preview không reviewer, chế độ `auto`, chặng `HEALTH`; test Node 43/43 (PR #93, `main@cc33494`).
+- [x] Lượt tự động thật đầu tiên: CI push, Preview READY có `healthCheck: PASS`, public demo chờ duyệt (AP-T06, AP-T07).
+- [x] Linh trả lời Q-CD-AUTO-01 ngày 17/12/2026: "Bỏ cho Preview".
+- [ ] Ghi đủ 5 bản Preview tự động thành công kèm thời gian.
+
 ## Image hook/JWT repair — 23/10/2026
 
 - [x] Phân loại T04FAIL thực, kiểm reclaim và vendor source trước sửa; không blindretry.

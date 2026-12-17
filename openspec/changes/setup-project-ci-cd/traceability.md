@@ -2,6 +2,18 @@
 
 # Truy vết
 
+## Preview tự động — 17/12/2026
+
+| Requirement | Test | Bằng chứng |
+| --- | --- | --- |
+| AP01 | AP-T01, AP-T06 | Test Node, đọc workflow, [lượt thật](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#bang-chung) |
+| AP02 | AP-T02 | Test Node, môi trường đọc qua API ngày 16–17/12/2026 |
+| AP03 | AP-T03 | Test Node, receipt `dataMode` của AP-T06 |
+| AP04 | AP-T04, AP-T06 | Test Node, kiểm đột biến, receipt `healthCheck: PASS` |
+| AP05 | AP-T05, AP-T07 | Test Node, lượt public demo chờ duyệt |
+
+FP01 và FP08 trong bảng Functional Preview bên dưới không còn áp nguyên văn cho Preview; xem CICD-09. Với Preview tự động, bằng chứng "full backend/oracle manifest + hai APPROVE" của FP01 không còn bắt buộc (lượt Preview chạy tay vẫn cần) theo lựa chọn của Linh ngày 17/12/2026 ở [Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01); bằng chứng browser functional của FP08 vẫn chưa có.
+
 ## Repair trace — 23/10/2026
 
 CICD-02/03/04 → IH-T01..05 → permission-runtime-error-facts/reporter + permissionImagesFixture/beforeAll → image-hook-jwt-repair-validation01.json. T04FAIL39982830789 giữ nguyên; image-jwt-vendor-source01.json pin4officialsources cho ES256 compatibility finding. New exactsource CI/T04 receipts và hai independentreviews bắt buộc, chưa livePASS.
