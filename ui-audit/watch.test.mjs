@@ -12,6 +12,7 @@ const root = path.resolve(path.dirname(filename), '..');
 const marker = 'UI_AUDIT_WATCH_RESULT ';
 const progressMarker = 'UI_AUDIT_WATCH_STAGE ';
 const controlMarker = 'PROJECT_UI_WATCH_CONTROL ';
+const HTTP_BUDGET_MS = 8000;
 const freshFacts = () => ({ version: 1, stage: 0, failureStage: 0, httpStatus: 0, generatedWatchCount: 0,
   appSourceWatched: 0, watchedPathCount: 0, closed: 0, exitOrdinal: 0, exitCode: 0, timeoutOrdinal: 0 });
 const bounded = (promise, ms, detail) => new Promise((resolve, reject) => {
@@ -40,8 +41,10 @@ async function worker() {
     assert(address && typeof address === 'object' && address.port > 0);
     const origin = `http://127.0.0.1:${address.port}`;
     stage(4);
-    const httpDeadline = Date.now() + 2000;
-    const signal = AbortSignal.timeout(2000);
+    // The entry response waits for Vite's cold dependency optimization, which
+    // took 0.6-2.1 s on GitHub runners. This test checks what is watched, not speed.
+    const httpDeadline = Date.now() + HTTP_BUDGET_MS;
+    const signal = AbortSignal.timeout(HTTP_BUDGET_MS);
     const response = await fetch(origin, { signal });
     facts.httpStatus = response.status;
     assert.equal(response.status, 200);
@@ -102,7 +105,7 @@ async function worker() {
 if (process.argv[2] === '--watch-fixture-worker') {
   await worker();
 } else {
-  test('real Vite excludes a retained root-backlink fixture while serving and watching app source', { timeout: 16000 }, async t => {
+  test('real Vite excludes a retained root-backlink fixture while serving and watching app source', { timeout: 24000 }, async t => {
     const fixture = path.join(root, 'artifacts', 'ui-audit', `watch-test-${randomUUID()}`);
     fs.mkdirSync(fixture, { recursive: true });
     fs.symlinkSync(root, path.join(fixture, 'escape'), process.platform === 'win32' ? 'junction' : 'dir');
@@ -125,7 +128,7 @@ if (process.argv[2] === '--watch-fixture-worker') {
     try {
       const code = await bounded(new Promise((resolve, reject) => {
         child.once('error', reject); child.once('exit', resolve);
-      }), 11000, 'VITE_WATCH_WORKER_TIMEOUT');
+      }), 18000, 'VITE_WATCH_WORKER_TIMEOUT');
       facts.exitOrdinal = code === 0 ? 1 : Number.isInteger(code) ? 2 : 3;
       facts.exitCode = Number.isInteger(code) && code >= 0 && code <= 255 ? code : 0;
       assert.equal(code, 0, output + stderr);
