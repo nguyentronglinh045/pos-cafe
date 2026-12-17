@@ -105,7 +105,7 @@ Log và báo cáo SARIF chỉ chứa giá trị đã che. Push protection chưa 
 
 ### Code trên `main`
 
-[PR #112](https://github.com/nguyentronglinh045/pos-cafe/pull/112), nhánh `chore/jscpd-duplication-20261217` tách từ `main@cf03111`, commit `9aeb72c`. PR chưa merge khi AI ghi hồ sơ.
+[PR #112](https://github.com/nguyentronglinh045/pos-cafe/pull/112), nhánh `chore/jscpd-duplication-20261217` tách từ `main@cf03111`, commit `9aeb72c`. Linh merge ngày 17/12/2026 thành `main@afec223`.
 
 - `.jscpd.json`: đo `src`, bỏ `*.test.ts`, `*.test.tsx`, `*.spec.ts` và `src/test`; ngưỡng mặc định của jscpd là 50 token và 5 dòng.
 - `scripts/jscpd-recount.mjs`: đọc báo cáo JSON của jscpd, đếm số dòng thật của các file đã quét và hợp các dòng ở cả hai phía của mỗi đoạn trùng. Phía sau có vị trí không hợp lệ được thay theo quy tắc nêu ở dưới.
@@ -134,6 +134,33 @@ Nơi trùng nhiều nhất:
 
 Báo cáo lưu ở [code-quality-lint-secret-2026-12-17/jscpd-20261217](code-quality-lint-secret-2026-12-17/jscpd-20261217): bảng của jscpd (`*.md`) và kết quả đếm lại (`*-recount.json`) cho ba phạm vi.
 
+<a id="dec-cq-03"></a>
+### DEC-CQ-03 — Chỉ gộp hộp thoại "Bỏ thay đổi?", không gộp script worker
+
+- Trạng thái: đã chấp nhận.
+- Ngày chốt: 17/12/2026.
+- Diễn biến: sau khi PR #112 merge, Linh hỏi AI đánh giá khả năng giảm mã trùng. AI xếp các cặp file trùng theo số dòng và ước tính mức giảm bằng cách bỏ từng nhóm đoạn trùng khỏi báo cáo rồi đếm lại. Ước tính: bỏ nhóm hộp thoại ở 4 drawer cài đặt thì mã sản phẩm còn khoảng 2,1% khi đếm cả hai phía; bỏ 10 cặp trùng nhiều nhất thì còn khoảng 1,2%; bỏ các cặp script của luồng quyền thì toàn repo còn khoảng 3,3%. AI khuyến nghị chỉ tách hộp thoại thành component chung, không gộp các cặp nhỏ (mỗi cặp khoảng 10 dòng) và không gộp script worker. Linh chọn "Tách hộp thoại chung".
+- Lý do AI nêu cho việc không gộp script worker: hai worker có hash ghim trong `ci/release-policy.json`, `scripts/permission-ci1-worker.mjs` nằm trong bản kê nguồn của luồng quyền; các script chỉ chạy trong workflow backend chạy tay trên môi trường Linux nặng; số toàn repo không phục vụ claim nào trong `report-source-map.md`.
+- Phần chưa làm: các script worker vẫn trùng; toàn repo vẫn trên 5% khi đếm cả hai phía.
+
+### Tách hộp thoại "Bỏ thay đổi?" (PR #114)
+
+[PR #114](https://github.com/nguyentronglinh045/pos-cafe/pull/114), nhánh `refactor/discard-changes-dialog-20261217` tách từ `main@afec223`, commit `60e5765`. PR chưa merge khi AI ghi hồ sơ.
+
+- `src/app/components/DiscardChangesDialog.tsx`: hộp thoại xác nhận khi đóng drawer quản trị còn thay đổi chưa lưu, nhận tiêu đề, câu thông báo và hai hàm xử lý.
+- `GeneralSettingsDrawer`, `PaymentSettingsDrawer`, `MenuEditorDrawer`, `FloorEditorDrawer` dùng component này. Mỗi drawer giữ tiêu đề và câu thông báo cũ; giao diện, nhãn nút và hành vi giữ nguyên.
+- `src/app/components/DiscardChangesDialog.test.tsx`: kiểm nội dung, hai nút và việc bấm lớp phủ.
+- `EmployeesDrawer` và `DiscardDraftDialog` (màn POS) có hộp thoại tương tự nhưng khác giao diện và hành vi, không gộp.
+
+Đo lại mã sản phẩm bằng `.jscpd.json` trên commit `60e5765`:
+
+| | `main@afec223` | Commit `60e5765` |
+| --- | --- | --- |
+| jscpd báo | 1,15% (46 đoạn) | 0,90% (39 đoạn) |
+| Đếm cả hai phía | 2,59% (751 / 28.980 dòng) | 2,24% (650 / 28.982 dòng) |
+
+Kiểm tra trên máy của AI: `tsc -b` và `eslint .` đạt. Vitest không chạy được trên máy vì Windows Application Control chặn file native của rolldown; unit test và mock UI dựa vào CI của PR #114. Subagent review độc lập: [APPROVE](code-quality-lint-secret-2026-12-17/review-pr114.md), đã chạy lại jscpd và ra cùng số.
+
 ### Giới hạn của phép đo
 
 - Rubric và M08 không nói đếm một phía hay cả hai phía; cũng không ghi công cụ. Người chấm chạy công cụ hoặc phạm vi khác có thể ra số khác.
@@ -151,7 +178,7 @@ Phân tích của AI; không phải đánh giá của giảng viên và không k
 | Linter, 0 lỗi lint | Có. 0 lỗi trên `main@cf03111`; lỗi lint chặn merge vào `main`. |
 | Quét secret, 0 secret thực (M08) | Có, trên mỗi PR vào `main`, mỗi lần push `main` và hằng tuần (lịch hằng tuần chưa có lượt nào). Không còn phát hiện chưa xử lý trên 728 commit. Kết luận "0 secret thực" dựa trên việc AI phân loại 44 phát hiện ở lượt đầu. |
 | 0 lỗi Blocker/Critical còn mở (M08) | Chưa đo. ESLint không phân lỗi theo mức Blocker/Critical; chưa chọn công cụ. |
-| Tỷ lệ mã trùng ≤ 5% (M08); Mức 4 ≤ 5%, Mức 5 ≤ 3% | Mã sản phẩm: 1,15% theo jscpd, 2,59% khi đếm cả hai phía, đều dưới 3%. Toàn repo: 4,29% theo jscpd, 8,18% khi đếm cả hai phía. Xem [Đo mã trùng](#ma-trung). |
+| Tỷ lệ mã trùng ≤ 5% (M08); Mức 4 ≤ 5%, Mức 5 ≤ 3% | Mã sản phẩm: 1,15% theo jscpd, 2,59% khi đếm cả hai phía, đều dưới 3%. Toàn repo: 4,29% theo jscpd, 8,18% khi đếm cả hai phía. PR #114 (chưa merge) giảm mã sản phẩm còn 0,90% và 2,24%. Xem [Đo mã trùng](#ma-trung). |
 | Build và kiểm tra kiểu (M08) | Đạt trong CI. |
 | PR có review | Không đổi: PR #110 cũng không có review của người khác. Mục 1 do nhóm làm. |
 
@@ -168,7 +195,7 @@ Phân tích của AI; không phải đánh giá của giảng viên và không k
 ## Việc còn mở
 
 - Mục 1: Lâm và Ngọc review PR trên GitHub. Có bắt buộc một lượt duyệt cho `main` hay không là quyết định của Linh, chưa hỏi.
-- Mục 3: đã đo bằng jscpd; PR #112 đưa cấu hình vào `main`, chưa merge. Còn gộp các script worker trùng nếu muốn giảm số toàn repo.
+- Mục 3: đã đo bằng jscpd; cấu hình ở `main@afec223` (PR #112). PR #114 tách hộp thoại "Bỏ thay đổi?", chưa merge. Không gộp script worker theo [DEC-CQ-03](#dec-cq-03).
 - Chọn cách đo lỗi Blocker/Critical cho M08.
 - Thêm lý do sau `--` cho 4 chỗ tắt `react-hooks/exhaustive-deps` có từ trước PR #110 để đủ LQ02.
 
@@ -208,7 +235,7 @@ R1 và R2 sửa câu chữ sau vòng 2, chưa được review lại.
 | --- | --- | --- | --- |
 | S1 | chặn | Script tin vị trí phía sau sai của jscpd; số đếm cả hai phía bị thổi phồng | Script thay vị trí không hợp lệ và liệt kê chúng (commit `9aeb72c`); sửa số ở bảng, TC2.4, `report-source-map.md`; LQ-T06 thêm kiểm vị trí |
 | S2 | không chặn | Chưa nêu giới hạn của cột đếm cả hai phía | Thêm đoạn giải thích và quy tắc |
-| S3 | không chặn | Dẫn tới PR chưa merge | Sẽ sửa sau khi PR #112 merge |
+| S3 | không chặn | Dẫn tới PR chưa merge | Sau khi PR #112 merge, đổi dẫn chiếu sang `main@afec223` |
 | S4 | không chặn | Thư mục chạy, dòng cuối không có ký tự xuống dòng | Ghi trong chú thích của script; cộng 1 dòng khi cần |
 | S5 | không chặn | CI của PR #112 chưa xong | Chờ check bắt buộc đạt |
 | T1 | không chặn (vòng 4) | Con số 71/123 phụ thuộc cách so chưa nêu | Ghi cách so, dùng `autojunk=False`: 86/123 |

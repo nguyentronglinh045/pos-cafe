@@ -14,7 +14,7 @@ Nguồn: [DEC-CQ-01](../../../../../docs/workflow/tasks/code-quality-lint-secret
 | LQ04 | Một dấu vân tay SHALL chỉ được thêm vào `.gitleaksignore` sau khi đọc vị trí và xác định không phải secret, và SHALL nằm dưới một dòng chú thích nêu lý do. |
 | LQ05 | Branch rule của `main` SHALL bắt buộc sáu check: `Build, unit, tooling and mock UI`, `Lint`, `Secret scan`, `CodeQL (javascript-typescript)`, `CodeQL (actions)`, `Dependency advisories`; nhánh phải cập nhật theo `main` trước khi merge. |
 | LQ06 | Secret scanning và push protection của GitHub SHALL bật cho repo. |
-| LQ07 | Tỷ lệ mã trùng của mã sản phẩm SHALL được đo bằng jscpd 4.3.0 theo `.jscpd.json` (`src` trừ test, 50 token, 5 dòng). Kết quả SHALL ghi cả số jscpd báo và số đếm cả hai phía bằng `scripts/jscpd-recount.mjs`. Phép đo không chạy trong CI. Thêm theo [DEC-CQ-02](../../../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#dec-cq-02); code ở PR #112. |
+| LQ07 | Tỷ lệ mã trùng của mã sản phẩm SHALL được đo bằng jscpd 4.3.0 theo `.jscpd.json` (`src` trừ test, 50 token, 5 dòng). Kết quả SHALL ghi cả số jscpd báo và số đếm cả hai phía bằng `scripts/jscpd-recount.mjs`. Phép đo không chạy trong CI. Thêm theo [DEC-CQ-02](../../../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#dec-cq-02); code ở `main@afec223` (PR #112). |
 
 ## CICD-10-PARALLEL-SECURITY-MONITOR-CONTAINER — 17/12/2026
 

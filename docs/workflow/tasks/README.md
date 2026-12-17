@@ -1,6 +1,6 @@
 # Chỉ mục công việc
 
-- [Linter, quét secret và check bắt buộc — Linh chốt và merge 17/12/2026; đã đo mã trùng; review PR và gộp script trùng chưa làm](code-quality-lint-secret-2026-12-17.md)
+- [Linter, quét secret và check bắt buộc — Linh chốt và merge 17/12/2026; đã đo mã trùng, tách hộp thoại trùng ở PR #114; review PR chưa làm, không gộp script worker](code-quality-lint-secret-2026-12-17.md)
 
 - [CI song song, quét bảo mật, giám sát và container — Linh chốt và merge 17/12/2026; đủ 10 lần triển khai tự động ở `main@cf03111`](project-cicd-level5-2026-12-17.md)
 
