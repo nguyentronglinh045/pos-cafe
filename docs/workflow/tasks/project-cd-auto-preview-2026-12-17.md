@@ -9,7 +9,7 @@ Ngày 16/12/2026 Linh nêu: CI đạt ở lượt đầu khoảng 86%, đã có 
 <a id="dec-cd-auto-01"></a>
 ## DEC-CD-AUTO-01 — Chuyển giao liên tục tới Preview
 
-- Trạng thái: đã chấp nhận. Điều kiện full acceptance và hai review của FP01 không còn áp cho Preview tự động: ngày 17/12/2026 Linh trả lời Q-CD-AUTO-01 bằng lựa chọn "Bỏ cho Preview", xem [Q-CD-AUTO-01](#q-cd-auto-01). Lượt Preview chạy tay (dispatch cho rotation hoặc dự phòng) không thuộc câu trả lời này và vẫn theo FP01.
+- Trạng thái: đã chấp nhận. Điều kiện full acceptance và hai review của FP01 không còn áp cho Preview tự động: ngày 17/12/2026 Linh trả lời Q-CD-AUTO-01 bằng lựa chọn "Bỏ cho Preview", xem [Q-CD-AUTO-01](#q-cd-auto-01). Lượt Preview chạy tay (dispatch cho rotation hoặc dự phòng) không thuộc câu trả lời này và vẫn theo điều kiện full acceptance và hai review của FP01.
 - Ngày đề xuất/chốt: 16/12/2026; phần FP01 cho Preview tự động chốt 17/12/2026.
 - Người đề xuất / người chốt: AI đề xuất hai phương án; Linh chốt bằng câu trả lời "Phương án A".
 - Phương án đã cân nhắc:
@@ -19,7 +19,7 @@ Ngày 16/12/2026 Linh nêu: CI đạt ở lượt đầu khoảng 86%, đã có 
 - Việc Linh làm và chốt thêm: Linh tự gỡ người duyệt của môi trường GitHub `Preview` (AI kiểm qua GitHub API ngày 16/12/2026: không có required reviewer hay wait timer, admin bypass tắt, chỉ nhánh `main`; `production` giữ người duyệt `nguyentronglinh045`). Sau khi AI đối chiếu rubric, Linh nói "Thêm health check". Linh merge PR #93 lúc 00:46:25 UTC ngày 17/12/2026.
 - Phần AI thiết kế trong phạm vi phương án A: điều kiện kích hoạt, cách hủy lượt cũ, chế độ dữ liệu của lượt tự động, cách kiểm HTTP (bundle chứa 7 ký tự đầu SHA và URL staging, 3 lần cách 5 giây, secret bypass) và nội dung AP01–AP05. Linh duyệt ở mức phương án và merge PR #93, không duyệt từng dòng yêu cầu.
 - Hệ quả và giới hạn chấp nhận: Preview không còn người duyệt; production vẫn cần Linh duyệt; các giới hạn ở mục [Giới hạn](#gioi-han).
-- Thay thế: các mệnh đề về Preview chạy tay và owner review trong CICD-05-PREVIEW, CICD-05 và FP01, "chỉ manual" của CICD-05 cho bước khởi động public demo, điều kiện full acceptance và hai review của FP01 cho Preview tự động (theo Q-CD-AUTO-01, Linh chốt 17/12/2026; lượt Preview chạy tay không đổi), phần HTTP smoke của FP08, và phạm vi "chưa approval" của CICD-06; chi tiết ở [CICD-09](../../../openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md#cicd-09-auto-preview--17122026).
+- Thay thế: yêu cầu Preview chỉ chạy tay và owner review trong CICD-05-PREVIEW, CICD-05 và FP01, "chỉ manual" của CICD-05 cho bước khởi động public demo, điều kiện full acceptance và hai review của FP01 cho Preview tự động (theo Q-CD-AUTO-01, Linh chốt 17/12/2026; lượt Preview chạy tay không đổi), phần HTTP smoke của FP08, và phạm vi "chưa approval" của CICD-06; chi tiết ở [CICD-09](../../../openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md#cicd-09-auto-preview--17122026).
 
 <a id="q-cd-auto-01"></a>
 ## Q-CD-AUTO-01 — Điều kiện full acceptance trước Preview (Linh đã chốt 17/12/2026)
@@ -166,3 +166,5 @@ Vòng 4 trên candidate `f964705` (ghi câu trả lời của Linh): R-EVID tr�
 | N4-b | không chặn | Thêm ngày chốt phần FP01 vào DEC; sửa chữ hoa sau dấu hai chấm. |
 | N4-c | không chặn | Thêm một câu cuối header đối chiếu 25/10/2026 của spec, dẫn tới CICD-09. |
 | N4-d | không chặn | Claim trong `report-source-map.md` ghi Preview tự động không qua full acceptance. |
+
+Vòng 5 trên candidate `94eef8d`: R-EVID và R-SCOPE đều trả **APPROVE**. R-EVID đối chiếu README vận hành giữa `2698a31` và `cc33494`, xác nhận câu về chỗ lệch là đúng. R-SCOPE xác nhận ba ghi chú dẫn ngược "một phần mục này được thay cho Preview" nên giữ, vì owner review, HTTP smoke của FP08 và phạm vi "chưa approval" được thay cho mọi lượt Preview. Sau vòng 5, AI áp ba đề xuất không chặn: N5-a (viết "yêu cầu Preview chỉ chạy tay" ở mục Thay thế để không lẫn với lượt chạy tay vẫn giữ), N5-b (lượt chạy tay "vẫn theo điều kiện full acceptance và hai review của FP01", vì owner gate đã được AP02 thay cho cả môi trường Preview) và đề xuất của R-EVID (claim trong `report-source-map.md` ghi thêm các phép kiểm nguồn và cấu hình).
