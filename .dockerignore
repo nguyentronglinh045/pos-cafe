@@ -1,0 +1,15 @@
+# Send only what the frontend build reads.
+*
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!tsconfig*.json
+!tailwind.*.ts
+!ui-remake/palette-a-v1.json
+!postcss.config.*
+!src
+!public
+!scripts/mock-owner-otp.ts
+!container/nginx.conf
+**/.env*
