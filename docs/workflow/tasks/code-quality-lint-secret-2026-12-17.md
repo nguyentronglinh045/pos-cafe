@@ -231,6 +231,7 @@ R1 và R2 sửa câu chữ sau vòng 2, chưa được review lại.
 | 3 | code `091550f`, docs `eb5e77b` | [CHANGES_REQUESTED](code-quality-lint-secret-2026-12-17/review-r3.md) |
 | 4 | code `9aeb72c`, docs `28d81ff` | [APPROVE](code-quality-lint-secret-2026-12-17/review-r4.md) |
 | 5 | code `60e5765` (PR #114), docs `ccafcd3` | APPROVE, hai ý không chặn V1, V2 bên dưới |
+| 6 | docs `0d425d9` (`main@86c9fd2`) | APPROVE, một ý không chặn W1 bên dưới |
 
 | Finding | Loại | Nội dung | Xử lý |
 | --- | --- | --- | --- |
@@ -255,3 +256,9 @@ Vòng 5 kiểm lại số trước và sau PR #114, các ước tính trong DEC-
 | V2 | không chặn | PR #114 chưa merge, CI bắt buộc chưa xong | Sau khi PR #114 merge: dẫn `main@86c9fd2`, đánh dấu task xong, thay điều kiện chặn trong `report-source-map.md` bằng số trên `main@86c9fd2` |
 
 V1 sửa sau vòng 5, chưa được review lại.
+
+Vòng 6 kiểm commit merge của PR #114, cây mã `main@86c9fd2` trùng `60e5765`, báo cáo mới và câu V1 đã sửa.
+
+| Finding | Loại | Nội dung | Xử lý |
+| --- | --- | --- | --- |
+| W1 | không chặn | Cột token của `product-86c9fd2.md` lệch nhẹ so với lượt chạy lại trên mã LF (tổng 482.769 so với 482.802), có vẻ do báo cáo sinh trên checkout Windows dùng CRLF; số file, dòng, đoạn trùng và tỷ lệ khớp | Không sửa; hồ sơ không dùng số token |
