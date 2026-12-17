@@ -1243,6 +1243,16 @@ test('UI tool failures name only tracked UI test files and stay out of other pha
     assert.deepEqual(project('ui-tools', '/source/' + path + ':1:1').failedFiles, []);
 });
 
+test('a failed watcher test keeps its own finite facts and no other test can add them', () => {
+  const marker = '# PROJECT_UI_WATCH_CONTROL ' + JSON.stringify({ version: 1, stage: 6, failureStage: 4, httpStatus: 200, timeoutOrdinal: 0, raw: 'PRIVATE' });
+  const read = file => privateDiagnostics(nodeTap([marker, nodeFailureBlock('/source/' + file + ':105:3')].join('\n')), null,
+    ['ui-audit/watch.test.mjs', 'ui-audit/runtime.test.mjs'], '/source');
+  const watch = read('ui-audit/watch.test.mjs');
+  assert.equal(watch.metrics.uiWatchFailureStageOrdinal, 4); assert.equal(watch.metrics.uiWatchHTTPStatus, 200);
+  assert.equal(JSON.stringify(watch).includes('PRIVATE'), false);
+  assert.equal(Object.keys(read('ui-audit/runtime.test.mjs').metrics).some(key => key.startsWith('uiWatch')), false);
+});
+
 test('UI audit failure facts are finite ordinals without finding or error text', () => {
   const config = { viewports: [{ name: 'desktop' }, { name: 'tablet' }], states: [{ name: 'landing' }, { name: 'floor' }] };
   const setup = uiAuditFailureMetrics(' ok   desktop  landing   0 finding(s), 0 new\nSETUP-FAIL tablet   floor                    steps: FAKE_PRIVATE_TOKEN\n', config);

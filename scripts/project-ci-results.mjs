@@ -541,10 +541,30 @@ export function pg16FailureMetrics(output){
       pg16RootRemoved:Number(v.rootRemoved),pg16ProcessReleased:Number(v.processReleased)};
   }catch{return{};}
 }
+const WATCH_TEST_FILE = 'ui-audit/watch.test.mjs';
+// Finite facts the Vite watcher test prints about its own failure.
+function watchControlMetrics(lines) {
+  const metrics = {};
+  const watchFields = {stage:['uiWatchStageOrdinal',7],failureStage:['uiWatchFailureStageOrdinal',7],httpStatus:['uiWatchHTTPStatus',599],
+    generatedWatchCount:['uiWatchGeneratedWatchCount',1000000],appSourceWatched:['uiWatchAppSourceWatched',1],watchedPathCount:['uiWatchWatchedPathCount',1000000],
+    closed:['uiWatchClosed',1],exitOrdinal:['uiWatchExitOrdinal',5],exitCode:['uiWatchExitCode',255],timeoutOrdinal:['uiWatchTimeoutOrdinal',3]};
+  for (const line of rawLines) {
+    if (line.length > 2048) continue;
+    const match = /^\s*(?:#\s*)?PROJECT_UI_WATCH_CONTROL (\{[^\r\n]+\})\s*$/.exec(line);
+    if (!match) continue;
+    let control; try { control = JSON.parse(match[1]); } catch { continue; }
+    if (control?.version !== 1 || Array.isArray(control)) continue;
+    for (const [field,[key,max]] of Object.entries(watchFields)) if (integer(control[field]) && control[field] <= max) metrics[key] = control[field];
+  }
+  return metrics;
+}
+
 export function privateDiagnostics(output, report, expectedFiles = [], root = '', outputComplete = true) {
   // TAP comments and YAML bodies can contain passing negative-control fixtures.
   // Never run the generic error-signature scanner over a Node TAP report.
   const node = !report && nodeTapFailureDiagnostics(output, expectedFiles, root);
+  // Only a proven failure of the watcher test may add that test's own facts.
+  if (node && nodeFailureFiles.get(node)?.has(WATCH_TEST_FILE)) Object.assign(node.metrics, watchControlMetrics(output.split(/\r\n|\r|\n/)));
   if (node) return node;
   const codes = ['COMMAND_FAILED'];
   const metrics = {};
@@ -617,17 +637,7 @@ export function privateDiagnostics(output, report, expectedFiles = [], root = ''
   const protocolLine = /^[^\r\n{]*\bpw:protocol\b[^\r\n{]{0,64}\b(?:SEND|RECV)\b/;
   const rawLines = rawPrivateText.split(/\r\n|\r|\n/);
   const privateText = rawLines.filter(line => !protocolLine.test(line)).join('\n');
-  const watchFields = {stage:['uiWatchStageOrdinal',7],failureStage:['uiWatchFailureStageOrdinal',7],httpStatus:['uiWatchHTTPStatus',599],
-    generatedWatchCount:['uiWatchGeneratedWatchCount',1000000],appSourceWatched:['uiWatchAppSourceWatched',1],watchedPathCount:['uiWatchWatchedPathCount',1000000],
-    closed:['uiWatchClosed',1],exitOrdinal:['uiWatchExitOrdinal',5],exitCode:['uiWatchExitCode',255],timeoutOrdinal:['uiWatchTimeoutOrdinal',3]};
-  for (const line of rawLines) {
-    if (line.length > 2048) continue;
-    const match = /^\s*(?:#\s*)?PROJECT_UI_WATCH_CONTROL (\{[^\r\n]+\})\s*$/.exec(line);
-    if (!match) continue;
-    let control; try { control = JSON.parse(match[1]); } catch { continue; }
-    if (control?.version !== 1 || Array.isArray(control)) continue;
-    for (const [field,[key,max]] of Object.entries(watchFields)) if (integer(control[field]) && control[field] <= max) metrics[key] = control[field];
-  }
+  Object.assign(metrics, watchControlMetrics(rawLines));
   Object.assign(metrics, browserRuntimeControlFacts(rawPrivateText));
   Object.assign(metrics, browserNativeFatalFacts(privateText));
   // Only the output stream defines terminal record/crash ordering. Report text
