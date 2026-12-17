@@ -4,15 +4,23 @@
 
 ## CICD-09-AUTO-PREVIEW — 17/12/2026
 
-Linh chọn phương án A ngày 16/12/2026 (DEC-CD-AUTO-01, [hồ sơ](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md)). Mục này thay phần "chỉ manual" của CICD-05 và "Giữ Preview manual" của FP01 cho Preview, và thay phần HTTP smoke của FP08. Các yêu cầu khác của CICD-05/06 giữ nguyên, gồm việc chặn tự triển khai theo Git của Vercel.
+Nguồn: [DEC-CD-AUTO-01](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#dec-cd-auto-01), Linh chọn phương án A ngày 16/12/2026; hiện thực ở `main@cc33494`. Mục này thay các mệnh đề sau:
+
+- CICD-05-PREVIEW (18/10/2026): yêu cầu environment Preview có owner review và câu "Workflow SHALL manual" được thay bởi AP01 và AP02.
+- CICD-05 — CD frontend được bảo vệ: "CD SHALL chỉ manual" được thay bởi AP01 cho Preview và AP05 cho public demo; public demo vẫn cần owner duyệt môi trường production.
+- FP01: "Giữ Preview manual/owner gate" được thay bởi AP01 và AP02. Mệnh đề "không tạo web deployment trước full acceptance hiện hành và hai review độc lập" **chưa được thay**: luồng tự động không kiểm điều kiện này, và việc bỏ điều kiện cho Preview chờ Linh xác nhận ([Q-CD-AUTO-01](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01)). Cho đến khi có xác nhận, mâu thuẫn này còn mở.
+- FP08: "HTTP smoke vẫn NOT_RUN" được thay bởi AP04; application smoke vẫn NOT_RUN.
+- CICD-06: "chưa approval SHALL không thể đi qua đường CD" chỉ còn áp cho đường production; Preview không còn bước approval. Việc chặn Vercel tự triển khai theo Git không đổi.
+
+Các yêu cầu khác không bị mục này thay đổi; mục này không đối chiếu lại chúng với code hiện hành.
 
 | ID | Yêu cầu SHALL |
 | --- | --- |
-| AP01 | Preview SHALL tự chạy khi lượt POS light CI là `push`, thành công, trên `main`, cùng repository và commit vẫn là đầu `main`; SHALL lấy SHA và lượt CI từ sự kiện rồi kiểm nguồn, lượt CI, file đã ghim, môi trường và cấu hình như dispatch tay. Lượt tự động mới hủy lượt tự động cũ; dispatch tay giữ cho rotation và dự phòng, không bị hủy. |
-| AP02 | Môi trường GitHub `Preview` SHALL không có reviewer hoặc chỉ có owner; SHALL giữ chỉ nhánh `main` và tắt admin bypass. Môi trường `production` giữ required owner review. |
-| AP03 | Lượt tự động SHALL theo cấu hình `mock`/`supabase` hiện có của project; cờ rotation SHALL dừng ở `CONFIG` trước deployment POST. |
-| AP04 | Sau `RECHECK`, Preview SHALL kiểm HTTP deployment mới: trang trả 200 và trỏ tới bundle `/assets/index-*.js`; bundle chứa 7 ký tự đầu SHA nguồn, thêm URL staging khi ở `supabase`. Tối đa 3 lần cách 5 giây, lỗi `HEALTH`. Preview có bảo vệ SHALL dùng đúng một automation bypass, chỉ gửi tới host deployment mới, không ghi ra. Receipt ghi `healthCheck: "PASS"`, `httpStatus: 200`; application smoke vẫn NOT_RUN. |
-| AP05 | Public demo SHALL tự khởi động chỉ từ lượt Preview tự động thành công của đúng SHA, tìm lượt CI push thành công của SHA đó rồi kiểm như dispatch tay, và SHALL dừng ở môi trường `production` chờ owner duyệt. Lượt tự động mới hủy lượt cũ đang chờ. |
+| AP01 | Preview SHALL tự chạy khi lượt POS light CI là `push`, thành công, trên `main`, cùng repository và commit vẫn là đầu `main`; commit đã bị commit mới vượt thì không có Preview. Lượt SHALL lấy SHA và lượt CI từ sự kiện rồi kiểm nguồn, lượt CI, file đã ghim, môi trường và cấu hình như dispatch tay. Lượt tự động mới hủy lượt tự động cũ đang chạy; dispatch tay nằm ở nhóm concurrency riêng, giữ cho rotation và dự phòng, không bị lượt tự động hủy. |
+| AP02 | Môi trường GitHub `Preview` SHALL giữ chỉ nhánh `main` và tắt admin bypass; guard chấp nhận không có reviewer hoặc chỉ owner. Phương án A dựa vào cấu hình không có reviewer; nếu đặt owner làm reviewer, lượt tự động sẽ chờ duyệt. Môi trường `production` giữ required owner review. |
+| AP03 | Lượt tự động SHALL theo cấu hình `mock`/`supabase` hiện có của project; cờ rotation, cấu hình thiếu hoặc đổi chế độ giữa lượt SHALL dừng ở `CONFIG` trước deployment POST. |
+| AP04 | Sau `RECHECK`, Preview SHALL kiểm HTTP deployment mới: trang trả 200 và trỏ tới bundle `/assets/index-*.js`; bundle không phải HTML và chứa 7 ký tự đầu SHA nguồn, thêm URL staging khi ở `supabase`. Tối đa 3 lần cách 5 giây; lỗi báo `HEALTH`, hoặc `TIMEOUT` khi hết thời gian. Preview có bảo vệ SHALL dùng đúng một automation bypass, chỉ gửi tới host deployment mới, không ghi ra; thiếu hoặc thừa bypass báo `HEALTH` ngay, không thử lại. Receipt ghi `healthCheck: "PASS"`, `httpStatus: 200`; application smoke vẫn NOT_RUN. |
+| AP05 | Public demo SHALL tự khởi động chỉ từ lượt Preview tự động thành công của đúng SHA, tìm lượt CI push thành công của SHA đó rồi kiểm như dispatch tay, và SHALL dừng ở môi trường `production` chờ owner duyệt. Lượt tự động mới hủy mọi lượt đang chạy trong nhóm `pos-frontend-release`, kể cả lượt đã duyệt đang publish và lượt chạy tay. |
 
 ## CICD-07-IMAGE-HOOK-DIAGNOSTICS — 23/10/2026
 
@@ -20,6 +28,8 @@ Khi image beforeAll lỗi và required test bị skip, pipeline MUST giữ hook 
 
 
 ## CICD-06-FUNCTIONAL-PREVIEW — 23/10/2026
+
+> Từ 17/12/2026 một phần mục này được thay cho Preview, xem [CICD-09](#cicd-09-auto-preview--17122026).
 
 | ID | Yêu cầu SHALL |
 | --- | --- |
@@ -35,6 +45,7 @@ Khi image beforeAll lỗi và required test bị skip, pipeline MUST giữ hook 
 Full backend và oracle bổ sung theo spec phân quyền/PIN hiện hành; counts không thay assertion/screenshot inspection/cleanup proof. Không đổi SHA bằng chứng cũ thành SHA merge main.
 
 ## CICD-05-PREVIEW — lần kiểm CD đầu tiên, 18/10/2026
+> Từ 17/12/2026 một phần mục này được thay cho Preview, xem [CICD-09](#cicd-09-auto-preview--17122026).
 Credential SHALL thuộc environment Preview yêu cầu owner `nguyentronglinh045` review, prevent_self_review=false cho soloowner, admin bypass=false và chỉ main. Owner đã cho phép chuẩn bị và chạy lần Preview đầu qua DEC-COMP-07; không hỏi lại quyền này khi sourceCI/review/target đáp ứng scope. Operator có thể thực thi bước approval của lần Preview đã được ủy quyền bằng phiên owner hiện có, ghi đúng acting-on-behalf và không tuyên bố owner đã đọc/review source. Production hoặc scope khác vẫn cần quyền riêng.
 
 
@@ -69,9 +80,11 @@ Current main chưa có prepared backend source SHALL giữ fail-closed manual st
 Backend pilot SHALL chỉ chạy workflow_dispatch trên public standard GitHub Linux x64, trusted repo allowlist và exact workflow/source. SHALL giữ CPU 300%, RAM10GiB, swap0, PIDs2048, 18GiB filesystem, task20GiB, reserve30GiB và timeout hiện có, kiểm readback thực. SHALL dùng synthetic backend, đủ T09x1/T10x3 và safe evidence. Không thay acceptance full feature hoặc gọi Supabase hosted.
 
 ## CICD-05 — CD frontend được bảo vệ
+> Từ 17/12/2026 một phần mục này được thay cho Preview, xem [CICD-09](#cicd-09-auto-preview--17122026).
 CD SHALL chỉ manual, chỉ frontend Vercel, bind exact reviewed source/CI run, và kiểm production environment required reviewers trước khi có thể dùng deploy credentials. Production enable SHALL mặc định false trong đợt setup; chưa enable thì không gọi deploy/promote hoặc alias APIs. Workflow SHALL không chạy SQL hoặc Supabase deploy.
 
 ## CICD-06 — Không vượt cổng
+> Từ 17/12/2026 một phần mục này được thay cho Preview, xem [CICD-09](#cicd-09-auto-preview--17122026).
 Vercel automatic deployment SHALL được chặn trước khi đưa cấu hình lên main; CI fail/chưa approval/thiếu runtime compatibility/production enable false SHALL không thể đi qua đường CD. Không dùng job xanh chỉ validate input để nhận actual deploy PASS.
 
 ## CICD-07 — Tài nguyên và chi phí

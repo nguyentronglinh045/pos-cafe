@@ -3,8 +3,12 @@
 Code đối chiếu `main@711a22e`. Đây là hồ sơ chính cho CI/CD; các checkpoint phía dưới giữ ngày/source riêng. Đọc [bản đồ evidence](../../../docs/testing.md#bản-đồ-bằng-chứng) và [integration mới nhất đã khảo sát](../../../docs/workflow/tasks/ui-main-docs-integration-2026-10-25.md) trước khi lấy một chữ “hiện hành” trong lịch sử làm trạng thái hôm nay.
 
 - CI nhẹ có source workflow/launcher; backend là manual theo profile/gate riêng. [CI cũ đã đối chiếu từng nhóm](../add-ci-pipeline/proposal.md), gồm cache, artifact, nhánh và schedule còn giới hạn.
-- Preview có quy trình manual; functional backend acceptance và production vẫn tách khỏi tích hợp code. [CD cũ đã đối chiếu](../add-cd-deployment/proposal.md), gồm migration/rollback/health check còn phải kiểm theo lần phát hành.
+- Preview có quy trình manual;- Preview có quy trình manual (đã bị thay từ `main@cc33494`, xem mục 17/12/2026 bên dưới); functional backend acceptance và production vẫn tách khỏi tích hợp code. [CD cũ đã đối chiếu](../add-cd-deployment/proposal.md), gồm migration/rollback/health check còn phải kiểm theo lần phát hành.
 - Không bật cache/upload/nightly/deploy từ lượt docs. Hồ sơ và raw evidence lịch sử bên dưới giữ nguyên; trạng thái FAIL/NOT_RUN và quyền cũ không được đổi thành PASS/quyền mới.
+
+## Preview tự động — 17/12/2026
+
+**DEC-CD-AUTO-01, 16/12/2026:** AI đưa hai phương án: A (Preview tự chạy sau CI push thành công trên `main`, không cần duyệt; public demo tự khởi động nhưng giữ bước duyệt `production`) và B (bỏ cả bước duyệt `production`). Linh trả lời "Phương án A" và không nêu lý do. Sau khi AI đối chiếu rubric, Linh yêu cầu thêm health check; Linh merge PR #93 ngày 17/12/2026 thành `main@cc33494`. Yêu cầu mới ở [CICD-09](specs/project-pipeline/spec.md#cicd-09-auto-preview--17122026), hồ sơ và bằng chứng ở [hồ sơ task](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md). Điều kiện full acceptance trước Preview của FP01 chờ Linh xác nhận ([Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01)).
 
 ---
 

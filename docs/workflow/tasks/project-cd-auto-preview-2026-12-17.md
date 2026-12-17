@@ -1,58 +1,93 @@
-# Triển khai tự động tới Preview — 16–17/12/2026
+# Chuyển giao liên tục tới Preview — 16–17/12/2026
 
-## Đề bài và quyết định
+Nguồn code: nhánh `main`, commit `cc334944a3ae274434ed15439ccfea22df8abc32` (merge PR [#93](https://github.com/nguyentronglinh045/pos-cafe/pull/93)), CI push [49944485413](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49944485413). Yêu cầu: [CICD-09](../../../openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md#cicd-09-auto-preview--17122026). Báo cáo review: [R-EVID](project-cd-auto-preview-2026-12-17/review-r1-evid.md), [R-SCOPE](project-cd-auto-preview-2026-12-17/review-r1-scope.md).
 
-Ngày 16/12/2026 Linh nêu: CI đạt ở lượt đầu khoảng 86%, đã có 10 lần phát hành và 19 bản Preview, nhưng triển khai vẫn kích hoạt thủ công và có bước duyệt nên có thể bị xếp vào mức "triển khai còn thủ công" của tiêu chí CI/CD trong rubric; Linh hỏi có chuyển sang tự động hơn được không. Các con số này do Linh nêu; trang này không đối chiếu lại.
+## Đề bài
 
-AI đưa hai phương án:
+Ngày 16/12/2026 Linh nêu: CI đạt ở lượt đầu khoảng 86%, đã có 10 lần phát hành và 19 bản Preview, nhưng triển khai vẫn kích hoạt thủ công và có bước duyệt nên có thể bị xếp vào mức "triển khai còn thủ công" (Mức 3) của tiêu chí CI/CD trong rubric; Linh hỏi có chuyển sang tự động hơn được không. Các con số này do Linh nêu.
 
-- **A, Continuous Delivery:** Preview tự chạy sau mỗi lượt CI push thành công trên `main`, không cần duyệt; bản demo công khai tự khởi động nhưng giữ một bước duyệt môi trường `production`.
-- **B, Continuous Deployment:** như A và bỏ cả bước duyệt `production`, nên mỗi commit xanh tự lên domain công khai.
+<a id="dec-cd-auto-01"></a>
+## DEC-CD-AUTO-01 — Chuyển giao liên tục tới Preview
 
-<a id="dec-cd-auto-01"></a>**DEC-CD-AUTO-01 (16/12/2026):** Linh chọn phương án A. Linh tự gỡ người duyệt của môi trường GitHub `Preview`; AI kiểm qua GitHub API cùng ngày: không có required reviewer hay wait timer, ô "Allow administrators to bypass" tắt, chỉ nhánh `main`. Môi trường `production` giữ người duyệt `nguyentronglinh045`. Sau khi AI đối chiếu rubric, Linh chọn thêm kiểm tra HTTP sau khi triển khai Preview. Linh merge PR [#93](https://github.com/nguyentronglinh045/pos-cafe/pull/93) lúc 00:46:25 UTC ngày 17/12/2026, tạo `main@cc33494`.
+- Trạng thái: đã chấp nhận ở mức phương án. Riêng điều kiện full acceptance của FP01 chờ Linh xác nhận, xem [Q-CD-AUTO-01](#q-cd-auto-01).
+- Ngày đề xuất/chốt: 16/12/2026.
+- Người đề xuất / người chốt: AI đề xuất hai phương án; Linh chốt bằng câu trả lời "Phương án A".
+- Phương án đã cân nhắc:
+  - **A, Continuous Delivery:** Preview tự chạy sau mỗi lượt CI push thành công trên `main`, không cần duyệt; bản demo công khai tự khởi động nhưng giữ một bước duyệt môi trường `production`.
+  - **B, Continuous Deployment:** như A và bỏ cả bước duyệt `production`, nên commit xanh tự lên domain công khai.
+- Chọn: A. Linh không nêu lý do chọn A thay B; không điền lý do bằng suy đoán.
+- Việc Linh làm và chốt thêm: Linh tự gỡ người duyệt của môi trường GitHub `Preview` (AI kiểm qua GitHub API ngày 16/12/2026: không có required reviewer hay wait timer, admin bypass tắt, chỉ nhánh `main`; `production` giữ người duyệt `nguyentronglinh045`). Sau khi AI đối chiếu rubric, Linh nói "Thêm health check". Linh merge PR #93 lúc 00:46:25 UTC ngày 17/12/2026.
+- Phần AI thiết kế trong phạm vi phương án A: điều kiện kích hoạt, cách hủy lượt cũ, chế độ dữ liệu của lượt tự động, cách kiểm HTTP (bundle chứa 7 ký tự đầu SHA và URL staging, 3 lần cách 5 giây, secret bypass) và nội dung AP01–AP05. Linh duyệt ở mức phương án và merge PR #93, không duyệt từng dòng yêu cầu.
+- Hệ quả và giới hạn chấp nhận: Preview không còn người duyệt; production vẫn cần Linh duyệt; các giới hạn ở mục [Giới hạn](#gioi-han).
+- Thay thế: các mệnh đề về Preview chạy tay và owner review trong CICD-05-PREVIEW, CICD-05 và FP01, phần HTTP smoke của FP08, và phạm vi "chưa approval" của CICD-06; chi tiết ở [CICD-09](../../../openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md#cicd-09-auto-preview--17122026).
 
-Mục [CICD-09](../../../openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md#cicd-09-auto-preview--17122026) ghi yêu cầu mới; nó thay phần "chỉ manual" của CICD-05 và FP01 cho Preview.
+<a id="q-cd-auto-01"></a>
+## Q-CD-AUTO-01 — Điều kiện full acceptance trước Preview (chờ Linh)
+
+FP01 và quyết định ngày 23/10/2026 "Đủ toàn bộ gate rồi mới đưa web lên, dù qua đêm" yêu cầu full acceptance hiện hành và hai review độc lập trước khi tạo web deployment. Luồng tự động chỉ cần CI push thành công cùng các phép kiểm nguồn, file đã ghim, môi trường và cấu hình; nó không kiểm điều kiện full acceptance. README vận hành trên `main` cũng đã bỏ câu tương ứng trong PR #93 (AI viết, Linh merge). Việc bỏ điều kiện này cho Preview là hệ quả AI suy ra từ phương án A; Linh chưa xác nhận riêng. Trang này không xác minh các bản Preview chạy tay trước đó có đáp ứng điều kiện này hay không. Cho đến khi Linh trả lời, mâu thuẫn giữa FP01 và luồng tự động còn mở.
 
 ## Luồng hiện hành
 
 1. Merge hoặc push vào `main` chạy `POS light CI` trên sự kiện push.
-2. Khi lượt push đó thành công và commit vẫn là đầu `main`, workflow `Frontend Preview` tự chạy (`workflow_run`). Nó lấy SHA và lượt CI từ sự kiện, rồi kiểm nguồn, lượt CI, file đã ghim, hai môi trường GitHub và cấu hình project Vercel như khi chạy tay. Chế độ `mock` hoặc `supabase` theo cấu hình hiện có của project; cờ rotation làm lượt tự động dừng ở `CONFIG`. Lượt tự động mới hủy lượt tự động cũ.
-3. Sau khi deployment READY và kiểm lại routing, bảo vệ, cấu hình, chặng `HEALTH` tải trang của deployment mới, tìm bundle `/assets/index-*.js` và yêu cầu bundle chứa 7 ký tự đầu SHA nguồn, thêm URL staging khi ở `supabase`. SPA rewrite trả 200 cho mọi đường dẫn, nên mã 200 một mình không đủ. Thử tối đa 3 lần, cách nhau 5 giây.
-4. Khi Preview tự động thành công, workflow `Frontend public demo` tự khởi động, đọc lại lượt Preview đó, tìm lượt CI push thành công của cùng SHA và kiểm như khi chạy tay. Job `approval` dừng ở môi trường `production` chờ Linh duyệt; chỉ bản mới nhất chờ duyệt.
+2. Khi lượt push đó thành công và commit vẫn là đầu `main`, workflow `Frontend Preview` tự chạy (`workflow_run`). Commit đã bị commit mới vượt trước khi CI xong thì không có Preview. Lượt lấy SHA và lượt CI từ sự kiện, rồi kiểm nguồn, lượt CI, file đã ghim, hai môi trường GitHub và cấu hình project Vercel như khi chạy tay. Chế độ `mock` hoặc `supabase` theo cấu hình hiện có của project; cờ rotation làm lượt tự động dừng ở `CONFIG`. Lượt tự động mới hủy lượt tự động cũ đang chạy; lượt chạy tay nằm ở nhóm riêng nên không bị lượt tự động hủy.
+3. Sau khi deployment READY và kiểm lại routing, bảo vệ, cấu hình, chặng `HEALTH` tải trang của deployment mới, tìm bundle `/assets/index-*.js` và yêu cầu bundle chứa 7 ký tự đầu SHA nguồn, thêm URL staging khi ở `supabase`. SPA rewrite trả 200 cho mọi đường dẫn, nên mã 200 một mình không đủ. Thử tối đa 3 lần, cách nhau 5 giây; lỗi báo `FRONTEND_PREVIEW_HEALTH`, hoặc `FRONTEND_PREVIEW_TIMEOUT` khi hết thời gian. Nếu Preview bật bảo vệ mà không có đúng một secret bypass, lượt báo `HEALTH` ngay, không thử lại.
+4. Khi Preview tự động thành công, workflow `Frontend public demo` tự khởi động, đọc lại lượt Preview đó, tìm lượt CI push thành công của cùng SHA và kiểm như khi chạy tay. Job `approval` dừng ở môi trường `production` chờ Linh duyệt. Lượt tự động mới hủy mọi lượt đang chạy trong nhóm của workflow này, kể cả lượt đã duyệt đang publish và lượt chạy tay.
 
-Hai workflow vẫn nhận dispatch tay để chạy rotation hoặc dự phòng. Vercel vẫn không tự triển khai theo Git.
+Phương án A dựa vào việc môi trường `Preview` không có người duyệt. Guard vẫn chấp nhận đúng owner làm người duyệt, nhưng khi đó lượt tự động sẽ chờ duyệt. Vercel vẫn không tự triển khai theo Git.
 
 ## Thay đổi trên `main`
 
-PR #93 gồm hai commit: `79542b3` (trigger tự động) và `e55a264` (kiểm tra HTTP). File thay đổi: `.github/workflows/frontend-preview.yml`, `.github/workflows/frontend-release.yml`, `scripts/project-preview.mjs`, `scripts/project-release.mjs`, `scripts/project-public-demo.mjs`, `scripts/project-preview.README.md`, `scripts/project-preview.test.mjs` và hash của 6 file đó trong `ci/release-policy.json`. Hướng dẫn vận hành nằm ở `scripts/project-preview.README.md` trên `main`.
+PR #93 từ nhánh `ci/auto-deploy-20261216` gồm hai commit: `79542b3` (trigger tự động) và `e55a264` (kiểm tra HTTP). File thay đổi: [frontend-preview.yml](https://github.com/nguyentronglinh045/pos-cafe/blob/cc334944a3ae274434ed15439ccfea22df8abc32/.github/workflows/frontend-preview.yml), [frontend-release.yml](https://github.com/nguyentronglinh045/pos-cafe/blob/cc334944a3ae274434ed15439ccfea22df8abc32/.github/workflows/frontend-release.yml), [project-preview.mjs](https://github.com/nguyentronglinh045/pos-cafe/blob/cc334944a3ae274434ed15439ccfea22df8abc32/scripts/project-preview.mjs), [project-release.mjs](https://github.com/nguyentronglinh045/pos-cafe/blob/cc334944a3ae274434ed15439ccfea22df8abc32/scripts/project-release.mjs), [project-public-demo.mjs](https://github.com/nguyentronglinh045/pos-cafe/blob/cc334944a3ae274434ed15439ccfea22df8abc32/scripts/project-public-demo.mjs), [project-preview.README.md](https://github.com/nguyentronglinh045/pos-cafe/blob/cc334944a3ae274434ed15439ccfea22df8abc32/scripts/project-preview.README.md), [project-preview.test.mjs](https://github.com/nguyentronglinh045/pos-cafe/blob/cc334944a3ae274434ed15439ccfea22df8abc32/scripts/project-preview.test.mjs) và `ci/release-policy.json`. Policy ghim lại hash của 6 file đầu; file test không nằm trong danh sách ghim. Hướng dẫn vận hành nằm ở README trên `main`.
 
 <a id="bang-chung"></a>
-## Bằng chứng
+## Biên bản kiểm chứng
 
-| Hạng mục | Nguồn | Kết quả |
-| --- | --- | --- |
-| Test cục bộ | `e55a264`, Windows, Node 24.16.0, `node --test scripts/project-preview.test.mjs scripts/permission-full-target-policy.test.mjs` | 43/43 đạt. Thử bỏ từng phép kiểm của `HEALTH` (SHA, URL staging, nội dung HTML, bypass, thử lại): mỗi lần đều có test lỗi. |
-| CI của PR | `e55a264` | push [49842734329](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49842734329) và pull_request [49842743840](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49842743840) đều thành công. |
-| Điều kiện kiểm HTTP | Preview chạy tay [49748464984](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49748464984), `a7844fe`, kiểm ngày 16/12/2026 | URL trả 200 không cần đăng nhập; bundle chứa SHA ngắn và URL staging; đường dẫn asset không tồn tại cũng trả 200. |
-| CI push đầu tiên sau merge | `cc33494` | [49944485413](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49944485413): thành công, 00:46:28–01:05:33 UTC ngày 17/12/2026. |
-| Preview tự động đầu tiên | `cc33494`, sự kiện `workflow_run` | [49947451170](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49947451170): thành công, 01:05:35–01:06:45 UTC. Chạy đủ các chặng từ `SOURCE` tới `HEALTH` và `COMPLETE`. Biên nhận: `status: READY`, `dataMode: supabase`, `authReadiness` và `permissionContractReadiness` PASS, `healthCheck: PASS`, `httpStatus: 200`, routing production và bảo vệ không đổi, `applicationSmoke: NOT_RUN`. |
-| Kiểm lại độc lập | URL Preview của lượt trên, AI tải bằng `curl` sau khi lượt chạy xong | Bundle trả 200 và chứa `cc33494`. |
-| Public demo tự khởi động | `cc33494` | [49947633352](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49947633352): `preflight` thành công 01:06:50–01:07:18 UTC; job `approval` chờ môi trường `Production`, người duyệt `nguyentronglinh045`. Trang này không ghi kết quả publish. |
+- Code: `main@cc334944a3ae274434ed15439ccfea22df8abc32`; các file `scripts`, `ci`, `.github` giống hệt `e55a264` (R-EVID kiểm).
+- Môi trường: GitHub-hosted runner của repo; Vercel project Preview của dự án; test cục bộ trên Windows, Node 24.16.0.
 
-Thời gian từ lúc merge PR #93 (00:46:25 UTC, sự kiện push khởi động chuỗi) tới khi Preview tự động xong (01:06:45 UTC) là khoảng 20 phút 20 giây, trong đó CI khoảng 19 phút và Preview khoảng 70 giây.
+| TC | Phép kiểm | Thời điểm | Kết quả |
+| --- | --- | --- | --- |
+| AP-T01..T05 (Node) | `node --test scripts/project-preview.test.mjs scripts/permission-full-target-policy.test.mjs` | 16/12/2026 trên `e55a264` (tác giả); 17/12/2026 trên bản `git archive` của `cc33494` (R-EVID) | 43/43 đạt cả hai lần. Thử bỏ từng phép kiểm của `HEALTH` (SHA, URL staging, nội dung HTML, bypass, thử lại): mỗi lần có test lỗi, tác giả và R-EVID đều kiểm. |
+| CI của PR | push [49842734329](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49842734329), pull_request [49842743840](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49842743840) trên `e55a264`, nhánh `ci/auto-deploy-20261216` | 16/12/2026 | Thành công. |
+| Điều kiện kiểm HTTP | Preview chạy tay [49748464984](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49748464984) trên `main@a7844fe`, CI push [49715379516](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49715379516) | AI kiểm ngày 16/12/2026, R-EVID kiểm lại ngày 17/12/2026 | URL trả 200 không cần đăng nhập; bundle chứa SHA ngắn và URL staging; đường dẫn asset không tồn tại cũng trả 200. |
+| AP-T06 CI push đầu tiên sau merge | [49944485413](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49944485413), `cc33494` | 00:46:28–01:05:33 UTC, 17/12/2026 | Thành công. |
+| AP-T06 Preview tự động đầu tiên | [49947451170](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49947451170), sự kiện `workflow_run` | 01:05:35–01:06:45 UTC | Thành công; log có đủ 13 chặng từ `SOURCE` tới `HEALTH` và `COMPLETE`. Biên nhận: `status: READY`, `dataMode: supabase`, `authReadiness` và `permissionContractReadiness` PASS, `healthCheck: PASS`, `httpStatus: 200`, routing production và bảo vệ không đổi, `applicationSmoke: NOT_RUN`. |
+| Kiểm lại ngoài workflow | AI tải URL Preview của lượt trên bằng `curl`; R-EVID kiểm lại | 17/12/2026 | Bundle trả 200 và chứa `cc33494`. |
+| AP-T07 public demo tự khởi động | [49947633352](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49947633352), `cc33494` | `preflight` 01:06:50–01:07:18 UTC | `preflight` thành công; job `approval` chờ môi trường `Production`, người duyệt `nguyentronglinh045`. Trang này không ghi kết quả publish. |
+
+- Thời gian từ lúc merge PR #93 (00:46:25 UTC, sự kiện push khởi động chuỗi) tới khi Preview tự động xong (01:06:45 UTC): khoảng 20 phút 20 giây, gồm CI 19 phút 05 giây và Preview khoảng 70 giây.
+- Điều kiện kích hoạt, hủy lượt cũ và nhóm concurrency trong hai workflow không có test Node; chúng được kiểm bằng đọc YAML (tác giả và R-EVID) và bằng lượt chạy thật ở trên.
+- Kiểm nghiệp vụ trên URL Preview: chưa chạy.
+
+### Giải thích code và review code
+
+- Cổng review cho code PR #93: chưa có subagent review độc lập cho code; CI của PR thành công và Linh merge.
+- Lượt giải thích code cho Linh: chưa thực hiện; phản hồi: chưa có.
+
+### Kết luận đúng phạm vi
+
+- Hiện thực: luồng tự động có trên `main@cc33494`.
+- Kiểm chứng kỹ thuật: test Node đạt; lượt tự động đầu tiên chạy đúng tới Preview READY có kiểm HTTP và public demo chờ duyệt.
+- Nghiệm thu của chủ dự án: chưa yêu cầu. Việc merge PR #93 không phải biên bản nghiệm thu.
+- Phát hành: Preview tự động đã tạo cho `cc33494`; public demo `cc33494` chờ duyệt, chưa ghi kết quả.
+- Docs đã cập nhật: hồ sơ này, CICD-09 và proposal, design, tasks, testplan, traceability của change `setup-project-ci-cd`, [chỉ mục quyết định](../decisions.md), [tech-stack mục 13](../../tech-stack.md#13-deployment--runtime-mode), [report-source-map](../../report-source-map.md), dòng E-CICD trong [testing](../../testing.md#bản-đồ-bằng-chứng).
 
 ## Đối chiếu tiêu chí CI/CD của rubric
 
-Phần này là phân tích của AI theo bản rubric đã đọc, không phải đánh giá của giảng viên.
+Phần này là phân tích của AI theo tiêu chí TC2.6 trong bản rubric của môn mà AI đọc ngày 16/12/2026; không phải đánh giá của giảng viên và không kết luận đã đạt mức nào.
 
-- Mức 4 yêu cầu pipeline nhiều chặng có build, kiểm thử và triển khai tự động tới ít nhất một môi trường, tỷ lệ build đạt từ 80%, ít nhất 5 lần triển khai tự động, thời gian từ commit tới staging không quá 30 phút và có kiểm tra sau triển khai. Sau PR #93 cơ chế đã có đủ các phần đó cho môi trường Preview.
-- Ngày 16/12/2026, 39 trong 40 lượt CI push gần nhất trên `main` thành công; phần lớn chạy 12–21 phút, có lượt 33 phút.
-- Tính tới lượt này có 1 bản Preview tự động thành công (`cc33494`), trong khoảng 20 phút 20 giây. Các bản Preview chạy tay trước đó không tính vào số triển khai tự động.
-- Mức 5 cần thêm container, quét bảo mật, giám sát và cảnh báo, tối thiểu 10 lần triển khai, không quá 15 phút và tỷ lệ đạt từ 90%. Dự án chưa nhắm mức này.
+- Yêu cầu Mức 4: pipeline từ 4 chặng trở lên gồm build, kiểm thử và triển khai tự động tới ít nhất một môi trường; tỷ lệ build đạt từ 80%; ít nhất 5 lần triển khai tự động; từ commit tới staging không quá 30 phút; có kiểm tra sau triển khai.
+- Cơ chế đã có từ `cc33494`: CI có build và kiểm thử, triển khai tự động tới Preview, kiểm tra HTTP sau triển khai.
+- Chỉ số chưa đạt hoặc chưa bảo đảm:
+  - Số bản Preview tự động thành công: 1 trên mức 5 cần có. Các bản Preview chạy tay trước đó không tính.
+  - Thời gian: lượt đầu tiên mất khoảng 20 phút 20 giây. Trong 40 lượt CI push trên `main` từ 10/11 tới 16/12/2026, lần chạy thành công mất 12–21 phút, nhưng 3 lượt phải chạy lại nên từ push tới lúc xanh vượt 30 phút. Giới hạn 30 phút chưa được bảo đảm.
+  - Tỷ lệ đạt: trong 40 lượt đó, 34 lượt đạt ở lần chạy đầu (85%) và 39 lượt đạt sau khi chạy lại. Số này tính theo lượt chạy, chưa tính theo định nghĩa M09 trong [cam kết metric](../../cam-ket-san-pham-va-metric-pos-cafe.md) (mỗi commit tính một lần), nên không dùng làm giá trị M09.
+- Mức 5 cần thêm container, quét bảo mật, giám sát và cảnh báo, ít nhất 10 lần triển khai, không quá 15 phút và tỷ lệ đạt từ 90%. Chưa có yêu cầu nhắm mức này.
 
+<a id="gioi-han"></a>
 ## Giới hạn
 
-- Merge vào `main` trong lúc một bản phát hành đã duyệt đang publish sẽ hủy bản đó giữa chừng, vì lượt tự động mới hủy lượt cũ. README trên `main` ghi tránh merge trong khoảng này.
+- Merge vào `main` trong lúc một bản phát hành đã duyệt đang publish sẽ hủy bản đó giữa chừng. README trên `main` ghi tránh merge trong khoảng này.
 - Khi đang bật cờ rotation, Preview tự động dừng ở `CONFIG`; chạy rotation bằng dispatch tay.
 - Kiểm tra HTTP chỉ chứng minh deployment phục vụ đúng bundle của SHA nguồn. Nó không thay kiểm thử nghiệp vụ trên URL Preview; application smoke vẫn NOT_RUN.
 - Nếu bật Vercel Authentication hoặc mật khẩu cho Preview, project cần đúng một secret "Protection Bypass for Automation"; chặn theo IP (Trusted IPs) không được hỗ trợ.
@@ -60,4 +95,28 @@ Phần này là phân tích của AI theo bản rubric đã đọc, không phả
 
 ## Việc còn mở
 
-- Ghi thêm các lượt Preview tự động thành công cho đến khi đủ 5 bản, mỗi bản kèm lượt CI, thời điểm push và thời điểm Preview xong.
+- Linh trả lời [Q-CD-AUTO-01](#q-cd-auto-01).
+- Đề xuất của AI: ghi thêm các lượt Preview tự động thành công cho đến khi đủ 5 bản, mỗi bản kèm lượt CI, thời điểm push và thời điểm Preview xong.
+- Kế hoạch [G01–G10](../g01-g10-plan.md) không đổi trong lượt này: thay đổi không hoàn tất mục T nào (T16 cần gói phát hành và kiểm bản giao riêng).
+
+## Review độc lập và xử lý findings
+
+Vòng 1 trên candidate `6cd6644`: R-EVID (sự thật so với code và GitHub) và R-SCOPE (nhất quán, ranh giới claim, người quyết định) đều trả CHANGES_REQUESTED.
+
+| Finding | Loại | Xử lý |
+| --- | --- | --- |
+| R-EVID B1, R-SCOPE-01 | chặn | CICD-09 liệt kê từng mệnh đề bị thay trong CICD-05-PREVIEW, CICD-05, FP01, FP08 và CICD-06, thêm dẫn ngược tại các mục đó; điều kiện full acceptance của FP01 tách thành Q-CD-AUTO-01 chờ Linh. Câu "giữ nguyên" đổi thành "không bị mục này thay đổi". |
+| R-EVID B2, R-SCOPE-04 | chặn | Bỏ "mỗi commit"; claim ghi điều kiện commit vẫn là đầu `main`, lượt mới hủy lượt cũ và cờ rotation. |
+| R-SCOPE-02 | chặn | Thêm AP-T01..T07 vào testplan, dòng AP01–AP05 vào traceability, mục thiết kế có ngày và mục tasks; đánh dấu FP-T08 và CD-02 đã bị thay cho Preview. |
+| R-SCOPE-03 | chặn | Proposal thêm mục có ngày ghi DEC-CD-AUTO-01 và đánh dấu câu "Preview có quy trình manual" đã bị thay. |
+| R-SCOPE-05 | chặn | Tách cơ chế đã có và chỉ số chưa đạt; ghi "từ 4 chặng", 1/5 bản, giới hạn 30 phút chưa bảo đảm. |
+| R-SCOPE-06, 07 | không chặn | DEC tách phần Linh chốt và phần AI thiết kế; ghi Linh không nêu lý do. |
+| R-SCOPE-08 | không chặn | Phạm vi thay thế ghi giống nhau ở hồ sơ, chỉ mục quyết định và spec. |
+| R-SCOPE-09, R-EVID N4 | không chặn | AP05 ghi rủi ro hủy cả lượt đã duyệt và lượt tay; AP01 ghi lượt tay không bị lượt tự động hủy. |
+| R-SCOPE-10 | không chặn | AP02 và mục Luồng ghi phương án A dựa vào Preview không có người duyệt. |
+| R-SCOPE-11, R-EVID N2 | không chặn | Ghi nguồn rubric và ngày đọc; số 34/40 lượt đầu và 39/40 sau chạy lại, khoảng thời gian và khác biệt với M09; đổi câu mức 5 và ghi việc còn mở là đề xuất của AI. |
+| R-SCOPE-12 | không chặn | Thêm vào chỉ mục công việc; thêm mục kết luận, trạng thái giải thích code và review code. Không sửa kế hoạch G01–G10, lý do ghi ở Việc còn mở. |
+| R-SCOPE-13, R-EVID N1, N5 | không chặn | Sửa số file ghim, nhãn "kiểm lại ngoài workflow", dùng "chuyển giao liên tục"; thêm SHA đầy đủ, nhánh PR, link CI của `a7844fe` và permalink file tại `cc33494`. Giữ `Production` khi chép tên môi trường từ GitHub. |
+| R-EVID N3 | không chặn | AP04 và mục Luồng ghi mã `HEALTH` hoặc `TIMEOUT` và trường hợp bypass sai không thử lại. |
+| R-EVID N6 | không chặn | Câu về Mức 3 đúng lời Linh trong yêu cầu ngày 16/12/2026; giữ nguyên. |
+| R-EVID N7 | không chặn | Đã thêm dẫn ngược, xem dòng B1. |

@@ -1,5 +1,7 @@
 # Chỉ mục công việc
 
+- [Chuyển giao liên tục tới Preview — quyết định 16/12/2026, chạy tự động lần đầu 17/12/2026, chờ Linh trả lời Q-CD-AUTO-01](project-cd-auto-preview-2026-12-17.md)
+
 - [Ghép điện thoại vào quán bằng mã QR — đặc tả 06/12/2026, duyệt 14/12/2026, phát hành 16/12/2026, chờ test máy thật](qr-device-pairing-2026-12-06.md)
 
 - [Ảnh minh chứng in PT-210 của Ngọc liên quan PR #75](ngoc-pt210-print-evidence-2026-12-12.md)
