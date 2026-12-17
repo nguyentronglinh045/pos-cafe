@@ -2,9 +2,23 @@
 
 # Kiểm chứng pipeline
 
+## CI song song, quét bảo mật, giám sát, container — 17/12/2026
+
+| TC | Kiểm chứng | Oracle |
+| --- | --- | --- |
+| LV-T01 | Phân 18 bước vào ba làn; gộp ba bản tóm tắt đúng; thiếu làn, khác nguồn, khác attempt, một bước hỏng | Hợp các làn đủ 18 bước; bản gộp đúng định dạng cũ; mọi trường hợp sai không cho kết quả đạt. Test Node trong `scripts/project-ci-results.test.mjs`. |
+| LV-T02 | Lượt CI thật trên PR và `main`, có lượt một làn hỏng | Check bắt buộc đạt khi ba làn đạt và đỏ khi một làn đỏ. |
+| LV-T03 | Log lỗi của `ui-tools` và `ui-audit` có chuỗi riêng tư giả | Chỉ có các trường LV04 cho phép; không có chuỗi riêng tư. Test Node cùng file. |
+| LV-T04 | Chạy lặp làn `ui`, đếm kết quả bước `ui-tools`, trước và sau khi sửa test watcher (bằng chứng sửa lỗi, không gắn yêu cầu riêng) | Trước khi sửa có lượt hỏng ở đúng test; sau khi sửa không còn trong số lượt đã chạy. |
+| LV-T05 | `Security scan` trên PR và `main` | Hai lượt CodeQL phân tích xong và ghi cảnh báo; `npm audit` đạt theo ngưỡng LV05. Không phải oracle "không có cảnh báo". |
+| LV-T06 | Giám sát với phản hồi đúng, lỗi từng phép kiểm, lỗi tạm thời, issue đã mở, phục hồi | Mở tối đa một issue, đóng khi phục hồi, không in URL backend hay khóa. Test Node `scripts/project-monitor.test.mjs` và lượt chạy tay với bản demo thật. |
+| LV-T07 | Build và chạy image trong CI; đọc `Dockerfile` | CI: user không phải root, trang chủ, bundle, route SPA và hai trường hợp 404 đạt. Đọc file: image nền ghim digest, biến Supabase để trống. |
+
+LV-T05 và LV-T06 chưa gồm lượt theo lịch; LV-T06 chưa gồm việc mở issue thật. Với job gộp, test Node chỉ kiểm workflow có `always()` và hành vi gộp; chưa có lượt thật nào mà một làn bị hủy riêng. LV08 là điều kiện vận hành, không có test.
+
 ## Preview tự động — 17/12/2026
 
-Với Preview, bước dispatch tay và người duyệt trong FP-T08 và CD-02 không còn áp: Preview tự động không chờ dispatch hay người duyệt (xem CICD-09). Tiền đề "sau full backend/oracle/review" của FP-T08 không còn áp cho Preview tự động: ngày 17/12/2026 Linh chọn "Bỏ cho Preview" khi được hỏi về Preview tự động ở [Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01); với lượt Preview chạy tay, tiền đề này vẫn giữ. Bước kiểm browser functional của FP-T08 vẫn là nghĩa vụ mở; application smoke vẫn NOT_RUN. CD-02 vẫn áp cho môi trường production.
+Với Preview, bước dispatch tay và người duyệt trong FP-T08 và CD-02 không còn áp: Preview tự động không chờ dispatch hay người duyệt (xem CICD-09). Tiền đề "sau full backend/oracle/review" của FP-T08 không còn áp cho Preview tự động: ngày 17/12/2026 Linh chọn "Bỏ cho Preview" khi được hỏi về Preview tự động ở [Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01); với lượt Preview chạy tay, từ [Q-CD-AUTO-02](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#q-cd-auto-02) tiền đề này chỉ còn áp cho `supabase_rotation`. Bước kiểm browser functional của FP-T08 vẫn là nghĩa vụ mở; application smoke vẫn NOT_RUN. CD-02 vẫn áp cho môi trường production.
 
 | TC | Kiểm chứng | Oracle |
 | --- | --- | --- |
