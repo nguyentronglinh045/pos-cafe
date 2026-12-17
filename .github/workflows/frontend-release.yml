@@ -1,6 +1,13 @@
-name: Frontend public demo (manual)
+name: Frontend public demo
 
 on:
+  # Automatic start after each successful automatic Preview of main. The owner
+  # still approves the Production environment before anything is published.
+  workflow_run:
+    workflows: ['Frontend Preview']
+    types: [completed]
+    branches: [main]
+  # Manual fallback, for example after an approval timed out.
   workflow_dispatch:
     inputs:
       source_sha:
@@ -22,13 +29,20 @@ permissions:
   actions: read
   deployments: read
 
+# Only the newest main source waits for approval: a newer automatic run cancels
+# the older run. Do not merge to main while an approved release is publishing.
 concurrency:
   group: pos-frontend-release
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'workflow_run' }}
 
 jobs:
   preflight:
-    if: github.repository == 'nguyentronglinh045/pos-cafe' && github.repository_id == '1263057386' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'nguyentronglinh045/pos-cafe' && github.repository_id == '1263057386' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.id == 1263057386 && github.event.workflow_run.head_sha == github.sha))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

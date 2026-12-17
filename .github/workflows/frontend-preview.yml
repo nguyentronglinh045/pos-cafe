@@ -1,6 +1,13 @@
-name: Frontend Preview (manual)
+name: Frontend Preview
 
 on:
+  # Automatic: every successful push CI run on main. The job below skips a run
+  # whose commit is no longer the head of main.
+  workflow_run:
+    workflows: ['POS light CI']
+    types: [completed]
+    branches: [main]
+  # Manual: Store Key rotation acceptance and recovery runs.
   workflow_dispatch:
     inputs:
       source_sha:
@@ -31,13 +38,20 @@ permissions:
   actions: read
   deployments: read
 
+# A newer automatic run replaces an older one; a Preview is never public, so
+# cancelling it is safe. Manual runs keep their own queue and are never cancelled.
 concurrency:
-  group: pos-frontend-preview
-  cancel-in-progress: false
+  group: pos-frontend-preview-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_run' }}
 
 jobs:
   preview:
-    if: github.repository == 'nguyentronglinh045/pos-cafe' && github.repository_id == '1263057386' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'nguyentronglinh045/pos-cafe' && github.repository_id == '1263057386' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.id == 1263057386 && github.event.workflow_run.head_sha == github.sha))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: Preview

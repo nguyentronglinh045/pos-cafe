@@ -1,4 +1,5 @@
-// Manual, Git-source Preview only. No Vercel SDK/CLI, production mutation or logs API.
+// Git-source Preview only, dispatched manually or started automatically after a
+// successful main push CI run. No Vercel SDK/CLI, production mutation or logs API.
 import {publicDemoClientKey} from '../api/owner-otp.js';
 import {domain as publicDemoDomain} from './project-public-demo.mjs';
 import {readFileSync, statSync} from 'node:fs';
@@ -9,6 +10,8 @@ import {hash, PROJECT_REPOSITORY, PROJECT_REPOSITORY_ID} from './project-ci-resu
 import {verifyReleaseRun,verifyReleaseFiles,verifyReleaseEnvironment,PRODUCTION_ENABLED} from './project-release.mjs';
 
 const MAX=2*1024*1024, POLL_MS=600000;
+const MAX_BUNDLE=8*1024*1024, HEALTH_ATTEMPTS=3, HEALTH_RETRY_MS=5000, HEALTH_MS=30000;
+const BYPASS_HEADER='x-vercel-protection-bypass';
 const SHA=/^[a-f0-9]{40}(?![\s\S])/, DIGEST=/^[a-f0-9]{64}(?![\s\S])/;
 const ID=/^dpl_[A-Za-z0-9]{1,128}(?![\s\S])/;
 const PROTECTION=['ssoProtection','passwordProtection','trustedIps','trustedSources','protectionBypass','optionsAllowlist'];
@@ -17,11 +20,14 @@ const CONFIG_KEYS=['POS_PREVIEW_DATA_MODE','POS_PREVIEW_SUPABASE_URL','POS_PREVI
 const ROTATION_CONFIG_KEY='POS_PREVIEW_OWNER_RECOVERY';
 const ROTATION_CONFIG_KEYS=[...CONFIG_KEYS,ROTATION_CONFIG_KEY];
 const PREVIEW_MODES=['mock','supabase','supabase_rotation'];
+// An automatic run follows the project's current mock or supabase configuration.
+// It never accepts the rotation flag, so rotation acceptance stays a manual dispatch.
+const AUTO_MODE='auto';
 const ENV_ROW_KEYS=['key','value','type','target','visibility','id','createdAt','createdBy','updatedAt','updatedBy','comment',
   'securityIssues','decrypted','system','gitBranch','customEnvironmentIds','configurationId','contentHint','edgeConfigId','edgeConfigTokenId',
   'sunsetSecretId','lastEditedByDisplayName','lastEditedByPrincipal'];
 const ENV_ID=/^[A-Za-z0-9_-]{1,128}(?![\s\S])/;
-const CODES=['CONTEXT','POLICY','AUTH','SOURCE','CI','FILES','PRODUCTION_GUARD','PREVIEW_GUARD','PROJECT','CONFIG','READINESS','API','DEPLOYMENT','TIMEOUT','ROUTING','PROTECTION','BUILD','MODE','FAILED'];
+const CODES=['CONTEXT','POLICY','AUTH','SOURCE','CI','FILES','PRODUCTION_GUARD','PREVIEW_GUARD','PROJECT','CONFIG','READINESS','API','DEPLOYMENT','TIMEOUT','ROUTING','PROTECTION','HEALTH','BUILD','MODE','FAILED'];
 const fail=code=>{throw Object.assign(new Error('FRONTEND_PREVIEW_'+code),{code:'FRONTEND_PREVIEW_'+code});};
 const check=(ok,code)=>{if(!ok)fail(code);};
 const matches=(value,pattern)=>typeof value==='string'&&pattern.test(value);
@@ -52,14 +58,18 @@ export function validatePreviewPolicy(policy) {
   return p;
 }
 
+// The protected Preview needs no human approval: the main-only branch policy and
+// the Vercel project protection still apply. If a reviewer rule is configured,
+// it must name exactly the owner.
 export function verifyPreviewEnvironment(environment,branches,policy) {
   const rules=Array.isArray(environment?.protection_rules)?environment.protection_rules.filter(rule=>rule?.type==='required_reviewers'):[];
   const review=rules[0],reviewers=review?.reviewers;
   check(typeof environment?.name==='string'&&environment.name.toLowerCase()==='preview'&&environment.can_admins_bypass===false&&
     environment.deployment_branch_policy?.protected_branches===false&&environment.deployment_branch_policy.custom_branch_policies===true&&
-    rules.length===1&&review.prevent_self_review===false&&Array.isArray(reviewers)&&reviewers.length===1&&
-    reviewers[0]?.type==='User'&&reviewers[0].reviewer?.id===54500418&&reviewers[0].reviewer.login==='nguyentronglinh045'&&
-    Array.isArray(policy?.reviewers)&&policy.reviewers.length===1&&policy.reviewers[0]===reviewers[0].reviewer.login&&
+    Array.isArray(policy?.reviewers)&&policy.reviewers.length===1&&
+    (rules.length===0||rules.length===1&&review.prevent_self_review===false&&Array.isArray(reviewers)&&reviewers.length===1&&
+      reviewers[0]?.type==='User'&&reviewers[0].reviewer?.id===54500418&&reviewers[0].reviewer.login==='nguyentronglinh045'&&
+      policy.reviewers[0]===reviewers[0].reviewer.login)&&
     Array.isArray(branches)&&branches.length===1&&branches[0]?.name==='main'&&branches[0].type==='branch','PREVIEW_GUARD');
   return true;
 }
@@ -122,12 +132,25 @@ function resolvePreviewConfig(rows,publicValues,expectedMode) {
   return {...config,configurationSha256:hash(canonical(snapshot))};
 }
 
-export function previewProjectConfiguration(payload,expectedMode) {
+// Resolve an automatic run to mock or supabase from the listed keys only; the
+// closed row and wrapper checks then run for that exact mode. A rotation flag
+// resolves to supabase and is refused there.
+function resolveExpectedMode(payload,requestedMode) {
+  if(requestedMode!==AUTO_MODE)return requestedMode;
+  const rows=Array.isArray(payload)?payload:payload?.envs;
+  check(Array.isArray(rows)&&rows.length<=256,'CONFIG');
+  return rows.some(row=>typeof row?.key==='string'&&/^POS_PREVIEW_/i.test(row.key))?'supabase':'mock';
+}
+
+export function previewProjectConfiguration(payload,requestedMode) {
+  const expectedMode=resolveExpectedMode(payload,requestedMode);
   return resolvePreviewConfig(selectPreviewConfigRows(payload,expectedMode),{},expectedMode);
 }
 
-async function readPreviewProjectConfiguration(vercel,projectId,expectedMode) {
-  const rows=selectPreviewConfigRows(await vercel(`/v10/projects/${projectId}/env?decrypt=false`),expectedMode);
+async function readPreviewProjectConfiguration(vercel,projectId,requestedMode) {
+  const payload=await vercel(`/v10/projects/${projectId}/env?decrypt=false`);
+  const expectedMode=resolveExpectedMode(payload,requestedMode);
+  const rows=selectPreviewConfigRows(payload,expectedMode);
   const publicValues={};
   for(const row of rows){
     if(row.type!=='encrypted')continue;
@@ -217,17 +240,39 @@ function verifyDeployment(record,id,p,sourceSHA) {
   return record.readyState;
 }
 
+// A protected Preview is read with the project's single automation bypass
+// secret. It is sent only to the new deployment's own host and never reported.
+function healthBypass(project) {
+  if(!['ssoProtection','passwordProtection'].some(key=>project[key]!==null&&project[key]!==undefined))return null;
+  const bypass=project.protectionBypass;
+  const entries=bypass&&typeof bypass==='object'&&!Array.isArray(bypass)?
+    Object.entries(bypass).filter(([,value])=>value?.scope==='automation-bypass'):[];
+  check(entries.length===1&&matches(entries[0][0],/^[A-Za-z0-9_-]{16,128}(?![\s\S])/),'HEALTH');
+  return entries[0][0];
+}
+
+// An automatic run takes the source and CI run from the completed workflow_run
+// payload. The same API check as a manual dispatch then proves that run is a
+// successful main push run of ci.yml for that exact source.
+function automaticPreviewInput(event) {
+  const run=event?.workflow_run;
+  check(event?.action==='completed'&&run&&typeof run==='object'&&!Array.isArray(run)&&
+    Number.isSafeInteger(run.id)&&run.id>0&&Number.isSafeInteger(run.run_attempt)&&run.run_attempt>0,'CONTEXT');
+  return {source_sha:run.head_sha,ci_run_id:String(run.id),ci_attempt:String(run.run_attempt),data_mode:AUTO_MODE};
+}
+
 // Dependency injection controls transport/time only; the same closed auth,
 // source, pins, project and routing checks run in unit fakes and production.
 export async function deployPreview({env,event,policy},dependencies={}) {
   try {
-    const p=validatePreviewPolicy(policy),input=event?.inputs;
+    const p=validatePreviewPolicy(policy),automatic=env?.GITHUB_EVENT_NAME==='workflow_run';
+    const input=automatic?automaticPreviewInput(event):event?.inputs;
     check((exact(input,['source_sha','ci_run_id','ci_attempt'])||exact(input,['source_sha','ci_run_id','ci_attempt','data_mode'])&&
-      PREVIEW_MODES.includes(input.data_mode))&&matches(input.source_sha,SHA)&&
+      (automatic?input.data_mode===AUTO_MODE:PREVIEW_MODES.includes(input.data_mode)))&&matches(input.source_sha,SHA)&&
       matches(input.ci_run_id,/^[1-9][0-9]{0,19}(?![\s\S])/)&&matches(input.ci_attempt,/^[1-9][0-9]{0,3}(?![\s\S])/),'CONTEXT');
     const expectedMode=input.data_mode??'mock';
     check(env.GITHUB_ACTIONS==='true'&&env.RUNNER_ENVIRONMENT==='github-hosted'&&env.GITHUB_REPOSITORY===PROJECT_REPOSITORY&&
-      env.GITHUB_REPOSITORY_ID===String(PROJECT_REPOSITORY_ID)&&env.GITHUB_EVENT_NAME==='workflow_dispatch'&&env.GITHUB_REF==='refs/heads/main'&&
+      env.GITHUB_REPOSITORY_ID===String(PROJECT_REPOSITORY_ID)&&['workflow_dispatch','workflow_run'].includes(env.GITHUB_EVENT_NAME)&&env.GITHUB_REF==='refs/heads/main'&&
       env.GITHUB_SHA===input.source_sha&&env.GITHUB_WORKFLOW_SHA===input.source_sha&&event.repository?.full_name===PROJECT_REPOSITORY&&
       event.repository.id===PROJECT_REPOSITORY_ID,'CONTEXT');
     check(text(env.GITHUB_TOKEN,4096)&&!/[\s]/.test(env.GITHUB_TOKEN)&&text(env.VERCEL_TOKEN,4096)&&!/[\s]/.test(env.VERCEL_TOKEN),'AUTH');
@@ -249,6 +294,30 @@ export async function deployPreview({env,event,policy},dependencies={}) {
         check(!controller.signal.aborted&&now()<deadline,'TIMEOUT');return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks,size)));
       }catch(error){if(error?.code?.startsWith('FRONTEND_PREVIEW_'))throw error;fail(controller.signal.aborted?'TIMEOUT':'API');}
       finally{clearTimeout(timer);controller.abort();}
+    }
+    async function page(url,headers,limit,deadline) {
+      const remaining=deadline-now();check(remaining>0,'TIMEOUT');const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),Math.min(15000,remaining));
+      try {
+        const response=await request(url,{method:'GET',redirect:'error',signal:controller.signal,headers});
+        check(response.status===200&&response.body,'HEALTH');const length=response.headers.get('content-length');
+        check(length===null||(/^[0-9]+$/.test(length)&&Number(length)<=limit),'HEALTH');
+        const reader=response.body.getReader(),chunks=[];let size=0;
+        while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;check(size<=limit,'HEALTH');chunks.push(Buffer.from(value));}
+        check(!controller.signal.aborted&&now()<deadline,'TIMEOUT');return new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks,size));
+      }catch(error){if(error?.code?.startsWith('FRONTEND_PREVIEW_'))throw error;fail(controller.signal.aborted?'TIMEOUT':'HEALTH');}
+      finally{clearTimeout(timer);controller.abort();}
+    }
+    // The SPA rewrite answers 200 for any path, so the check proves content: the
+    // new deployment's entry bundle carries this source's build SHA and, in
+    // supabase mode, the staging project URL.
+    async function checkHealth(origin,headers) {
+      const deadline=now()+HEALTH_MS;
+      const html=await page(origin+'/',headers,MAX,deadline);
+      const asset=html.match(/<script\b[^>]+src="(\/assets\/index-[\w-]{1,64}\.js)"/)?.[1];check(asset,'HEALTH');
+      const bundle=await page(origin+asset,headers,MAX_BUNDLE,deadline);
+      check(!/^\s*</.test(bundle)&&bundle.includes(input.source_sha.slice(0,7))&&
+        (config.dataMode!=='supabase'||bundle.includes(config.url)),'HEALTH');
     }
     const gh=path=>json(ghBase+path,env.GITHUB_TOKEN);
     const vercel=(path,method,body,deadline)=>json(vercelBase+path+(path.includes('?')?'&':'?')+'slug='+encodeURIComponent(p.teamSlug),env.VERCEL_TOKEN,method,body,deadline);
@@ -291,16 +360,22 @@ export async function deployPreview({env,event,policy},dependencies={}) {
       if(verifyDeployment(deployment,created.id,p,input.source_sha)==='READY')break;
       check(now()<deadline,'TIMEOUT');await sleep(Math.min(5000,deadline-now()));
     }
-    stage('RECHECK');const after=snapshotProject(await vercel(`/v9/projects/${p.projectId}`),p);await liveMain();
+    stage('RECHECK');const project=await vercel(`/v9/projects/${p.projectId}`),after=snapshotProject(project,p);await liveMain();
     check(before.routing===after.routing,'ROUTING');check(before.protection===after.protection,'PROTECTION');
-    const afterConfig=await readPreviewProjectConfiguration(vercel,p.projectId,expectedMode);
+    const afterConfig=await readPreviewProjectConfiguration(vercel,p.projectId,expectedMode===AUTO_MODE?config.dataMode:expectedMode);
     check(config.configurationSha256===afterConfig.configurationSha256,'CONFIG');
-    const url=previewUrl(deployment.url);stage('COMPLETE');
+    const url=previewUrl(deployment.url);
+    stage('HEALTH');const bypass=healthBypass(project),healthHeaders=bypass?{[BYPASS_HEADER]:bypass}:{};
+    for(let attempt=1;;attempt++){
+      try{await checkHealth(url,healthHeaders);break;}
+      catch(error){if(attempt>=HEALTH_ATTEMPTS)throw error;await sleep(HEALTH_RETRY_MS);}
+    }
+    stage('COMPLETE');
     return {schemaVersion:'pos-frontend-preview-v1',status:'READY',sourceSHA:input.source_sha,ciRunId:input.ci_run_id,ciAttempt:Number(input.ci_attempt),
       projectId:p.projectId,deploymentId:created.id,url,productionRoutingUnchanged:true,declaredProtectionUnchanged:true,protectionFieldsChecked:PROTECTION.length,
       productionRoutingSha256:hash(before.routing),protectionSha256:hash(before.protection),dataMode:config.dataMode,supabaseProjectRef:config.projectRef,
       configurationSha256:config.configurationSha256,ownerRecovery:config.ownerRecovery,
-      authReadiness,permissionContractReadiness,httpStatus:null,applicationSmoke:'NOT_RUN'};
+      authReadiness,permissionContractReadiness,httpStatus:200,healthCheck:'PASS',applicationSmoke:'NOT_RUN'};
   }catch(error){throw finite(error);}
 }
 

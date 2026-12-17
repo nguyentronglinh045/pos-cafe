@@ -17,6 +17,29 @@ export function verifyReleaseRun(run, input, policy) {
   return true;
 }
 
+// An automatic release starts only from a successful automatic Preview of the
+// same main source. A manual Preview (for example a rotation run) never starts one.
+export function verifyPreviewRun(run, sourceSHA) {
+  if (!/^[a-f0-9]{40}$/.test(sourceSHA ?? '')
+    || run.repository?.full_name !== PROJECT_REPOSITORY || run.repository?.id !== PROJECT_REPOSITORY_ID
+    || run.head_repository?.full_name !== PROJECT_REPOSITORY || run.head_repository?.id !== PROJECT_REPOSITORY_ID
+    || run.path !== '.github/workflows/frontend-preview.yml' || run.event !== 'workflow_run'
+    || run.status !== 'completed' || run.conclusion !== 'success'
+    || run.head_branch !== 'main' || run.head_sha !== sourceSHA) refuse();
+  return true;
+}
+
+// Pick the newest push CI run listed for the source; verifyReleaseRun then
+// proves its exact attempt the same way as a manual dispatch.
+export function selectReleaseRun(listing, sourceSHA) {
+  const runs = Array.isArray(listing?.workflow_runs) ? listing.workflow_runs.filter(run => run?.head_sha === sourceSHA
+    && run.event === 'push' && run.path === '.github/workflows/ci.yml' && Number.isSafeInteger(run.id) && run.id > 0
+    && Number.isSafeInteger(run.run_attempt) && run.run_attempt > 0) : [];
+  if (!runs.length) refuse();
+  const run = runs.reduce((newest, item) => item.id > newest.id ? item : newest);
+  return { sourceSHA, runId: String(run.id), attempt: run.run_attempt };
+}
+
 export function verifyReleaseEnvironment(environment, branches, policy) {
   const review = environment.protection_rules?.find(rule => rule.type === 'required_reviewers');
   const reviewers = review?.reviewers?.map(entry => entry.type === 'User' ? entry.reviewer?.login : null);
@@ -40,15 +63,10 @@ export function verifyReleaseFiles(files, policy) {
 async function main() {
   if (process.argv[2] !== 'verify' || process.env.GITHUB_REPOSITORY !== PROJECT_REPOSITORY
     || process.env.GITHUB_REPOSITORY_ID !== String(PROJECT_REPOSITORY_ID)
-    || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || process.env.GITHUB_REF !== 'refs/heads/main') refuse();
+    || !['workflow_dispatch', 'workflow_run'].includes(process.env.GITHUB_EVENT_NAME)
+    || process.env.GITHUB_REF !== 'refs/heads/main') refuse();
   const policy = JSON.parse(readFileSync(resolve('ci/release-policy.json'), 'utf8'));
-  // Read dispatch fields privately; putting free-text inputs in a step env would
-  // make the runner print them before validation.
-  const supplied = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).inputs;
-  const input = { sourceSHA: supplied?.source_sha, runId: supplied?.ci_run_id,
-    attempt: Number(supplied?.ci_attempt) };
-  if (!/^[a-f0-9]{40}$/.test(input.sourceSHA ?? '') || !/^[1-9][0-9]*$/.test(input.runId ?? '')
-    || !Number.isSafeInteger(input.attempt) || input.attempt < 1) refuse();
+  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
   const get = async path => {
     const response = await fetch(`https://api.github.com/repos/${PROJECT_REPOSITORY}/${path}`, {
       headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json',
@@ -57,6 +75,23 @@ async function main() {
     const text = await response.text(); if (text.length > 2 * 1024 ** 2) refuse();
     return JSON.parse(text);
   };
+  let input;
+  if (process.env.GITHUB_EVENT_NAME === 'workflow_run') {
+    // Re-read the triggering Preview run rather than trusting the payload alone.
+    const previewId = event.workflow_run?.id;
+    if (event.action !== 'completed' || !Number.isSafeInteger(previewId) || previewId < 1) refuse();
+    const sourceSHA = process.env.GITHUB_SHA;
+    verifyPreviewRun(await get(`actions/runs/${previewId}`), sourceSHA);
+    input = selectReleaseRun(await get(`actions/workflows/ci.yml/runs?head_sha=${sourceSHA}`
+      + '&event=push&branch=main&status=success&per_page=20'), sourceSHA);
+  } else {
+    // Read dispatch fields privately; putting free-text inputs in a step env would
+    // make the runner print them before validation.
+    const supplied = event.inputs;
+    input = { sourceSHA: supplied?.source_sha, runId: supplied?.ci_run_id, attempt: Number(supplied?.ci_attempt) };
+  }
+  if (!/^[a-f0-9]{40}$/.test(input.sourceSHA ?? '') || !/^[1-9][0-9]*$/.test(input.runId ?? '')
+    || !Number.isSafeInteger(input.attempt) || input.attempt < 1) refuse();
   const run = await get(`actions/runs/${input.runId}/attempts/${input.attempt}`);
   verifyReleaseRun(run, input, policy);
   const files = {};
