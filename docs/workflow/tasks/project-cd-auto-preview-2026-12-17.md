@@ -87,7 +87,7 @@ Phần này là phân tích của AI theo tiêu chí TC2.6 trong bản rubric c�
 - Yêu cầu Mức 4: pipeline từ 4 chặng trở lên gồm build, kiểm thử và triển khai tự động tới ít nhất một môi trường; tỷ lệ build đạt từ 80%; ít nhất 5 lần triển khai tự động; từ commit tới staging không quá 30 phút; có kiểm tra sau triển khai.
 - Cơ chế đã có từ `cc33494`: CI có build và kiểm thử, triển khai tự động tới Preview, kiểm tra HTTP sau triển khai.
 - Chỉ số chưa đạt hoặc chưa bảo đảm ở mốc `cc33494`; số mới hơn ở [hồ sơ Mức 5](project-cicd-level5-2026-12-17.md#rubric):
-  - Số bản Preview tự động thành công ở mốc này: 1 trên mức 5 cần có; tới `5ebde59` là 7. Các bản Preview chạy tay trước đó không tính.
+  - Số bản Preview tự động thành công ở mốc này: 1 trên mức 5 cần có; tới `58fa70a` là 8. Các bản Preview chạy tay trước đó không tính.
   - Thời gian: lượt đầu tiên mất khoảng 20 phút 20 giây. Trong 40 lượt CI push trên `main` từ 10/11 tới 16/12/2026, lần chạy thành công mất 12–21 phút; 5 lượt chỉ đạt sau khi chạy lại, trong đó 2 lượt từ push tới lúc xanh mất khoảng 33 phút. Giới hạn 30 phút chưa được bảo đảm.
   - Tỷ lệ đạt: trong 40 lượt đó, 34 lượt đạt ở lần chạy đầu (85%) và 39 lượt đạt sau khi chạy lại. Số này tính theo lượt chạy, chưa tính theo định nghĩa M09 trong [cam kết metric](../../cam-ket-san-pham-va-metric-pos-cafe.md) (mỗi commit tính một lần), nên không dùng làm giá trị M09.
 - Mức 5 cần thêm container, quét bảo mật, giám sát và cảnh báo, ít nhất 10 lần triển khai, không quá 15 phút và tỷ lệ đạt từ 90%. Ngày 17/12/2026 Linh chọn "Làm Mức 5" cho phần container, quét bảo mật, giám sát, thời gian và tỷ lệ đạt; xem [hồ sơ Mức 5](project-cicd-level5-2026-12-17.md).
@@ -105,7 +105,7 @@ Phần này là phân tích của AI theo tiêu chí TC2.6 trong bản rubric c�
 
 - Đã xong: Linh trả lời [Q-CD-AUTO-01](#q-cd-auto-01) ngày 17/12/2026.
 - Đã đóng ngày 17/12/2026: PR #95 thêm lại câu điều kiện cho lượt `supabase_rotation` và Linh chọn "Chỉ rotation cần" ở [Q-CD-AUTO-02](project-cicd-level5-2026-12-17.md#q-cd-auto-02). Nội dung chỗ lệch lúc mở: README vận hành trên `main` (`scripts/project-preview.README.md`, PR #93, AI viết) đã bỏ câu chỉ chạy Preview sau khi đủ acceptance và review độc lập cho cả lượt chạy tay, trong khi câu trả lời của Linh chỉ nói về Preview tự động. Cần Linh quyết: áp câu trả lời cho cả lượt chạy tay, hoặc AI thêm lại câu đó cho lượt chạy tay ở một PR vào `main`.
-- Các lượt sau `cc33494` ghi ở [hồ sơ Mức 5](project-cicd-level5-2026-12-17.md#bang-chung). Mốc 5 bản của Mức 4 đã có ngày 17/12/2026 (7 bản tính tới `5ebde59`); mốc 10 bản của Mức 5 theo dõi ở hồ sơ đó.
+- Các lượt sau `cc33494` ghi ở [hồ sơ Mức 5](project-cicd-level5-2026-12-17.md#bang-chung). Mốc 5 bản của Mức 4 đã có ngày 17/12/2026 (8 bản tính tới `58fa70a`); mốc 10 bản của Mức 5 theo dõi ở hồ sơ đó.
 - Kế hoạch [G01–G10](../g01-g10-plan.md) không đổi trong lượt này: thay đổi không hoàn tất mục T nào (T16 cần gói phát hành và kiểm bản giao riêng).
 
 ## Review độc lập và xử lý findings
