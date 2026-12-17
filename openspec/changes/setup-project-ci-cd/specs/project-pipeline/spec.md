@@ -2,6 +2,18 @@
 
 # Project pipeline
 
+## CICD-09-AUTO-PREVIEW — 17/12/2026
+
+Linh chọn phương án A ngày 16/12/2026 (DEC-CD-AUTO-01, [hồ sơ](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md)). Mục này thay phần "chỉ manual" của CICD-05 và "Giữ Preview manual" của FP01 cho Preview, và thay phần HTTP smoke của FP08. Các yêu cầu khác của CICD-05/06 giữ nguyên, gồm việc chặn tự triển khai theo Git của Vercel.
+
+| ID | Yêu cầu SHALL |
+| --- | --- |
+| AP01 | Preview SHALL tự chạy khi lượt POS light CI là `push`, thành công, trên `main`, cùng repository và commit vẫn là đầu `main`; SHALL lấy SHA và lượt CI từ sự kiện rồi kiểm nguồn, lượt CI, file đã ghim, môi trường và cấu hình như dispatch tay. Lượt tự động mới hủy lượt tự động cũ; dispatch tay giữ cho rotation và dự phòng, không bị hủy. |
+| AP02 | Môi trường GitHub `Preview` SHALL không có reviewer hoặc chỉ có owner; SHALL giữ chỉ nhánh `main` và tắt admin bypass. Môi trường `production` giữ required owner review. |
+| AP03 | Lượt tự động SHALL theo cấu hình `mock`/`supabase` hiện có của project; cờ rotation SHALL dừng ở `CONFIG` trước deployment POST. |
+| AP04 | Sau `RECHECK`, Preview SHALL kiểm HTTP deployment mới: trang trả 200 và trỏ tới bundle `/assets/index-*.js`; bundle chứa 7 ký tự đầu SHA nguồn, thêm URL staging khi ở `supabase`. Tối đa 3 lần cách 5 giây, lỗi `HEALTH`. Preview có bảo vệ SHALL dùng đúng một automation bypass, chỉ gửi tới host deployment mới, không ghi ra. Receipt ghi `healthCheck: "PASS"`, `httpStatus: 200`; application smoke vẫn NOT_RUN. |
+| AP05 | Public demo SHALL tự khởi động chỉ từ lượt Preview tự động thành công của đúng SHA, tìm lượt CI push thành công của SHA đó rồi kiểm như dispatch tay, và SHALL dừng ở môi trường `production` chờ owner duyệt. Lượt tự động mới hủy lượt cũ đang chờ. |
+
 ## CICD-07-IMAGE-HOOK-DIAGNOSTICS — 23/10/2026
 
 Khi image beforeAll lỗi và required test bị skip, pipeline MUST giữ hook origin cùng finite step/subreason/location đã allowlist; MUST NOT công khai private error/stack/JWT/key/SQL hoặc coi body skipped là PASS. Fixture MUST xác minh original Auth token HS256/ES256/RS256 thuộc owned store rồi ký pairHS256 explicitnokid/sameclaims/iat/onlyexpdiff. Actual positive200+bytes/expired401/noeffects MUST giữ nguyên. Sửa source MUST được review và chạy fresh exactsource wholeCI/T04; failedrun/spent/history không reset, no automatic retry.

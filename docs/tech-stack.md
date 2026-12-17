@@ -158,6 +158,7 @@ Vite 8 yêu cầu Node `^20.19.0 || >=22.12.0`; môi trường build/deploy ph�
 
 - **Quyết định:** frontend build tĩnh bằng Vite và cấu hình deploy Vercel; backend dùng Supabase managed.
 - **Vercel contract:** `npm ci` → `npm run build` → publish `dist`; SPA rewrite mọi path về `index.html`.
+- **Pipeline triển khai (từ `main@cc33494`, 17/12/2026):** lượt CI push thành công trên `main` tự kích hoạt Preview trên Vercel qua REST API, với cùng các phép kiểm nguồn, lượt CI, file đã ghim và cấu hình như khi chạy tay; Preview kết thúc bằng kiểm tra HTTP nội dung bản vừa triển khai. Bản demo công khai tự khởi động sau Preview tự động và dừng chờ chủ dự án duyệt môi trường `production`. Tính năng tự triển khai theo Git của Vercel vẫn bị chặn. Chi tiết và bằng chứng tại [hồ sơ](workflow/tasks/project-cd-auto-preview-2026-12-17.md).
 - **Runtime env:** `VITE_DATA_MODE=supabase`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 - **Fallback quan trọng:** khi không ép mode và không đủ URL/key, `runtimePorts` chọn mock; đủ URL/key chọn Supabase, mode explicit có ưu tiên (`src/app/runtimePorts.ts:16`). Vì vậy mở được deployment chưa đủ chứng minh đang nối cloud; phải kiểm tra mode/env và data thật.
 - **Backend prerequisite:** source main711a22e có migrations001–017 và candidate fragments với gate activation riêng. Recipe001–013 cũ không đủ cho runtime mới; không replay migration007 hoặc apply candidate vào đích từ trang này. Xem [data-model](data-model.md) và handoff được giao.
