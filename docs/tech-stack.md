@@ -10,7 +10,7 @@ File này là technical decision record rút gọn. Mỗi quyết định nêu r
 
 | Nhóm | Phiên bản khóa trong source |
 | --- | --- |
-| Runtime/build | React 18.3.1, Vite 8.0.16, TypeScript 5.9.3 |
+| Runtime/build | React 18.3.1, Vite 8.4.4 (từ `main@9ef887a`, 17/12/2026; trước đó 8.0.16), TypeScript 5.9.3 |
 | Data/state | Supabase JS 2.108.1, TanStack Query 5.101.0, Zustand 4.5.7 |
 | UI | MUI 5.18.0, Tailwind 3.4.19, Recharts 2.15.4, react-hot-toast 2.6.0, Lucide 0.468.0 |
 | Test | Vitest 4.1.11, Playwright 1.60.0, Testing Library React 15.0.7 |
@@ -158,7 +158,7 @@ Vite 8 yêu cầu Node `^20.19.0 || >=22.12.0`; môi trường build/deploy ph�
 
 - **Quyết định:** frontend build tĩnh bằng Vite và cấu hình deploy Vercel; backend dùng Supabase managed.
 - **Vercel contract:** `npm ci` → `npm run build` → publish `dist`; SPA rewrite mọi path về `index.html`.
-- **CI, quét bảo mật, giám sát, container (từ `main@3ff59a0`, 17/12/2026):** POS light CI chạy ba làn song song rồi gộp vào một check bắt buộc; CodeQL và `npm audit` quét mã và thư viện; một workflow theo lịch kiểm bản demo công khai và mở issue khi hỏng; CI build và chạy thử image container của bản demo mock. Image này không dùng để triển khai. Chi tiết và giới hạn tại [hồ sơ](workflow/tasks/project-cicd-level5-2026-12-17.md).
+- **CI, quét bảo mật, giám sát, container (từ `main@3ff59a0`, 17/12/2026):** POS light CI chạy ba làn song song rồi gộp vào một check bắt buộc; CodeQL và `npm audit` quét mã và thư viện; một workflow đã cấu hình theo lịch để kiểm bản demo công khai và mở issue khi hỏng; CI build và chạy thử image container của bản demo mock. Image này không dùng để triển khai. Chi tiết và giới hạn tại [hồ sơ](workflow/tasks/project-cicd-level5-2026-12-17.md).
 - **Pipeline triển khai (từ `main@cc33494`, 17/12/2026):** khi CI push trên `main` thành công và commit vẫn là đầu `main`, Preview trên Vercel tự chạy qua REST API, với cùng các phép kiểm nguồn, lượt CI, file đã ghim và cấu hình như khi chạy tay, rồi kiểm tra HTTP nội dung bản vừa triển khai. Bản demo công khai tự khởi động sau Preview tự động và dừng chờ chủ dự án duyệt môi trường `production`. Vercel vẫn không tự triển khai theo Git. Chi tiết và bằng chứng tại [hồ sơ](workflow/tasks/project-cd-auto-preview-2026-12-17.md).
 - **Runtime env:** `VITE_DATA_MODE=supabase`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 - **Fallback quan trọng:** khi không ép mode và không đủ URL/key, `runtimePorts` chọn mock; đủ URL/key chọn Supabase, mode explicit có ưu tiên (`src/app/runtimePorts.ts:16`). Vì vậy mở được deployment chưa đủ chứng minh đang nối cloud; phải kiểm tra mode/env và data thật.

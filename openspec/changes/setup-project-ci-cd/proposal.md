@@ -8,7 +8,7 @@ Code đối chiếu `main@711a22e`. Đây là hồ sơ chính cho CI/CD; các ch
 
 ## CI song song, quét bảo mật, giám sát, container — 17/12/2026
 
-**DEC-CICD-L5-01, 17/12/2026:** AI liệt kê các phần còn thiếu so với Mức 5 của tiêu chí CI/CD trong rubric; Linh trả lời "Làm Mức 5". Cùng ngày Linh chốt [Q-CD-AUTO-02](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#q-cd-auto-02): trong các lượt Preview chạy tay, chỉ `supabase_rotation` cần nghiệm thu và review độc lập trước khi chạy. Yêu cầu ở [CICD-10](specs/project-pipeline/spec.md#cicd-10-parallel-security-monitor-container--17122026), bằng chứng và giới hạn ở [hồ sơ task](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md).
+**DEC-CICD-L5-01, 17/12/2026:** AI liệt kê các phần còn thiếu so với Mức 5 của tiêu chí CI/CD trong rubric; Linh trả lời "Làm Mức 5". Cùng ngày Linh chốt [Q-CD-AUTO-02](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#q-cd-auto-02): trong các lượt Preview chạy tay, chỉ `supabase_rotation` cần đủ nghiệm thu và hai review độc lập. Yêu cầu ở [CICD-10](specs/project-pipeline/spec.md#cicd-10-parallel-security-monitor-container--17122026), bằng chứng và giới hạn ở [hồ sơ task](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md).
 
 ## Preview tự động — 17/12/2026
 

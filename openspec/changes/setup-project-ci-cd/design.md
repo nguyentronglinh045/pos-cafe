@@ -4,7 +4,7 @@
 
 ## CI ba làn, quét bảo mật, giám sát, container — 17/12/2026
 
-Theo [DEC-CICD-L5-01](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#dec-cicd-l5-01). Đoạn "Một job tránh giữ nhiều bộ dependencies/browser" và "Không cache/upload" ở mục CI nhẹ bên dưới không còn đúng từ `main@59aa2c1`: `PROJECT_LANES` trong `scripts/project-ci-results.mjs` chia 18 bước vào ba làn, mỗi làn cài riêng dependencies và trình duyệt nếu cần. Đánh đổi là tốn thêm thời gian máy để giảm thời gian chờ. Mỗi làn tải lên đúng một bản tóm tắt an toàn; job gộp dựng lại bản tóm tắt 18 bước cùng định dạng cũ, nên controller Preview và release không phải đổi. Job gộp dùng `always()` vì GitHub coi check bắt buộc bị bỏ qua là đạt.
+Theo [DEC-CICD-L5-01](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#dec-cicd-l5-01). Đoạn "Một job tránh giữ nhiều bộ dependencies/browser" và phần không upload của "Không cache/upload" ở mục CI nhẹ bên dưới không còn đúng từ `main@59aa2c1`: `PROJECT_LANES` trong `scripts/project-ci-results.mjs` chia 18 bước vào ba làn, mỗi làn cài riêng dependencies và trình duyệt nếu cần. Đánh đổi là tốn thêm thời gian máy để giảm thời gian chờ. Mỗi làn tải lên đúng một bản tóm tắt an toàn; job gộp dựng lại bản tóm tắt 18 bước cùng định dạng cũ, nên controller Preview và release không phải đổi. Job gộp dùng `always()` vì GitHub coi check bắt buộc bị bỏ qua là đạt.
 
 Giám sát chạy bằng GitHub Actions và báo qua issue, không thêm dịch vụ ngoài. Phép kiểm dựa vào nội dung vì SPA rewrite trả 200 cho mọi đường dẫn. Container chỉ chứa bản mock để chạy độc lập; đường triển khai vẫn là Vercel nên không thay controller đã ghim.
 
@@ -38,6 +38,8 @@ Acceptance giữ raw source H/run/attempt. PR merge M không được relabel re
 Cầu nối cụ thể: PR head=H, base=B cố định; normal merge parents theo thứ tự [B,H], tree(M)=tree(H), không squash/rebase. Backend/join/review/fingerprint bind H; CI push main bind M. Fullgate H, bridge receipt và mainCI M đủ trước Preview approval. GitHub required light check không được mô tả là cưỡng chế fullbackend kỹ thuật; fullbackend là operator gate có bằng chứng và review.
 
 ## CI nhẹ
+
+> Từ `main@59aa2c1` (17/12/2026) CI chạy ba làn và tải lên bản tóm tắt của từng làn; xem mục "CI ba làn" ở đầu file.
 
 `.github/workflows/ci.yml`: push code branches + PR, read-only contents, pinned checkout/setup-node, Node24.16.0, ubuntu24.04, timeout30min, concurrency cancel stale CI. Một job tránh giữ nhiều bộ dependencies/browser. Không cache/upload; checkout không credentials. `scripts/project-ci.mjs` chạy các phase tuần tự, capture output có trần, fail fast và xuất safe JSON/Markdown. Unit/Node/tooling/smoke counts phải parse report thật; build exit0 không thay test counts. `VITE_DATA_MODE=mock`, URL/key trống; không gọi production.
 

@@ -19,7 +19,7 @@ Ngày 16/12/2026 Linh nêu: CI đạt ở lượt đầu khoảng 86%, đã có 
 - Việc Linh làm và chốt thêm: Linh tự gỡ người duyệt của môi trường GitHub `Preview` (AI kiểm qua GitHub API ngày 16/12/2026: không có required reviewer hay wait timer, admin bypass tắt, chỉ nhánh `main`; `production` giữ người duyệt `nguyentronglinh045`). Sau khi AI đối chiếu rubric, Linh nói "Thêm health check". Linh merge PR #93 lúc 00:46:25 UTC ngày 17/12/2026.
 - Phần AI thiết kế trong phạm vi phương án A: điều kiện kích hoạt, cách hủy lượt cũ, chế độ dữ liệu của lượt tự động, cách kiểm HTTP (bundle chứa 7 ký tự đầu SHA và URL staging, 3 lần cách 5 giây, secret bypass) và nội dung AP01–AP05. Linh duyệt ở mức phương án và merge PR #93, không duyệt từng dòng yêu cầu.
 - Hệ quả và giới hạn chấp nhận: Preview không còn người duyệt; production vẫn cần Linh duyệt; các giới hạn ở mục [Giới hạn](#gioi-han).
-- Thay thế: yêu cầu Preview chỉ chạy tay và owner review trong CICD-05-PREVIEW, CICD-05 và FP01, "chỉ manual" của CICD-05 cho bước khởi động public demo, điều kiện full acceptance và hai review của FP01 cho Preview tự động (theo Q-CD-AUTO-01, Linh chốt 17/12/2026; lượt Preview chạy tay không đổi), phần HTTP smoke của FP08, và phạm vi "chưa approval" của CICD-06; chi tiết ở [CICD-09](../../../openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md#cicd-09-auto-preview--17122026).
+- Thay thế: yêu cầu Preview chỉ chạy tay và owner review trong CICD-05-PREVIEW, CICD-05 và FP01, "chỉ manual" của CICD-05 cho bước khởi động public demo, điều kiện full acceptance và hai review của FP01 cho Preview tự động (theo Q-CD-AUTO-01, Linh chốt 17/12/2026; lượt Preview chạy tay chốt riêng ở [Q-CD-AUTO-02](project-cicd-level5-2026-12-17.md#q-cd-auto-02)), phần HTTP smoke của FP08, và phạm vi "chưa approval" của CICD-06; chi tiết ở [CICD-09](../../../openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md#cicd-09-auto-preview--17122026).
 
 <a id="q-cd-auto-01"></a>
 ## Q-CD-AUTO-01 — Điều kiện full acceptance trước Preview (Linh đã chốt 17/12/2026)
@@ -90,7 +90,7 @@ Phần này là phân tích của AI theo tiêu chí TC2.6 trong bản rubric c�
   - Số bản Preview tự động thành công: 1 trên mức 5 cần có. Các bản Preview chạy tay trước đó không tính.
   - Thời gian: lượt đầu tiên mất khoảng 20 phút 20 giây. Trong 40 lượt CI push trên `main` từ 10/11 tới 16/12/2026, lần chạy thành công mất 12–21 phút; 5 lượt chỉ đạt sau khi chạy lại, trong đó 2 lượt từ push tới lúc xanh mất khoảng 33 phút. Giới hạn 30 phút chưa được bảo đảm.
   - Tỷ lệ đạt: trong 40 lượt đó, 34 lượt đạt ở lần chạy đầu (85%) và 39 lượt đạt sau khi chạy lại. Số này tính theo lượt chạy, chưa tính theo định nghĩa M09 trong [cam kết metric](../../cam-ket-san-pham-va-metric-pos-cafe.md) (mỗi commit tính một lần), nên không dùng làm giá trị M09.
-- Mức 5 cần thêm container, quét bảo mật, giám sát và cảnh báo, ít nhất 10 lần triển khai, không quá 15 phút và tỷ lệ đạt từ 90%. Ngày 17/12/2026 Linh yêu cầu làm tiếp các phần này; xem [hồ sơ Mức 5](project-cicd-level5-2026-12-17.md).
+- Mức 5 cần thêm container, quét bảo mật, giám sát và cảnh báo, ít nhất 10 lần triển khai, không quá 15 phút và tỷ lệ đạt từ 90%. Ngày 17/12/2026 Linh chọn "Làm Mức 5" cho phần container, quét bảo mật, giám sát, thời gian và tỷ lệ đạt; xem [hồ sơ Mức 5](project-cicd-level5-2026-12-17.md).
 
 <a id="gioi-han"></a>
 ## Giới hạn
@@ -105,7 +105,7 @@ Phần này là phân tích của AI theo tiêu chí TC2.6 trong bản rubric c�
 
 - Đã xong: Linh trả lời [Q-CD-AUTO-01](#q-cd-auto-01) ngày 17/12/2026.
 - Đã đóng ngày 17/12/2026: PR #95 thêm lại câu điều kiện cho lượt `supabase_rotation` và Linh chọn "Chỉ rotation cần" ở [Q-CD-AUTO-02](project-cicd-level5-2026-12-17.md#q-cd-auto-02). Nội dung chỗ lệch lúc mở: README vận hành trên `main` (`scripts/project-preview.README.md`, PR #93, AI viết) đã bỏ câu chỉ chạy Preview sau khi đủ acceptance và review độc lập cho cả lượt chạy tay, trong khi câu trả lời của Linh chỉ nói về Preview tự động. Cần Linh quyết: áp câu trả lời cho cả lượt chạy tay, hoặc AI thêm lại câu đó cho lượt chạy tay ở một PR vào `main`.
-- Các lượt sau `cc33494` ghi ở [hồ sơ Mức 5](project-cicd-level5-2026-12-17.md#bang-chung). Đề xuất của AI: ghi thêm các lượt Preview tự động thành công cho đến khi đủ 5 bản, mỗi bản kèm lượt CI, thời điểm push và thời điểm Preview xong.
+- Các lượt sau `cc33494` ghi ở [hồ sơ Mức 5](project-cicd-level5-2026-12-17.md#bang-chung). Đề xuất của AI: ghi thêm các lượt Preview tự động thành công cho đến khi đủ 5 bản (mốc Mức 4; mốc Mức 5 là 10 bản), mỗi bản kèm lượt CI, thời điểm push và thời điểm Preview xong.
 - Kế hoạch [G01–G10](../g01-g10-plan.md) không đổi trong lượt này: thay đổi không hoàn tất mục T nào (T16 cần gói phát hành và kiểm bản giao riêng).
 
 ## Review độc lập và xử lý findings
