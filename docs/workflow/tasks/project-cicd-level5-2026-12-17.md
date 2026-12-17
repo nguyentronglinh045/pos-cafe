@@ -154,6 +154,8 @@ Một subagent không tham gia tạo nội dung review bản cập nhật docs `
 | D1 | chặn | Hồ sơ tuần 5 còn ba câu nói ngược với CX-02, CX-03 đã làm | Ghi mốc 08/11/2026 và trạng thái mới |
 | D2 | chặn | Mốc 5 bản Preview còn ghi chưa đạt | Đánh dấu xong, ghi mốc `cc33494`, trỏ sang hồ sơ này |
 | D3–D7 | không chặn | Mốc commit, câu chữ, CX-07 đã lỗi thời | Đã sửa |
+| D8 | chặn (vòng 2, ở `0414bfa`) | Câu về phiếu N01 bỏ sót bản r04 ngày 12/11/2026 | Ghi đúng r04, phần còn thiếu và PR #101 |
+| N1, N2 | không chặn (vòng 2) | Bản demo chưa có tiêu đề mới; báo cáo lưu thiếu cách kiểm lại | Đã bổ sung |
 | C1 | không chặn, lỗi cũ của code | Trang khôi phục chủ quán không chạy trên checkout CRLF | Ghi ở `docs/limitations.md`; chưa sửa code |
 | C2 | không chặn | Phép so URL backend còn nhận dạng `host@host-khác` | Chưa sửa |
 | C3 | không chặn | `journey.spec.ts` và `qr-pairing-image.spec.ts` đã sửa nhưng chưa chạy | Còn mở |

@@ -79,7 +79,7 @@ Các quyết định sau thử demo tuần 5 được ghi ở [hồ sơ 08/11](w
 - CX-06: thêm ảnh vào hướng dẫn demo sau khi CX-01…05 xong; 20 góp ý cách viết của Lâm đã vào runbook ngày 09/11/2026.
 - CX-09: cảnh báo trước khi tải lại trang lúc đơn còn món chưa gửi.
 
-CX-02 và CX-03 đã có trên `main` từ ngày 17/12/2026 ([PR #102](https://github.com/nguyentronglinh045/pos-cafe/pull/102), [PR #105](https://github.com/nguyentronglinh045/pos-cafe/pull/105)); chưa thử trên điện thoại, máy tính bảng hoặc Supabase. CX-07 đã xong: bản demo công khai phát hành lại từ `main`, bản mới nhất lúc ghi là `901f392` ([lượt 50000592508](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50000592508)).
+CX-02 và CX-03 đã có trên `main` từ ngày 17/12/2026 ([PR #102](https://github.com/nguyentronglinh045/pos-cafe/pull/102), [PR #105](https://github.com/nguyentronglinh045/pos-cafe/pull/105)); chưa thử trên điện thoại, máy tính bảng hoặc Supabase. CX-07 đã xong: bản demo công khai phát hành lại từ `main`, bản mới nhất lúc ghi là `901f392` ([lượt 50000592508](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50000592508)). Bản đó chưa có tiêu đề hộp thoại mới của PR #105; lượt phát hành `5ebde59` đang chờ chủ dự án duyệt.
 
 Trang khôi phục chủ quán (`scripts/owner-recovery-operator-core.mjs`) không chạy khi mã nguồn được checkout với ký tự xuống dòng CRLF của Windows: hash CSP tính trên CRLF, còn trình duyệt so trên LF nên chặn script của trang. Lỗi có từ trước 17/12/2026, không phải lỗ hổng bảo mật, chưa sửa.
 

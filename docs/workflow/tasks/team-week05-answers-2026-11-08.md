@@ -59,7 +59,7 @@ Với ca N01-03 B5 trên bản demo r03, bấm **Bỏ đơn** sẽ đóng màn �
 
 Chủ dự án đã chốt hướng làm cho tất cả các mục; lúc lập bảng ngày 08/11/2026 chưa có code. Khi làm từng mục, sửa luôn các tài liệu ghi ở cột cuối. Cột "Hiện trạng" giữ nguyên theo mốc lập bảng.
 
-Cập nhật 17/12/2026: CX-02 và CX-03 đã vào `main` qua [PR #102](https://github.com/nguyentronglinh045/pos-cafe/pull/102) (Ngọc làm, `f655f5e`). Với đơn đã gửi, Linh chốt thêm việc đổi tiêu đề hộp thoại thành "Bỏ thay đổi chưa gửi?", làm ở [PR #105](https://github.com/nguyentronglinh045/pos-cafe/pull/105) (`5ebde59`). Các phiếu kịch bản N01-03 và N01-05 của lượt r03 giữ nguyên làm lịch sử, chưa có bản mới theo chữ và nút mới. Với CX-07, bản demo công khai đã phát hành lại từ `main`, bản mới nhất lúc ghi là `901f392`.
+Cập nhật 17/12/2026: CX-02 và CX-03 đã vào `main` qua [PR #102](https://github.com/nguyentronglinh045/pos-cafe/pull/102) (Ngọc làm, `f655f5e`). Với đơn đã gửi, Linh chốt thêm việc đổi tiêu đề hộp thoại thành "Bỏ thay đổi chưa gửi?", làm ở [PR #105](https://github.com/nguyentronglinh045/pos-cafe/pull/105) (`5ebde59`). [Kịch bản N01 r04](../../../ngoc-tuan-6/N01/N01-kich-ban.md) (12/11/2026) đã ghi nút "Bỏ thay đổi" ở N01-03 B5 và giữ N01-05 B4; tiêu đề ở N01-03 B3 chưa theo PR #105, và chưa có lượt chạy lại N01 sau khi sửa. Phiếu chạy tay CX-02, CX-03 của Ngọc ở [PR #101](https://github.com/nguyentronglinh045/pos-cafe/pull/101), đang mở lúc ghi, chạy trước khi đổi tiêu đề. Với CX-07, bản demo công khai đã phát hành lại từ `main`, bản mới nhất lúc ghi là `901f392`.
 
 | Mã | Việc | Hiện trạng | Phương án | Tài liệu phải sửa khi làm |
 | --- | --- | --- | --- | --- |

@@ -1,4 +1,4 @@
-# Review — cập nhật CX-02, CX-03, CodeQL, vòng 1
+# Review — cập nhật CX-02, CX-03, CodeQL
 
 - Vai trò: subagent không tham gia tạo nội dung, chỉ đọc. Bản này rút gọn từ báo cáo gốc.
 - Candidate docs: `04a3f90737c4cc8d9c45319d41967fbc2a5b8f34`. Code: `3ff59a0..5ebde59` (PR #102, #104, #105).
@@ -16,8 +16,8 @@
 
 | Mã | Loại | Vị trí | Nội dung |
 | --- | --- | --- | --- |
-| D1 | chặn | `docs/workflow/tasks/team-week05-answers-2026-11-08.md` | Ba câu còn mô tả CX-02, CX-03 chưa làm hoặc chỉ đổi nút. |
-| D2 | chặn | `tasks.md` của setup-project-ci-cd, hồ sơ Preview tự động | Mốc 5 bản còn ghi chưa đạt. |
+| D1 | chặn | `docs/workflow/tasks/team-week05-answers-2026-11-08.md` | Ba câu còn mô tả CX-02, CX-03 chưa làm hoặc chỉ đổi nút. Kiểm lại: `git grep -nE "Bỏ đơn\|chờ sửa\|chỉ đổi nhãn"` trên file đó. |
+| D2 | chặn | `tasks.md` của setup-project-ci-cd, hồ sơ Preview tự động | Mốc 5 bản còn ghi chưa đạt. Kiểm lại: đọc mục Preview tự động của `tasks.md` và mục rubric của hồ sơ, đối chiếu bảng deploy. |
 | D3 | không chặn | `docs/features.md` | Nút có từ `f655f5e`, chỉ tiêu đề có từ `5ebde59`. |
 | D4 | không chặn | `traceability.md` của setup-project-ci-cd | Hết cảnh báo nhờ cả PR #104 và việc đóng số 8. |
 | D5 | không chặn | Hồ sơ Mức 5 | Cả ba PR đều chưa có review lúc merge. |
@@ -29,4 +29,12 @@
 
 ## Chưa kiểm
 
-Vitest, `ui-remake`, smoke và qr-pairing trên máy; giao diện thật; điện thoại, máy tính bảng, Supabase; câu về việc cuộn màn hình trong runbook sau khi bố cục đổi.
+Vitest, `ui-remake`, smoke và qr-pairing trên máy; giao diện thật; điện thoại, máy tính bảng, Supabase; câu về việc cuộn màn hình trong runbook sau khi bố cục đổi. `permission-staging.test.mjs` không chạy được trên bản `git archive` của reviewer vì test gọi `git rev-parse HEAD`.
+
+## Vòng 2 — `0414bfabf19780a0f0c9f9c3cec2c2725e6f02c4`
+
+Verdict: **CHANGES_REQUESTED**. D1–D7 đã đóng đúng.
+
+- **D8 (chặn)**, `docs/workflow/tasks/team-week05-answers-2026-11-08.md`: câu nói phiếu N01-03 và N01-05 chưa có bản mới là sai, vì `ngoc-tuan-6/N01/N01-kich-ban.md` (r04, 12/11/2026) đã ghi nút "Bỏ thay đổi". Phần còn thiếu là tiêu đề ở N01-03 B3 và lượt chạy lại. Kiểm lại: `git grep -nE "N01-03|N01-05" HEAD -- ngoc-tuan-6 ngoc-tuan-7`.
+- **N1 (không chặn)**, `docs/limitations.md`: ghi rõ bản demo `901f392` chưa có tiêu đề mới của PR #105.
+- **N2 (không chặn)**, báo cáo này: thêm cách kiểm lại cho D1, D2 và giới hạn của `permission-staging.test.mjs`.
