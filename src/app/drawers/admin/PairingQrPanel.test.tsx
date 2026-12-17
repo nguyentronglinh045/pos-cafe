@@ -80,7 +80,9 @@ describe("Settings section (mock runtime)", () => {
     expect(screen.getByTestId("pairing-instructions")).toHaveTextContent(PAIRING_INSTRUCTIONS);
     expect(issue).toHaveBeenCalledTimes(1);
     const [link] = drawn();
-    expect(link).toMatch(new RegExp(`^${location.origin.replace(/[.]/g, "\\.")}/#pair-token=[A-Za-z0-9_-]{43}$`));
+    const prefix = `${location.origin}/#pair-token=`;
+    expect(link.slice(0, prefix.length)).toBe(prefix);
+    expect(link.slice(prefix.length)).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(parseFloat(screen.getByTestId("pairing-qr-image").style.width)).toBeGreaterThanOrEqual(240);
     expect(document.body.textContent).not.toContain(link.split("=")[1]);
   });

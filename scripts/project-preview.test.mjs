@@ -1,5 +1,5 @@
 import test from 'node:test';
-import {deployPublicDemo,domain as publicDemoDomain} from './project-public-demo.mjs';
+import {bundleTargets,deployPublicDemo,domain as publicDemoDomain} from './project-public-demo.mjs';
 import assert from 'node:assert/strict';
 import {hash} from './project-ci-results.mjs';
 import {ignorePreview,previewBuildEnvironment,buildPreview,validatePreviewPolicy,previewProjectConfiguration,deployPreview} from './project-preview.mjs';
@@ -703,4 +703,10 @@ test('a protected Preview is read with its single automation bypass, sent only t
     const refused=fixture({project:mutate});await reject(refused.run,'HEALTH');
     assert.equal(refused.calls.some(previewHost),false);assert.equal(refused.stages.includes('COMPLETE'),false);
   }
+});
+test('public demo check accepts only the exact backend URL in the bundle',()=>{
+  const backend='https://syntheticref.supabase.co';
+  for(const bundle of [`a="${backend}";`,`a=\`${backend}\``,`b="${backend}/functions/v1"`])assert.equal(bundleTargets(bundle,backend),true);
+  for(const bundle of ['','a="https://otherref.supabase.co"',`a="${backend}.evil.test"`,`a="${backend}m"`,`a="${backend}-x.test"`,'a="https://xsyntheticref.supabase.co"'])
+    assert.equal(bundleTargets(bundle,backend),false);
 });

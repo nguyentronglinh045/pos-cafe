@@ -174,20 +174,22 @@ export function imageMeasurementReporterControl(root,parent,{sourceSHA,lockSHA})
  const out=collectRuntimeDiagnosticFacts([{failure:control.failure??failure}],'t04',t04SafeFailureMetric)[0];
  check(JSON.stringify(out)===JSON.stringify(facts));return{candidatePassed:6,imageFailureObserved:1,coverage:control.coverage};
 }
+// JSON is valid JavaScript except for characters that a generated source file must escape.
+export const codeLiteral=value=>JSON.stringify(value).replace(/[<>\u2028\u2029]/g,char=>'\\u'+char.charCodeAt(0).toString(16).padStart(4,'0'));
 export function diagnosticReporterSelftest(root,parent,{sourceSHA,lockSHA}){
  const summary={run:7,pass:0,states:[...DIAGNOSTIC_CONTROL_STATES],sourceSHA,lockSHA,fullPipeline:true,mutationChecks:0};
  for(const mode of DIAGNOSTIC_CONTROL_STATES.slice(0,5)){
   if(mode==='failed'){candidateInventoryReporterControl(root,parent,{sourceSHA,lockSHA});compatibilityExtraReporterControl(root,parent,{sourceSHA,lockSHA});imageMeasurementReporterControl(root,parent,{sourceSHA,lockSHA});}
   const dir=join(parent,'diagnostic-'+mode);mkdirSync(dir);const file=join(dir,'case.spec.mjs'),config=join(dir,'config.mjs');
   const ready=join(dir,'ready');
-  const body=mode==='failed'?"throw new Error('UNEXPECTED_LEGACY_FINANCIAL_GRANT');":mode==='metadata-absent'?"throw new Error('PRIVATE_DIAGNOSTIC_SENTINEL');":mode==='interrupted'?`(await import('node:fs')).writeFileSync(${JSON.stringify(ready)},'ready');await new Promise(()=>{});`:mode==='timedOut'?"await new Promise(()=>{});":"";
+  const body=mode==='failed'?"throw new Error('UNEXPECTED_LEGACY_FINANCIAL_GRANT');":mode==='metadata-absent'?"throw new Error('PRIVATE_DIAGNOSTIC_SENTINEL');":mode==='interrupted'?`(await import('node:fs')).writeFileSync(${codeLiteral(ready)},'ready');await new Promise(()=>{});`:mode==='timedOut'?"await new Promise(()=>{});":"";
   writeFileSync(file,`import{test}from'@playwright/test';test.describe('suite',()=>{test('required',async()=>{${body}});});\n`);
   const teardown=join(dir,'teardown.mjs');if(mode==='runner-error')writeFileSync(teardown,"export default()=>{throw new Error('UNEXPECTED_LEGACY_FINANCIAL_GRANT');};\n");
   writeFileSync(config,`export default ${JSON.stringify({testDir:dir,testMatch:'case.spec.mjs',workers:1,retries:0,repeatEach:1,forbidOnly:true,timeout:mode==='timedOut'?100:mode==='interrupted'?0:3000,globalTimeout:6000,...(mode==='runner-error'?{globalTeardown:teardown}:{})})};\n`);
   const cli=resolve(root,'node_modules/@playwright/test/cli.js'),bootstrap=join(dir,'interrupt.mjs');
   // Emit the signal inside the CLI process after the required case starts.
   // process.kill(...,'SIGINT') on Windows terminates before reporter teardown.
-  if(mode==='interrupted')writeFileSync(bootstrap,`import{existsSync}from'node:fs';import{pathToFileURL}from'node:url';const timer=setInterval(()=>{if(existsSync(${JSON.stringify(ready)})){clearInterval(timer);process.emit('SIGINT');}},20);timer.unref();await import(pathToFileURL(${JSON.stringify(cli)}).href);\n`);
+  if(mode==='interrupted')writeFileSync(bootstrap,`import{existsSync}from'node:fs';import{pathToFileURL}from'node:url';const timer=setInterval(()=>{if(existsSync(${codeLiteral(ready)})){clearInterval(timer);process.emit('SIGINT');}},20);timer.unref();await import(pathToFileURL(${codeLiteral(cli)}).href);\n`);
   const argv=[mode==='interrupted'?bootstrap:cli,'test','--config',config,'--reporter','./scripts/permission-runtime-playwright-reporter.mjs'];
   const context={stage:'diagnostic-'+mode.toLowerCase(),runner:'playwright',sourceSHA,sourceFingerprint:runtimeHash('diagnostic:'+sourceSHA),lockSHA,
    configSHA:runtimeHash(readFileSync(config)),runId:process.env.GITHUB_RUN_ID??'1',invocationSHA:runtimeHash(argv),sourceRoot:root,outputRoot:dir};
