@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import SmokeFailureReporter, { PROJECT_LANES, projectLanePhases, mergeLaneSummaries, foundationAssertion, smokeStepDiagnostic, smokeTraceDiagnostics, smokeTraceEvents, smokeTraceSnapshotFacts, smokeTraceExpectFacts, sourceBinding, vitestCounts, nodeCounts, smokeCounts, smokePreflightCounts, uiCounts, publicSummary, privateDiagnostics, nodeTapFailureDiagnostics, NODE_FAILURE_ERRNOS, guardFailureCode, PROJECTS, PROJECT_PHASES, hash } from './project-ci-results.mjs';
+import SmokeFailureReporter, { uiAuditFailureMetrics, PROJECT_LANES, projectLanePhases, mergeLaneSummaries, foundationAssertion, smokeStepDiagnostic, smokeTraceDiagnostics, smokeTraceEvents, smokeTraceSnapshotFacts, smokeTraceExpectFacts, sourceBinding, vitestCounts, nodeCounts, smokeCounts, smokePreflightCounts, uiCounts, publicSummary, privateDiagnostics, nodeTapFailureDiagnostics, NODE_FAILURE_ERRNOS, guardFailureCode, PROJECTS, PROJECT_PHASES, hash } from './project-ci-results.mjs';
 import ArchitectureCaseReporter, { capturedCommand, trackedFingerprint, lightEnvironment, checkoutGit, allocatedBytes, coreLimitDisabled, browserRuntimeControlCanStart, gitCommitParents } from './project-ci.mjs';
 import { lightService, lightOwnerMatches, withLightCorePattern, stopLightUnit, coreDumpDisabled, linuxCorePatternAdapter } from './project-ci-launch.mjs';
 import { verifyReleaseRun, verifyReleaseEnvironment, verifyReleaseFiles, PRODUCTION_ENABLED } from './project-release.mjs';
@@ -1222,4 +1222,40 @@ test('the required check always runs after the lanes and cannot be skipped into 
   assert.ok(lane.includes('lane: [' + Object.keys(PROJECT_LANES).join(', ') + ']')); assert.ok(lane.includes('fail-fast: false'));
   assert.match(light, /\n    name: Build, unit, tooling and mock UI\n    needs: lane\n    if: always\(\) && /);
   assert.ok(light.includes('project-ci.mjs --merge "$RUNNER_TEMP/lanes"') && light.includes('test "$LANE_RESULT" = success'));
+});
+
+test('UI tool failures name only tracked UI test files and stay out of other phases', () => {
+  const files = ['ui-audit/watch.test.mjs', 'ui-remake/capture.test.mjs', 'scripts/a.test.mjs'];
+  const project = (id, location) => {
+    const result = privateDiagnostics(nodeTap(nodeFailureBlock(location)), null, files, '/source');
+    return publicSummary(binding, PROJECT_PHASES.slice(0, PROJECT_PHASES.indexOf(id) + 1).map(item => ({ id: item, status: item === id ? 'FAIL' : 'PASS',
+      elapsedMs: 1, exitCode: item === id ? 1 : 0, invocationSHA: digest, reportSHA: digest, counts: null, diagnostic: item === id ? result : null })),
+    { source: digest, lock: digest }).phases.at(-1).diagnostic;
+  };
+  for (const file of files.slice(0, 2)) {
+    const shown = project('ui-tools', '/source/' + file + ':31:5');
+    assert.deepEqual(shown.failedFiles, [file]); assert.equal(shown.metrics.nodeFailureLine, 31); assert.ok(shown.codes.includes('NODE_TEST_FAILURE'));
+    const hidden = project('node-tools', '/source/' + file + ':31:5');
+    assert.deepEqual(hidden.failedFiles, []); assert.equal(hidden.metrics.nodeFailureLine, undefined); assert.equal(hidden.codes.includes('NODE_TEST_FAILURE'), false);
+  }
+  assert.deepEqual(project('ui-tools', '/source/scripts/a.test.mjs:31:5').failedFiles, []);
+  for (const path of ['ui-audit/private.test.mjs', 'ui-audit/out/x.test.mjs', 'ui-audit/run.mjs'])
+    assert.deepEqual(project('ui-tools', '/source/' + path + ':1:1').failedFiles, []);
+});
+
+test('UI audit failure facts are finite ordinals without finding or error text', () => {
+  const config = { viewports: [{ name: 'desktop' }, { name: 'tablet' }], states: [{ name: 'landing' }, { name: 'floor' }] };
+  const setup = uiAuditFailureMetrics(' ok   desktop  landing   0 finding(s), 0 new\nSETUP-FAIL tablet   floor                    steps: FAKE_PRIVATE_TOKEN\n', config);
+  assert.deepEqual(setup, { uiAuditCompletedPairs: 1, uiAuditSetupFailures: 1, uiAuditNewFindingPairs: 0,
+    uiAuditFailedViewportOrdinal: 2, uiAuditFailedStateOrdinal: 2, uiAuditFailedStageOrdinal: 7 });
+  const finding = uiAuditFailureMetrics('FAIL  desktop  floor                    3 finding(s), 1 new  [scoped to top layer FAKE_PRIVATE_TOKEN]', config);
+  assert.deepEqual(finding, { uiAuditCompletedPairs: 0, uiAuditSetupFailures: 0, uiAuditNewFindingPairs: 1,
+    uiAuditFailedViewportOrdinal: 1, uiAuditFailedStateOrdinal: 2 });
+  const unknown = uiAuditFailureMetrics('SETUP-FAIL all      __run__                  FAKE_PRIVATE_TOKEN: x\nSETUP-FAIL all      __run__  matrix: x', config);
+  assert.equal(unknown.uiAuditFailedStageOrdinal, 3); assert.equal(unknown.uiAuditFailedStateOrdinal, 0);
+  const rows = id => PROJECT_PHASES.slice(0, PROJECT_PHASES.indexOf(id) + 1).map(item => ({ id: item, status: item === id ? 'FAIL' : 'PASS', elapsedMs: 1,
+    exitCode: item === id ? 1 : 0, invocationSHA: digest, reportSHA: digest, counts: null,
+    diagnostic: item === id ? { codes: ['COMMAND_FAILED'], metrics: { ...setup }, failedFiles: [] } : null }));
+  assert.deepEqual(publicSummary(binding, rows('ui-audit'), { source: digest, lock: digest }).phases.at(-1).diagnostic.metrics, setup);
+  assert.deepEqual(publicSummary(binding, rows('smoke'), { source: digest, lock: digest }).phases.at(-1).diagnostic.metrics, {});
 });

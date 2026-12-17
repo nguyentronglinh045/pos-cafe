@@ -35,8 +35,10 @@ const NODE_FAILURE_PUBLIC_LIMITS = Object.freeze({nodeFailureCount:10000, nodeFa
 // Keep source membership private and attached to the parser's actual object.
 // A cloned/forged diagnostic cannot extend the public script-path allowlist.
 const nodeFailureFiles = new WeakMap();
-const scriptTestPath = value => typeof value === 'string' && /^scripts\/[A-Za-z0-9_./-]+\.test\.mjs$/.test(value)
+const scriptTestPath = value => typeof value === 'string' && /^(?:scripts\/[A-Za-z0-9_./-]+|ui-(?:audit|remake)\/[A-Za-z0-9_.-]+)\.test\.mjs$/.test(value)
   && value.split('/').every(part => part !== '' && part !== '.' && part !== '..');
+// Two phases run node:test; each may name only its own tracked test files.
+const nodeTestPhase = path => path.startsWith('scripts/') ? 'node-tools' : 'ui-tools';
 
 // This is a deliberately narrow reader of Node's TAP reporter, not a YAML
 // parser. Never inspect error/expected/actual/stack text or a test's title.
@@ -888,6 +890,32 @@ export function uiCounts(output, findings, config) {
     fail: 0, skip: 0, acceptedFindings: findings.length };
 }
 
+// Failure-only facts of the full UI audit matrix. Ordinals index the committed
+// config and stage list; finding text, selectors and error text stay private.
+const UI_AUDIT_STAGES = Object.freeze(['server-start', 'browser-start', 'matrix', 'context', 'detector-install', 'navigation', 'steps',
+  'settle-fonts', 'detector', 'annotation', 'screenshot', 'context-cleanup', 'cleanup', 'source-validation', 'interrupted']);
+const UI_AUDIT_PUBLIC_LIMITS = Object.freeze({ uiAuditCompletedPairs: 10000, uiAuditSetupFailures: 10000, uiAuditNewFindingPairs: 10000,
+  uiAuditFailedViewportOrdinal: 16, uiAuditFailedStateOrdinal: 1000, uiAuditFailedStageOrdinal: UI_AUDIT_STAGES.length });
+export function uiAuditFailureMetrics(output, config) {
+  const ordinal = (items, name) => items.findIndex(item => item.name === name) + 1;
+  const metrics = { uiAuditCompletedPairs: 0, uiAuditSetupFailures: 0, uiAuditNewFindingPairs: 0 };
+  let first = null;
+  for (const line of output.split(/\r?\n/)) {
+    const pair = /^( ok |FAIL)  (\S+) +(\S+) +[0-9]+ finding\(s\), [0-9]+ new/.exec(line);
+    const setup = /^SETUP-FAIL (\S+) +(\S+) +([a-z-]+):/.exec(line);
+    if (pair?.[1] === ' ok ') metrics.uiAuditCompletedPairs++;
+    else if (pair) { metrics.uiAuditNewFindingPairs++; first ??= { viewport: pair[2], state: pair[3] }; }
+    else if (setup) { metrics.uiAuditSetupFailures++; first ??= { viewport: setup[1], state: setup[2], stage: setup[3] }; }
+  }
+  if (first) {
+    metrics.uiAuditFailedViewportOrdinal = ordinal(config.viewports, first.viewport);
+    metrics.uiAuditFailedStateOrdinal = ordinal(config.states, first.state);
+    if (first.stage) metrics.uiAuditFailedStageOrdinal = UI_AUDIT_STAGES.indexOf(first.stage) + 1;
+  }
+  return metrics;
+}
+
+const nodeDiagnosticAllowed = (id, diagnostic) => [...nodeFailureFiles.get(diagnostic) ?? []].some(path => nodeTestPhase(path) === id);
 function publicDiagnosticControls(value,binding,fingerprints){
   const states=['failed','timedOut','interrupted','runner-error','metadata-absent','wrapper-failure','transport-refusal'];
   if(!value||value.sourceSHA!==binding.sourceSHA||value.lockSHA!==fingerprints.lock||value.run!==7||value.pass!==7
@@ -912,9 +940,9 @@ export function publicSummary(binding, rows, fingerprints, lane = null) {
    ...(id==='runtime-reporters'&&Object.hasOwn(counts,'diagnosticControls')?{diagnosticControls:publicDiagnosticControls(counts.diagnosticControls,binding,fingerprints)}:{}),
    ...(id==='edge-resolution'?{edgeResolution:publicEdgeResolution(counts.edgeResolution,binding.sourceSHA)}:{})} : null,
     diagnostic: diagnostic ? { codes: diagnostic.codes.filter(code => DIAGNOSTIC_CODES.includes(code)
-      && (code !== 'NODE_TEST_FAILURE' || id === 'node-tools' && nodeFailureFiles.has(diagnostic))),
+      && (code !== 'NODE_TEST_FAILURE' || nodeDiagnosticAllowed(id, diagnostic))),
       metrics: Object.fromEntries(Object.entries(diagnostic.metrics).filter(([key, value]) =>
-        ['numTotalTests', 'numPassedTests', 'numFailedTests', 'numPendingTests', 'numRuntimeErrorTestSuites', 'architectureAssertion', ...Object.keys(EDGE_PROBE_PUBLIC_LIMITS), ...Object.keys(NODE_FAILURE_PUBLIC_LIMITS),
+        ['numTotalTests', 'numPassedTests', 'numFailedTests', 'numPendingTests', 'numRuntimeErrorTestSuites', 'architectureAssertion', ...Object.keys(EDGE_PROBE_PUBLIC_LIMITS), ...Object.keys(NODE_FAILURE_PUBLIC_LIMITS), ...Object.keys(UI_AUDIT_PUBLIC_LIMITS),
           'pg16Operation','pg16Step','pg16ErrorCodeOrdinal','pg16ErrorNameOrdinal','pg16ErrorMatcherOrdinal',
           'pg16RunnerErrors','pg16HookErrors','pg16FailedTests','pg16RootRemoved','pg16ProcessReleased',
           'minimumObservedFreeBytes', 'initialFreeBytes', 'freeSpaceDecreaseBytes', 'ownedBytesAtCheckpoint', 'coreFileCount', 'coreAllocatedBytes', 'largestOwnedFileBytes', 'kernelCorePipe',
@@ -940,9 +968,10 @@ export function publicSummary(binding, rows, fingerprints, lane = null) {
           'smokeExpected', 'smokeUnexpected', 'smokeSkipped', 'smokeFlaky', 'smokeProgressIndex', 'smokeProgressTotal',
           'memoryCurrentBytes', 'peakMemoryBytes', 'pidsCurrent', 'peakPids', 'oomEvents', 'oomKills', 'pidsLimitEvents'].includes(key) && integer(value)
           &&(!Object.hasOwn(PG16_PUBLIC_LIMITS,key)||value<=PG16_PUBLIC_LIMITS[key])&&(!Object.hasOwn(EDGE_PROBE_PUBLIC_LIMITS,key)||value<=EDGE_PROBE_PUBLIC_LIMITS[key])
-          &&(!Object.hasOwn(NODE_FAILURE_PUBLIC_LIMITS,key)||id==='node-tools'&&nodeFailureFiles.has(diagnostic)&&value>0&&value<=NODE_FAILURE_PUBLIC_LIMITS[key]))),
+          &&(!Object.hasOwn(NODE_FAILURE_PUBLIC_LIMITS,key)||nodeDiagnosticAllowed(id,diagnostic)&&value>0&&value<=NODE_FAILURE_PUBLIC_LIMITS[key])
+          &&(!Object.hasOwn(UI_AUDIT_PUBLIC_LIMITS,key)||id==='ui-audit'&&value<=UI_AUDIT_PUBLIC_LIMITS[key]))),
       failedFiles: diagnostic.failedFiles.filter(path => /^(?:src|tests)\/[A-Za-z0-9_./-]+\.(?:ts|tsx|mjs)$/.test(path)
-        || id==='node-tools'&&scriptTestPath(path)&&nodeFailureFiles.get(diagnostic)?.has(path)).slice(0, 32) } : null }));
+        || scriptTestPath(path)&&nodeTestPhase(path)===id&&nodeFailureFiles.get(diagnostic)?.has(path)).slice(0, 32) } : null }));
   // A lane is never a complete result; only mergeLaneSummaries emits v2.
   return { schemaVersion: lane === null ? 'pos-cafe-light-ci-v2' : 'pos-cafe-light-ci-lane-v1', ...(lane === null ? {} : { lane }), verificationScope: 'LIGHT_NATIVE_PG16_AND_EDGE_RESOLUTION_ONLY', repository: PROJECT_REPOSITORY, repositoryID: PROJECT_REPOSITORY_ID,
     event: binding.event, sourceSHA: binding.sourceSHA, prHeadSHA: binding.prHeadSHA, workflowSHA: binding.workflowSHA,
