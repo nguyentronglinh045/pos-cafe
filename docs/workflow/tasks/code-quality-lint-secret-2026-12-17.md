@@ -31,7 +31,7 @@ AI đề xuất bốn mục: (1) thành viên khác review PR trên GitHub; (2) 
 
 | PR | Merge | Nội dung |
 | --- | --- | --- |
-| [#110](https://github.com/nguyentronglinh045/pos-cafe/pull/110) | `cf03111` | `eslint.config.js`, lệnh `npm run lint`, workflow `Code quality` với job `Lint`. Job `Secret scan` trong workflow `Security scan`, `.gitleaks.toml`, `.gitleaksignore`. Sửa lỗi lint trong 83 file mã, test và script. Trong 83 file này có `scripts/permission-ci1-intake.test.mjs`: số gói tarball đếm trong `package-lock.json` đổi từ 377 thành 477 do thêm devDependencies, không phải sửa lỗi lint. Cập nhật hash ghim trong `ci/release-policy.json` và `ci/backend-only-tests.json`; thêm đoạn mô tả vào `README.md`. |
+| [#110](https://github.com/nguyentronglinh045/pos-cafe/pull/110) | `cf03111` | `eslint.config.js`, lệnh `npm run lint`, workflow `Code quality` với job `Lint`. Job `Secret scan` trong workflow `Security scan`, `.gitleaks.toml`, `.gitleaksignore`. Sửa 83 file mã, test và script: 82 file sửa lỗi lint; file còn lại là `scripts/permission-ci1-intake.test.mjs`, nơi số gói tarball đếm trong `package-lock.json` đổi từ 377 thành 477 do thêm devDependencies, không phải sửa lỗi lint. Cập nhật hash ghim trong `ci/release-policy.json` và `ci/backend-only-tests.json`; thêm đoạn mô tả vào `README.md`. |
 
 Phiên bản: ESLint 10.17.0, @eslint/js 10.0.1, typescript-eslint 8.76.0, eslint-plugin-react-hooks 7.1.1, globals 17.15.0. gitleaks 8.30.1 không nằm trong `package.json`; job tải bản phát hành chính thức và kiểm SHA-256 ghim trong workflow trước khi chạy.
 
@@ -131,6 +131,7 @@ Một subagent không tham gia tạo nội dung, chỉ đọc, kiểm cả đún
 | Vòng | Candidate | Kết quả |
 | --- | --- | --- |
 | 1 | `0909012` | [CHANGES_REQUESTED](code-quality-lint-secret-2026-12-17/review-r1.md) |
+| 2 | `bba0603` | [APPROVE](code-quality-lint-secret-2026-12-17/review-r2.md) |
 
 | Finding | Loại | Nội dung | Xử lý |
 | --- | --- | --- | --- |
@@ -142,3 +143,7 @@ Một subagent không tham gia tạo nội dung, chỉ đọc, kiểm cả đún
 | Q6 | không chặn | Gộp nhóm quy tắc nới | Tách toàn cục và theo nhóm file, thêm `ignoreRestSiblings` |
 | Q7 | không chặn | Merge chưa review lệch CICD-01 | Ghi dữ kiện ở mục Review |
 | Q8 | không chặn | Thứ tự bật cài đặt | Ghi nguồn là phiên làm việc của AI |
+| R1 | không chặn (vòng 2) | Câu về 83 file vênh nhau | Ghi 82 file sửa lỗi lint và 1 file cập nhật số tarball |
+| R2 | không chặn (vòng 2) | Claim chưa chặn ý mọi chỗ tắt đều có lý do | Thêm vào danh sách "Không viết" |
+
+R1 và R2 sửa câu chữ sau vòng 2, chưa được review lại.
