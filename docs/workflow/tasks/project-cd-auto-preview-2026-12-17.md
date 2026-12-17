@@ -64,7 +64,7 @@ PR #93 từ nhánh `ci/auto-deploy-20261216` gồm hai commit: `79542b3` (trigge
 | AP-T07 public demo tự khởi động | [49947633352](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49947633352), `cc33494` | `preflight` 01:06:50–01:07:18 UTC | `preflight` thành công; job `approval` chờ môi trường `Production`, người duyệt `nguyentronglinh045`. Trang này không ghi kết quả publish. |
 
 - Thời gian từ lúc merge PR #93 (00:46:25 UTC, sự kiện push khởi động chuỗi) tới khi Preview tự động xong (01:06:45 UTC): khoảng 20 phút 20 giây, gồm CI 19 phút 05 giây và Preview khoảng 70 giây.
-- Điều kiện kích hoạt, hủy lượt cũ và nhóm concurrency trong hai workflow không có test Node; chúng được kiểm bằng đọc YAML (tác giả và R-EVID) và bằng lượt chạy thật ở trên.
+- Điều kiện kích hoạt, hủy lượt cũ và nhóm concurrency trong hai workflow không có test Node; chúng được kiểm bằng đọc YAML (tác giả và R-EVID). Lượt chạy thật ở trên chỉ chứng minh phần kích hoạt; việc hủy lượt cũ chưa được quan sát trên lượt thật.
 - Kiểm nghiệp vụ trên URL Preview: chưa chạy.
 
 ### Giải thích code và review code
@@ -140,3 +140,14 @@ Vòng 2 trên candidate `b5486b3`: R-SCOPE trả CHANGES_REQUESTED với 2 lỗi
 | N-c | không chặn | Đếm lại: 5 lượt chỉ đạt sau khi chạy lại, 2 lượt từ push tới lúc xanh mất khoảng 33 phút. Lượt 48811398779 đã đạt ở lần đầu, lần chạy lại sau đó không tính. |
 | N-d | không chặn | Q-CD-AUTO-01 viết theo mẫu câu hỏi: tình huống, phương án, khuyến nghị của AI, tác động, trạng thái trong lúc chờ. |
 | N-e | không chặn | Giới hạn ghi "bundle mang SHA ngắn (7 ký tự đầu) của nguồn". |
+
+R-EVID vòng 2 trên `b5486b3` trả CHANGES_REQUESTED với 3 lỗi chặn ([báo cáo](project-cd-auto-preview-2026-12-17/review-r2-evid.md)). Lỗi 2 (số lượt vượt 30 phút) và lỗi 3 (FP-T08) trùng N-c và V2-01 ở trên, đã sửa ở `73be881`.
+
+| Finding | Loại | Xử lý |
+| --- | --- | --- |
+| R-EVID V2-1 | chặn | AP03 và AP-T03 tách hai trường hợp: cờ rotation và cấu hình thiếu dừng `CONFIG` trước POST; đổi chế độ trong lúc chạy bị phát hiện ở `RECHECK` sau POST, báo `CONFIG`, không `COMPLETE`. |
+| R-EVID V2-2, V2-3 | chặn | Đã sửa ở `73be881` (N-c, V2-01). |
+| Proposal lặp câu, ghi chú CICD-05 | không chặn | Đã sửa ở `73be881` (V2-02, N-a). |
+| design "lượt tay không bị hủy" | không chặn | Đổi thành "không bị lượt tự động hủy". |
+| Lượt thật chứng minh hủy lượt | không chặn | Hồ sơ và testplan ghi lượt thật chỉ chứng minh phần kích hoạt; hủy lượt cũ chưa quan sát. |
+| Ghi chú `>` cuốn đoạn SHALL | không chặn | Thêm dòng trống sau mỗi ghi chú dẫn ngược trong spec. |

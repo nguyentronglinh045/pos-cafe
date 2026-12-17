@@ -10,13 +10,13 @@ Với Preview, bước dispatch tay và người duyệt trong FP-T08 và CD-02 
 | --- | --- | --- |
 | AP-T01 | Sự kiện `workflow_run` hợp lệ và sai (action, run id, attempt, nguồn, lượt CI, ngữ cảnh); dispatch tay đặt `data_mode: auto` | Lượt hợp lệ lấy đúng SHA/lượt CI; mọi lỗi dừng trước POST (`CONTEXT`, `CI`). Test Node "automatic Preview takes source and CI…", "automatic Preview context and CI run fail closed…". |
 | AP-T02 | Environment Preview không reviewer, chỉ owner, reviewer khác, thêm nhánh, admin bypass | Hai cấu hình đầu được nhận; còn lại `PREVIEW_GUARD` trước request provider. Test Node "Preview accepts no reviewer or exactly the owner…". |
-| AP-T03 | Lượt tự động với cấu hình mock, supabase, khóa mã hóa; cờ rotation, cấu hình thiếu, đổi chế độ giữa lượt | Theo đúng cấu hình; ba trường hợp sau dừng `CONFIG`, không POST. Test Node "automatic Preview takes source…", "automatic Preview refuses the rotation flag…". |
+| AP-T03 | Lượt tự động với cấu hình mock, supabase, khóa mã hóa; cờ rotation, cấu hình thiếu; cấu hình đổi chế độ trong lúc chạy | Theo đúng cấu hình; cờ rotation và cấu hình thiếu dừng `CONFIG` trước POST; đổi chế độ bị phát hiện ở `RECHECK` sau đúng một POST, báo `CONFIG`, không `COMPLETE`. Test Node "automatic Preview takes source…", "automatic Preview refuses the rotation flag…". |
 | AP-T04 | Trang và bundle đúng; 404, không có script, bundle là HTML, sai SHA, thiếu URL staging, lỗi mạng, lần đầu 503; bảo vệ có một, không có, hai hoặc bypass sai dạng | Đúng thì PASS; sai thì `HEALTH` sau 3 lần, không `COMPLETE`; 503 lần đầu rồi đúng thì PASS; bypass chỉ gửi tới host mới, không có trong receipt, cấu hình sai báo `HEALTH` không request. Ba test Node về health check và kiểm đột biến. |
 | AP-T05 | Public demo nhận lượt Preview tự động, chọn lượt CI push; nhận dispatch và `workflow_run`, từ chối sự kiện khác | Test Node "automatic release starts only from a successful automatic Preview…", "public demo accepts a manual or automatic main run…". |
 | AP-T06 | Lượt thật đầu tiên sau merge: CI push trên `main` rồi Preview tự động | Preview READY, đủ chặng tới `HEALTH`, receipt `healthCheck: PASS`; ghi thời gian từ push. |
 | AP-T07 | Public demo tự khởi động sau AP-T06 | Preflight đạt, job `approval` chờ môi trường production. |
 
-Điều kiện trigger, hủy lượt và concurrency nằm trong YAML, không có test Node; kiểm bằng đọc workflow và AP-T06/AP-T07.
+Điều kiện trigger, hủy lượt và concurrency nằm trong YAML, không có test Node; kiểm bằng đọc workflow. AP-T06/AP-T07 chỉ chứng minh phần kích hoạt; việc hủy lượt cũ chưa được quan sát trên lượt thật.
 
 ## Image hook/JWT regression — 23/10/2026
 
