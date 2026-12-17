@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, mkdtempSync, ls
 import { resolve, join } from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { hash, sourceBinding, foundationAssertion, vitestCounts, nodeCounts, smokeCounts, smokePreflightCounts, uiCounts, publicSummary, mergeLaneSummaries, projectLanePhases, PROJECT_LANES, privateDiagnostics, smokeTraceDiagnostics, guardFailureCode } from './project-ci-results.mjs';
+import { hash, sourceBinding, foundationAssertion, vitestCounts, nodeCounts, smokeCounts, smokePreflightCounts, uiCounts, uiAuditFailureMetrics, publicSummary, mergeLaneSummaries, projectLanePhases, PROJECT_LANES, privateDiagnostics, smokeTraceDiagnostics, guardFailureCode } from './project-ci-results.mjs';
 import { lightOwnerMatches } from './project-ci-launch.mjs';
 import {edgeResolutionCounts} from './permission-edge-resolution.mjs';
 import { pinUiActionRoot } from './permission-pin-ui-policy.mjs';
@@ -274,6 +274,10 @@ export async function main() {
     if (!valid && info?.isFile()) {
       let report = null; try { report = diagnosticReport ? json(diagnosticReport) : null; } catch { /* missing report stays unknown */ }
       diagnostic = privateDiagnostics(readFileSync(output, 'utf8'), report, paths, root, result.blocked === false);
+      if (id === 'ui-audit') {
+        try { Object.assign(diagnostic.metrics, uiAuditFailureMetrics(readFileSync(output, 'utf8'), JSON.parse(readFileSync(join(root, 'ui-audit/config.json'), 'utf8')))); }
+        catch { /* the primary FAIL stands without these facts */ }
+      }
       if (id === 'smoke-preflight') {
         const trace = smokeTraceDiagnostics(report, root, paths);
         diagnostic.codes.push(...trace.codes);
@@ -407,9 +411,10 @@ export async function main() {
       return { detectedFindings: 23 };
     });
     Object.assign(env,staticEnv);
+    // Passing audits take 395-441 s; the child stops itself at 600 s.
     try { await phase('ui-audit', process.execPath, ['scripts/permission-runtime-pin-ui.mjs'], output => uiCounts(output,
       JSON.parse(readFileSync(join(root, 'ui-audit/report.json'), 'utf8')),
-      JSON.parse(readFileSync(join(root, 'ui-audit/config.json'), 'utf8'))));
+      JSON.parse(readFileSync(join(root, 'ui-audit/config.json'), 'utf8'))), undefined, 630000);
     } finally { for(const [key,value]of Object.entries(previous)){if(value===undefined)delete env[key];else env[key]=value;} }
   } catch { /* Fixed phase status only; never echo raw errors. */ }
   const summary = { ...publicSummary(binding, rows, fingerprints, lane), sourceProfile: 'PERMISSION_APP_LIGHT',

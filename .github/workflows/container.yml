@@ -1,0 +1,58 @@
+name: Container image
+
+# Builds the self-contained mock image on the runner, starts it and checks it.
+# Nothing is pushed to a registry and no secret is available.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: Build and check the container image
+    if: github.repository == 'nguyentronglinh045/pos-cafe' && github.repository_id == '1263057386'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Build the image
+        run: docker build --build-arg "SOURCE_SHA=${GITHUB_SHA::7}" --tag "pos-cafe-demo:$GITHUB_SHA" .
+      - name: Start it with a read-only root and no capabilities
+        run: |
+          docker run --detach --name demo --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges --publish 127.0.0.1:8080:8080 "pos-cafe-demo:$GITHUB_SHA"
+      - name: Check page, bundle, SPA route, API refusal and user
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 30); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' demo)" = healthy ] && break
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' demo)" = healthy
+          base=http://127.0.0.1:8080
+          code() { curl --silent --output /dev/null --write-out '%{http_code}' "$base$1"; }
+          curl --fail --silent "$base/" > page.html
+          asset="$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' page.html | head -n 1)"
+          test -n "$asset"
+          curl --fail --silent "$base$asset" > bundle.js
+          grep -qF "${GITHUB_SHA::7}" bundle.js
+          curl --fail --silent "$base/any/spa/route" | cmp - page.html
+          test "$(code /assets/missing.js)" = 404
+          test "$(code /api/owner-otp)" = 404
+          test "$(docker exec demo id -u)" != 0
+          docker image inspect --format 'Image size: {{.Size}} bytes' "pos-cafe-demo:$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Show container log on failure
+        if: failure()
+        run: docker logs demo || true

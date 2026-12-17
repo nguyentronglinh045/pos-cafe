@@ -105,7 +105,7 @@ async function main(){
  const privateRoot=join(root,'artifacts','permission-pin-ui-private-'+binding.runId+'-'+binding.attempt);freshDirectory(root,privateRoot);freshDirectory(root,out);
  const cg='/sys/fs/cgroup/system.slice/'+layout.unit;
  for(const[k,v]of Object.entries({'cpu.max':'300000 100000','memory.max':String(8*1024**3),'memory.swap.max':'0','pids.max':'1024'}))check(readFileSync(cg+'/'+k,'utf8').trim()===v);
- const baseline=hash(readFileSync(root+'/ui-audit/baseline.json')),started=Date.now(),childDeadline=started+450000;
+ const baseline=hash(readFileSync(root+'/ui-audit/baseline.json')),started=Date.now(),childDeadline=started+600000;
  const target=spawnSync(process.execPath,['ui-audit/run.mjs','--state','required-pin-change'],{cwd:root,env:process.env,timeout:120000,killSignal:'SIGKILL',maxBuffer:1024**2});
  const raw=Buffer.concat([target.stdout??Buffer.alloc(0),target.stderr??Buffer.alloc(0)]);writeFileSync(privateRoot+'/target-private.log',raw,{flag:'wx',mode:0o600});guard();
  check(!target.error&&!target.signal&&[0,1].includes(target.status)&&hash(readFileSync(root+'/ui-audit/baseline.json'))===baseline);
