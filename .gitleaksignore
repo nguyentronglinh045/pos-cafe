@@ -1,0 +1,72 @@
+# Findings from the "Secret scan" job that were checked by hand and are not
+# secrets. Each line is one gitleaks fingerprint (commit:file:rule:line), so a
+# new finding, even in the same file, still fails the job. Checked 17/12/2026.
+
+# Canary string the test plants to check redaction
+0781f755737747fc8cc810ac5484b12d892013a4:scripts/permission-ci1-harness.test.mjs:generic-api-key:80
+a47b0750f8e775fca34feca6d21dc5c4f47de7cc:scripts/permission-ci1-harness.test.mjs:generic-api-key:25
+
+# Git commit SHA
+102a8f9df6d73c0aa1dce3e9ee255e58a611b8ae:docs/implementation-log/phase-27-timeout-evidence-2026-09-14/independent-auditor.mjs.txt:generic-api-key:176
+
+# SHA-256 of a migration file named *_key.sql
+102a8f9df6d73c0aa1dce3e9ee255e58a611b8ae:docs/implementation-log/phase-27-timeout-evidence-2026-09-14/initial-preflight.json:generic-api-key:21
+102a8f9df6d73c0aa1dce3e9ee255e58a611b8ae:docs/implementation-log/phase-27-timeout-evidence-2026-09-14/initial-preflight.json:generic-api-key:28
+102a8f9df6d73c0aa1dce3e9ee255e58a611b8ae:docs/implementation-log/phase-27-timeout-evidence-2026-09-14/postflight.json:generic-api-key:21
+102a8f9df6d73c0aa1dce3e9ee255e58a611b8ae:docs/implementation-log/phase-27-timeout-evidence-2026-09-14/postflight.json:generic-api-key:28
+102a8f9df6d73c0aa1dce3e9ee255e58a611b8ae:docs/implementation-log/phase-27-timeout-evidence-2026-09-14/summary.json:generic-api-key:48
+102a8f9df6d73c0aa1dce3e9ee255e58a611b8ae:docs/implementation-log/phase-27-timeout-evidence-2026-09-14/summary.json:generic-api-key:55
+70bd11d0874d1a229d28513c1123278779762ce6:docs/implementation-log/phase-27-release-evidence-2026-09-14/postflight.json:generic-api-key:21
+70bd11d0874d1a229d28513c1123278779762ce6:docs/implementation-log/phase-27-release-evidence-2026-09-14/postflight.json:generic-api-key:28
+70bd11d0874d1a229d28513c1123278779762ce6:docs/implementation-log/phase-27-release-evidence-2026-09-14/summary.json:generic-api-key:87
+70bd11d0874d1a229d28513c1123278779762ce6:docs/implementation-log/phase-27-release-evidence-2026-09-14/summary.json:generic-api-key:94
+
+# Prose about a Playwright expect call
+1d87c409f8e8902f0397eb3ab27f7021309c3b0b:docs/implementation-log/project-ci-cd-setup-2026-10-17.md:generic-api-key:155
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/project-ci-cd-setup-2026-10-17.md:generic-api-key:155
+
+# Character set used to generate Store Keys
+518f968270825efd4edbb243ec702e90c26ed96b:src/adapters/supabase/storeKey.ts:generic-api-key:4
+
+# Fake Store Key passed to a mocked page in a unit test
+706fae614209cef0852a676b2ace8ed1138adafb:tests/supabase/restrictedPinFixture.tool.test.ts:generic-api-key:82
+
+# Public GitHub login and numeric user ID
+8a953ed9a436bbd990327009db53620a63f23ad4:docs/workflow/tasks/ngoc-pt210-print-evidence-2026-12-12.md:generic-api-key:6
+f6d54d182c42f0c13eb832b6411affefbd4c9f03:docs/workflow/tasks/week03-b01-b02-final.md:generic-api-key:3
+
+# Expression that computes a SHA-256 field
+902a3c767590aa11e6ef3d6c70a47b5b85a089c9:scripts/permission-full-pin-collect.test.mjs:generic-api-key:18
+902a3c767590aa11e6ef3d6c70a47b5b85a089c9:scripts/permission-full-pin-test-fixtures.mjs:generic-api-key:12
+
+# Git commit and tree SHA in a test manifest
+902a3c767590aa11e6ef3d6c70a47b5b85a089c9:tests/permissions/full-pin19-cases.json:sourcegraph-access-token:1
+902a3c767590aa11e6ef3d6c70a47b5b85a089c9:tests/permissions/full-pin19-integrated.json:sourcegraph-access-token:3
+902a3c767590aa11e6ef3d6c70a47b5b85a089c9:tests/permissions/full-pin19-integrated.json:sourcegraph-access-token:4
+902a3c767590aa11e6ef3d6c70a47b5b85a089c9:tests/permissions/full-pin19-integrated.json:sourcegraph-access-token:8437
+902a3c767590aa11e6ef3d6c70a47b5b85a089c9:tests/permissions/full-pin19-integrated.json:sourcegraph-access-token:8438
+
+# User UUID of a disposable test account
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-final-push-20261023/executed-cells01.json:generic-api-key:222
+
+# UUID of a menu image asset
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-menu-images-20261023/first-upload-publish-proof01.json:generic-api-key:88
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-menu-images-20261023/state-after-owned-denials01.json:generic-api-key:14
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-menu-images-20261023/state-after-owned-denials01.json:generic-api-key:9
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-menu-images-20261023/state-after-remove01.json:generic-api-key:14
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-menu-images-20261023/state-after-remove01.json:generic-api-key:19
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-menu-images-20261023/state-after-storage-cleanup01.json:generic-api-key:14
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-menu-images-20261023/state-after-storage-cleanup01.json:generic-api-key:19
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-menu-images-20261023/state-first-published-before-owned-denials01.json:generic-api-key:14
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-menu-images-20261023/state-first-published-before-owned-denials01.json:generic-api-key:9
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-menu-images-20261023/ui-replace-proof01.json:generic-api-key:15
+
+# Actor key (a UUID) and audit key (base64 of a list of UUIDs) in evidence
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-staging-functional-20261023/cashier-denial-proof01.json:generic-api-key:256
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-staging-functional-20261023/cashier-denial-proof01.json:generic-api-key:257
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-staging-functional-20261023/cashier-denial-proof01.json:generic-api-key:319
+9f93b935b9624b794c748cc811a37e27e0b22a63:docs/implementation-log/permission-staging-functional-20261023/cashier-denial-proof01.json:generic-api-key:320
+
+# Synthetic JWT whose signature is the word "signature"
+ddd85c443691a6d9891860524e5b4cc43f898790:scripts/qr-pairing-edge.test.mjs:jwt:12
+ddd85c443691a6d9891860524e5b4cc43f898790:scripts/qr-pairing-gateway.test.mjs:jwt:22
