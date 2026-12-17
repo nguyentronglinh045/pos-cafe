@@ -2,6 +2,18 @@
 
 # Kiểm chứng pipeline
 
+## Linter và quét secret — 17/12/2026
+
+| TC | Kiểm chứng | Oracle |
+| --- | --- | --- |
+| LQ-T01 | Lượt `Lint` thật trên PR và `main`; chạy ESLint trên máy với cấu hình mới trước khi sửa | CI đạt khi 0 lỗi. Trên máy, lượt trước khi sửa báo lỗi và lệnh thoát khác 0. |
+| LQ-T02 | Đọc `eslint.config.js` và mọi chỗ tắt quy tắc theo dòng | Mỗi quy tắc nới có chú thích lý do; mỗi chỗ tắt theo dòng có lý do sau `--`; `reportUnusedDisableDirectives` là `error`. |
+| LQ-T03 | Lượt `Secret scan` trên PR khi chưa có `.gitleaksignore`, sau khi có, và trên `main` | Lượt đầu đỏ, có phát hiện với giá trị đã che; hai lượt sau đạt; log không chứa giá trị gốc. |
+| LQ-T04 | Đọc `.gitleaksignore` | Mỗi dấu vân tay nằm dưới một nhóm có lý do; số dấu vân tay khớp số phát hiện đã phân loại. |
+| LQ-T05 | Đọc cài đặt qua API GitHub | Đúng sáu check bắt buộc, nhánh phải cập nhật trước khi merge; secret scanning và push protection bật. |
+
+Chưa có lượt CI nào đỏ vì lint, chưa có lượt quét theo lịch hằng tuần, và push protection chưa được thử bằng một lần push thật. LQ-T02 và LQ-T04 là kiểm bằng cách đọc, không có test tự động.
+
 ## CI song song, quét bảo mật, giám sát, container — 17/12/2026
 
 | TC | Kiểm chứng | Oracle |

@@ -6,6 +6,10 @@ Code đối chiếu `main@711a22e`. Đây là hồ sơ chính cho CI/CD; các ch
 - Preview có quy trình manual (đã bị thay từ `main@cc33494`, xem mục 17/12/2026 bên dưới); functional backend acceptance và production vẫn tách khỏi tích hợp code. [CD cũ đã đối chiếu](../add-cd-deployment/proposal.md), gồm migration/rollback/health check còn phải kiểm theo lần phát hành.
 - Không bật cache/upload/nightly/deploy từ lượt docs. Hồ sơ và raw evidence lịch sử bên dưới giữ nguyên; trạng thái FAIL/NOT_RUN và quyền cũ không được đổi thành PASS/quyền mới.
 
+## Linter và quét secret — 17/12/2026
+
+**DEC-CQ-01, 17/12/2026:** Linh gửi nhận xét chấm tiêu chí TC2.4 (chưa có linter, chưa quét secret, PR chưa có review). AI đối chiếu repo và đề xuất bốn mục; Linh chọn mục 2 (linter và quét secret trong CI, sửa hết lỗi lint) và mục 4 (bật secret scanning, push protection, thêm check bắt buộc), cho AI tự bật cài đặt. Mục review PR và báo cáo trùng lặp chưa làm. Linh merge PR #110 cùng ngày thành `main@cf03111`. Yêu cầu ở [CICD-11](specs/project-pipeline/spec.md#cicd-11-lint-secret-scan--17122026), bằng chứng và giới hạn ở [hồ sơ task](../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md). Phần này là công cụ, không đổi hành vi người dùng nên không thêm use case.
+
 ## CI song song, quét bảo mật, giám sát, container — 17/12/2026
 
 **DEC-CICD-L5-01, 17/12/2026:** AI liệt kê các phần còn thiếu so với Mức 5 của tiêu chí CI/CD trong rubric; Linh trả lời "Làm Mức 5". Cùng ngày Linh chốt [Q-CD-AUTO-02](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#q-cd-auto-02): trong các lượt Preview chạy tay, chỉ `supabase_rotation` cần đủ nghiệm thu và hai review độc lập. Yêu cầu ở [CICD-10](specs/project-pipeline/spec.md#cicd-10-parallel-security-monitor-container--17122026), bằng chứng và giới hạn ở [hồ sơ task](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md).

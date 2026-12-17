@@ -2,6 +2,10 @@
 
 # Thiết kế pipeline
 
+## Linter và quét secret — 17/12/2026
+
+Theo [DEC-CQ-01](../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#dec-cq-01). Lint chạy trong workflow riêng `Code quality`, không nằm trong 18 bước của POS light CI, nên bản tóm tắt CI mà controller Preview và release đọc không đổi. Quét secret nằm trong `Security scan` cạnh CodeQL và `npm audit`, dùng chung trigger; job cần thêm quyền ghi `security-events` để đẩy SARIF. gitleaks không có trong `package.json`: job tải bản phát hành, kiểm SHA-256 ghim trong workflow rồi mới giải nén. Phát hiện không phải secret được miễn trừ theo dấu vân tay thay vì theo file hay theo quy tắc, nên phát hiện mới ở cùng file vẫn làm job đỏ.
+
 ## CI ba làn, quét bảo mật, giám sát, container — 17/12/2026
 
 Theo [DEC-CICD-L5-01](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#dec-cicd-l5-01). Đoạn "Một job tránh giữ nhiều bộ dependencies/browser" và phần không upload của "Không cache/upload" ở mục CI nhẹ bên dưới không còn đúng từ `main@59aa2c1`: `PROJECT_LANES` trong `scripts/project-ci-results.mjs` chia 18 bước vào ba làn, mỗi làn cài riêng dependencies và trình duyệt nếu cần. Đánh đổi là tốn thêm thời gian máy để giảm thời gian chờ. Mỗi làn tải lên đúng một bản tóm tắt an toàn; job gộp dựng lại bản tóm tắt 18 bước cùng định dạng cũ, nên controller Preview và release không phải đổi. Job gộp dùng `always()` vì GitHub coi check bắt buộc bị bỏ qua là đạt.

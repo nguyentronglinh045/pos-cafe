@@ -1,0 +1,128 @@
+# Linter, quét secret và check bắt buộc — 17/12/2026
+
+Nguồn code: nhánh `main`, commit `cf03111d560d649166a6bfd948c1fd4625ec6569` (merge [PR #110](https://github.com/nguyentronglinh045/pos-cafe/pull/110)). Yêu cầu: [CICD-11](../../../openspec/changes/setup-project-ci-cd/specs/project-pipeline/spec.md#cicd-11-lint-secret-scan--17122026). Nối tiếp [hồ sơ CI Mức 5](project-cicd-level5-2026-12-17.md).
+
+## Đề bài
+
+Ngày 17/12/2026 Linh gửi AI nhận xét chấm điểm tiêu chí TC2.4 Chất lượng mã: tuần nào cũng có commit (11/11), 82% thay đổi trên `main` đi qua PR, nhưng 0/86 PR có review trên GitHub, chưa có linter, chưa quét secret. Linh yêu cầu AI kiểm lại vì nhận xét ảnh hưởng tới điểm.
+
+AI đối chiếu với repo và GitHub cùng ngày:
+
+| Điểm | Kết quả AI đọc được |
+| --- | --- |
+| PR có review | 0/104 PR đã merge (65 vào `main`, 39 vào `docs`) có review của người khác trên GitHub. Branch rule của `main` yêu cầu 0 lượt duyệt. |
+| Linter | `main@67da8ac` không có cấu hình hay lệnh lint. Kiểm tra kiểu của TypeScript không thay được linter. |
+| Quét secret | CI không có bước quét secret. Secret scanning và push protection của GitHub đang tắt. |
+| Trùng lặp mã | Script tạm của AI (không phải jscpd, không lưu cấu hình) ước khoảng 4,5% trên toàn repo và khoảng 1,3% trong `src`. Đây không phải số đo theo M08. |
+
+AI đề xuất bốn mục: (1) thành viên khác review PR trên GitHub; (2) thêm linter và quét secret vào CI, sửa hết lỗi lint; (3) báo cáo trùng lặp bằng jscpd và gộp các script trùng; (4) bật secret scanning, push protection và thêm các check mới vào check bắt buộc của `main`.
+
+<a id="dec-cq-01"></a>
+## DEC-CQ-01 — Làm mục 2 và mục 4
+
+- Trạng thái: đã chấp nhận.
+- Ngày chốt: 17/12/2026.
+- Người đề xuất / người chốt: AI đề xuất bốn mục; Linh trả lời làm mục 2 và mục 4, AI tự bật cài đặt nếu làm được, hoặc dùng trình duyệt.
+- Phần chưa giao: mục 1 và mục 3. Mục 1 cần thành viên khác trong nhóm review.
+- Phần AI chọn trong phạm vi đã chốt: ESLint với bộ quy tắc khuyến nghị của ESLint và typescript-eslint, cộng hai quy tắc hooks của React cho `src`; gitleaks với quy tắc mặc định; các quy tắc được nới; cách miễn trừ phát hiện không phải secret; danh sách check bắt buộc. AI bật cài đặt bằng API của GitHub, không dùng trình duyệt.
+- Linh merge PR #110 cùng ngày. Hệ quả và giới hạn: xem [Giới hạn](#gioi-han).
+
+## Thay đổi trên `main`
+
+| PR | Merge | Nội dung |
+| --- | --- | --- |
+| [#110](https://github.com/nguyentronglinh045/pos-cafe/pull/110) | `cf03111` | `eslint.config.js`, lệnh `npm run lint`, workflow `Code quality` với job `Lint`. Job `Secret scan` trong workflow `Security scan`, `.gitleaks.toml`, `.gitleaksignore`. Sửa lỗi lint trong 83 file mã, test và script, gồm cả một test đếm số file trong gói npm. Cập nhật hash ghim trong `ci/release-policy.json` và `ci/backend-only-tests.json`; thêm đoạn mô tả vào `README.md`. |
+
+Phiên bản: ESLint 10.17.0, @eslint/js 10.0.1, typescript-eslint 8.76.0, eslint-plugin-react-hooks 7.1.1, globals 17.15.0. gitleaks 8.30.1 không nằm trong `package.json`; job tải bản phát hành chính thức và kiểm SHA-256 ghim trong workflow trước khi chạy.
+
+## Cài đặt GitHub
+
+AI bật qua API ngày 17/12/2026, trước khi PR #110 merge:
+
+- Secret scanning: bật. Push protection: bật.
+- Check bắt buộc của `main`: trước đó chỉ có `Build, unit, tooling and mock UI`. Thêm `Lint`, `Secret scan`, `CodeQL (javascript-typescript)`, `CodeQL (actions)` và `Dependency advisories`. Giữ nguyên yêu cầu nhánh phải cập nhật theo `main` trước khi merge, áp dụng cả với admin. Số lượt duyệt bắt buộc vẫn là 0. `Container image` không bắt buộc.
+- Dependabot alerts vẫn tắt; mục 4 không gồm việc này.
+
+<a id="bang-chung"></a>
+## Biên bản kiểm chứng
+
+### Lint
+
+- Lượt chạy đầu sau khi thêm cấu hình, trên máy Windows của AI: 466 lỗi trong 984 file được kiểm. Phần lớn là import, biến và kiểu không dùng, escape thừa. Một phần được giải quyết bằng các quy tắc nới ghi ở [Giới hạn](#gioi-han), phần còn lại sửa trong code.
+- Sau khi sửa: `npx eslint .` báo 0 lỗi; `npx tsc -b` đạt.
+- CI: `Code quality` lượt [50040157342](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50040157342) trên PR (head `5358dcf`) và lượt [50043533783](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50043533783) trên `main@cf03111` đều đạt. Chưa có lượt CI nào đỏ vì lint; trường hợp có lỗi mới chỉ được thấy trên máy.
+
+### Quét secret
+
+| Lượt | Nguồn | Kết quả |
+| --- | --- | --- |
+| [50039578543](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50039578543) | PR, head `71dac33`, chưa có `.gitleaksignore` | 727 commit, 44 phát hiện, job đỏ |
+| [50040157456](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50040157456) | PR, head `5358dcf` | 728 commit, không có phát hiện |
+| [50043533759](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50043533759) | push `main@cf03111` | 728 commit, không có phát hiện |
+
+AI đọc vị trí của 44 phát hiện ở lượt đầu và xếp tất cả vào nhóm không phải secret. 44 phát hiện ứng với 43 dấu vân tay khác nhau, ghi vào `.gitleaksignore` theo nhóm:
+
+| Nhóm | Số dấu vân tay |
+| --- | --- |
+| SHA-256 của file migration có tên dạng `*_key.sql` | 10 |
+| UUID của ảnh món trong menu | 10 |
+| SHA của commit và cây Git trong manifest test | 5 |
+| Khóa người thao tác (UUID) và khóa audit (base64 của danh sách UUID) trong bằng chứng | 4 |
+| JWT tổng hợp có chữ ký là chữ "signature" | 2 |
+| Chuỗi mồi do test cài vào để kiểm việc che giá trị | 2 |
+| Câu mô tả một lệnh `expect` của Playwright | 2 |
+| Tên đăng nhập và ID số công khai của tài khoản GitHub | 2 |
+| Biểu thức tính trường SHA-256 | 2 |
+| SHA của một commit Git | 1 |
+| Bảng ký tự dùng để sinh Store Key | 1 |
+| Store Key giả trong một unit test dùng trang giả lập | 1 |
+| UUID người dùng của một tài khoản test dùng một lần | 1 |
+
+Log và báo cáo SARIF chỉ chứa giá trị đã che. Push protection chưa được thử bằng một lần push thật.
+
+### CI khác trên `main@cf03111`
+
+- `POS light CI` lượt [50043533780](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50043533780) và `Container image` lượt [50043533817](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50043533817) đạt.
+- Preview tự động lượt [50044987881](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50044987881) đạt, `healthCheck: PASS`; 9 phút 44 giây từ lúc merge (11:35:27 UTC) tới khi Preview xong (11:45:11 UTC).
+- Bản demo công khai lượt [50045202503](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50045202503): bước `preflight` đạt. Bước này kiểm nguồn và các hash ghim trong `ci/release-policy.json`, trong đó có hash PR #110 cập nhật. Khi AI ghi hồ sơ, lượt này đang chờ Linh duyệt môi trường `production`.
+- Test Node trong `scripts` trên máy Windows của AI: 40 ca hỏng, trùng danh sách khi chạy `main@67da8ac` trên cùng máy, trừ test đếm số file trong gói npm đã được cập nhật. Vitest không chạy được trên máy này vì Windows chặn file native của rolldown 1.5.1; unit test chỉ được kiểm trong `POS light CI`.
+
+### Review
+
+- PR #110 merge không có review của người khác trên GitHub, và không có subagent review code trước merge.
+- Review sau merge: xem [Review độc lập](#review).
+
+<a id="tc24"></a>
+## Đối chiếu TC2.4 và M08
+
+Phân tích của AI; không phải đánh giá của giảng viên và không kết luận đã đạt mức nào. Mốc của tiêu chí lấy từ [bản rà rubric](thesis-rubric-gap-review-2026-10-04.md); M08 lấy từ [cam kết metric](../../cam-ket-san-pham-va-metric-pos-cafe.md).
+
+| Tiêu chí | Trạng thái ngày 17/12/2026 |
+| --- | --- |
+| Linter, 0 lỗi lint | Có. 0 lỗi trên `main@cf03111`; lỗi lint chặn merge vào `main`. |
+| Quét secret, 0 secret thực (M08) | Có, trên mỗi PR vào `main`, mỗi lần push `main` và hằng tuần (lịch hằng tuần chưa có lượt nào). Không còn phát hiện chưa xử lý trên 728 commit. Kết luận "0 secret thực" dựa trên việc AI phân loại 44 phát hiện ở lượt đầu. |
+| 0 lỗi Blocker/Critical còn mở (M08) | Chưa đo. ESLint không phân lỗi theo mức Blocker/Critical; chưa chọn công cụ. |
+| Tỷ lệ mã trùng ≤ 5% (M08) | Chưa có báo cáo theo cấu hình ghi lại (mục 3 chưa làm). |
+| Build và kiểm tra kiểu (M08) | Đạt trong CI. |
+| PR có review | Không đổi: PR #110 cũng không có review của người khác. Mục 1 do nhóm làm. |
+
+<a id="gioi-han"></a>
+## Giới hạn
+
+- Quy tắc nới toàn cục, lý do ghi trong `eslint.config.js`: cho phép `any` trong file test; bỏ qua biến và tham số bắt đầu bằng `_`, lỗi bắt trong `catch` không dùng tới; cho phép `catch {}` rỗng; tắt `no-control-regex` vì các phép kiểm đầu vào cố ý từ chối ký tự điều khiển; tắt `preserve-caught-error` vì công cụ ném lại mã lỗi cố định để dữ liệu riêng không vào log. Với React hooks chỉ bật hai quy tắc `rules-of-hooks` và `exhaustive-deps`.
+- 11 chỗ tắt quy tắc theo dòng, mỗi chỗ có chú thích lý do: 7 chỗ `react-hooks/exhaustive-deps` và 4 chỗ `no-unsafe-finally`. Thêm một khối tắt `no-useless-assignment` trong một test cố ý bỏ tham chiếu để giải phóng bộ đệm lớn. ESLint báo lỗi chỗ tắt thừa nhưng không bắt buộc ghi lý do.
+- `.gitleaksignore` miễn trừ theo dấu vân tay (commit, file, quy tắc, dòng), nên phát hiện mới, kể cả ở cùng file, vẫn làm job đỏ. Nếu một phát hiện bị phân loại sai thì secret đó bị bỏ qua. gitleaks chỉ dùng quy tắc mặc định, chưa có quy tắc riêng cho dự án.
+- `Dependency advisories` nay là check bắt buộc: khi `npm audit` có cảnh báo mới vượt ngưỡng LV05, mọi merge vào `main` bị chặn tới khi nâng thư viện. CodeQL không đỏ theo số cảnh báo nên cảnh báo CodeQL mới không chặn merge.
+- Một số file PR #110 sửa có hash ghim trong các bản kê nguồn đóng băng của luồng quyền (`tests/permissions/prep-perm-source-inventory.json`, `tests/permissions/prep-pin-source-inventory.json`, `tests/permissions/full-pin19-cases.json`, `tests/permissions/full-pin19-integrated.json`, `scripts/permission-full-perm-plan.mjs`). Có hash khớp `main@67da8ac` và không còn khớp sau PR #110, ví dụ `src/app/drawers/admin/EmployeesDrawer.tsx` và `src/adapters/mock/permissionRepos.ts`; có hash đã lệch từ trước, ví dụ `package.json` và `src/app/screens/PasscodeScreen.tsx`. PR không cập nhật các bản kê này và CI không dùng chúng. Gate thủ công nào dùng các bản kê này cần lập lại bản kê trước khi chạy trên nguồn mới.
+- Chưa giải thích code của PR #110 cho Linh; chưa có phản hồi.
+
+## Việc còn mở
+
+- Mục 1: Lâm và Ngọc review PR trên GitHub. Có bắt buộc một lượt duyệt cho `main` hay không là quyết định của Linh, chưa hỏi.
+- Mục 3: báo cáo trùng lặp bằng jscpd với cấu hình ghi lại; gộp các script trùng.
+- Chọn cách đo lỗi Blocker/Critical cho M08.
+
+<a id="review"></a>
+## Review độc lập và xử lý findings
+
+Chưa có.
