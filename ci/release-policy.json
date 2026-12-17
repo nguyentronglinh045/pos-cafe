@@ -11,7 +11,7 @@
     ".github/workflows/ci.yml": "7ee6ef5af7aed9cc3a84f2c6b949944e6ded1f981984dacdf9a4abca074f628b",
     "scripts/project-ci-launch.mjs": "0c131bec47a384e563e2562675082f5a474b904270a0cd17051ab5f71441ff2f",
     "scripts/project-ci.mjs": "ccbcb097c96f926aa71fbb270a7b365fc521ff747e0a2838456bb6a73cfbfde3",
-    "scripts/project-ci-results.mjs": "d297288ee26317d4209eea613714cad6095724c6117d5839c791f3434803390b",
+    "scripts/project-ci-results.mjs": "d46215a997fe58b0e99f1286dc52b9ff84fdcd177c47c1078497bc613454875a",
     "vitest.config.ts": "1cb32e60581f3bc8c6f2a6e487e2c337a89d40f3ae966b82896792ce5b077042",
     "vitest.project-tooling.config.ts": "a85416abe41bd3bdb8b70262c82b102be5c48d1e1b5edfdad0eaf7ad9e2b9c31",
     "playwright.config.ts": "8cfb980ecc404c408465c02ab9bd7e45923c898008e8844729c40f5b380908e8",

@@ -548,7 +548,7 @@ function watchControlMetrics(lines) {
   const watchFields = {stage:['uiWatchStageOrdinal',7],failureStage:['uiWatchFailureStageOrdinal',7],httpStatus:['uiWatchHTTPStatus',599],
     generatedWatchCount:['uiWatchGeneratedWatchCount',1000000],appSourceWatched:['uiWatchAppSourceWatched',1],watchedPathCount:['uiWatchWatchedPathCount',1000000],
     closed:['uiWatchClosed',1],exitOrdinal:['uiWatchExitOrdinal',5],exitCode:['uiWatchExitCode',255],timeoutOrdinal:['uiWatchTimeoutOrdinal',3]};
-  for (const line of rawLines) {
+  for (const line of lines) {
     if (line.length > 2048) continue;
     const match = /^\s*(?:#\s*)?PROJECT_UI_WATCH_CONTROL (\{[^\r\n]+\})\s*$/.exec(line);
     if (!match) continue;
