@@ -38,3 +38,7 @@ Verdict: **CHANGES_REQUESTED**. D1–D7 đã đóng đúng.
 - **D8 (chặn)**, `docs/workflow/tasks/team-week05-answers-2026-11-08.md`: câu nói phiếu N01-03 và N01-05 chưa có bản mới là sai, vì `ngoc-tuan-6/N01/N01-kich-ban.md` (r04, 12/11/2026) đã ghi nút "Bỏ thay đổi". Phần còn thiếu là tiêu đề ở N01-03 B3 và lượt chạy lại. Kiểm lại: `git grep -nE "N01-03|N01-05" HEAD -- ngoc-tuan-6 ngoc-tuan-7`.
 - **N1 (không chặn)**, `docs/limitations.md`: ghi rõ bản demo `901f392` chưa có tiêu đề mới của PR #105.
 - **N2 (không chặn)**, báo cáo này: thêm cách kiểm lại cho D1, D2 và giới hạn của `permission-staging.test.mjs`.
+
+## Vòng 3 — `0e5b0d9794d99d966625fea07b802273284cc750`
+
+Verdict: **APPROVE** trong phạm vi docs. D8, N1, N2 đã đóng, không có finding mới. C1, C2, C3 là việc code còn mở, không chặn docs. APPROVE này không phải nghiệm thu sản phẩm.
