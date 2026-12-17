@@ -36,6 +36,10 @@ The Production environment keeps its required owner review.
 
 Both workflows still accept a manual dispatch. Use the Preview dispatch for an
 approved rotation run (`supabase_rotation`) or another explicit `data_mode`.
+Dispatch `supabase_rotation` only after the required backend acceptance and the
+independent reviews for that rotation are complete. The UI part of the rotation
+acceptance runs on the deployment this dispatch creates. The workflow does not
+check this condition; the person dispatching must.
 Supply the exact current main SHA and its successful **push** CI run/attempt.
 PR CI, an ancestor's CI, or a mock smoke result does not replace those gates.
 A manual Preview never starts a release. Use the release dispatch when an
