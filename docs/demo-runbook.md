@@ -27,7 +27,7 @@ Runbook này dùng để chuẩn bị demo/bảo vệ phase tiểu luận.
    Chưa mở Báo cáo ở bước này: khi màn thanh toán đang mở thì không bấm được **Báo cáo**. Xem ở bước 11.
 9. Trả phần còn lại, vẫn ở màn thanh toán:
    1. Bấm **Chọn tất cả** để chọn các món còn lại. Nếu đã rời màn thanh toán rồi mở lại, **Chọn tất cả** đã bật sẵn; kiểm tra lại trước khi trả.
-   2. Ô **Tiền khách đưa** đã điền sẵn đúng số phải trả. Muốn nhập số khác: bấm vào ô và gõ trực tiếp; hoặc bấm nút ⌫ ở hàng cuối bàn phím số để xóa rồi bấm số (ở màn 1366×768 có thể phải cuộn mới thấy nút này, màn 1920×1080 thấy ngay); hoặc dùng các nút nhanh **Đúng tiền**, **+20k**, **+50k**, **200k**, **500k**. Hiện khi đang thiếu tiền, hàng nút nhanh bị thay bằng dòng "Còn thiếu…" ([CX-02](workflow/tasks/team-week05-answers-2026-11-08.md#việc-chưa-xử-lý) sẽ sửa).
+   2. Ô **Tiền khách đưa** đã điền sẵn đúng số phải trả. Muốn nhập số khác: bấm vào ô và gõ trực tiếp; hoặc bấm nút x trong ô để xóa về 0, hay nút ⌫ ở hàng cuối bàn phím số để xóa từng số, rồi bấm số (ở màn 1366×768 có thể phải cuộn mới thấy nút này, màn 1920×1080 thấy ngay); hoặc dùng các nút nhanh **Đúng tiền**, **+20k**, **+50k**, **200k**, **500k**. Khi thiếu tiền, ô nhập tô đỏ, ô bên dưới ghi "Còn thiếu" và các nút nhanh vẫn hiện.
    3. Nhập thiếu tiền thì app báo số tiền còn thiếu và không cho hoàn tất. Nhập đủ hoặc dư thì app cho thanh toán và hiện **Tiền trả lại khách** nếu có.
    4. Bấm **Hoàn tất thanh toán (…)**.
 10. Nếu ô **In hóa đơn sau khi thanh toán** đang bật, cửa sổ **Hoá đơn thanh toán** hiện ra; bấm **Đóng**. Nếu ô này tắt, màn thanh toán đóng ngay. App tự quay về **Sơ đồ bàn**; kiểm tra bàn vừa thanh toán đã trở lại trống và không còn trong **Đơn đang mở**.
