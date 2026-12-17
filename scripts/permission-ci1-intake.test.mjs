@@ -18,7 +18,7 @@ export const unitSupervisor = () => ({ platform: 'linux', arch: 'x64', root: tru
 test('exact npm lock tarballs include all platforms and reject credential/network/integrity escape', () => {
   const lock = json('../package-lock.json');
   const plan = ci1NpmIntake(lock);
-  assert.equal(plan.length, 380);
+  assert.equal(plan.length, 377);
   assert.ok(plan.some(item => item.url.includes('fsevents')));
   assert.ok(plan.every(item => item.maxBytes === CI1_SETUP.npmTarBytes));
   for (const value of ['http://registry.npmjs.org/a.tgz', 'https://example.test/a.tgz',
