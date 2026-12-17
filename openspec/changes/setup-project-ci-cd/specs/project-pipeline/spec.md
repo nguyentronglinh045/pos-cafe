@@ -8,7 +8,7 @@ Nguồn: [DEC-CD-AUTO-01](../../../../../docs/workflow/tasks/project-cd-auto-pre
 
 - CICD-05-PREVIEW (18/10/2026): yêu cầu environment Preview có owner review và câu "Workflow SHALL manual" được thay bởi AP01 và AP02.
 - CICD-05 — CD frontend được bảo vệ: "CD SHALL chỉ manual" được thay bởi AP01 cho Preview và AP05 cho public demo; public demo vẫn cần owner duyệt môi trường production.
-- FP01: "Giữ Preview manual/owner gate" được thay bởi AP01 và AP02. Mệnh đề "không tạo web deployment trước full acceptance hiện hành và hai review độc lập" **chưa được thay**: luồng tự động không kiểm điều kiện này, và việc bỏ điều kiện cho Preview chờ Linh xác nhận ([Q-CD-AUTO-01](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01)). Cho đến khi có xác nhận, mâu thuẫn này còn mở.
+- FP01: "Giữ Preview manual/owner gate" được thay bởi AP01 và AP02. Mệnh đề "không tạo web deployment trước full acceptance hiện hành và hai review độc lập" không còn áp cho Preview: ngày 17/12/2026 Linh chọn "Bỏ cho Preview" ở [Q-CD-AUTO-01](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01). Với web deployment khác, gồm public demo, mục này không thay mệnh đề đó.
 - FP08: "HTTP smoke vẫn NOT_RUN" được thay bởi AP04; application smoke vẫn NOT_RUN.
 - CICD-06: "chưa approval SHALL không thể đi qua đường CD" chỉ còn áp cho đường production; Preview không còn bước approval. Việc chặn Vercel tự triển khai theo Git không đổi.
 

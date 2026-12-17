@@ -12,7 +12,7 @@
 | AP04 | AP-T04, AP-T06 | Test Node, kiểm đột biến, receipt `healthCheck: PASS` |
 | AP05 | AP-T05, AP-T07 | Test Node, lượt public demo chờ duyệt |
 
-FP01 và FP08 trong bảng Functional Preview bên dưới không còn áp nguyên văn cho Preview; xem CICD-09.
+FP01 và FP08 trong bảng Functional Preview bên dưới không còn áp nguyên văn cho Preview; xem CICD-09. Với Preview, bằng chứng "full backend/oracle manifest + hai APPROVE" của FP01 không còn bắt buộc theo lựa chọn của Linh ngày 17/12/2026 ở [Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01); bằng chứng browser functional của FP08 vẫn chưa có.
 
 ## Repair trace — 23/10/2026
 
