@@ -171,3 +171,13 @@ Subagent review APPROVE bản docs `0b76a7b1d3ab7949895b52caa75aaaac45204adc` v�
 | --- | --- | --- | --- |
 | P1 | không chặn | Câu về file JSON của lượt 50009408677 viết suy luận như dữ kiện | Đã ghi rõ là suy luận từ mã chẩn đoán |
 | P2 | không chặn | Chưa nêu tình trạng review của PR #107 | Đã bổ sung |
+
+### Cập nhật sau PR #108
+
+PR #108 không có review độc lập lúc merge. Sau merge, subagent review APPROVE bản docs `f0d9bf69cae5c645ce3d06f2ca6d4fc822b33e74` và không tìm thấy lỗi ở code `58fa70a..67da8ac`: điều kiện đạt không bị nới, 67 hash ghim khớp, `project-ci-results.test.mjs` đạt 77/77 trên bản LF. Đo riêng phần đọc và chẩn đoán với log giả 93 MB output và 93 MB báo cáo trên Windows: RSS cao nhất khoảng 720 MB, 3,2 giây. Chưa tái hiện trực tiếp lượt hỏng 50009408677 và chưa có lượt CI thật nào có báo cáo vượt 32 MiB; phần đó mới được kiểm bằng test.
+
+| Finding | Loại | Nội dung | Xử lý |
+| --- | --- | --- | --- |
+| Q1 | không chặn | Chưa nêu tình trạng review của PR #108 | Đã ghi ở trên |
+| Q2 | không chặn | Test plan thiếu kết quả mong đợi cho giới hạn 96 MiB và `REPORT_LIMIT` | Đã bổ sung |
+| Q3 | không chặn | Spec chưa nêu mức 96 MiB do ai đề xuất | Đã bổ sung |
