@@ -305,7 +305,7 @@ it("cấu hình Vite của dự án chỉ bật HTTP mock khi DEV=true", async (
       await disabled.arrayBuffer();
     }
   }, { projectConfig: true, production: true, dataMode: "mock" });
-});
+}, 20_000); // Khởi động Vite thật hai lần; lần đầu khi cache nguội có thể quá 5 giây mặc định.
 
 it("adapter từ chối trường thừa và cặp mã HTTP với body sai hợp đồng", async () => {
   const now = Date.now();
