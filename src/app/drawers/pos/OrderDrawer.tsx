@@ -100,8 +100,9 @@ export function OrderDrawer() {
     ? "payment.take" : getSubmitOrderPermission(context ?? { orderId: null }, draftItems);
   const actionAllowed = usePermission(requiredPermission);
   const permissionDenied = takeaway ? !canEdit || !canPay : primaryAction !== "closed" && !actionAllowed;
+  const emptyNewOrder = !context?.orderId && !draftItems.some((item) => item.quantity > 0);
   const submitDisabled =
-    submitMutation.isPending || menuQuery.isError || orderQuery.isError || (!!context?.orderId && orderQuery.isLoading);
+    submitMutation.isPending || menuQuery.isError || orderQuery.isError || (!!context?.orderId && orderQuery.isLoading) || emptyNewOrder;
   const primaryDisabled =
     takeaway ? cartLines.length === 0 || invalidTakeawayTotal || invalidTakeawayNote || submitDisabled
     : primaryAction === "closed"
