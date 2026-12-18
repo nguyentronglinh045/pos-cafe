@@ -1,5 +1,6 @@
 # Chỉ mục công việc
 
+- [Sửa nhanh D04 (sort() không có hàm so sánh trong src), D10 (test Vite quá giờ chờ) và tắt tự điền ô Store Key — Linh chốt 18/12/2026; PR #120 merge thành `main@2e2d9bd`](sua-nhanh-d04-d10-store-key-2026-12-18.md)
 - [Kiểm lại defect D07–D09, sửa D07 (gửi đơn giỏ trống) và D09 (chữ dưới 12 px màn Gọi món) — Linh chốt 18/12/2026; PR #118 merge thành `main@6be3cb3`, demo chưa phát hành](defect-d07-d09-2026-12-18.md)
 
 - [Linter, quét secret và check bắt buộc — Linh chốt và merge 17/12/2026; đã đo mã trùng, tách hộp thoại trùng ở PR #114; review PR chưa làm, không gộp script worker](code-quality-lint-secret-2026-12-17.md)
