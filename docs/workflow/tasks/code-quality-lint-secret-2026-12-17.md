@@ -177,7 +177,7 @@ Phân tích của AI; không phải đánh giá của giảng viên và không k
 | --- | --- |
 | Linter, 0 lỗi lint | Có. 0 lỗi trên `main@cf03111`; lỗi lint chặn merge vào `main`. |
 | Quét secret, 0 secret thực (M08) | Có, trên mỗi PR vào `main`, mỗi lần push `main` và hằng tuần (lịch hằng tuần chưa có lượt nào). Không còn phát hiện chưa xử lý trên 728 commit. Kết luận "0 secret thực" dựa trên việc AI phân loại 44 phát hiện ở lượt đầu. |
-| 0 lỗi Blocker/Critical còn mở (M08) | Chưa đo. ESLint không phân lỗi theo mức Blocker/Critical; chưa chọn công cụ. |
+| 0 lỗi Blocker/Critical còn mở (M08) | Chưa đo. ESLint không phân lỗi theo mức Blocker/Critical; chưa chọn công cụ. Cập nhật 18/12/2026: đo bằng SonarQube, chưa đạt: 7 Blocker, 29 Critical trên `main@db7fcc3`, xem [hồ sơ M08](sonarqube-m08-2026-12-18.md). |
 | Tỷ lệ mã trùng ≤ 5% (M08); Mức 4 ≤ 5%, Mức 5 ≤ 3% | Mã sản phẩm trên `main@86c9fd2` (sau PR #114): 0,90% theo jscpd, 2,24% khi đếm cả hai phía, đều dưới 3%; trên `main@cf03111` là 1,15% và 2,59%. Toàn repo trên `main@cf03111`: 4,29% theo jscpd, 8,18% khi đếm cả hai phía; PR #114 không đụng script nên không đo lại toàn repo. Xem [Đo mã trùng](#ma-trung). |
 | Build và kiểm tra kiểu (M08) | Đạt trong CI. |
 | PR có review | Không đổi: PR #110 cũng không có review của người khác. Mục 1 do nhóm làm. |
@@ -196,7 +196,7 @@ Phân tích của AI; không phải đánh giá của giảng viên và không k
 
 - Mục 1: Lâm và Ngọc review PR trên GitHub. Có bắt buộc một lượt duyệt cho `main` hay không là quyết định của Linh, chưa hỏi.
 - Mục 3: đã đo bằng jscpd; cấu hình ở `main@afec223` (PR #112). PR #114 tách hộp thoại "Bỏ thay đổi?", đã merge thành `main@86c9fd2`. Không gộp script worker theo [DEC-CQ-03](#dec-cq-03).
-- Chọn cách đo lỗi Blocker/Critical cho M08.
+- Chọn cách đo lỗi Blocker/Critical cho M08. Đã chọn SonarQube ngày 18/12/2026 ([DEC-DF-03](sonarqube-m08-2026-12-18.md#dec-df-03)).
 - Thêm lý do sau `--` cho 4 chỗ tắt `react-hooks/exhaustive-deps` có từ trước PR #110 để đủ LQ02.
 
 <a id="review"></a>
