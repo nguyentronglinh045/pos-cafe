@@ -6,7 +6,7 @@ import{pinUiActionRoot}from'./permission-pin-ui-policy.mjs';
 
 const check=x=>{if(!x)throw Error('PERMISSION_PIN_UI_REFUSED');},cap=2*1024**2;
 export const PIN_UI_VIEWPORTS=Object.freeze([{name:'desktop',width:1440,height:900},{name:'tablet',width:1024,height:768},{name:'mobile',width:844,height:390}]);
-const keys=(x,wanted)=>check(x&&Object.keys(x).sort().join(',')===wanted.slice().sort().join(','));
+const keys=(x,wanted)=>check(x&&Object.keys(x).sort(compareDefaultOrder).join(',')===wanted.slice().sort().join(','));
 const filename=v=>'required_pin_change__'+v+'.png',hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 export function pinPngFacts(bytes,viewport){
  check(Buffer.isBuffer(bytes)&&bytes.length>=45&&bytes.length<=1024**2&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));
@@ -35,7 +35,7 @@ export function pinUiManifest(binding,proofs,images,findings,baselineSHA256,sour
    passwordInputsEmpty:true,maskedPasswordInputs:2,photoInspected:false,classifications:'PENDING_VISUAL_REVIEW',findingIds:rows.map(f=>hash(f.key))};});
  const seen=new Set(),safeFindings=findings.map(f=>{check(f&&f.target==='required-pin-change'&&PIN_UI_VIEWPORTS.some(v=>v.name===f.viewport)
   &&REQUIRED_RULES.includes(f.rule)&&['error','warn','info'].includes(f.severity)&&typeof f.known==='boolean'&&typeof f.key==='string'&&f.key.length<=2048&&!seen.has(f.key));seen.add(f.key);
-  check(f.rect===null||f.rect&&Object.keys(f.rect).sort().join(',')==='h,w,x,y'&&Object.values(f.rect).every(n=>Number.isInteger(n)&&Math.abs(n)<=100000)&&f.rect.w>=0&&f.rect.h>=0);
+  check(f.rect===null||f.rect&&Object.keys(f.rect).sort(compareDefaultOrder).join(',')==='h,w,x,y'&&Object.values(f.rect).every(n=>Number.isInteger(n)&&Math.abs(n)<=100000)&&f.rect.w>=0&&f.rect.h>=0);
   return{id:hash(f.key),viewport:f.viewport,rule:f.rule,severity:f.severity,known:f.known,rect:f.rect===null?null:{x:f.rect.x,y:f.rect.y,w:f.rect.w,h:f.rect.h}};});
  check(!passed||safeFindings.every(f=>f.known));
  const argv=['node','ui-audit/run.mjs','--state','required-pin-change'];
@@ -48,7 +48,7 @@ function context(){
  check(process.platform==='linux'&&process.getuid?.()>0&&process.versions.node==='24.16.0');
  const root=realpathSync(process.cwd()),git=a=>execFileSync('git',a,{cwd:root,encoding:'utf8',timeout:10000,maxBuffer:128*1024}),actual=git(['rev-parse','HEAD']).trim();
  const e=process.env,b=sourceBinding(e,JSON.parse(readFileSync(e.GITHUB_EVENT_PATH)),actual,gitCommitParents(git(['cat-file','-p','HEAD'])));
- check(!git(['diff','--name-only','HEAD','--']).trim());const paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort();
+ check(!git(['diff','--name-only','HEAD','--']).trim());const paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort(compareDefaultOrder);
  const binding={sourceSHA:b.sourceSHA,sourceFingerprint:trackedFingerprint(root,paths),lockSHA:hash(readFileSync(join(root,'package-lock.json'))),runId:b.runId,attempt:b.attempt};
  const guard=()=>{check(trackedFingerprint(root,paths)===binding.sourceFingerprint&&allocatedBytes([root,root+'/.git',e.RUNNER_TEMP,pinUiActionRoot(root)])+4*1024**2<=5*1024**3
   &&allocatedBytes([pinUiActionRoot(root)])<=64*1024**2);
@@ -67,7 +67,7 @@ function freshDirectory(root,path){
 }
 function validateExport(c){
  const{out,root,binding}=c,s=lstatSync(out);check(s.isDirectory()&&!s.isSymbolicLink()&&s.uid===process.getuid()&&s.dev===lstatSync(root).dev&&(s.mode&0o777)===0o700&&realpathSync(out)===out);
- check(readdirSync(out).sort().join(',')===['manifest.json',...PIN_UI_VIEWPORTS.map(v=>filename(v.name))].sort().join(','));
+ check(readdirSync(out).sort(compareDefaultOrder).join(',')===['manifest.json',...PIN_UI_VIEWPORTS.map(v=>filename(v.name))].sort(compareDefaultOrder).join(','));
  for(const name of readdirSync(out))check((lstatSync(out+'/'+name).mode&0o777)===0o400);
  const manifest=JSON.parse(file(out+'/manifest.json',16384)),images=PIN_UI_VIEWPORTS.map(v=>({filename:filename(v.name),bytes:file(out+'/'+filename(v.name),1024**2)}));
  validatePinUiManifest(manifest,binding,images,hash(readFileSync(root+'/ui-audit/baseline.json')),sourceFiles(root));c.guard();return manifest;
@@ -128,3 +128,10 @@ async function main(){
  check(!full.error&&!full.signal&&hash(readFileSync(root+'/ui-audit/baseline.json'))===baseline);process.exitCode=full.status===0?0:1;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{await main();}catch{console.error('PERMISSION_PIN_UI_REFUSED');process.exitCode=1;}}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

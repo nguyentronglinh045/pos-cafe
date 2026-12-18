@@ -65,9 +65,16 @@ export function checkWholeFile(inputJson){return checked(()=>{
  demand(JSON.stringify(x.expected.map(key).sort())===JSON.stringify(x.discovery.map(key).sort()),'PARTITION');demand(Array.isArray(x.results));
  const actual=[];for(const r of x.results){record(r,['file','fullName','project','status','expectedStatus','attempts','retries','repeatIndex','skip','todo','only']);
   demand(r.status==='passed'&&r.expectedStatus==='passed'&&r.attempts===1&&r.retries===0&&r.repeatIndex===0&&r.skip===false&&r.todo===false&&r.only===false,'ORACLE');actual.push({file:r.file,fullName:r.fullName,project:r.project});}
- identities(actual);demand(JSON.stringify(actual.map(key).sort())===JSON.stringify(x.discovery.map(key).sort()),'PARTITION');
+ identities(actual);demand(JSON.stringify(actual.map(key).sort(compareDefaultOrder))===JSON.stringify(x.discovery.map(key).sort()),'PARTITION');
  record(x.options,['configSha256','forbidOnly','retries','repeatEach','workers','grep','grepInvert','project']);record(x.requiredOptions,Object.keys(x.options));
  demand(JSON.stringify(x.options)===JSON.stringify(x.requiredOptions)&&x.options.forbidOnly===true&&x.options.retries===0&&x.options.repeatEach===1&&x.options.workers===1&&hex(x.options.configSha256),'OPTIONS');
  const set=new Set(x.expected.map(key));demand(x.projection.every(t=>set.has(key(t))),'PARTITION');
  return result('MATCH',{fullFileCount:x.expected.length,projectedIdentities:x.projection,unprojectedIdentities:x.expected.filter(t=>!new Set(x.projection.map(key)).has(key(t))),fullFileClosureSha256:sha(JSON.stringify([x.discovery,x.results,x.options])),sourceFingerprint:x.sourceIdentity.sourceFingerprint});
 });}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

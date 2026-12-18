@@ -13,7 +13,7 @@ export const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.i
 export const fail=code=>{throw Object.assign(Error(code),{code});};
 export const assert=(ok,code='HOSTED_PROOF_INVALID')=>{if(!ok)fail(code);};
 export const same=(a,b)=>stable(a)===stable(b);
-export const exact=(v,keys)=>assert(v!==null&&typeof v==='object'&&!Array.isArray(v)&&same(Object.keys(v).sort(),[...keys].sort()));
+export const exact=(v,keys)=>assert(v!==null&&typeof v==='object'&&!Array.isArray(v)&&same(Object.keys(v).sort(compareDefaultOrder),[...keys].sort(compareDefaultOrder)));
 export const list=(v,max,fn)=>{assert(Array.isArray(v)&&v.length<=max);v.forEach(fn);};
 export const unique=v=>assert(new Set(v).size===v.length,'HOSTED_COVERAGE_INVALID');
 export const int64=v=>{assert(typeof v==='string'&&v.length<=20&&/^(?:0|-?[1-9][0-9]*)(?![\s\S])/.test(v),'HOSTED_INPUT_INVALID');const n=BigInt(v);assert(n>=-9223372036854775808n&&n<=9223372036854775807n,'HOSTED_INPUT_INVALID');return n;};
@@ -99,4 +99,11 @@ export function validateManifest(m){
  exact(m.coverage,['relations','sequences','catalogs','checkSetDigest']);list(m.coverage.relations,LIMITS.relations,x=>assert(QUALIFIED.test(x)));list(m.coverage.sequences,LIMITS.sequences,x=>assert(QUALIFIED.test(x)));list(m.coverage.catalogs,LIMITS.catalogs,x=>boundedText(x,128));for(const k of ['relations','sequences','catalogs'])unique(m.coverage[k]);assert(SHA.test(m.coverage.checkSetDigest));
  // Result is compared byte-for-byte with the verifier's closed result object.
  assert(m.result!==null&&typeof m.result==='object'&&!Array.isArray(m.result));
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

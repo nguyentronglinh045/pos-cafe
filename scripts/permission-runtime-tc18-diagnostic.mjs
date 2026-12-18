@@ -7,7 +7,7 @@ export const TC18_WRAPPER_CODES=Object.freeze(['PIN_CANARY_OUTPUT_UNREADABLE','P
  'CANARY_ARTIFACT_EMPTY','CANARY_ORACLE_SCAN_LIMIT','CANARY_ORACLE_UNREADABLE_VALUE','CANARY_ORACLE_INVALID_INPUT',
  'CANARY_REQUIRED_SINK_MISSING','CANARY_REQUIRED_SINK_NOT_CAPTURED','CANARY_LEAK_artifact']);
 const bindingKeys=['stage','sourceSHA','sourceFingerprint','lockSHA','configSHA','runId','invocationSHA'];
-const exact=(x,keys)=>!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join(',')===keys.slice().sort().join(',');
+const exact=(x,keys)=>!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort(compareDefaultOrder).join(',')===keys.slice().sort().join(',');
 const bindingValid=b=>exact(b,bindingKeys)&&b.stage==='pin-tc18-wrapper'&&/^[a-f0-9]{40}$/.test(b.sourceSHA??'')
  &&['sourceFingerprint','lockSHA','configSHA','invocationSHA'].every(k=>/^[a-f0-9]{64}$/.test(b[k]??''))&&/^[1-9][0-9]{0,19}$/.test(b.runId??'');
 const invalid=()=>({serviceTc18ReceiptObserved:2,serviceTc18WrapperStatus:0,serviceTc18WrapperCodeOrdinal:0,serviceTc18ControlDeleted:0});
@@ -44,4 +44,11 @@ export function readTc18WrapperReceipt({sourceRoot,outputRoot,device,expected,ow
    ||s.size<1||s.size>65536||realpathSync(path)!==path)return invalid();
   return projectTc18WrapperReceipt(JSON.parse(readFileSync(path,'utf8')),expected);
  }catch{return invalid();}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -111,7 +111,7 @@ export function sourceIdentity(here) {
 }
 
 export function assessSelftest(findings, targetChecks) {
-  const detectedRules = [...new Set(findings.map(finding => finding.rule))].sort();
+  const detectedRules = [...new Set(findings.map(finding => finding.rule))].sort(compareDefaultOrder);
   const missingRules = REQUIRED_RULES.filter(rule => !detectedRules.includes(rule));
   return { expectedFindingCount: EXPECTED_FINDING_COUNT, findingCount: findings.length,
     requiredRules: [...REQUIRED_RULES], detectedRules, missingRules, targetChecks,
@@ -296,4 +296,11 @@ export async function startDevServer(conf, root, { onStarted = () => {} } = {}) 
     }
     throw new Error(`Dev server never became ready at ${conf.baseUrl}:\n${log.slice(-1200)}`);
   } catch (error) { await stopDevServer(child); throw error; }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

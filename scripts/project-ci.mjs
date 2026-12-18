@@ -206,7 +206,7 @@ export async function main() {
   const git = args => checkoutGit(root, args);
   admissionStep = 3;
   if (git(['status', '--porcelain', '--untracked-files=all']).trim()) refuse();
-  const paths = git(['ls-files', '-z']).split('\0').filter(Boolean).sort();
+  const paths = git(['ls-files', '-z']).split('\0').filter(Boolean).sort(compareDefaultOrder);
   const uiTests = uiTestInventory(paths);
   admissionStep = 4;
   const backendOnly = JSON.parse(readFileSync(join(root, 'ci/backend-only-tests.json'), 'utf8'));
@@ -447,4 +447,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     if (Number.isInteger(error?.bindingGuard) && error.bindingGuard >= 1 && error.bindingGuard <= 6) console.log(`PROJECT_CI_BINDING_GUARD ${error.bindingGuard}`);
     process.exitCode = 1;
   });
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -12,7 +12,7 @@ if (existsSync(target) || existsSync(`${target}.tar`) || existsSync(`${target}.j
 const main = process.cwd();
 const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const files = [...new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
-  { encoding: 'utf8' }).split('\0').filter(Boolean))].sort();
+  { encoding: 'utf8' }).split('\0').filter(Boolean))].sort(compareDefaultOrder);
 mkdirSync(target, { recursive: true });
 const entries = [];
 for (const path of files) {
@@ -38,3 +38,10 @@ console.log(JSON.stringify({ label, head, files: entries.length,
   present: entries.filter(entry => !entry.deleted).length,
   deleted: entries.filter(entry => entry.deleted).length,
   archiveSha256: manifest.archive.sha256 }));
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

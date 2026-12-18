@@ -47,7 +47,7 @@ export function refuse(prefix,suffix){const code=prefix+'_'+suffix;if(!Object.va
 export const sha256=value=>createHash('sha256').update(value).digest('hex');
 export const jsonHash=value=>sha256(JSON.stringify(value));
 export function contentHash(value){return sha256(canonical(value));}
-function canonical(value){if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';return JSON.stringify(value);}
+function canonical(value){if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';if(value&&typeof value==='object')return '{'+Object.keys(value).sort(compareDefaultOrder).map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';return JSON.stringify(value);}
 export function assert(ok,prefix,code){if(!ok)refuse(prefix,code);}
 export function exact(value,keys,prefix='PIN_PLAN'){
   assert(value!==null&&typeof value==='object'&&!Array.isArray(value),prefix,'TYPE');
@@ -124,4 +124,11 @@ export function pin19Bounds(manifestJson,outputCatalogJson){
     assert(['maximumBytes','allocatedMaxBytes','durationMaxSeconds','countMax','retentionMaxBytes','boundSource','placement'].every(k=>w[k]===null)&&w.state==='UNKNOWN','PIN_PLAN','BOUNDS');}
   assert(jsonHash(catalog)===PIN19_PINS.outputCatalogContentSha256&&sha256(outputCatalogJson)===PIN19_PINS.outputCatalogSha256,'PIN_PLAN','BOUNDS');
   return {...model(),schemaVersion:'permission-full-pin19-bounds-v1',owner:'P',version:1,planDecision:'STOP',sourceCommit:PIN19_PINS.baseCommit,sourceFingerprint:PIN19_PINS.sourceFingerprint,manifestSha256:PIN19_PINS.manifestSha256,sourceBindings:m.sources,sourceRepresentation:'GIT_BLOB_LF',writers:catalog.writers,policyCeilingsNotMeasured:{globalTaskBytes:21474836480,windowsReserveBytes:32212254720,loopBackingBytes:19327352832,outsideLoopBytes:2147483648,cpus:3,ramBytes:10737418240,swapBytes:0,pids:2048,timeSeconds:1800,oneHeavyEnvironment:true,actualGlobalRetainedBytes:null,technicalQuota:'NOT_RUN'},knownMinimums:{tc18ScenarioCount:20,tc18OperatorCount:1,tc18SinksPerScenario:11,tc18BrowserCount:7,tc18RequiredFiles:47,tc19LockedRelations:18},missingInputs:catalog.writers.map(w=>({owner:'P',field:w.writerId,reason:w.unknownReason,nextAction:'D/B need source-supported maximum bytes/allocated/time/concurrency/physical placement/retention including failure paths; do not substitute fixture size or timeout.'}))};
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

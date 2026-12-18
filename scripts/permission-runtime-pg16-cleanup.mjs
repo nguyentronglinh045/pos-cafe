@@ -15,7 +15,7 @@ export function pg16Layout(runId,attempt){
 }
 const keys=['schemaVersion','runId','attempt','unit','sourceSHA','nativeSHA','cleanupSHA','uid','device','inode'];
 export function pg16ControlMatches(c,expected){
- check(c&&Object.keys(c).sort().join(',')===keys.slice().sort().join(',')&&c.schemaVersion==='permission-pg16-control-v1'
+ check(c&&Object.keys(c).sort(compareDefaultOrder).join(',')===keys.slice().sort(compareDefaultOrder).join(',')&&c.schemaVersion==='permission-pg16-control-v1'
   &&keys.filter(k=>k!=='schemaVersion').every(k=>c[k]===expected[k])&&Number.isSafeInteger(c.uid)&&c.uid>0
   &&Number.isSafeInteger(c.device)&&Number.isSafeInteger(c.inode));return true;
 }
@@ -77,4 +77,11 @@ export function reclaimPg16AfterUnit(source,env){
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  try{console.log(JSON.stringify(reclaimPg16AfterUnit(realpathSync(process.cwd()),process.env)));}
  catch{console.log('PERMISSION_PG16_RECLAIM_REFUSED');process.exitCode=1;}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

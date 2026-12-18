@@ -28,7 +28,7 @@ const fail = code => ({ ok: false, error: { code, message: recoveryMessages[code
 
 export function validateRecoveryRequest(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
-      Object.keys(input).sort().join(',') !==
+      Object.keys(input).sort(compareDefaultOrder).join(',') !==
       'acknowledged,caseRef,newPin,operatorRef,proofRef,requestId,storeId,targetId')
     return fail('OWNER_RECOVERY_REVIEW_REQUIRED');
   if (!uuid(input.requestId) || !uuid(input.storeId) || !uuid(input.targetId) ||
@@ -197,4 +197,11 @@ export function createOwnerRecoveryServer({ launchCode, recover, port = 5191, cl
     server.once('error', reject);
     server.listen(port, '127.0.0.1', () => { server.off('error', reject); resolve(server.address()); });
   }) };
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

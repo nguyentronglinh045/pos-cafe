@@ -42,7 +42,7 @@ export function t04PartitionConstraintPlan(rows,toc){
  check(Array.isArray(rows)&&rows.length>=2&&rows.length<=128&&typeof toc==='string'&&Buffer.byteLength(toc)<=1024**2);
  const lines=toc.split(/\r?\n/),map=new Map(),topology=[];
  for(const r of rows){
-  check(r&&Object.keys(r).sort().join(',')===[...fields].sort().join(','));
+  check(r&&Object.keys(r).sort(compareDefaultOrder).join(',')===[...fields].sort(compareDefaultOrder).join(','));
   check(r.schema==='realtime'&&[r.table,r.constraint,r.owner].every(identifier)&&r.kind==='p'
    &&['r','p'].includes(r.tableKind)&&typeof r.tablePartition==='boolean'&&typeof r.local==='boolean'
    &&[0,1].includes(r.inherited)&&r.parentAttached===true&&Number.isSafeInteger(r.childCount)&&r.childCount>=0&&r.childCount<=128
@@ -75,4 +75,11 @@ export function t04PartitionConstraintPlan(rows,toc){
  topology.sort((a,b)=>key(a).localeCompare(key(b),'en'));
  roots.sort((a,b)=>key(a).localeCompare(key(b),'en'));
  return{topology,dropSQL:'BEGIN; '+roots.map(r=>`ALTER TABLE ${quote(r.schema)}.${quote(r.table)} DROP CONSTRAINT ${quote(r.constraint)} RESTRICT;`).join(' ')+' COMMIT;'};
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -51,7 +51,7 @@ export async function runServiceProfile(profile,adapter){
 }
 export function renderServiceEvidence(r){
  const p=serviceProfile(r?.executionProfile),ids=p.stages;
- const exact=(v,keys)=>check(v&&Object.keys(v).sort().join(',')===keys.sort().join(','));
+ const exact=(v,keys)=>check(v&&Object.keys(v).sort(compareDefaultOrder).join(',')===keys.sort().join(','));
  exact(r,['schemaVersion','scope','executionProfile','logicalProfile','status','failure','stages','physicalBackendSHA',
   'fixtureConnectionClosed','full35BusinessRuntime','remainingBusinessStages','supplementalOracles',
   'repository','runId','attempt','sourceSHA','workflowSHA','sourceFingerprint','lockSHA','stoppedPeerSHA']);
@@ -102,7 +102,7 @@ async function main(){
  check(!lstatSync(source+'/node_modules',{throwIfNoEntry:false}));
  const lockSHA=runtimeHash(readFileSync(source+'/package-lock.json'));
  call('npm',['ci','--offline','--no-audit','--no-fund'],300000);check(runtimeHash(readFileSync(source+'/package-lock.json'))===lockSHA);
- const git=args=>call('git',args,10000),sourceSHA=git(['rev-parse','HEAD']).trim(),paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort();
+ const git=args=>call('git',args,10000),sourceSHA=git(['rev-parse','HEAD']).trim(),paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort(compareDefaultOrder);
  check(sourceSHA===process.env.GITHUB_SHA&&!git(['diff','--name-only','HEAD','--']).trim());
  const sourceFingerprint=trackedFingerprint(source,paths),profile=ACTIVE_PROFILE;
  const outputRoot=prepareRuntimeDirectory(source,join(source,'artifacts',`permission-service-${profile.id.toLowerCase()}-${identity.runId}-${identity.attempt}`),guard);
@@ -184,3 +184,10 @@ async function main(){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{await main();}
  catch(error){console.error(ci1HarnessFailureMarker(10,error));process.exitCode=78;}}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

@@ -37,7 +37,7 @@ async function sourceManifest(base = root) {
   if (files.length > 10000) throw new Error('Source manifest exceeds 10000 members');
   const records = [];
   let total = 0;
-  for (const path of [...new Set(files)].sort()) { const record = existsSync(within(base,path)) ? await fileRecord(path, base) : {path,bytes:0,sha256:null,deleted:true}; total += record.bytes; if (total > 256 * 1024 * 1024) throw new Error('Source manifest exceeds 256 MiB budget'); records.push(record); }
+  for (const path of [...new Set(files)].sort(compareDefaultOrder)) { const record = existsSync(within(base,path)) ? await fileRecord(path, base) : {path,bytes:0,sha256:null,deleted:true}; total += record.bytes; if (total > 256 * 1024 * 1024) throw new Error('Source manifest exceeds 256 MiB budget'); records.push(record); }
   return { head: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: base }).toString().trim(), dirty:!!execFileSync('git',['status','--porcelain','--untracked-files=normal'],{cwd:base}).toString().trim(), files: records, sha256: hash(JSON.stringify(records)) };
 }
 
@@ -171,7 +171,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (fontProvenance.files?.length !== expectedFontFiles.length || expectedFontFiles.some(name => fontProvenance.files.filter(f=>f.file===name).length!==1)) throw new Error('FONT_PROVENANCE_INVALID: expected four font weights and their license');
   for (const font of fontProvenance.files) { const actual=await fileRecord(`ui-remake/fonts/${font.file}`);if(actual.sha256!==font.sha256 || actual.bytes!==font.bytes)throw new Error(`FONT_INTEGRITY_FAILED: ${font.file}`); }
   const refs = [];
-  for (const path of [...new Set([...(cfg.referenceFiles || []), 'ui-remake/palette-a-v1.json', 'ui-remake/fonts/provenance.json', ...['Regular','Medium','SemiBold','Bold'].map(w => `ui-remake/fonts/BeVietnamPro-${w}.ttf`)])].sort()) refs.push(await fileRecord(path));
+  for (const path of [...new Set([...(cfg.referenceFiles || []), 'ui-remake/palette-a-v1.json', 'ui-remake/fonts/provenance.json', ...['Regular','Medium','SemiBold','Bold'].map(w => `ui-remake/fonts/BeVietnamPro-${w}.ttf`)])].sort(compareDefaultOrder)) refs.push(await fileRecord(path));
   for (const item of cfg.cases) {
     if (item.actual.normalizationCss) throw new Error('Actual UI normalization is forbidden');
     if (item.reference.normalizationCss && !cfg.referenceFiles?.includes(item.reference.normalizationCss)) throw new Error('Normalization CSS must be included in frozen referenceFiles');
@@ -245,4 +245,11 @@ export async function main(argv = process.argv.slice(2)) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().then(code => {process.exitCode=code}).catch(error => {console.error(`UI_REMAKE BLOCKED: ${error.message}`);process.exitCode=2});
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

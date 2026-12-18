@@ -56,7 +56,7 @@ export async function activateDatabase(rawConfig,options={}){
     await db.query(activationBeginStatement(config));begun=true;
     await db.query("select pg_advisory_xact_lock(hashtext('pos-cafe:permission-activation'))");
     const marker=(await db.query('select marker,store_ids from private.idempotency_test_environment for update')).rows;
-    if(marker.length!==1||marker[0].marker!==config.marker||JSON.stringify([...marker[0].store_ids].sort())!==JSON.stringify([...config.storeIds].sort()))fail('ACTIVATION_TARGET_BINDING_MISMATCH');
+    if(marker.length!==1||marker[0].marker!==config.marker||JSON.stringify([...marker[0].store_ids].sort(compareDefaultOrder))!==JSON.stringify([...config.storeIds].sort(compareDefaultOrder)))fail('ACTIVATION_TARGET_BINDING_MISMATCH');
     let stores;
     let emptyTargetEvidence=null;
     if(config.expectedEmptyStoreSet===true){
@@ -71,7 +71,7 @@ export async function activateDatabase(rawConfig,options={}){
       stores=[];
     }else{
       stores=(await db.query('select id,name from public.stores order by id for update')).rows;
-      if(JSON.stringify(stores.map(x=>x.id).sort())!==JSON.stringify([...config.storeIds].sort()))fail('ACTIVATION_STORE_SET_MISMATCH');
+      if(JSON.stringify(stores.map(x=>x.id).sort(compareDefaultOrder))!==JSON.stringify([...config.storeIds].sort(compareDefaultOrder)))fail('ACTIVATION_STORE_SET_MISMATCH');
       await db.query('select id from public.employees where store_id=any($1::uuid[]) order by store_id,id for update',[config.storeIds]);
     }
     const before=await captureSnapshot(db);
@@ -93,3 +93,10 @@ export async function activateDatabase(rawConfig,options={}){
 }
 export async function main(path=process.argv[2]){return activateDatabase(explicitConfig(path));}
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{process.stdout.write(JSON.stringify(await main())+'\n');}catch(error){process.stderr.write(JSON.stringify(permissionOperatorFailure(error instanceof ActivationError?error.code:'ACTIVATION_FAILED')??{status:'BLOCKED',code:error instanceof ActivationError?error.code:'ACTIVATION_FAILED'})+'\n');process.exitCode=1;}}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

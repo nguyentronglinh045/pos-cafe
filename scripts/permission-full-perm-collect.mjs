@@ -201,7 +201,7 @@ function checkStage(map,evidence) {
   need(same(attestation.executionProfile,binding),'PERM_EVIDENCE_BINDING');
   const lists=stage.runner === 'vitest'?vitest(discovery,results,options,stage):playwright(discovery,results,options,stage);
   const discovered=unique(lists.discovered),executed=unique(lists.executed),configured=unique(lists.configured);
-  need(same([...discovered].sort(),[...executed].sort()) && same([...executed].sort(),[...configured].sort()),'PERM_EVIDENCE_RESULTS');
+  need(same([...discovered].sort(compareDefaultOrder),[...executed].sort(compareDefaultOrder)) && same([...executed].sort(compareDefaultOrder),[...configured].sort(compareDefaultOrder)),'PERM_EVIDENCE_RESULTS');
   need(stage.files.every(file => lists.discovered.some(row => row.file === file))
     && stage.required.every(row => discovered.includes(id(row))),'PERM_EVIDENCE_IDENTITY');
   return {stage:stage.stage,profile:stage.profile,runtimeProfile:stage.runtimeProfile,
@@ -308,4 +308,11 @@ export function checkPermAggregate(manifestJson,stageResultsJson) {
       caseCount:60,occurrenceCount:726,stageResults:results,backendObserved:false,
       fullFileClosure:'SUPPLIED_BYTES_ONLY',errors:[]});
   },'SIMULATION');
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

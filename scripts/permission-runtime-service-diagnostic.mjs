@@ -37,11 +37,18 @@ export function serviceRunnerFailureFacts(expected,report){
  }
  if(first)for(const[k,v]of Object.entries(first))facts['serviceFirst'+k[0].toUpperCase()+k.slice(1)]=v;
  const l=report.failureLocation;
- if(l&&Object.keys(l).sort().join(',')==='fileOrdinal,line'&&serviceSafeFailureMetric('serviceErrorFileOrdinal',l.fileOrdinal)
+ if(l&&Object.keys(l).sort(compareDefaultOrder).join(',')==='fileOrdinal,line'&&serviceSafeFailureMetric('serviceErrorFileOrdinal',l.fileOrdinal)
   &&serviceSafeFailureMetric('serviceErrorLine',l.line)&&(l.fileOrdinal===0)===(l.line===0)){
   facts.serviceErrorFileOrdinal=l.fileOrdinal;facts.serviceErrorLine=l.line;
  }
  if(serviceSafeFailureMetric('serviceFixtureDriftOrdinal',report.fixtureDriftOrdinal))facts.serviceFixtureDriftOrdinal=report.fixtureDriftOrdinal;
  if(!Object.entries(facts).every(([k,v])=>serviceSafeFailureMetric(k,v)))throw Error('SERVICE_FAILURE_FACTS_REFUSED');
  return facts;
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

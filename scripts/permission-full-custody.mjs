@@ -18,7 +18,7 @@ const instant = value => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\
 
 export function custodyAckDescriptor(binding) {
   if (!binding || Object.getPrototypeOf(binding) !== Object.prototype
-    || Object.keys(binding).sort().join(',') !== [...fields].sort().join(',')
+    || Object.keys(binding).sort(compareDefaultOrder).join(',') !== [...fields].sort(compareDefaultOrder).join(',')
     || binding.repository !== repository || binding.repositoryId !== repositoryId
     || typeof binding.runId !== 'string' || !/^[1-9][0-9]{0,19}$/.test(binding.runId)
     || !positive(binding.attempt) || binding.attempt > 1000 || !hex(binding.sourceSha, 40)
@@ -62,4 +62,11 @@ export function verifyCustodyAck(binding, response, { now = new Date().toISOStri
   if (!instant(latest.created_at) || Date.parse(latest.created_at) < Date.parse(binding.closedAt)
     || Date.parse(latest.created_at) > Date.parse(now)) return rejected('ACK_TIME_INVALID');
   return { valid: true, reason: null, commitment: descriptor.commitment, statusId: latest.id };
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

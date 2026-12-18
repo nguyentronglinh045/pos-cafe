@@ -25,7 +25,7 @@ export function candidatePullRequestCount(value){
   &&pr.head?.repo?.full_name===RELEASE_PHASE.repository&&pr.base?.repo?.full_name===RELEASE_PHASE.repository,'PR_RESPONSE');
  return value.length;
 }
-const keys=(v,names)=>check(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===names.slice().sort().join(','),'SCHEMA');
+const keys=(v,names)=>check(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort(compareDefaultOrder).join(',')===names.slice().sort().join(','),'SCHEMA');
 export const releasePhaseScope=p=>Object.fromEntries(Object.entries(p).filter(([key])=>!['packet','reviews'].includes(key)));
 const reference=r=>{keys(r,['path','sha256']);check(typeof r.path==='string'&&/^[A-Z]:[\\/]/i.test(r.path)&&hex(r.sha256,64),'REFERENCE');};
 const remediation=p=>p.schemaVersion==='permission-release-phase-admission-v2';
@@ -156,3 +156,10 @@ export function releasePhaseAdmission(policyPath,{dispatch=false}={}){
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{
  const args=process.argv.slice(2);check(args.length>=1&&args.length<=2&&(args.length===1||args[1]==='--dispatch'),'ARGUMENTS');console.log(JSON.stringify(releasePhaseAdmission(args[0],{dispatch:args[1]==='--dispatch'})));
 }catch(error){console.log(JSON.stringify({status:'REFUSED',code:'PERMISSION_RELEASE_PHASE_REFUSED',reason:error.reason??(error.code==='EEXIST'?'ALREADY_CLAIMED':'IO_OR_REMOTE')}));process.exitCode=1;}}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

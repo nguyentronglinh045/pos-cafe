@@ -104,7 +104,7 @@ async function captureHostedLogicalBackup(config,{runtime,afterSnapshot}={}){
   data.captureExecution={runId:config.runId,binding,sourceId:target.id,exporter:exporterIdentity,exporterStartRef,exporterVerifiedRef,snapshotToken:token,visibleSnapshotHash,exporterStarted,exporterVerified,exporterClosed,commands,logsRef,sourceArchiveRef,scopeApprovalRef,pristineId:pristine.id,allocationId:allocation.id,pristineWasEmpty:true,allocationWasEmpty:true,archiveSha256:refs.archive.sha256};
   for(const k of EVIDENCE_KEYS){if(k==='archive'||k==='sourceSnapshot')continue;if(data[k]===undefined||data[k]===null){data[k]=null;continue;}refs[k]=save(k+'.'+(['toc','sequenceSql','rolesBefore','rolesAfter','rolesRestored','schemaSource','schemaRestored'].includes(k)?'txt':'json'),data[k],typeof data[k]==='string');}
   await verifySource(config);
-  const manifest={schemaVersion:3,kind:'permission-hosted-logical-backup',profileId:config.profileId,runId:config.runId,createdUtc,binding,environment,evidence:refs,coverage:{relations:data.inventoryBefore.relations.map(r=>r.schema+'.'+r.name).sort(),sequences:data.inventoryBefore.sequenceDefinitions.map(s=>s.name).sort(),catalogs:[...CATALOG_IDS].sort(),checkSetDigest:hash(stable(requiredChecks(data.inventoryBefore)))},trustAnchorRef:null,authorizationRef:null,result:{}};
+  const manifest={schemaVersion:3,kind:'permission-hosted-logical-backup',profileId:config.profileId,runId:config.runId,createdUtc,binding,environment,evidence:refs,coverage:{relations:data.inventoryBefore.relations.map(r=>r.schema+'.'+r.name).sort(),sequences:data.inventoryBefore.sequenceDefinitions.map(s=>s.name).sort(),catalogs:[...CATALOG_IDS].sort(compareDefaultOrder),checkSetDigest:hash(stable(requiredChecks(data.inventoryBefore)))},trustAnchorRef:null,authorizationRef:null,result:{}};
   manifest.result=deriveHostedReport(manifest,data,{read:ref=>readRef(output,ref,ref===sourceArchiveRef?LIMITS.archive:LIMITS.envelope)});
   const manifestRef=save('manifest.json',manifest),loaded=readHostedBackup(manifestRef,{packageRoot:output,expectedBinding:binding});
   return {manifestRef,packageRoot:output,report:loaded.report,trust:loaded.trust,targets:{pristine,allocation},runtime};
@@ -114,4 +114,11 @@ async function captureHostedLogicalBackup(config,{runtime,afterSnapshot}={}){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  let runtime;try{requireHp1ExecutionEnabled();assert(process.argv.length===4&&process.argv[2]==='--local-config','HOSTED_ACTION_UNAUTHORIZED');const config=strictJson(fs.readFileSync(process.argv[3]));runtime=new HostedLocalRuntime(config);const r=await runHostedLogicalBackup(config,{runtime});console.log(JSON.stringify({manifest:r.manifestRef,report:r.report,trust:r.trust}));if(r.report.archiveFidelity.status!=='PASS')process.exitCode=1;}catch(error){console.error(error.code?.startsWith('HOSTED_')?error.code:'HOSTED_CAPTURE_FAILED');process.exitCode=1;}finally{if(runtime)fs.writeFileSync(path.join(runtime.privateRoot,'teardown-'+Date.now()+'.json'),stable(runtime.stopOwned()),{flag:'wx',mode:0o600});}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

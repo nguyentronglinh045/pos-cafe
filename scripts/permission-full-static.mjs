@@ -33,7 +33,7 @@ export function staticStagePlan(stage,manifest) {
   &&typeof variant.name==='string'&&variant.name.length>0&&typeof variant.file==='string'
   &&/^(?:src|tests)\/[A-Za-z0-9_./-]+\.(?:test|spec)\.tsx?$/.test(variant.file)&&!variant.file.split('/').includes('..')),'STATIC_VARIANTS_INVALID');
  const required=[...new Map(variants.map(variant=>[variant.file+'|'+variant.name,{file:variant.file,name:variant.name}])).values()];
- const files=[...new Set([...variants.map(variant=>variant.file),...(stage==='legacy-t01-tools'?t01Files:[])])].sort();
+ const files=[...new Set([...variants.map(variant=>variant.file),...(stage==='legacy-t01-tools'?t01Files:[])])].sort(compareDefaultOrder);
  return {stage,...definition,files,required,variantOccurrences:variants.length,selection:'FULL_FILES_NO_VARIANT_GREP'};
 }
 
@@ -161,4 +161,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1]
   console.log(JSON.stringify({stage:result.stage,status:result.status,valid:result.valid,code:result.code,counts:result.counts,fullGate:result.fullGate}));
   if(!result.valid)process.exitCode=1;
  }catch(error){console.error(/^STATIC_[A-Z_]+$/.test(error?.code??'')?error.code:'STATIC_STAGE_BLOCKED');process.exitCode=1;}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -30,7 +30,7 @@ export async function executeRuntimeStage(stage,{sourceRoot,outputRoot,baseEnv,s
   check(realpathSync(root)===root&&realpathSync(out)===out&&!lstatSync(out).isSymbolicLink()
     &&statSync(out).dev===statSync(root).dev&&typeof guard==='function'&&Number.isFinite(deadline));
   const git=args=>execFileSync('git',['-C',root,...args],{encoding:'utf8',timeout:10000,maxBuffer:128*1024});
-  const paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort();
+  const paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort(compareDefaultOrder);
   const unchanged=()=>{guard();check(git(['rev-parse','HEAD']).trim()===sourceSHA&&trackedFingerprint(root,paths)===sourceFingerprint
     &&runtimeHash(readFileSync(join(root,'package-lock.json')))===lockSHA);};
   unchanged();
@@ -54,4 +54,11 @@ export async function executeRuntimeStage(stage,{sourceRoot,outputRoot,baseEnv,s
   const report=JSON.parse(readFileSync(resultPath));
   boundary=7;return validateRuntimeStage(expected,report,context,child.exitCode);
   }catch(error){if(error&&typeof error==='object'){error.runtimeStageBoundaryOrdinal=boundary;if(boundary>=5)error.runtimeStageChildExitCode=childExitCode??null;}throw error;}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

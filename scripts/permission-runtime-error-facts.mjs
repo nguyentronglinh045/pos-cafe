@@ -48,7 +48,7 @@ export function runtimeErrorFacts(error){
 }
 export function safeRuntimeErrorFacts(value){
  const ranges={errorCodeOrdinal:RUNTIME_ERROR_CODES.length,errorNameOrdinal:5,errorMatcherOrdinal:RUNTIME_ERROR_MATCHERS.length};
- if(!value||Object.keys(value).sort().join(',')!==Object.keys(ranges).sort().join(',')
+ if(!value||Object.keys(value).sort(compareDefaultOrder).join(',')!==Object.keys(ranges).sort(compareDefaultOrder).join(',')
   ||!Object.entries(ranges).every(([k,max])=>Number.isInteger(value[k])&&value[k]>=0&&value[k]<=max))return null;
  return Object.fromEntries(Object.keys(ranges).map(k=>[k,value[k]]));
 }
@@ -97,7 +97,7 @@ export function annotateImageHookFailure(error,step,primary=error,cleanupFailed=
 }
 export function safeImageHookFailureFacts(value){
  const keys=Object.keys(IMAGE_HOOK_DIAGNOSTIC_BOUNDS);
- if(!value||Object.keys(value).sort().join(',')!==keys.sort().join(',')
+ if(!value||Object.keys(value).sort(compareDefaultOrder).join(',')!==keys.sort(compareDefaultOrder).join(',')
   ||!Object.entries(IMAGE_HOOK_DIAGNOSTIC_BOUNDS).every(([key,max])=>Number.isSafeInteger(value[key])&&value[key]>=0&&value[key]<=max))return null;
  return Object.fromEntries(keys.map(key=>[key,value[key]]));
 }
@@ -144,7 +144,7 @@ export function runtimeRunnerFailureFacts(expected,r){
   if(runner)for(const[k,v]of Object.entries(runner))facts['runnerFirst'+k[0].toUpperCase()+k.slice(1)]=v;
   if(Number.isSafeInteger(r.failureLine)&&r.failureLine>=0&&r.failureLine<=100000)facts.runnerFirstErrorLine=r.failureLine;
   const location=r.failureLocation;
-  if(location&&Object.keys(location).sort().join(',')==='fileOrdinal,line'
+  if(location&&Object.keys(location).sort(compareDefaultOrder).join(',')==='fileOrdinal,line'
    &&Number.isSafeInteger(location.fileOrdinal)&&location.fileOrdinal>=0&&location.fileOrdinal<=RUNTIME_ERROR_FILES.length
    &&Number.isSafeInteger(location.line)&&location.line>=0&&location.line<=100000
    &&(location.fileOrdinal===0)===(location.line===0)){
@@ -199,4 +199,11 @@ export function runtimePlaywrightFailureFacts(error,file){
   }
  }
  return{failureFacts,failureLine,...(realtimeFailureMask?{realtimeFailureMask}:{}),...(realtimeFirstFailureOrdinal?{realtimeFirstFailureOrdinal}:{})};
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

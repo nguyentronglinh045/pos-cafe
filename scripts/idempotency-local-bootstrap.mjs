@@ -45,7 +45,7 @@ try {
   `);
   const checksums = {};
   const migrations = resolve('supabase/migrations');
-  for (const name of readdirSync(migrations).filter((name) => name.endsWith('.sql')).sort()) {
+  for (const name of readdirSync(migrations).filter((name) => name.endsWith('.sql')).sort(compareDefaultOrder)) {
     const source = readFileSync(join(migrations, name));
     await db.query(source.toString('utf8'));
     checksums[name] = createHash('sha256').update(source).digest('hex');
@@ -88,3 +88,10 @@ try {
   console.error(JSON.stringify({status:'BOOTSTRAP_FAILED',database,code: typeof error?.code === 'string' ? error.code : 'UNKNOWN',message: typeof error?.message === 'string' ? error.message.replace(/postgres(?:ql)?:\/\/\S+/g,'[redacted-dsn]') : 'Unknown error'}));
   process.exitCode = 1;
 } finally { await db.end(); }
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

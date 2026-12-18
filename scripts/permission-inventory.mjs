@@ -159,7 +159,7 @@ const SQL = {
 
 const stable = (value) => {
   if (Array.isArray(value)) return value.map(stable);
-  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stable(value[key])]));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort(compareDefaultOrder).map((key) => [key, stable(value[key])]));
   return value;
 };
 const serialize = (value) => JSON.stringify(stable(value));
@@ -192,7 +192,7 @@ function sourceFiles(directory) {
   try { entries = readdirSync(directory, { withFileTypes: true }); }
   catch (error) { if (error.code === 'ENOENT') return []; throw error; }
   return entries.flatMap((entry) => entry.isDirectory() ? sourceFiles(join(directory, entry.name))
-    : entry.isFile() && /\.(sql|ts)$/.test(entry.name) && !/\.test\.ts$/.test(entry.name) ? [join(directory, entry.name)] : []).sort();
+    : entry.isFile() && /\.(sql|ts)$/.test(entry.name) && !/\.test\.ts$/.test(entry.name) ? [join(directory, entry.name)] : []).sort(compareDefaultOrder);
 }
 
 /** Repository source references are static evidence, never proof of deployed permissions. */
@@ -353,4 +353,11 @@ export async function collectInventory(db) {
   // database catalog itself. Setup and observer connections must agree.
   const catalogState = { ...catalog, columns: catalog.columns.map(({ observerCanSelect: _observerCanSelect, ...column }) => column) };
   return { surfaces: sorted([...surfaces, ...sources]), catalogHash: hash(catalogState) };
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

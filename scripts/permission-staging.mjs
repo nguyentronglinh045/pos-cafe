@@ -30,10 +30,10 @@ const ERROR_CODES = new Set(['STAGING_TARGET_REFUSED', 'STAGING_INPUT_REFUSED',
 const refuse = code => { throw new Error(code); };
 const check = (value, code = 'STAGING_INPUT_REFUSED') => { if (!value) refuse(code); };
 const exactKeys = (value, keys) => value && typeof value === 'object' && !Array.isArray(value)
-  && JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...keys].sort());
+  && JSON.stringify(Object.keys(value).sort(compareDefaultOrder)) === JSON.stringify([...keys].sort(compareDefaultOrder));
 export function canonical(value) {
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
-  if (value && typeof value === 'object') return '{' + Object.keys(value).sort()
+  if (value && typeof value === 'object') return '{' + Object.keys(value).sort(compareDefaultOrder)
     .map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
   return JSON.stringify(value);
 }
@@ -52,7 +52,7 @@ export function stagingSourceFingerprint({ read = readFileSync } = {}) {
     .split('\0').filter(Boolean);
   const supplemental = ['scripts/permission-staging.mjs', 'scripts/permission-staging-cli.mjs',
     'scripts/permission-staging.test.mjs', 'scripts/permission-staging.README.md'];
-  const files = [...new Set([...tracked, ...supplemental])].sort().map(path => {
+  const files = [...new Set([...tracked, ...supplemental])].sort(compareDefaultOrder).map(path => {
     check(!isAbsolute(path) && !path.split(/[\\/]/).includes('..'), 'STAGING_SOURCE_DRIFT');
     check(lstatSync(resolve(ROOT, path)).isFile(), 'STAGING_SOURCE_DRIFT');
     return { path, sha256: sha256(read(resolve(ROOT, path))) };
@@ -159,7 +159,7 @@ export function buildStagingInventory() {
     stageCount: stages.length, requiredRows,
     originalCounts: { permissionCases: 60, permissionOccurrences: 726, pinCases: 19,
       pinSubvariants: 183, pinMappings: 111, combinedManifestOccurrences: 837 },
-    inputs: [...paths].sort().map(path => ({ path, sha256: sha256(readFileSync(resolve(ROOT, path))) })),
+    inputs: [...paths].sort(compareDefaultOrder).map(path => ({ path, sha256: sha256(readFileSync(resolve(ROOT, path))) })),
     stages };
 }
 
@@ -294,4 +294,11 @@ export async function stagingPreflight({ manifest, inventory, privateConfig,
     projectRef: target.projectRef, apiOrigin: target.apiOrigin, startedUtc, endedUtc: clock().toISOString(),
     elapsedMs: Math.round(performance.now() - startedMonotonic),
     status, errorCode, requests, restDataAccessVerified: false, mutationReady: false, businessTestsRun: false };
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

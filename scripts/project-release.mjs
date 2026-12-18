@@ -46,7 +46,7 @@ export function verifyReleaseEnvironment(environment, branches, policy) {
   // GitHub environment names are case-insensitive; Vercel's existing environment
   // is named Production. Never create a duplicate or erase deployment history.
   if (typeof environment.name !== 'string' || environment.name.toLowerCase() !== 'production' || environment.can_admins_bypass !== false || !reviewers
-    || reviewers.length !== policy.reviewers.length || [...reviewers].sort().join(',') !== [...policy.reviewers].sort().join(',')
+    || reviewers.length !== policy.reviewers.length || [...reviewers].sort(compareDefaultOrder).join(',') !== [...policy.reviewers].sort(compareDefaultOrder).join(',')
     || review.prevent_self_review !== false || environment.deployment_branch_policy?.protected_branches !== false
     || environment.deployment_branch_policy?.custom_branch_policies !== true
     || branches.length !== 1 || branches[0].name !== 'main' || branches[0].type !== 'branch') refuse();
@@ -54,7 +54,7 @@ export function verifyReleaseEnvironment(environment, branches, policy) {
 }
 
 export function verifyReleaseFiles(files, policy) {
-  if (Object.keys(files).sort().join('\0') !== Object.keys(policy.trustedFiles).sort().join('\0')) refuse();
+  if (Object.keys(files).sort(compareDefaultOrder).join('\0') !== Object.keys(policy.trustedFiles).sort(compareDefaultOrder).join('\0')) refuse();
   for (const [path, digest] of Object.entries(policy.trustedFiles)) if (hash(files[path]) !== digest) refuse();
   return true;
 }
@@ -111,4 +111,11 @@ async function main() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch(() => { console.log('FRONTEND_RELEASE_BLOCKED'); process.exitCode = 1; });
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -170,7 +170,7 @@ export function namespaceTrackedInventory(tracked,unknown,entries,read) {
     check(e.path==='.git'||e.path.startsWith('.git/')||paths.has(e.path));
     if(paths.has(e.path)){publicBytes+=e.bytes;check(publicBytes<=PUBLIC_SOURCE_CAP);}files.set(e.path,e);}
   check(tracked.every(path=>files.has(path)));
-  const hash=createHash('sha256');for(const path of [...tracked].sort()){
+  const hash=createHash('sha256');for(const path of [...tracked].sort(compareDefaultOrder)){
     const content=read(path);check(Buffer.isBuffer(content)&&content.length===files.get(path).bytes);
     hash.update(path);hash.update('\0');hash.update(content);hash.update('\0');}
   return {fingerprint:hash.digest('hex'),bytes};
@@ -184,7 +184,7 @@ function snapshot(root) {
   const unknown=[...git(['ls-files','-z','--others','--exclude-standard']).split('\0'),
     ...git(['ls-files','-z','--others','--ignored','--exclude-standard']).split('\0')].filter(Boolean);
   check(unknown.length===0);const entries=[],device=lstatSync(root).dev;let nodes=0;
-  const visit=(directory,depth=0)=>{check(depth<40);for(const name of readdirSync(directory).sort()){
+  const visit=(directory,depth=0)=>{check(depth<40);for(const name of readdirSync(directory).sort(compareDefaultOrder)){
     const path=directory+'/'+name,s=lstatSync(path);check(++nodes<=20000&&!s.isSymbolicLink()&&s.dev===device);
     if(s.isDirectory())visit(path,depth+1);else{check(s.isFile()&&entries.length<20000);entries.push({path:path.slice(root.length+1),bytes:s.size,links:s.nlink});}
   }};visit(root);
@@ -216,7 +216,7 @@ export function namespaceSourceEqual(before,after) {
 }
 export function namespaceUnitAbsent(output,status) {
   check(typeof output==='string'&&output.length<4096&&[0,1,4].includes(status)
-    &&output.trim().split('\n').sort().join('\n')==='ActiveState=inactive\nLoadState=not-found');return true;
+    &&output.trim().split('\n').sort(compareDefaultOrder).join('\n')==='ActiveState=inactive\nLoadState=not-found');return true;
 }
 async function main() {
   let phase='ADMISSION_BOOT';
@@ -253,7 +253,7 @@ async function main() {
       noLinks(layout.root);host.root=metadata(layout.root);check(host.root.ownerUid===0&&host.root.mode===0o700);noMount(layout.root);
       phase='UNIT';run('/usr/bin/sudo',['--','/usr/bin/env','-i',...Object.entries(ENV).map(([k,v])=>`${k}=${v}`),
         ...namespaceArgv(layout,node,process.pid)],{timeout:80000});
-      phase='READBACK';check(run('/usr/bin/sudo',['--','/usr/bin/ls','-A1','--',layout.root]).trim().split('\n').sort().join(',')==='export.bin,owner.json,unit.json');
+      phase='READBACK';check(run('/usr/bin/sudo',['--','/usr/bin/ls','-A1','--',layout.root]).trim().split('\n').sort(compareDefaultOrder).join(',')==='export.bin,owner.json,unit.json');
       const owner=rootFile(layout.root,'owner.json'),proof=rootFile(layout.root,'unit.json'),artifact=rootFile(layout.root,'export.bin');
       const ownerValue=JSON.parse(owner.content),unit=JSON.parse(proof.content);
       check(ownerValue.nonce===layout.nonce&&ownerValue.label===layout.ownerLabel&&unit.nodeSHA===node.sha256&&unit.nodeVersion===node.version
@@ -274,3 +274,10 @@ async function main() {
   }catch{console.log(`NAMESPACE_PROBE_BLOCKED_${phase}`);process.exitCode=1;}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)await main();
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

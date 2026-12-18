@@ -108,7 +108,7 @@ export function reporterSelftest(root=process.cwd()){
           beforeAllHookControl(root,temporary,{sourceSHA,lockSHA});counts.beforeAllHookDiagnostics='PASS';}
         else{check(child.status===0&&report.results[0].state==='passed'&&report.results[0].attempts===2&&report.discovery[0].retry===1);
           check(Number.isSafeInteger(report.failureLine)&&report.failureLine>=1&&report.failureLine<=100000&&report.realtimeFailureMask===1&&report.realtimeFirstFailureOrdinal===1);
-          check(Object.keys(report.failureFacts).sort().join(',')==='errorCodeOrdinal,errorMatcherOrdinal,errorNameOrdinal');check(report.failureFacts.errorCodeOrdinal===RUNTIME_ERROR_CODES.indexOf('EMPLOYEE_SESSION_REQUIRED')+1&&report.failureFacts.errorMatcherOrdinal===1);}
+          check(Object.keys(report.failureFacts).sort(compareDefaultOrder).join(',')==='errorCodeOrdinal,errorMatcherOrdinal,errorNameOrdinal');check(report.failureFacts.errorCodeOrdinal===RUNTIME_ERROR_CODES.indexOf('EMPLOYEE_SESSION_REQUIRED')+1&&report.failureFacts.errorMatcherOrdinal===1);}
       }
       counts.pass++;
     }
@@ -124,4 +124,11 @@ export function reporterSelftest(root=process.cwd()){
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
   try{console.log('PERMISSION_REPORTER_SELFTEST '+JSON.stringify(reporterSelftest()));}
   catch{console.log('PERMISSION_REPORTER_SELFTEST_FAILED');process.exitCode=1;}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

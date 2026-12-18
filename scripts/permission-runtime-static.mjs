@@ -52,7 +52,7 @@ async function main(){
   const cg='/sys/fs/cgroup'+unit,scalar=n=>readFileSync(cg+'/'+n,'utf8').trim();
   if(scalar('cpu.max')!=='300000 100000'||scalar('memory.max')!==String(8*GiB)||scalar('memory.swap.max')!=='0'||scalar('pids.max')!=='1024')refuse();
   const git=args=>execFileSync('git',args,{cwd:root,encoding:'utf8',timeout:10000,maxBuffer:128*1024});
-  const paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort(),sourceSHA=git(['rev-parse','HEAD']).trim();
+  const paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort(compareDefaultOrder),sourceSHA=git(['rev-parse','HEAD']).trim();
   if(sourceSHA!==process.env.GITHUB_SHA||git(['diff','--name-only','HEAD','--']).trim())refuse();
   const sourceFingerprint=trackedFingerprint(root,paths),lockSHA=runtimeHash(readFileSync(join(root,'package-lock.json')));
   const guard=()=>{
@@ -71,4 +71,11 @@ async function main(){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
   try{await main();}catch{console.log('PERMISSION_STATIC_PROFILE_FAILED');process.exitCode=1;}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

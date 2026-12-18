@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import { bootstrapBridgeRuntime, parseBridgeEnvironment, runtimeProof, PROJECT, STORE_IDS } from './permission-identity-runtime.mjs';
 
-const sameIds = (actual, expected) => Array.isArray(actual) && JSON.stringify([...actual].sort()) === JSON.stringify([...expected].sort());
+const sameIds = (actual, expected) => Array.isArray(actual) && JSON.stringify([...actual].sort(compareDefaultOrder)) === JSON.stringify([...expected].sort(compareDefaultOrder));
 const fail = code => { throw new Error(code); };
 function assertResetDeployment() {
   const proof = runtimeProof();
@@ -78,4 +78,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const code = /^[A-Z][A-Z0-9_]+$/.test(error.message ?? '') ? error.message : 'ISOLATED_RESET_FAILED';
     process.stderr.write(JSON.stringify({ status: 'BLOCKED', code }) + '\n'); process.exitCode = 1;
   }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }
