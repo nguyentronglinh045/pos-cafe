@@ -8,7 +8,7 @@ export const CI1_SETUP = Object.freeze({ sourceBytes: 96 * 1024 ** 2, npmBytes: 
 export const ci1BytesHash = bytes => createHash('sha256').update(bytes).digest('hex');
 const refuse = () => { throw new Error('CI1_INTAKE_REFUSED'); };
 const exactKeys = (value, keys) => value && typeof value === 'object' && !Array.isArray(value)
-  && Object.keys(value).sort().join(',') === [...keys].sort().join(',');
+  && Object.keys(value).sort(compareDefaultOrder).join(',') === [...keys].sort(compareDefaultOrder).join(',');
 const sha256 = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value) && value.length === 64;
 const sri = value => typeof value === 'string' && value.length === 95 && /^sha512-[A-Za-z0-9+/]{86}==$/.test(value);
 export function ci1RegistryTarball(value) {
@@ -164,4 +164,11 @@ export function ci1ImagesIntake(manifest) {
     names.add(image.ref);
   }
   return manifest.images;
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

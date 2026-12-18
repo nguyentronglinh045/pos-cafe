@@ -105,7 +105,7 @@ export async function runReleasePreflight(path) {
     const observer = (await db.query('select rolsuper,rolbypassrls from pg_roles where rolname=current_user')).rows[0];
     if (!observer || (!observer.rolsuper && !observer.rolbypassrls)) fail('OBSERVER_CANNOT_READ_COMPLETE_TARGET');
     const stores = (await db.query('select id,name from public.stores order by id')).rows;
-    if (JSON.stringify(stores.map(store => store.id).sort()) !== JSON.stringify([...target.storeIds].sort())) fail('TARGET_STORE_SET_MISMATCH');
+    if (JSON.stringify(stores.map(store => store.id).sort(compareDefaultOrder)) !== JSON.stringify([...target.storeIds].sort(compareDefaultOrder))) fail('TARGET_STORE_SET_MISMATCH');
     const inventory = await collectInventory(db);
     if (inventory.catalogHash !== target.catalogHash) fail('CATALOG_STATE_MISMATCH');
     let emptyTargetEvidence = null;
@@ -140,4 +140,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     process.stderr.write(JSON.stringify(permissionOperatorFailure(code) ?? { status: 'BLOCKED', code }) + '\n');
     process.exitCode = 1;
   }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

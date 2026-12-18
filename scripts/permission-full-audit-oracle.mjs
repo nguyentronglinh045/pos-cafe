@@ -2,7 +2,7 @@ import{data,checked,result,record,demand,identity,hex,uint,str,sha}from'./permis
 import{ORACLE_CONTRACT as C}from'./permission-full-oracles.mjs';
 export const AUDIT_STATE_FIELDS=['entityExists','credentialCommitment','employeeRevision','pinChangeRequired','liveSessions','businessCommitment','adminRegistryCommitment','bootstrapReceiptCommitment','stageReceiptCommitment','auditCommitment','signalCommitment','ownerAuthorityCommitment','workflowRevision','workflowStatus','stageCommitted','runGeneration','storeSeedStatus'];
 export const AUDIT_EFFECT_FIELDS=['auditAdded','adminRegistryWrites','bootstrapReceiptWrites','stageReceiptWrites','signalAdded','revokedSessions','credentialWrites','employeeCreates','storeCreates','workflowWrites'];
-const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v,same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort(compareDefaultOrder).map(k=>[k,canonical(v[k])])):v,same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const state=x=>{record(x,AUDIT_STATE_FIELDS);demand(typeof x.entityExists==='boolean'&&(x.credentialCommitment===null||hex(x.credentialCommitment))&&(x.employeeRevision===null||uint(x.employeeRevision))&&(x.pinChangeRequired===null||typeof x.pinChangeRequired==='boolean')&&uint(x.liveSessions),'ORACLE');for(const k of AUDIT_STATE_FIELDS.filter(k=>k.endsWith('Commitment')&&k!=='credentialCommitment'))demand(hex(x[k]),'ORACLE');demand(uint(x.workflowRevision)&&uint(x.runGeneration)&&typeof x.stageCommitted==='boolean'&&['NONE','pending','in_progress','needs_retry','completed','skipped'].includes(x.workflowStatus)&&['absent','pending','seeded','failed'].includes(x.storeSeedStatus),'ORACLE');return x;};
 const effects=x=>{record(x,AUDIT_EFFECT_FIELDS);demand(Object.values(x).every(uint),'ORACLE');return x;};
 const reply=x=>{record(x,['kind','credentialChanged','pinChangeRequired','employeeRevision','errorCode']);demand(['APPLIED','REPLAYED','ERROR','SEED_STATUS','ACK_LOST'].includes(x.kind)&&(x.credentialChanged===null||typeof x.credentialChanged==='boolean')&&(x.pinChangeRequired===null||typeof x.pinChangeRequired==='boolean')&&(x.employeeRevision===null||uint(x.employeeRevision))&&(x.errorCode===null||str(x.errorCode)),'ORACLE');};
@@ -34,3 +34,10 @@ export function checkAuditSemantics(inputJson,contractJson,expectedJson){return 
  }
  return result('MATCH',{sourceFingerprint:p.sourceIdentity.sourceFingerprint,oracle:'TC-PIN-18 source-specific audit/receipt semantics',checkedScenarios:x.rows.length,operationOutcomeAxes:axes.size,expectedContractSha256:p.contractSha256,observation:'NOT_RUN',databaseInvocations:0});
 });}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

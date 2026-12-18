@@ -40,7 +40,7 @@ export function pathCollisionKey(value) {
 export const canonical = value => JSON.stringify(sort(value));
 function sort(value) {
   if (Array.isArray(value)) return value.map(sort);
-  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort()
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort(compareDefaultOrder)
     .map(key => [key, sort(value[key])]));
   return value;
 }
@@ -197,4 +197,11 @@ export function perm60Bounds(stageMapJson, outputCatalogJson) {
       aggregateMaximumBytes:null,globalBudget:'NOT_ADMITTED',quotaEnforced:false,
       retainedGlobal:'UNKNOWN',failurePathGrowth:'UNKNOWN',runtimeSeconds:'UNKNOWN'});
   });
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

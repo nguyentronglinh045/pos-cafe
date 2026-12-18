@@ -165,7 +165,7 @@ export function loadReleaseEvidence(config) {
   const expectedBinding = binding(config);
   if (inventory?.projectRef !== config.projectRef || !Array.isArray(ids) || ids.length === 0
     || ids.some(id => !uuid.test(id)) || new Set(ids).size !== ids.length
-    || JSON.stringify([...ids].sort()) !== JSON.stringify([...(inventory.baselineStoreIds ?? [])].sort())
+    || JSON.stringify([...ids].sort(compareDefaultOrder)) !== JSON.stringify([...(inventory.baselineStoreIds ?? [])].sort(compareDefaultOrder))
     || inventory.authUsers?.matchedScopeStoreIds !== ids.length || !Number.isInteger(inventory.authUsers?.outsideScope)
     || !Number.isInteger(inventory.storage?.totalObjects)) fail('INVENTORY_SCOPE_INVALID');
   if (backup?.status !== 'VALIDATED_LOGICAL_BACKUP' || backup.projectRef !== config.projectRef
@@ -217,7 +217,7 @@ export function loadReleaseEvidence(config) {
     || !Array.isArray(prepare.cleanupRelations) || prepare.cleanupRelations.length === 0
     || prepare.cleanupRelations.some(value => typeof value !== 'string' || !/^(?:auth|public|private)\.[a-z_][a-z0-9_]*$/.test(value))
     || new Set(prepare.cleanupRelations).size !== prepare.cleanupRelations.length || !sha.test(prepare.cleanupFkHash ?? '')
-    || stable([...prepare.cleanupRelations].sort()) !== stable([...supplement.cleanupRelations].sort()) || prepare.cleanupFkHash !== supplement.cleanupFkHash
+    || stable([...prepare.cleanupRelations].sort(compareDefaultOrder)) !== stable([...supplement.cleanupRelations].sort(compareDefaultOrder)) || prepare.cleanupFkHash !== supplement.cleanupFkHash
     || !validProbe(prepare.restProbe) || !validProbe(prepare.restoreProbe)
     || prepare.restProbe.expectedHookHeader !== 'pass-through' || prepare.restoreProbe.expectedHookHeader !== null
     || !Array.isArray(prepare.storageObjects) || prepare.storageObjects.length !== inventory.storage.totalObjects - outsideStorageCount(inventory)
@@ -257,7 +257,7 @@ export function loadReleaseEvidence(config) {
   const activationSqlFiles = new Map(activationManifest.files.map(file => [file.path,
     readPinned(resolve(file.path), file.sha256, 'ACTIVATION_SQL', false)]));
   return { inventory, backup, restore, prepare, prepareSql, restorePrepareSql, backupMetadata: metadata,
-    activationSqlFiles, isolation, targetIds: [...ids].sort() };
+    activationSqlFiles, isolation, targetIds: [...ids].sort(compareDefaultOrder) };
 }
 
 function outsideStorageCount(inventory) {
@@ -433,7 +433,7 @@ export async function verifyBackupDigests(db, evidence, lockedRelations) {
   const locked = new Set(lockedRelations.map(row => `${row.schema}.${row.name}`));
   const quote = value => `"${value.replaceAll('"', '""')}"`;
   const observations = [];
-  for (const relation of [...new Set([...locked, 'storage.objects'])].sort()) {
+  for (const relation of [...new Set([...locked, 'storage.objects'])].sort(compareDefaultOrder)) {
     const expected = metadata.get(relation);
     if (!expected || !/^\d+$/.test(expected.rowCount ?? '') || !sha.test(expected.sha256 ?? '')) fail('BACKUP_METADATA_INVALID');
     const [schema, name] = relation.split('.');
@@ -562,7 +562,7 @@ export async function executeCutoverTransaction(db, config, evidence, options = 
     await db.query("select pg_advisory_xact_lock(hashtext('pos-cafe:permission-release-cutover'))");
     const lockEvidence = await (options.lockCleanupClosure ?? lockCleanupClosure)(db);
     const lockedRelations = lockEvidence.relations;
-    if (stable(lockedRelations.map(row => `${row.schema}.${row.name}`).sort()) !== stable([...evidence.prepare.cleanupRelations].sort())
+    if (stable(lockedRelations.map(row => `${row.schema}.${row.name}`).sort()) !== stable([...evidence.prepare.cleanupRelations].sort(compareDefaultOrder))
       || lockEvidence.fkHash !== evidence.prepare.cleanupFkHash) fail('CLEANUP_LOCK_SET_MISMATCH');
     await (options.recheckLockedScope ?? recheckLockedScope)(db, evidence);
     await (options.verifyBackupDigests ?? verifyBackupDigests)(db, evidence, lockedRelations);
@@ -702,4 +702,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     process.stderr.write(`${JSON.stringify({ status: 'BLOCKED', code: error instanceof ReleaseCutoverError || error instanceof ActivationError ? error.code : 'RELEASE_CUTOVER_FAILED', databaseCommitted: error?.databaseCommitted === true ? true : error?.databaseCommitOutcomeUnknown === true ? 'UNKNOWN' : false, prepareState: error?.prepareState ?? 'KNOWN' })}\n`);
     process.exitCode = 1;
   }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

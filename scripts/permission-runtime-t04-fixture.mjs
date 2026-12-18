@@ -45,7 +45,7 @@ export function t04RestoreFailureFacts(stderr){
 export function t04BaselineMemberships(rows,hasRecovery){
  check(Array.isArray(rows)&&rows.length<=10000&&typeof hasRecovery==='boolean');
  const fields=['role','member','grantor','admin_option','inherit_option','set_option'];
- for(const row of rows)check(row&&Object.keys(row).sort().join(',')===fields.slice().sort().join(',')
+ for(const row of rows)check(row&&Object.keys(row).sort(compareDefaultOrder).join(',')===fields.slice().sort(compareDefaultOrder).join(',')
   &&['role','member','grantor'].every(k=>typeof row[k]==='string'&&Buffer.byteLength(row[k])>=1&&Buffer.byteLength(row[k])<=63)
   &&['admin_option','inherit_option','set_option'].every(k=>typeof row[k]==='boolean'));
  const related=rows.filter(r=>[r.role,r.member,r.grantor].includes('pos_owner_recovery'));
@@ -430,4 +430,11 @@ export async function createT04FixtureBoundary({root,identity,guard,resourceGuar
       check(statSync(path).dev===device&&realpathSync(path)===path);return path;}catch(error){throw failure(error);}}};
   }catch(error){await db.end().catch(()=>{});throw failure(error);}
   }catch(error){throw failure(error);}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -17,7 +17,7 @@ export function validateInventory(v){
  const rows=x=>{list(x,LIMITS.rows,r=>assert(typeof r==='string'&&Buffer.byteLength(r)<=1024*1024));assert(same(x,[...x].sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b)))));};
  list(v.tables,LIMITS.relations,t=>{exact(t,['identity','rows']);assert(QUALIFIED.test(t.identity));rows(t.rows);});unique(v.tables.map(t=>t.identity));
  assert(same(v.tables.map(t=>t.identity).sort(),v.relations.filter(r=>r.kind==='r').map(r=>r.schema+'.'+r.name).sort()),'HOSTED_COVERAGE_INVALID');
- list(v.catalog,LIMITS.catalogs,c=>{exact(c,['id','rows']);assert(CATALOG_IDS.includes(c.id));rows(c.rows);});unique(v.catalog.map(c=>c.id));assert(same(v.catalog.map(c=>c.id).sort(),[...CATALOG_IDS].sort()));
+ list(v.catalog,LIMITS.catalogs,c=>{exact(c,['id','rows']);assert(CATALOG_IDS.includes(c.id));rows(c.rows);});unique(v.catalog.map(c=>c.id));assert(same(v.catalog.map(c=>c.id).sort(),[...CATALOG_IDS].sort(compareDefaultOrder)));
  const canonical=values=>values.map(stable).sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b)));
  assert(same(v.catalog.find(c=>c.id==='relations').rows,canonical(v.relations)),'HOSTED_COVERAGE_INVALID');
  const sequenceCatalog=v.sequenceDefinitions.map(s=>{const [schema,name]=s.name.split('.');return {schema,name,owner:s.owner,dataType:s.type,start:s.start,increment:s.increment,minimum:s.min,maximum:s.max,cache:s.cache,cycle:s.cycle};});
@@ -31,7 +31,7 @@ export function validateInventory(v){
 export function requiredChecks(inventory){
  validateInventory(inventory);
  return ['snapshot:shared','snapshot:all-importers','archive:toc','catalog:complete-schema','catalog:complete-roles','catalog:roles-window','inventory:relations','inventory:sequences','inventory:supported',
-  ...inventory.tables.map(t=>'table:'+t.identity),...CATALOG_IDS.map(id=>'catalog:'+id),...inventory.sequenceDefinitions.map(s=>'sequence:'+s.name)].sort();
+  ...inventory.tables.map(t=>'table:'+t.identity),...CATALOG_IDS.map(id=>'catalog:'+id),...inventory.sequenceDefinitions.map(s=>'sequence:'+s.name)].sort(compareDefaultOrder);
 }
 const state=values=>{list(values,LIMITS.sequences,s=>{exact(s,['name','value','called']);assert(QUALIFIED.test(s.name)&&typeof s.called==='boolean');int64(s.value);});unique(values.map(s=>s.name));return values;};
 const identityEqual=(a,b)=>a.database===b.database&&a.actor===b.actor&&a.sessionUser===b.sessionUser&&a.serverVersion===b.serverVersion;
@@ -67,9 +67,9 @@ export function deriveHostedReport(m,d,{now=Date.parse(m.createdUtc),read=()=>{t
  assert(identityEqual(e.exporter,a.backend)&&e.exporter.pid!==a.backend.pid,'HOSTED_SNAPSHOT_INVALID');
  const start=utc(e.exporterStarted),verified=utc(e.exporterVerified),closed=utc(e.exporterClosed);assert(start<=verified&&verified<=closed,'HOSTED_SNAPSHOT_INVALID');
  const commandIds=['inventoryBefore','schemaSource','rolesBefore','archive','inventoryAfter','rolesAfter','toc','sequenceSql','restorePristine','schemaRestored','rolesRestored','restoreAllocation','allocationProbe','pristineRecheck'];
- list(e.commands,LIMITS.commands,c=>{exact(c,['id','started','completed','exit','stdoutSha256','stderrSha256','truncated']);assert(typeof c.id==='string'&&utc(c.started)<=utc(c.completed)&&c.exit===0&&c.truncated===false&&SHA.test(c.stdoutSha256)&&SHA.test(c.stderrSha256),'HOSTED_COVERAGE_INVALID');});unique(e.commands.map(c=>c.id));assert(same(e.commands.map(c=>c.id).sort(),commandIds.sort()),'HOSTED_COVERAGE_INVALID');
+ list(e.commands,LIMITS.commands,c=>{exact(c,['id','started','completed','exit','stdoutSha256','stderrSha256','truncated']);assert(typeof c.id==='string'&&utc(c.started)<=utc(c.completed)&&c.exit===0&&c.truncated===false&&SHA.test(c.stdoutSha256)&&SHA.test(c.stderrSha256),'HOSTED_COVERAGE_INVALID');});unique(e.commands.map(c=>c.id));assert(same(e.commands.map(c=>c.id).sort(),commandIds.sort(compareDefaultOrder)),'HOSTED_COVERAGE_INVALID');
  const importers=d.snapshotImporters;list(importers,LIMITS.importers,x=>{exact(x,['id','appName','backend','snapshotHash']);assert(typeof x.appName==='string'&&/^hp1_[a-z0-9_]+$/.test(x.appName)&&SHA.test(x.snapshotHash));validateBackendIdentity(x.backend);assert(identityEqual(x.backend,a.backend)&&x.backend.pid!==e.exporter.pid,'HOSTED_SNAPSHOT_INVALID');});unique(importers.map(x=>x.id));unique(importers.map(x=>x.appName));unique(importers.map(x=>x.backend.pid));
- const wanted=['inventoryBefore','inventoryAfter','schemaSource','archive'];assert(same(importers.map(x=>x.id).sort(),wanted.sort()),'HOSTED_SNAPSHOT_INVALID');
+ const wanted=['inventoryBefore','inventoryAfter','schemaSource','archive'];assert(same(importers.map(x=>x.id).sort(),wanted.sort(compareDefaultOrder)),'HOSTED_SNAPSHOT_INVALID');
  assert(same(importers.find(x=>x.id==='inventoryBefore').backend,a.backend)&&same(importers.find(x=>x.id==='inventoryAfter').backend,after.backend)&&identityEqual(a.backend,after.backend)&&identityEqual(a.backend,b.backend),'HOSTED_SNAPSHOT_INVALID');
  for(const key of ['exporterStartRef','exporterVerifiedRef'])validateRef(e[key]);const startedObservation=strictJson(read(e.exporterStartRef)),verifiedObservation=strictJson(read(e.exporterVerifiedRef));
  exact(startedObservation,['token','visible','database','actor','sessionUser','pid','serverVersion']);exact(verifiedObservation,['pid','visible','readonly','isolation']);
@@ -101,7 +101,7 @@ export function deriveHostedReport(m,d,{now=Date.parse(m.createdUtc),read=()=>{t
  for(const t of a.tables)check('table:'+t.identity,same(t.rows,b.tables.find(x=>x.identity===t.identity)?.rows));
  for(const c of a.catalog)check('catalog:'+c.id,same(c.rows,b.catalog.find(x=>x.id===c.id)?.rows));
  for(const s of archiveSequences)check('sequence:'+s.name,same(s,probe.sequenceRestored.find(x=>x.name===s.name))&&same(s,probe.pristineAfter.find(x=>x.name===s.name)));
- checks.sort((x,y)=>x.id<y.id?-1:1);const ids=requiredChecks(a);assert(same(checks.map(x=>x.id),ids)&&m.coverage.checkSetDigest===hash(stable(ids))&&same(m.coverage.relations,a.relations.map(r=>r.schema+'.'+r.name).sort())&&same(m.coverage.sequences,a.sequenceDefinitions.map(s=>s.name).sort())&&same(m.coverage.catalogs,[...CATALOG_IDS].sort()),'HOSTED_COVERAGE_INVALID');
+ checks.sort((x,y)=>x.id<y.id?-1:1);const ids=requiredChecks(a);assert(same(checks.map(x=>x.id),ids)&&m.coverage.checkSetDigest===hash(stable(ids))&&same(m.coverage.relations,a.relations.map(r=>r.schema+'.'+r.name).sort())&&same(m.coverage.sequences,a.sequenceDefinitions.map(s=>s.name).sort())&&same(m.coverage.catalogs,[...CATALOG_IDS].sort(compareDefaultOrder)),'HOSTED_COVERAGE_INVALID');
  const allocation=deriveAllocation(m,a,archiveSequences,probe,d.allocationContract,read,e.sourceId);
  if(d.journal!==null)assert(d.journal.runId===m.runId,'HOSTED_PROOF_INVALID');
  const storage=assessStorage(d.storageCapture??null,m.binding,m.runId,now,read);
@@ -145,4 +145,11 @@ export function requireHostedCutover(manifestRef,options){
  assert(proof.trust.status!=='BLOCKED_TRUST','HOSTED_TRUST_ANCHOR_REQUIRED');
  assert(CERTIFIED_HOSTED_PROFILES.some(p=>p.profileId===proof.manifest.profileId),'HOSTED_PROFILE_UNSUPPORTED');
  assert(proof.report.cleanupEligible&&proof.report.executionReady,'HOSTED_CONTROL_REQUIRED');return proof;
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

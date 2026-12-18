@@ -18,7 +18,7 @@ function policy(path){const raw=owned(path),p=JSON.parse(raw),start=Date.parse(p
  const grant=p.schemaVersion==='permission-batch-budget-v3';
  const max=p.batch==='A'?(grant?{publication:2,ci:2,heavy:3,reviewRounds:6}:{publication:1,ci:1,heavy:2,reviewRounds:p.schemaVersion==='permission-batch-budget-v2'?4:2}):{publication:0,ci:0,heavy:6,reviewRounds:2};
  check(Number.isFinite(start)&&Number.isFinite(end)&&end>start,'DEADLINE');
- check(p.allowance&&Object.keys(p.allowance).sort().join(',')===Object.keys(max).sort().join(',')&&Object.entries(max).every(([k,v])=>Number.isSafeInteger(p.allowance[k])&&p.allowance[k]>=0&&p.allowance[k]<=v),'ALLOWANCE');
+ check(p.allowance&&Object.keys(p.allowance).sort(compareDefaultOrder).join(',')===Object.keys(max).sort(compareDefaultOrder).join(',')&&Object.entries(max).every(([k,v])=>Number.isSafeInteger(p.allowance[k])&&p.allowance[k]>=0&&p.allowance[k]<=v),'ALLOWANCE');
  if(p.schemaVersion==='permission-batch-budget-v1'){
   check(end-start<=(p.batch==='A'?90:180)*60000,'DEADLINE');
   const u=p.usageLimits;check(u&&u.warnOutput===30000&&u.stopOutput===50000&&u.warnUncachedInput===100000&&u.stopUncachedInput===150000,'TOKEN_LIMITS');
@@ -140,7 +140,7 @@ function pinnedJSON(ref){check(ref&&typeof ref.path==='string'&&/^[a-f0-9]{64}$/
 function validateV4Policy(p){
  const start=Date.parse(p.originalStartedAtUtc),end=Date.parse(p.deadlineUtc),a=p.ownerAuthorization,l=p.phaseActionLimits,q=p.scope,t=p.storage;
  check(Number.isFinite(start)&&Number.isFinite(end)&&end>start&&/^[a-z0-9-]{1,100}$/.test(p.phaseId??'')&&p.budgetMode==='owner-time-only-continuation'&&p.usageLimits===null,'V4_POLICY');
- check(l&&same(Object.keys(l).sort(),actionKeys.slice().sort())&&['publication','ci','heavy'].every(k=>integer(l[k])&&l[k]<=10000)&&l.publication===l.ci&&l.reviewRounds===null,'V4_LIMITS');
+ check(l&&same(Object.keys(l).sort(compareDefaultOrder),actionKeys.slice().sort(compareDefaultOrder))&&['publication','ci','heavy'].every(k=>integer(l[k])&&l[k]<=10000)&&l.publication===l.ci&&l.reviewRounds===null,'V4_LIMITS');
  check(a&&typeof a.reference==='string'&&a.reference.trim().length>=10&&a.reference.length<=2000&&Number.isFinite(Date.parse(a.recordedAtUtc))&&Date.parse(a.recordedAtUtc)>=start&&Date.parse(a.recordedAtUtc)<end,'V4_AUTHORIZATION');
  const receipt=pinnedJSON(a.receipt),r=receipt.phaseActionLimits;
  check(receipt.reference===a.reference&&Date.parse(receipt.recordedAtUtc)===Date.parse(a.recordedAtUtc)&&Date.parse(receipt.authorizedDeadlineUtc)===end
@@ -204,7 +204,7 @@ function readV4State(p,digest,events,previous,raw,prior){
  }
  check(['publication','ci','heavy'].every(k=>phaseCounts[k]<=p.phaseActionLimits[k]),'ALLOWANCE_EXHAUSTED');
  const counts=Object.fromEntries(actionKeys.map(k=>[k,historicalCounts[k]+phaseCounts[k]+(k==='ci'?postGateCiCounts.total:0)]));
- return{p,digest,events,previous,raw,counts,historicalCounts,phaseCounts,postGateCiCounts,ciSettlements,usage,closed,reservations,pending:[...pending.values()],blockedSources:[...blocked].sort(),
+ return{p,digest,events,previous,raw,counts,historicalCounts,phaseCounts,postGateCiCounts,ciSettlements,usage,closed,reservations,pending:[...pending.values()],blockedSources:[...blocked].sort(compareDefaultOrder),
   importedClaimSHA256s:[...(prior.importedClaimSHA256s??[]),...bridge.claims],postGateGrantReferences:[...(prior.postGateGrantReferences??[]),...(p.postGateCi?[pinnedJSON(p.postGateCi.grant).reference]:[])],phaseIds:[...(prior.phaseIds??[]),p.phaseId],authorizations:[...(prior.authorizations??[]),p.ownerAuthorization.reference]};
 }
 function scopeStatus(path,s,context){
@@ -357,7 +357,7 @@ export async function measureBatchUsage(files,{rootThreadId,startedAtUtc}){
  }
  if(!metas.some(x=>x.meta.id===rootThreadId)||[...active].some(id=>!withUsage.has(id)))unknown=true;
  return{status:unknown?'UNKNOWN':'COMPLETE',observedAtUtc:new Date().toISOString(),outputTokens,uncachedInputTokens,responses:seen.size,
-  threads:[...withUsage].sort(),limits:'Tool/message boundary observation; current in-flight response and missing records can overrun. Not billing or a native model hardcap.'};
+  threads:[...withUsage].sort(compareDefaultOrder),limits:'Tool/message boundary observation; current in-flight response and missing records can overrun. Not billing or a native model hardcap.'};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  try{const[command,file,arg]=process.argv.slice(2);let result;
@@ -368,4 +368,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
   else if(command==='close')result=closeBatch(file);else fail('COMMAND');
   console.log(JSON.stringify(result));if(command==='check'&&!result.admitted)process.exitCode=2;
  }catch(error){console.log(JSON.stringify({status:'REFUSED',code:'PERMISSION_BATCH_BUDGET_REFUSED',reason:error.reason??'IO_OR_PARSE'}));process.exitCode=1;}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

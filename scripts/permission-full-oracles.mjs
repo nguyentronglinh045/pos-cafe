@@ -1,7 +1,7 @@
 import CONTRACT from '../tests/permissions/full-oracle-contracts.json' with {type:'json'};
 import{data,checked,result,record,demand,str,hex,uint,identity,safePath,freeze}from'./permission-full-d1-data.mjs';
 export const ORACLE_CONTRACT=freeze(CONTRACT);
-const equalSet=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.every(v=>typeof v==='string')&&new Set(a).size===a.length&&JSON.stringify([...a].sort())===JSON.stringify([...b].sort());
+const equalSet=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.every(v=>typeof v==='string')&&new Set(a).size===a.length&&JSON.stringify([...a].sort(compareDefaultOrder))===JSON.stringify([...b].sort(compareDefaultOrder));
 const body=(input,keys)=>{const x=record(data(input),['sourceIdentity',...keys]);identity(x.sourceIdentity);return x;};
 const match=(x,oracle)=>result('MATCH',{sourceFingerprint:x.sourceIdentity.sourceFingerprint,oracle,observation:'SUPPLIED_DECLARATION_NOT_AUTHENTICATED'});
 const rows=(v,keys,ids=[])=>{demand(Array.isArray(v));for(const r of v){record(r,keys);for(const k of ids)demand(str(r[k]));}return v;};
@@ -50,3 +50,10 @@ export function checkUiAndRegression(input,commandContextJson){return checked(()
  rows(x.regressions,['id','sourceFingerprint','required','passed','skipped','failed'],['id']);demand(equalSet(x.regressions.map(r=>r.id),['unit','tooling','permission-regression','build','typecheck']),'ORACLE');
  for(const r of x.regressions){record(r,['id','sourceFingerprint','required','passed','skipped','failed']);demand(r.sourceFingerprint===x.sourceIdentity.sourceFingerprint&&uint(r.required)&&r.required>0&&r.passed===r.required&&r.skipped===0&&r.failed===0,'ORACLE');}
  return match(x,'TC-PIN-17 full regression, selftest23/rules14/controls16, PIN3viewports/photos/classification/no update');});}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

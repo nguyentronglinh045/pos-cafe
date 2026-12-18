@@ -20,7 +20,7 @@ export function expectedEdgeLock(manifest){
  const npm={};
  for(const pin of packages){
   const id=`${pin.name}@${pin.version}`,dependencies=[];
-  for(const name of Object.keys(pin.dependencies).sort()){
+  for(const name of Object.keys(pin.dependencies).sort(compareDefaultOrder)){
    const candidates=byName.get(name)??[],exact=explicit[`${id}:${name}`];
    const target=exact?candidates.find(item=>item.version===exact):(candidates.length===1?candidates[0]:null);
    check(target);dependencies.push(`${name}@${target.version}`);
@@ -43,7 +43,7 @@ export function installEdgeResolution(source,functions,manifest){
 }
 export function publicEdgeResolution(value,sourceSHA){
  const keys=['schemaVersion','sourceSHA','scope','configSHA256','lockSHA256','cacheSHA256','packages','observed','metadataOnly','warmBundles','runtimeBadSRIControls','rootRemoved','processReleased'];
- check(value&&Object.keys(value).sort().join(',')===keys.sort().join(',')&&value.schemaVersion==='permission-edge-resolution-v1'&&value.scope==='NATIVE_RESOLVER_ONLY'
+ check(value&&Object.keys(value).sort(compareDefaultOrder).join(',')===keys.sort(compareDefaultOrder).join(',')&&value.schemaVersion==='permission-edge-resolution-v1'&&value.scope==='NATIVE_RESOLVER_ONLY'
   &&/^[a-f0-9]{40}$/.test(sourceSHA)&&value.sourceSHA===sourceSHA
   &&['configSHA256','lockSHA256','cacheSHA256'].every(key=>/^[a-f0-9]{64}$/.test(value[key]??''))
   &&value.packages===20&&Number.isSafeInteger(value.observed)&&value.observed>=17&&value.observed<=20
@@ -61,7 +61,14 @@ export function edgeProbeFailureMetrics(output){
  if(typeof output!=='string'||Buffer.byteLength(output)>1024**2)return{};
  const lines=output.split(/\r?\n/).filter(line=>line.startsWith('PERMISSION_EDGE_PROBE_FAILURE '));if(lines.length!==1)return{};
  try{const value=JSON.parse(lines[0].slice('PERMISSION_EDGE_PROBE_FAILURE '.length));
-  if(Object.keys(value).sort().join(',')!==Object.keys(EDGE_PROBE_PUBLIC_LIMITS).sort().join(',')||!Object.entries(EDGE_PROBE_PUBLIC_LIMITS).every(([key,max])=>Number.isSafeInteger(value[key])&&value[key]>=0&&value[key]<=max))return{};
+  if(Object.keys(value).sort(compareDefaultOrder).join(',')!==Object.keys(EDGE_PROBE_PUBLIC_LIMITS).sort(compareDefaultOrder).join(',')||!Object.entries(EDGE_PROBE_PUBLIC_LIMITS).every(([key,max])=>Number.isSafeInteger(value[key])&&value[key]>=0&&value[key]<=max))return{};
   return value;
  }catch{return{};}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

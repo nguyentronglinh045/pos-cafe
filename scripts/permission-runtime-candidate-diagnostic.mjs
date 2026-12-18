@@ -29,7 +29,7 @@ export const CANDIDATE_CONSUMER_BOUNDS=Object.freeze({phaseOrdinal:7,observed:1,
  nativeImgCount:3,roleImgCount:3,placeholderCount:3,placeholderVisible:2});
 const ordinal=(value,max)=>Number.isSafeInteger(value)&&value>=0&&value<=max;
 const exact=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)
- &&Object.keys(value).sort().join(',')===[...keys].sort().join(',');
+ &&Object.keys(value).sort(compareDefaultOrder).join(',')===[...keys].sort(compareDefaultOrder).join(',');
 const upper=key=>key[0].toUpperCase()+key.slice(1);
 export function candidateTestOrdinal(identity){
  return identity?.file===CANDIDATE_TEST_FILE&&identity.project===CANDIDATE_TEST_PROJECT
@@ -136,4 +136,11 @@ export function candidateRuntimeFailureFacts(report,{errorCodeMax,errorMatcherMa
   }
  }
  return out;
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

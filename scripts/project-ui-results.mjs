@@ -9,7 +9,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const integer = value => Number.isSafeInteger(value) && value >= 0;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const unique = values => Array.isArray(values) && new Set(values).size === values.length;
-const sameSet = (a, b) => unique(a) && unique(b) && same([...a].sort(), [...b].sort());
+const sameSet = (a, b) => unique(a) && unique(b) && same([...a].sort(compareDefaultOrder), [...b].sort(compareDefaultOrder));
 export const REMAKE_TEST_FILES = Object.freeze(['capture', 'config', 'metrics', 'run', 'run.integration', 'serve-reference'].map(name => `ui-remake/${name}.test.mjs`));
 export const REMAKE_CONTROLS = Object.freeze({minimum:'PASS',phone:'PASS',tablet:'PASS',desktop:'PASS','long-vietnamese':'PASS',
   'detect-shift':'FAIL','detect-palette':'FAIL','detect-occlusion':'FAIL','detect-small-target':'FAIL','detect-font':'FAIL','detect-overflow':'FAIL'});
@@ -58,7 +58,7 @@ export function requireFreshUIOutput(root, name) {
 export function uiEvidenceContext(root, paths, head, node = process.version, os = process.platform) {
   if (!/^[a-f0-9]{40}$/.test(head) || !unique(paths) || paths.length > 10000) reject();
   let total = 0;
-  const files = [...paths].sort().map(path => {
+  const files = [...paths].sort(compareDefaultOrder).map(path => {
     const bytes = readUIFile(root, path, 64 * 1024 ** 2); total += bytes.length;
     if (total > 256 * 1024 ** 2) reject();
     return {path,bytes:bytes.length,sha256:hash(bytes)};
@@ -78,7 +78,7 @@ export function uiEvidenceContext(root, paths, head, node = process.version, os 
     if (item.bytes !== bytes.length || item.sha256 !== hash(bytes)) reject();
   }
   const referenceFiles = [...new Set([...(cfg.referenceFiles || []),'ui-remake/palette-a-v1.json','ui-remake/fonts/provenance.json',
-    ...['Regular','Medium','SemiBold','Bold'].map(weight => `ui-remake/fonts/BeVietnamPro-${weight}.ttf`)])].sort().map(path => {
+    ...['Regular','Medium','SemiBold','Bold'].map(weight => `ui-remake/fonts/BeVietnamPro-${weight}.ttf`)])].sort(compareDefaultOrder).map(path => {
       const record = files.find(item => item.path === path); if (!record) reject(); return record;
     });
   const referenceSourceSha256 = hash(JSON.stringify(referenceFiles));
@@ -176,4 +176,11 @@ export function auditSelftestCounts(report, expected, {startedAfter,finishedBefo
     if (!record || report.source[field] !== record.sha256) reject();
   }
   return {run:1,pass:1,fail:0,skip:0,detectedFindings:23,targetControls:16};
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

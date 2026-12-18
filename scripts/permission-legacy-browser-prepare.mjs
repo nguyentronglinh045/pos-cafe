@@ -2,7 +2,7 @@ export const LEGACY_BROWSER_READ_TABLES = Object.freeze(["orders", "order_items"
 const ROLES = Object.freeze(["anon", "authenticated"]);
 const BASE_PRIVILEGES = Object.freeze(["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"]);
 const same = (actual, expected) => Array.isArray(actual)
-  && JSON.stringify([...actual].sort()) === JSON.stringify([...expected].sort());
+  && JSON.stringify([...actual].sort(compareDefaultOrder)) === JSON.stringify([...expected].sort(compareDefaultOrder));
 const refused = () => { throw new Error("UNEXPECTED_LEGACY_FINANCIAL_GRANT"); };
 
 // Unlike information_schema.role_table_grants, aclexplode includes PG17 MAINTAIN.
@@ -119,4 +119,11 @@ export async function prepareLegacyBrowserSurface(db, { marker, storeIds }) {
     if (begun) await db.query('rollback').catch(() => {});
     throw error;
   }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

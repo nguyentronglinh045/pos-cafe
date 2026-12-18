@@ -51,7 +51,7 @@ try{
   grant usage on schema storage to anon,authenticated;grant all on storage.objects to authenticated;
  `);
  const checksums={};
- for(const name of readdirSync(resolve('supabase/migrations')).filter(n=>n.endsWith('.sql')).sort()){
+ for(const name of readdirSync(resolve('supabase/migrations')).filter(n=>n.endsWith('.sql')).sort(compareDefaultOrder)){
   const source=readFileSync(resolve('supabase/migrations',name));await db.query(source.toString('utf8'));checksums[name]=createHash('sha256').update(source).digest('hex');
  }
  const log=openSync(join(runtime,'gotrue-serve.log'),'a');
@@ -83,3 +83,10 @@ try{
  writeFileSync(join(runtime,'provenance.json'),JSON.stringify({database,engine:'postgres-postgrest-gotrue',auth:{version:'v2.197.0',sourceCommit:'4eee58f296d9698a1c2c0ae14d7a0b379c7622d3',patch:'Windows single-listener net.ListenConfig without Unix SO_REUSEPORT; auth/JWT/migrations unchanged',pid:authProcess.pid,health:'http://127.0.0.1:55442/health',schemaTables:authTables},compatibilityOnly:['storage catalog shell (no Storage API)'],omittedServices:['Realtime','Storage API']},null,2)+'\n');
  console.log(JSON.stringify({status:'ACTUAL_GOTRUE_PASSWORD_LOGIN_VERIFIED',database,runtime,authPid:authProcess.pid,authSchemaTables:authTables,engine:'postgres-postgrest-gotrue',restConfig:join(runtime,'postgrest.conf'),envFile:join(runtime,'idempotency.env')}));
 }catch(error){if(authProcess)authProcess.kill();throw error;}finally{await db.end();}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

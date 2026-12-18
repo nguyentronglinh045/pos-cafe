@@ -23,7 +23,7 @@ export function ci1PublicationInventory(root) {
     timeout: 30000, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' } });
   const head = git(['rev-parse', 'HEAD']).trim();
   if (!/^[a-f0-9]{40}$/.test(head)) refused();
-  const paths = git(['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter(Boolean).sort();
+  const paths = git(['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter(Boolean).sort(compareDefaultOrder);
   const files = [], hash = createHash('sha256'); let bytes = 0;
   for (const path of paths) {
     const allowed = ci1PublicationPath(path);
@@ -52,4 +52,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     if (process.argv[2] !== 'inventory' || !process.argv[3] || process.argv.length !== 4) refused();
     console.log(JSON.stringify(ci1PublicationInventory(process.argv[3]), null, 2));
   } catch { console.error('CI1_SOURCE_BLOCKED'); process.exitCode = 78; }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

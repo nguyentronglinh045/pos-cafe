@@ -15,7 +15,7 @@ export function validateControl(receipt,binding,runId,now){
  for(const k of ['exclusiveDeleteExecutor','readerEntitlement','failClosed'])assert(typeof receipt[k]==='boolean');
  assert(['ACTIVE_DRAINED','EXPIRED','UNKNOWN'].includes(receipt.status)&&['LOCAL_SYNTHETIC','AUTHENTICATED_OPERATOR_OBSERVATION'].includes(receipt.assurance));
  if(now>=expires||now-heartbeat>30000)return blocked('HOSTED_CONTROL_EXPIRED');
- if(receipt.status!=='ACTIVE_DRAINED'||receipt.inflight||receipt.queue||receipt.admitted||!receipt.exclusiveDeleteExecutor||!receipt.readerEntitlement||!receipt.failClosed||!same([...receipt.ingress].sort(),[...STORAGE_INGRESS].sort()))return blocked('HOSTED_STORAGE_CONTROL_UNSUPPORTED');
+ if(receipt.status!=='ACTIVE_DRAINED'||receipt.inflight||receipt.queue||receipt.admitted||!receipt.exclusiveDeleteExecutor||!receipt.readerEntitlement||!receipt.failClosed||!same([...receipt.ingress].sort(compareDefaultOrder),[...STORAGE_INGRESS].sort(compareDefaultOrder)))return blocked('HOSTED_STORAGE_CONTROL_UNSUPPORTED');
  return blocked('HOSTED_PROVIDER_PROFILE_UNCERTIFIED');
 }
 export function assessStorage(value,binding,runId,now,read){
@@ -58,4 +58,11 @@ export function assessRecovery(value){
  // Serialized equality never replaces the current process's protected snapshots
  // required by assessPermissionRestore. No file can mint L=PASS.
  return {status:'BLOCKED',reason:value?.postBackupChanges?'FORWARD_FIX_OR_RECONCILE':'CURRENT_PROTECTED_SNAPSHOT_ASSESSOR_REQUIRED'};
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

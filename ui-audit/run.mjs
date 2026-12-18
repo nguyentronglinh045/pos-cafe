@@ -456,7 +456,7 @@ if (options.update) {
     console.log('baseline not updated because one or more targets were not audited');
     process.exit(2);
   }
-  const keys = [...new Set(all.map((f) => f.key))].sort();
+  const keys = [...new Set(all.map((f) => f.key))].sort(compareDefaultOrder);
   fs.writeFileSync(baselinePath, JSON.stringify(keys, null, 2));
   console.log(`baseline updated: ${keys.length} accepted finding(s)`);
   process.exit(0);
@@ -480,3 +480,10 @@ if (exitCode) {
 }
 console.log('\nno new UI anomalies at configured blocking severities; warnings/info remain in the report');
 process.exit(0);
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

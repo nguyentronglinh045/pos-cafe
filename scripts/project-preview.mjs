@@ -33,7 +33,7 @@ const check=(ok,code)=>{if(!ok)fail(code);};
 const matches=(value,pattern)=>typeof value==='string'&&pattern.test(value);
 const canonical=value=>JSON.stringify(value,(_key,item)=>item&&typeof item==='object'&&!Array.isArray(item)?
   Object.fromEntries(Object.entries(item).sort(([a],[b])=>a<b?-1:a>b?1:0)):item);
-const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&canonical(Object.keys(value).sort())===canonical([...keys].sort());
+const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&canonical(Object.keys(value).sort(compareDefaultOrder))===canonical([...keys].sort(compareDefaultOrder));
 const text=(value,max=256)=>typeof value==='string'&&value.length>0&&value.length<=max&&!/[\0\r\n]/.test(value);
 const present=(object,key)=>({present:Object.hasOwn(object,key),value:Object.hasOwn(object,key)?object[key]:null});
 const finite=error=>{const code=CODES.some(item=>error?.code==='FRONTEND_PREVIEW_'+item)?error.code:'FRONTEND_PREVIEW_FAILED';
@@ -389,4 +389,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
       policy:localJson(resolve('ci/release-policy.json'))},{onStage:name=>console.log('FRONTEND_PREVIEW_STAGE_'+name)})));
     else fail('MODE');
   }catch(error){console.log(finite(error).code);process.exitCode=1;}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -55,7 +55,7 @@ export function linuxCorePatternAdapter(unit) {
             { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 10000, maxBuffer: 4096 });
           const values = Object.fromEntries((show.stdout ?? '').trim().split('\n').map(line => line.split('=')));
           if (show.error || (show.status !== 0 && !(values.LoadState === 'not-found' && values.ActiveState === 'inactive'))
-            || Object.keys(values).sort().join(',') !== 'ActiveState,LoadState') throw new Error('PROJECT_CI_CORE_PATTERN_RESTORE_FAILED');
+            || Object.keys(values).sort(compareDefaultOrder).join(',') !== 'ActiveState,LoadState') throw new Error('PROJECT_CI_CORE_PATTERN_RESTORE_FAILED');
           return { load: values.LoadState, active: values.ActiveState };
         },
         populated: () => {
@@ -109,4 +109,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.log('PROJECT_CI_CORE_PATTERN_RESTORED');
     process.exitCode = result.status === 0 ? 0 : 1;
   } catch { console.log('PROJECT_CI_LAUNCH_BLOCKED'); process.exitCode = 1; }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

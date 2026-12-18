@@ -131,7 +131,7 @@ export function ci1FailureExport(value) {
 export function ci1IsolatedFailure(value, identity, sourceSHA) {
   assertIsolatedReceiptIdentity(identity, sourceSHA);
   if (value?.schemaVersion !== 'permission-ci1-isolated-failure-v1'
-    || Object.keys(value).sort().join(',') !== ['schemaVersion','runId','attempt','sourceSHA','failure','cleanupFailure'].sort().join(',')
+    || Object.keys(value).sort(compareDefaultOrder).join(',') !== ['schemaVersion','runId','attempt','sourceSHA','failure','cleanupFailure'].sort(compareDefaultOrder).join(',')
     || value.runId !== identity.runId || value.attempt !== identity.attempt || value.sourceSHA !== sourceSHA
     || !/^[a-f0-9]{40}$/.test(sourceSHA) || (!value.failure && !value.cleanupFailure)) refused();
   const failure = ci1FailureExport(value.failure), cleanupFailure = ci1FailureExport(value.cleanupFailure);
@@ -481,7 +481,7 @@ export function ci1EdgeCacheProof(cacheRoot, expected, read = { list: readdirSyn
     if (item?.version !== version) cacheRefuse('EDGE_CACHE_VERSION');
     if (item.dist?.integrity !== pin.integrity) cacheRefuse('EDGE_CACHE_SRI');
     if (item.dist?.tarball !== pin.tarball) cacheRefuse('EDGE_CACHE_TARBALL');
-    if (JSON.stringify(Object.entries(item.dependencies ?? {}).sort()) !== JSON.stringify(Object.entries(pin.dependencies).sort())) cacheRefuse('EDGE_CACHE_DEPENDENCIES');
+    if (JSON.stringify(Object.entries(item.dependencies ?? {}).sort(compareDefaultOrder)) !== JSON.stringify(Object.entries(pin.dependencies).sort(compareDefaultOrder))) cacheRefuse('EDGE_CACHE_DEPENDENCIES');
     return raw;
   };
   const registry = `${cacheRoot}/npm/registry.npmjs.org`;
@@ -533,7 +533,7 @@ export function ci1EdgeCacheProof(cacheRoot, expected, read = { list: readdirSyn
       const packageInfo = read.stat(packageRoot);
       if (!packageInfo.isDirectory() || packageInfo.isSymbolicLink()) cacheRefuse('EDGE_CACHE_TYPE');
       const visit = (directory, prefix = '') => {
-        for (const entry of read.list(directory).sort()) {
+        for (const entry of read.list(directory).sort(compareDefaultOrder)) {
           if (typeof entry !== 'string' || !entry || ['.', '..', '.deno_sync_lock'].includes(entry) || /[\r\n\0/\\]/.test(entry)) cacheRefuse('EDGE_CACHE_ENTRY');
           const path = `${directory}/${entry}`, info = read.stat(path);
           if (info.isSymbolicLink()) cacheRefuse('EDGE_CACHE_TYPE');
@@ -549,7 +549,7 @@ export function ci1EdgeCacheProof(cacheRoot, expected, read = { list: readdirSyn
     }
   }
   if (!observed.includes(expected.root) || rootFiles < 1) cacheRefuse('EDGE_CACHE_INCOMPLETE');
-  return { observed: observed.sort(), metadataOnly: metadataOnly.sort(), files, bytes,
+  return { observed: observed.sort(compareDefaultOrder), metadataOnly: metadataOnly.sort(compareDefaultOrder), files, bytes,
     sha256: ci1BytesHash(JSON.stringify(files.sort((a, b) => a.path.localeCompare(b.path)))) };
 }
 
@@ -767,7 +767,7 @@ async function setup(layout, input, parentEnv) {
         writeFileSync(`${root}/runtime/stack/supabase/config.toml`, serviceConfig(ACTIVE_PROFILE.id,readFileSync(`${source}/${ACTIVE_PROFILE.config.path??ACTIVE_PROFILE.config.base.path}`)), { mode: 0o600 });
         writeFileSync(`${root}/runtime/stack/supabase/seed.sql`, '', { mode: 0o600 });
         if(ACTIVE_PROFILE.id==='PIN_CANARY'){
-          const migrations=readdirSync(source+'/supabase/migrations').filter(n=>/^(?:00[1-9]|01[0-6])_.*\.sql$/.test(n)).sort();
+          const migrations=readdirSync(source+'/supabase/migrations').filter(n=>/^(?:00[1-9]|01[0-6])_.*\.sql$/.test(n)).sort(compareDefaultOrder);
           if(migrations.length!==16)refused();
           for(const name of migrations)writeFileSync(root+'/runtime/stack/supabase/migrations/'+name,readFileSync(source+'/supabase/migrations/'+name),{flag:'wx',mode:0o600});
         }
@@ -932,4 +932,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       } else refused();
     }
   } catch { console.error('CI1_WORKER_BLOCKED'); process.exitCode = 78; }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

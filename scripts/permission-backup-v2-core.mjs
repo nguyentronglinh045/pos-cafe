@@ -13,9 +13,9 @@ export const fail = code => { throw Object.assign(new Error(code), { code }); };
 const invalid = () => fail('BACKUP_V2_PROOF_INVALID');
 const same = (a, b) => stable(a) === stable(b);
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
-const exact = (x, keys) => object(x) && same(Object.keys(x).sort(), [...keys].sort());
+const exact = (x, keys) => object(x) && same(Object.keys(x).sort(compareDefaultOrder), [...keys].sort(compareDefaultOrder));
 export function exactSet(actual, expected) {
-  return Array.isArray(actual) && new Set(actual).size === actual.length && same([...actual].sort(), [...expected].sort());
+  return Array.isArray(actual) && new Set(actual).size === actual.length && same([...actual].sort(compareDefaultOrder), [...expected].sort(compareDefaultOrder));
 }
 const root = dirname(fileURLToPath(import.meta.url));
 export function backupV2MethodHash() {
@@ -223,4 +223,11 @@ export function requireBackupV2Cutover(manifestRef, expectedBinding) {
   if(result.report.archiveFidelity.status!=='PASS') fail('BACKUP_V2_ARCHIVE_FAILED');
   if(!result.report.cleanupEligible) fail('BACKUP_V2_CUTOVER_BLOCKED');
   return result;
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -9,7 +9,7 @@ const refuse=()=>{throw Error('CI1_RECLAIM_REFUSED');};
 let checkpoint=0;
 export const reclaimMountArguments=()=>['--kernel','--noheadings','--raw','--output','TARGET'];
 export function reclaimFailureFacts(value){
-  if(!value||Object.keys(value).sort().join(',')!=='checkpoint,commandExit,schemaVersion'
+  if(!value||Object.keys(value).sort(compareDefaultOrder).join(',')!=='checkpoint,commandExit,schemaVersion'
     ||value.schemaVersion!=='permission-ci1-reclaim-failure-v1'||!Number.isInteger(value.checkpoint)
     ||value.checkpoint<0||value.checkpoint>12||!Number.isInteger(value.commandExit)
     ||value.commandExit<0||value.commandExit>255)refuse();
@@ -21,7 +21,7 @@ export function reclaimUnitState(result,populated){
   const lines=result.stdout.trim().split('\n');
   if(lines.length!==2||lines.some(l=>l.split('=').length!==2)||new Set(lines.map(l=>l.split('=')[0])).size!==2)refuse();
   const fields=Object.fromEntries(lines.map(l=>l.trim().split('=')));
-  if(Object.keys(fields).sort().join(',')!=='ActiveState,LoadState')refuse();
+  if(Object.keys(fields).sort(compareDefaultOrder).join(',')!=='ActiveState,LoadState')refuse();
   if(fields.LoadState==='not-found'&&fields.ActiveState==='inactive'&&populated===null)return'inactive';
   if(result.status===0&&fields.LoadState==='loaded'&&['inactive','failed'].includes(fields.ActiveState))return fields.ActiveState;
   refuse();
@@ -121,4 +121,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
       commandExit:Number.isInteger(error?.status)&&error.status>=0&&error.status<=255?error.status:0})));
     else console.log('CI1_RECLAIM_REFUSED');process.exitCode=1;
   }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

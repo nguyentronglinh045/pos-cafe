@@ -45,7 +45,7 @@ export function pg16ProfileCounts(r,binding){
 }
 export function renderPg16Evidence(r,binding){
   pg16ProfileCounts(r,binding);
-  const exact=(value,keys)=>check(value&&Object.keys(value).sort().join(',')===keys.sort().join(','));
+  const exact=(value,keys)=>check(value&&Object.keys(value).sort(compareDefaultOrder).join(',')===keys.sort().join(','));
   exact(r,['schemaVersion','scope','status','failure','stage','physicalSHA','cleanup','full35BusinessRuntime',
     'remainingBusinessStages','supplementalOracles','sourceSHA','sourceFingerprint','lockSHA','runId','serverVersionNum']);
   exact(r.stage,['stage','status','required','run','discovered','pass','fail','skip','retry','sourceSHA','reportSHA','invocationSHA','supplementalOracles']);
@@ -67,7 +67,7 @@ async function main(){
   check(scalar('cpu.max')==='300000 100000'&&scalar('memory.max')===String(8*GiB)&&scalar('memory.swap.max')==='0'&&scalar('pids.max')==='1024');
   const binary='/usr/lib/postgresql/16/bin/',git=args=>execFileSync('git',args,{cwd:source,encoding:'utf8',timeout:10000,maxBuffer:128*1024});
   diagnosticStep=3;
-  const paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort(),sourceSHA=git(['rev-parse','HEAD']).trim();
+  const paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort(compareDefaultOrder),sourceSHA=git(['rev-parse','HEAD']).trim();
   check(sourceSHA===process.env.GITHUB_SHA&&!git(['diff','--name-only','HEAD','--']).trim());
   const sourceFingerprint=trackedFingerprint(source,paths),lockSHA=runtimeHash(readFileSync(join(source,'package-lock.json')));
   const task=realpathSync(process.env.RUNNER_TEMP),deadline=Date.now()+5*60000;
@@ -149,3 +149,10 @@ async function main(){
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{await main();}catch(error){
   console.error('PERMISSION_PG16_FAILURE_FACTS '+JSON.stringify(pg16FailureRecord(error,0,diagnosticStep,null,null)));
   console.error('PERMISSION_PG16_RUNTIME_REFUSED');process.exitCode=1;}}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

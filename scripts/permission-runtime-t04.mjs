@@ -69,10 +69,10 @@ async function runT04Stages(adapter,diagnostic){
     adapter.guard();await adapter.bootstrap();physical=await adapter.physical();baseline=await adapter.baseline();
     if(![physical,baseline].every(h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h)))refuse();
     checkpoint=await adapter.checkpoint(baseline);
-    if(!checkpoint||Object.keys(checkpoint).sort().join(',')!=='archiveSHA,storageSHA'
+    if(!checkpoint||Object.keys(checkpoint).sort(compareDefaultOrder).join(',')!=='archiveSHA,storageSHA'
       ||!Object.values(checkpoint).every(h=>/^[a-f0-9]{64}$/.test(h)))refuse();
     runnerPreflight='FAIL';const proof=await adapter.preflight();
-    if(!proof||Object.keys(proof).sort().join(',')!=='archiveSHA,baselineSHA,physicalSHA,status,storageSHA'
+    if(!proof||Object.keys(proof).sort(compareDefaultOrder).join(',')!=='archiveSHA,baselineSHA,physicalSHA,status,storageSHA'
       ||proof.status!=='PASS'||proof.archiveSHA!==checkpoint.archiveSHA||proof.storageSHA!==checkpoint.storageSHA
       ||proof.baselineSHA!==baseline||proof.physicalSHA!==physical||await adapter.physical()!==physical
       ||!await adapter.preserved(baseline))refuse();
@@ -137,10 +137,10 @@ function renderT04Receipt(receipt,diagnostic){
     ||![null,'bootstrap','cleanup',...stageIds].includes(receipt.failure)
     ||!['physicalBackendSHA','logicalBaselineSHA'].every(k=>receipt[k]===null||/^[a-f0-9]{64}$/.test(receipt[k]??'')))refuse();
   const resetStages=stageIds.filter(s=>t04Lifecycle(s).reset),cp=receipt.fixtureCheckpoint;
-  if(cp!==null&&(!cp||Object.keys(cp).sort().join(',')!=='archiveSHA,storageSHA'
+  if(cp!==null&&(!cp||Object.keys(cp).sort(compareDefaultOrder).join(',')!=='archiveSHA,storageSHA'
     ||!Object.values(cp).every(h=>/^[a-f0-9]{64}$/.test(h))))refuse();
   if(!Array.isArray(receipt.resets)||receipt.resets.length>resetStages.length||receipt.resets.some((r,i)=>
-    !r||Object.keys(r).sort().join(',')!=='archiveSHA,baselineSHA,beforeResetSHA,physicalSHA,stage,status'
+    !r||Object.keys(r).sort(compareDefaultOrder).join(',')!=='archiveSHA,baselineSHA,beforeResetSHA,physicalSHA,stage,status'
       ||r.stage!==resetStages[i]||r.status!=='RESTORED_ORIGINAL'||r.archiveSHA!==cp?.archiveSHA
       ||r.baselineSHA!==receipt.logicalBaselineSHA||r.physicalSHA!==receipt.physicalBackendSHA
       ||!['archiveSHA','baselineSHA','beforeResetSHA','physicalSHA'].every(k=>/^[a-f0-9]{64}$/.test(r[k]??''))))refuse();
@@ -194,7 +194,7 @@ async function main(){
     ||control.workerSHA!==runtimeHash(readFileSync(join(source,'scripts/permission-runtime-t04-worker.mjs'))))refuse();
   const {deadline}=t04TimeBudget(control.startedAtEpochMs,Date.now()),adapter=await realAdapter(root,identity);
   const git=args=>execFileSync('git',args,{cwd:source,encoding:'utf8',timeout:10000,maxBuffer:128*1024});
-  const sourceSHA=git(['rev-parse','HEAD']).trim(),paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort();
+  const sourceSHA=git(['rev-parse','HEAD']).trim(),paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort(compareDefaultOrder);
   if(sourceSHA!==process.env.GITHUB_SHA||git(['diff','--name-only','HEAD','--']).trim())refuse();
   const sourceFingerprint=trackedFingerprint(source,paths),lockSHA=runtimeHash(readFileSync(join(source,'package-lock.json')));
   const outputRoot=prepareRuntimeDirectory(source,join(source,'artifacts',`permission-t04-${identity.runId}-${identity.attempt}`),guard);
@@ -272,4 +272,11 @@ async function main(){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
   try{await main();}catch(error){console.error(ci1HarnessFailureMarker(10,error));process.exitCode=78;}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

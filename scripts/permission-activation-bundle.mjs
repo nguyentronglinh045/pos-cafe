@@ -43,7 +43,7 @@ export const EMPTY_TARGET_RELATIONS = Object.freeze([
 
 const quoteIdentifier = value => '"' + value.replaceAll('"', '""') + '"';
 const quoteRelation = value => value.split('.').map(quoteIdentifier).join('.');
-const sameStrings = (left, right) => JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
+const sameStrings = (left, right) => JSON.stringify([...left].sort(compareDefaultOrder)) === JSON.stringify([...right].sort(compareDefaultOrder));
 
 async function discoverTenantRelations(db) {
   return (await db.query(`with recursive tenant_relations(oid) as (
@@ -154,4 +154,11 @@ export function assertActivationEligibility({ preflight, mappings, sourceFingerp
     if (matches.length !== 1) throw new Error('LOCKED_MAPPING_RECHECK_FAILED');
   }
   return true;
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

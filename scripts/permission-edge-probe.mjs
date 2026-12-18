@@ -37,7 +37,7 @@ function scanEdgeRoot(identity){
  const visit=path=>{const s=lstatSync(path);check(!s.isSymbolicLink(),'OWNED_LINK');check(s.uid===identity.uid,'OWNED_OWNER');check(s.dev===identity.device,'OWNED_DEVICE');
   check(entries.length<100000,'OWNED_ENTRIES');check(s.isDirectory()||s.isFile()&&s.nlink===1,'OWNED_TYPE');
   entries.push({path,device:s.dev,inode:s.ino,mode:s.mode&0o7777,directory:s.isDirectory()});
-  if(s.isDirectory())for(const name of readdirSync(path).sort())visit(join(path,name));else bytes+=s.blocks===undefined?s.size:s.blocks*512;
+  if(s.isDirectory())for(const name of readdirSync(path).sort(compareDefaultOrder))visit(join(path,name));else bytes+=s.blocks===undefined?s.size:s.blocks*512;
   check(Number.isSafeInteger(bytes)&&bytes<=1024**3,'OWNED_BOUND');};visit(identity.root);return{bytes,entries};
 }
 export function removeEdgeRoot(identity){
@@ -86,7 +86,7 @@ export function edgeNativeVersionMatches(output){
 export function inspectEdgeNativeListing(text){
  check(typeof text==='string'&&text.length>0&&text.length<128*1024,'ARCHIVE_LIST');const seen=new Set();let bytes=0;
  for(const line of text.trim().split('\n')){
-  const m=/^([-d])[rwxstST-]{9}\s+\S+\s+(\d+)\s+\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}\s+(\.\/(?:[A-Za-z0-9_.+-]+\/?)*?)\/?$/.exec(line);check(m,'ARCHIVE_ENTRY');
+  const m=/^([-d])[rwxstST-]{9}\s+\S+\s+(\d+)\s+\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}\s+(\.\/(?:[A-Za-z0-9_.+-]+(?:\/[A-Za-z0-9_.+-]+)*\/?)?)\/?$/.exec(line);check(m,'ARCHIVE_ENTRY');
   const name=m[3].replace(/\/$/,'');check(!seen.has(name),'ARCHIVE_DUPLICATE');seen.add(name);
   check(name==='.'||/^(?:\.\/bin(?:\/(?:edge-runtime|\.edge-runtime-wrapped))?|\.\/lib(?:\/lib[A-Za-z0-9_.+-]+)?)$/.test(name),'ARCHIVE_PATH');
   check((['.','./bin','./lib'].includes(name))===(m[1]==='d'),'ARCHIVE_TYPE');bytes+=Number(m[2]);check(Number.isSafeInteger(bytes)&&bytes<=256*1024**2,'ARCHIVE_BOUND');
@@ -144,4 +144,11 @@ export async function runEdgeProbe(source,root,sourceSHA){
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  try{const [source,root,sourceSHA]=process.argv.slice(2);const receipt=await runEdgeProbe(source,root,sourceSHA);console.log('PERMISSION_EDGE_RESOLUTION '+JSON.stringify(receipt));}
  catch(error){console.error('PERMISSION_EDGE_PROBE_FAILURE '+JSON.stringify(error.edgeProbeFacts??edgeProbeFailure(error,null,{stage:0,rootRemoved:false,processReleased:false}).edgeProbeFacts));process.exitCode=1;}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

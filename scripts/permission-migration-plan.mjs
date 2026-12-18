@@ -26,11 +26,11 @@ const codes = Object.freeze([
   'floor.view', 'order.create', 'order.update', 'order.voidOpen', 'payment.take', 'orderHistory.view',
   'order.voidPaid', 'menu.manage', 'floor.manage', 'employee.manage', 'employee.permission.edit',
   'report.view', 'settings.manage', 'data.clearDemo', 'receipt.reprint',
-].sort());
+].sort(compareDefaultOrder));
 const defaults = Object.freeze({
   owner: codes,
   manager: Object.freeze(codes.filter((code) => !['employee.permission.edit', 'settings.manage', 'data.clearDemo'].includes(code))),
-  cashier: Object.freeze(['floor.view', 'order.create', 'order.update', 'order.voidOpen', 'payment.take', 'orderHistory.view', 'receipt.reprint'].sort()),
+  cashier: Object.freeze(['floor.view', 'order.create', 'order.update', 'order.voidOpen', 'payment.take', 'orderHistory.view', 'receipt.reprint'].sort(compareDefaultOrder)),
   kitchen: Object.freeze([]),
 });
 const moduleCodes = Object.freeze({
@@ -44,7 +44,7 @@ const hashPattern = /^[0-9a-f]{64}$/;
 const uuid = (value) => typeof value === 'string' && uuidPattern.test(value)
   && value !== '00000000-0000-0000-0000-000000000000' ? value.toLowerCase() : null;
 const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-const sorted = (values) => [...new Set(values)].sort();
+const sorted = (values) => [...new Set(values)].sort(compareDefaultOrder);
 const reference = (value) => typeof value === 'string' && /^synthetic:[a-z0-9:/._-]{1,200}$/i.test(value);
 const releaseReference = (value) => typeof value === 'string' && /^release:[a-z0-9:/._-]{1,200}$/i.test(value);
 const validName = (value) => typeof value === 'string' && [...value.trim()].length >= 1 && [...value.trim()].length <= 120;
@@ -263,4 +263,11 @@ export function planMigration({ stores, employees, mappings = [], snapshotHash, 
     };
   });
   return { status: reports.length && reports.every((report) => report.status === 'READY') ? 'READY' : 'BLOCKED', stores: reports };
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

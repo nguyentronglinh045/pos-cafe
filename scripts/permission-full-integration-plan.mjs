@@ -300,8 +300,8 @@ function integration(x, c) {
   if (x.coverage === null) { c.stop('MISSING_INPUT', 'coverage', 'P'); c.stop('MISSING_INPUT', 'coverage', 'R'); }
   else { const cov = x.coverage; exact(cov, ['pinCaseIds', 'pinManifestSha256', 'pinIdentitiesSha256', 'permCases', 'permOccurrences', 'permManifestSha256', 'tc53Stages']); array(cov.pinCaseIds); array(cov.tc53Stages);
     if (cov.pinCaseIds.some(v => typeof v !== 'string') || cov.tc53Stages.some(v => typeof v !== 'string')) refuse('SCHEMA');
-    if (!same([...cov.pinCaseIds].sort(), Array.from({ length: 19 }, (_, i) => `TC-PIN-${String(i + 1).padStart(2, '0')}`)) || !hash(cov.pinManifestSha256) || !hash(cov.pinIdentitiesSha256)) c.stop('COVERAGE', 'coverage.PIN19', 'P');
-    if (cov.permCases !== 60 || cov.permOccurrences !== 726 || cov.permManifestSha256 !== PERM_HASH || !same([...cov.tc53Stages].sort(), [...TC53].sort())) c.stop('COVERAGE', 'coverage.PERM60_TC53', 'R'); }
+    if (!same([...cov.pinCaseIds].sort(compareDefaultOrder), Array.from({ length: 19 }, (_, i) => `TC-PIN-${String(i + 1).padStart(2, '0')}`)) || !hash(cov.pinManifestSha256) || !hash(cov.pinIdentitiesSha256)) c.stop('COVERAGE', 'coverage.PIN19', 'P');
+    if (cov.permCases !== 60 || cov.permOccurrences !== 726 || cov.permManifestSha256 !== PERM_HASH || !same([...cov.tc53Stages].sort(compareDefaultOrder), [...TC53].sort(compareDefaultOrder))) c.stop('COVERAGE', 'coverage.PERM60_TC53', 'R'); }
   if (x.run === null) c.stop('MISSING_INPUT', 'run');
   else { exact(x.run, ['workflowRunId', 'attempt', 'nonce', 'executions']);
     if (typeof x.run.workflowRunId !== 'string' || !/^[1-9][0-9]{0,19}$/.test(x.run.workflowRunId) || !uint(x.run.attempt) || x.run.attempt < 1 || x.run.attempt > 1000 || !hash(x.run.nonce, 32)) refuse('RUN_ID');
@@ -403,3 +403,10 @@ export const CLOSURE_LEDGER = freeze([
   ['A', 'LATEST_OWNER_ACK_RETENTION'], ['D', 'FINAL_CI'], ['D', 'FINAL_EVC'], ['D', 'FINAL_SEC'], ['D', 'OWNER_WALKTHROUGH'], ['D', 'MERGE'], ['D', 'HOSTED_RELEASE_CLOSE2_CLOSE3']
 ].map(([owner, requiredGate]) => ({ owner, requiredGate, inputHash: null, actualStatus: 'NOT_RUN', evidence: null, reviewer: null,
   missingAction: 'EXACT_REVIEWED_SOURCE_AND_FUTURE_AUTHORIZED_GATE_REQUIRED', scope: requiredGate === 'HOSTED_RELEASE_CLOSE2_CLOSE3' ? 'OUTSIDE_CURRENT_GRANT' : 'OPEN_ACTUAL_GATE' })));
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
+}

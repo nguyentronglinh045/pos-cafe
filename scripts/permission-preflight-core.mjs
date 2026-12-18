@@ -118,7 +118,7 @@ export async function runPreflight(env, { mappings = [], runId = randomUUID(), c
     const before = await captureSnapshot(db);
     const stores = (await db.query(`select s.id,s.name,ss.display_name as "displayName"
       from public.stores s left join public.store_settings ss on ss.store_id=s.id order by s.id`)).rows;
-    if (JSON.stringify(stores.map(s => s.id).sort()) !== JSON.stringify([...env.storeIds].sort())) throw new PreflightError('FIXTURE_STORE_SET_MISMATCH');
+    if (JSON.stringify(stores.map(s => s.id).sort(compareDefaultOrder)) !== JSON.stringify([...env.storeIds].sort(compareDefaultOrder))) throw new PreflightError('FIXTURE_STORE_SET_MISMATCH');
     const employees = (await db.query(`select id,store_id as "storeId",name,role,is_active as "isActive",
       to_char(created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as "createdAt",
       permission_overrides as "permissionOverrides" from public.employees order by id`)).rows;
@@ -152,4 +152,11 @@ export async function runPreflight(env, { mappings = [], runId = randomUUID(), c
     // Driver errors and arbitrary input rows can contain secrets; never print them.
     throw new PreflightError('PREFLIGHT_UNAVAILABLE');
   } finally { await db.end().catch(() => {}); }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

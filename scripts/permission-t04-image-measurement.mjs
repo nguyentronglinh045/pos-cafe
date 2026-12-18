@@ -70,7 +70,7 @@ const TIMING=Object.freeze(['target59Ms','target60Ms','target61Ms','observed59Ms
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const exact=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)
- &&equal(Object.keys(value).sort(),[...keys].sort());
+ &&equal(Object.keys(value).sort(compareDefaultOrder),[...keys].sort(compareDefaultOrder));
 const refuse=()=>{throw Error('PERMISSION_T04_IMAGE_MEASUREMENT_REFUSED');};
 const check=value=>{if(!value)refuse();};
 export const T04_IMAGE_MEASUREMENT_FIELDS=Object.freeze({binding:BINDING,observations:OBSERVATIONS,restoration:RESTORATION,timing:TIMING});
@@ -102,7 +102,7 @@ function sourceFacts(root){
  const source=join(root,'source'),git=args=>execFileSync('git',['-c',`safe.directory=${source}`,'-C',source,...args],
   {encoding:'utf8',timeout:10000,maxBuffer:8*1024**2,stdio:['ignore','pipe','pipe']});
  const sourceSHA=git(['rev-parse','HEAD']).trim();check(git(['diff','--name-only','HEAD','--']).trim()==='');
- const paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort();check(paths.includes('scripts/permission-t04-image-measurement.mjs'));
+ const paths=git(['ls-files','-z']).split('\0').filter(Boolean).sort(compareDefaultOrder);check(paths.includes('scripts/permission-t04-image-measurement.mjs'));
  for(const path of paths){check(!path.split('/').some(p=>p==='..'||p==='.')&&!path.startsWith('/')&&!path.includes('\\'));
   const info=lstatSync(join(source,path));check(info.isFile()&&!info.isSymbolicLink());}
  return {sourceSHA,sourceFingerprint:hash(paths.map(path=>path+'\0'+hash(readFileSync(join(source,path)))+'\0').join('')),
@@ -276,7 +276,7 @@ async function createRuntimeEffects(o,{now,mono,gate,measurementEnd}){
   diagnostic.step(2);
   const buckets=await rows('select public,file_size_limit,allowed_mime_types from storage.buckets where id=$1',[BUCKET]);
   diagnostic.check(buckets.length===1&&buckets[0].public===false&&Number(buckets[0].file_size_limit)===5242880
-   &&equal([...(buckets[0].allowed_mime_types??[])].sort(),['image/jpeg','image/png','image/webp']), 32);
+   &&equal([...(buckets[0].allowed_mime_types??[])].sort(compareDefaultOrder),['image/jpeg','image/png','image/webp']), 32);
   const initial=await registry();diagnostic.check(initial.length<=64, 33);entry.push(...initial);
   baselineObjects=await rows('select to_jsonb(o) row from storage.objects o where bucket_id=$1 order by id',[BUCKET]);
   diagnostic.check(baselineObjects.length<=64&&baselineObjects.every(({row})=>entry.some(e=>e.object_key===row.name)), 34);
@@ -399,4 +399,11 @@ async function createRuntimeEffects(o,{now,mono,gate,measurementEnd}){
   }
   diagnostic.step(33);diagnostic.check(OBSERVATIONS.every(k=>observations[k]), 70);return {observations,timing};
   }catch(error){throw diagnostic.capture(error);}}};
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -34,7 +34,7 @@ export function verifySuite(discovery, report, attestation, requiredFiles, requi
 export function verifyProfiles(profiles, results, header, required = requiredCases) {
   const errors = [], hex = /^[a-f0-9]{64}$/;
   const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
-    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+    ? Object.fromEntries(Object.keys(value).sort(compareDefaultOrder).map(key => [key, canonical(value[key])])) : value;
   const same = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
   const binding = profile => profile?.kind === 'legacy' && profile.configId === header.executionProfile.configId
     && same(profile.backend, header.executionProfile.backend) && same(profile.fixtureIds, header.executionProfile.fixtureIds)
@@ -129,4 +129,11 @@ export async function verify(args = process.argv.slice(2)) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try { const result = await verify(); process.stdout.write(JSON.stringify(result) + '\n'); process.exitCode = result.valid ? 0 : 1; }
   catch { process.stderr.write('PERMISSION_VERIFICATION_BLOCKED\n'); process.exitCode = 1; }
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

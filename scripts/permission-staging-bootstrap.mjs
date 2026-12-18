@@ -34,7 +34,7 @@ const stable = value => JSON.stringify(value, (_key,item) => item && typeof item
   ? Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))) : item);
 const check = (value,code) => { if (!value) throw new Error(code); };
 const keys = (value,expected) => value && typeof value==='object' && !Array.isArray(value)
-  && Object.keys(value).sort().join(',')===expected.slice().sort().join(',');
+  && Object.keys(value).sort(compareDefaultOrder).join(',')===expected.slice().sort().join(',');
 
 // Pure capability predicate matches hasSupportedSupabaseProviderCapabilities.
 // It does not grant anything and does not assume a hosted superuser.
@@ -105,7 +105,7 @@ export function validateObservation(observation,allowlist,observationSha256) {
 export function readSource(root=ROOT) {
   const head=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
   const tracked=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024}).split('\0').filter(Boolean);
-  const paths=[...new Set([...tracked,...ownFiles])].sort();
+  const paths=[...new Set([...tracked,...ownFiles])].sort(compareDefaultOrder);
   const files=paths.map(path=>{const absolute=resolve(root,path);check(absolute.startsWith(resolve(root)+ (process.platform==='win32'?'\\':'/'))
     &&lstatSync(absolute).isFile()&&!lstatSync(absolute).isSymbolicLink(),'STAGING_SOURCE_PATH_REFUSED');
     const bytes=readFileSync(absolute);return {path,sha256:hash(bytes),bytes:bytes.length};});
@@ -198,4 +198,11 @@ export async function main(inputPath,outputDirectory) {
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
   try{process.stdout.write(JSON.stringify(await main(process.argv[2],process.argv[3]))+'\n');}
   catch(error){process.stderr.write(JSON.stringify({status:'BLOCKED',code:/^STAGING_[A-Z_]+$/.test(error.message)?error.message:'STAGING_PREPARATION_FAILED'})+'\n');process.exitCode=1;}
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }

@@ -271,7 +271,7 @@ function smokeTerminalRecord(outputLines, digest, result) {
   }
   if (!digest || candidateCount > 64) return null;
   const exact = (value, keys) => value && !Array.isArray(value) && typeof value === 'object'
-    && Object.keys(value).sort().join(',') === keys;
+    && Object.keys(value).sort(compareDefaultOrder).join(',') === keys;
   const ordinal = (value, max) => integer(value) && value <= max;
   const matches = [];
   for (const {line, index} of candidates) {
@@ -534,7 +534,7 @@ export function pg16FailureMetrics(output){
   const lines=output.split(/\r?\n/).filter(l=>l.startsWith('PERMISSION_PG16_FAILURE_FACTS '));if(lines.length!==1)return{};
   try{const v=JSON.parse(lines[0].slice('PERMISSION_PG16_FAILURE_FACTS '.length)),limits={operation:4,step:30,errorCodeOrdinal:21,
     errorNameOrdinal:5,errorMatcherOrdinal:8,runnerErrors:10000,hookErrors:10000,failedTests:10000};
-    if(!v||Object.keys(v).sort().join(',')!==[...Object.keys(limits),'rootRemoved','processReleased'].sort().join(',')
+    if(!v||Object.keys(v).sort(compareDefaultOrder).join(',')!==[...Object.keys(limits),'rootRemoved','processReleased'].sort(compareDefaultOrder).join(',')
       ||!Object.entries(limits).every(([k,max])=>Number.isInteger(v[k])&&v[k]>=0&&v[k]<=max)
       ||typeof v.rootRemoved!=='boolean'||typeof v.processReleased!=='boolean')return{};
     return{...Object.fromEntries(Object.keys(limits).map(k=>['pg16'+k[0].toUpperCase()+k.slice(1),v[k]])),
@@ -756,7 +756,7 @@ export function browserRuntimeControlFacts(text) {
   if (!lines.length) return partial;
   if (lines.length !== 1 || lines[0].length > 512) return {};
   let value; try { value = JSON.parse(lines[0].slice(prefix.length)); } catch { return {}; }
-  if (!value || Object.keys(value).sort().join(',') !== 'cleanup,complete,crashed,schemaVersion,stage'
+  if (!value || Object.keys(value).sort(compareDefaultOrder).join(',') !== 'cleanup,complete,crashed,schemaVersion,stage'
     || value.schemaVersion !== 'pos-browser-runtime-control-v1' || !Number.isInteger(value.stage) || value.stage < 1 || value.stage > 9
     || [value.complete,value.crashed,value.cleanup].some(n => n !== 0 && n !== 1)
     || (value.complete === 1 && (value.stage !== 9 || value.crashed !== 0 || failure.length)) || (value.stage === 9 && value.complete !== 1)
@@ -764,7 +764,7 @@ export function browserRuntimeControlFacts(text) {
   return {...partial,browserProbeStageOrdinal:value.stage,browserProbeCrashed:value.crashed,browserProbeComplete:value.complete,browserProbeCleanup:value.cleanup};
 }
 const sameSet = (a, b) => a.length === b.length && new Set(a).size === a.length
-  && [...a].sort().every((value, index) => value === [...b].sort()[index]);
+  && [...a].sort(compareDefaultOrder).every((value, index) => value === [...b].sort(compareDefaultOrder)[index]);
 
 export function sourceBinding(env, event, actualSHA, actualParents) {
   // A finite ordinal diagnoses admission failures without exposing event data.
@@ -999,7 +999,7 @@ const LANE_IDENTITY = ['verificationScope', 'repository', 'repositoryID', 'event
 export function mergeLaneSummaries(summaries, binding) {
   const names = Object.keys(PROJECT_LANES);
   if (!Array.isArray(summaries) || summaries.length !== names.length
-    || JSON.stringify(summaries.map(item => item?.lane).sort()) !== JSON.stringify([...names].sort())) reject();
+    || JSON.stringify(summaries.map(item => item?.lane).sort(compareDefaultOrder)) !== JSON.stringify([...names].sort(compareDefaultOrder))) reject();
   const lanes = names.map(name => summaries.find(item => item.lane === name)), first = lanes[0];
   for (const item of lanes) {
     const expected = PROJECT_LANES[item.lane];
@@ -1026,4 +1026,11 @@ export function mergeLaneSummaries(summaries, binding) {
     overallStatus: pass ? 'PASS' : 'FAIL',
     lanes: lanes.map(item => ({ lane: item.lane, status: item.overallStatus, elapsedMs: item.phases.reduce((sum, row) => sum + row.elapsedMs, 0) })),
     phases };
+}
+
+// Same order as sort() with no compare function: compare as strings by UTF-16 code units (SonarQube S2871).
+function compareDefaultOrder(left, right) {
+  const a = String(left);
+  const b = String(right);
+  return a < b ? -1 : a > b ? 1 : 0;
 }
