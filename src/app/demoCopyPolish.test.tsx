@@ -128,6 +128,8 @@ describe("demo copy polish", () => {
     const input = screen.getByTestId("store-key-input");
 
     expect(input).toHaveValue("");
+    expect(input).toHaveAttribute("autocomplete", "off");
+    expect(input).toHaveAttribute("spellcheck", "false");
     await user.click(screen.getByTestId("go-passcode"));
 
     expect(await screen.findByText(/Sai định dạng/)).toBeInTheDocument();
