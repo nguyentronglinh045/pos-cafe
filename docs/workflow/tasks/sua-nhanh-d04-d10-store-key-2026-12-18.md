@@ -51,7 +51,7 @@ Mã D04, D10 theo danh sách defect của mục kiểm thử nộp cổng ngày 
 ## Giới hạn
 
 - Số 10 issue `typescript:S2871` lấy từ báo cáo SonarQube quét cục bộ ngày 18/12/2026, chưa đưa lên nhánh `docs`; tổng 11 lệnh `sort()` đổi đối chiếu được bằng diff của PR #120.
-- Chưa quét lại SonarQube trên `2e2d9bd`, nên chưa có số đo xác nhận `src/` về 0 Blocker, 0 Critical. Chỉ được viết "đã sửa 10 vị trí SonarQube báo" theo diff.
+- Lúc ghi hồ sơ chưa quét lại SonarQube. Cập nhật 18/12/2026: quét lại `main@2e2d9bd` cho `src/` 0 Blocker, 0 Critical, toàn kho giảm đúng 10 issue ([hồ sơ M08](sonarqube-m08-2026-12-18.md#ket-qua)).
 - D10 không tái hiện được trong CI; bản sửa chỉ nâng giới hạn thời gian và chưa chạy lại lượt đo độ phủ trên Windows.
 - `autocomplete="off"` là gợi ý cho trình duyệt; Chrome có thể vẫn hiện gợi ý tự điền. Chưa kiểm tay trên Chrome.
 - Danh sách defect nộp cổng ngày 18/12/2026 ghi trạng thái theo bản bàn giao `86c9fd2` (D04, D10 mở).
