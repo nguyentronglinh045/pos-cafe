@@ -126,11 +126,11 @@ export function ModifierPickerPopup({ menuItem, groups, onConfirm, onClose }: Mo
             <div key={group.id} className="grid gap-1.5">
               <div className="flex items-center gap-1.5">
                 <strong className="text-[13px]">{group.name}</strong>
-                <span className="rounded-full bg-pos-surface2 px-1.5 py-px text-[10px] font-bold text-pos-muted">
+                <span className="rounded-full bg-pos-surface2 px-1.5 py-px text-[12px] font-bold text-pos-muted">
                   {group.selectType === "single" ? "Chọn 1" : "Chọn nhiều"}
                 </span>
                 {group.isRequired && (
-                  <span className="rounded-full bg-pos-primarySoft px-1.5 py-px text-[10px] font-bold text-pos-primary">Bắt buộc</span>
+                  <span className="rounded-full bg-pos-primarySoft px-1.5 py-px text-[12px] font-bold text-pos-primary">Bắt buộc</span>
                 )}
               </div>
               <div className="grid gap-1.5">
@@ -203,7 +203,7 @@ export function ModifierPickerPopup({ menuItem, groups, onConfirm, onClose }: Mo
 
         <div className="flex items-center justify-between gap-2.5 border-t border-pos-line px-4 py-3">
           <div className="grid">
-            <span className="text-[11px] font-bold text-pos-muted">Tạm tính</span>
+            <span className="text-[12px] font-bold text-pos-muted">Tạm tính</span>
             <span className="text-base font-black text-pos-primary">{formatVnd(lineTotal)}</span>
           </div>
           <Button variant="contained" disabled={!valid} data-testid="modifier-confirm" onClick={handleConfirm}>
