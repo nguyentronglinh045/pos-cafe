@@ -1,6 +1,7 @@
 import { Alert, Button, Stack, Typography } from "@mui/material";
 import { useCallback, useEffect, useState } from "react";
 import type { IOwnerEmailChangePort, OwnerEmailReceipt } from "@/ports/ownerEmailChange";
+import { compareCodeUnits } from "@/core/sortText";
 
 type ReceiptReader = Pick<IOwnerEmailChangePort, "readReceipt">;
 
@@ -41,7 +42,7 @@ function listReceipts(scope: string) {
   try {
     const start = prefix(scope);
     return Object.keys(localStorage).filter(key => key.startsWith(start)).map(key => key.slice(start.length))
-      .filter(ref => uuid.test(ref)).sort();
+      .filter(ref => uuid.test(ref)).sort(compareCodeUnits);
   } catch {
     return [];
   }

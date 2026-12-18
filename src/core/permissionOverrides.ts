@@ -1,6 +1,7 @@
 import type { ConfiguredPermissionSnapshot, PermissionCatalog, PermissionCode, PermissionOverrides, PermissionRole, PermissionSource } from "@/domain/permissions";
 import { requireCatalogRole, validatePermissionCatalog } from "./permissionCatalog";
 import { permissionError } from "./permissionErrors";
+import { compareCodeUnits } from "./sortText";
 
 export function normalizePermissionOverrides(catalog: PermissionCatalog, role: PermissionRole, input: unknown): PermissionOverrides {
   validatePermissionCatalog(catalog);
@@ -15,7 +16,7 @@ export function normalizePermissionOverrides(catalog: PermissionCatalog, role: P
     // Array holes/undefined are invalid too; no sparse-array every() shortcut.
     for (const code of value) if (typeof code !== "string" || !catalog.permissions.some(p => p.code === code))
       throw permissionError("INVALID_EMPLOYEE_REQUEST");
-    return [...new Set(value as PermissionCode[])].sort();
+    return [...new Set(value as PermissionCode[])].sort(compareCodeUnits);
   };
   const grants = read(object.grants), denies = read(object.denies);
   if (catalog.permissions.some(p => p.baseline && denies.includes(p.code))) throw permissionError("PERMISSION_BASELINE_REQUIRED");
