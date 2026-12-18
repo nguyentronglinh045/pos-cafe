@@ -131,7 +131,8 @@ export function StorePairingScreen() {
                 helperText={error || "Mỗi thiết bị chỉ cần ghép một lần với quán."}
                 fullWidth
                 size="small"
-                inputProps={{ "data-testid": "store-key-input" }}
+                autoComplete="off"
+                inputProps={{ "data-testid": "store-key-input", autoCapitalize: "characters", spellCheck: false }}
               />
             </div>
 

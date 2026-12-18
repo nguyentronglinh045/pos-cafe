@@ -1,5 +1,6 @@
 import { AppError, type AppErrorCode } from "@/core/appError";
 import { permissionErrorMessages } from "@/core/permissionErrors";
+import { compareCodeUnits } from "@/core/sortText";
 import type {
   EmployeeAdminCreateRequest,
   EmployeeAdminEnvelope,
@@ -164,7 +165,7 @@ function mapDetails(value: unknown, code: FailureCode): PermissionErrorDetails |
     if (Object.keys(fieldErrors).length) details.fieldErrors = fieldErrors;
   }
   if (input.missingPermissions !== undefined) {
-    details.missingPermissions = permissionList(input.missingPermissions, code).sort();
+    details.missingPermissions = permissionList(input.missingPermissions, code).sort(compareCodeUnits);
   }
   return details;
 }

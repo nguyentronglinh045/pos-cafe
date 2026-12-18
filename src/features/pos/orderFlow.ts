@@ -1,5 +1,6 @@
 import { AppError } from "@/core/appError";
 import { writeError } from "@/core/writeErrors";
+import { compareCodeUnits } from "@/core/sortText";
 import { requireCurrentPermission, usePermissionSession } from "@/features/shared/permissionSession";
 import { takeawayCheckoutPermissions } from "@/core/writePayload";
 import type {
@@ -95,7 +96,7 @@ export const diffAddedPrintLines = (
 };
 
 const optionSignature = (options: Pick<SubmitOrderDraftOption, "optionValueId" | "quantity">[]): string =>
-  options.map((option) => `${option.optionValueId}:${option.quantity}`).sort().join(",");
+  options.map((option) => `${option.optionValueId}:${option.quantity}`).sort(compareCodeUnits).join(",");
 
 export type ItemModifierGroup = {
   group: OptionGroup;
@@ -159,8 +160,8 @@ export const adjustDraftQuantity = (
 const normalizedDraft = (items: SubmitOrderDraftItem[]): string[] => items.map((item) => ({
   id: item.id, sourceItemId: item.sourceItemId, menuItemId: item.menuItemId, quantity: item.quantity,
   note: item.note ?? null, quotedBasePrice: item.quotedBasePrice,
-  options: item.options.map((option) => `${option.id}:${option.optionValueId}:${option.quantity}:${option.quotedPriceDelta}`).sort(),
-})).map((item) => JSON.stringify(item)).sort();
+  options: item.options.map((option) => `${option.id}:${option.optionValueId}:${option.quantity}:${option.quotedPriceDelta}`).sort(compareCodeUnits),
+})).map((item) => JSON.stringify(item)).sort(compareCodeUnits);
 
 export const isDraftChangedFromOrder = (
   order: OrderFlowOrder | null,

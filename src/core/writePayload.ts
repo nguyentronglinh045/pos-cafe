@@ -1,5 +1,6 @@
 import type { EmployeePermission, WriteKind, WritePayloadV1 } from "@/domain";
 import { writeError } from "./writeErrors";
+import { compareCodeUnits } from "./sortText";
 
 export const MAX_MONEY = 2147483647;
 export const MAX_PAYLOAD_BYTES = 262144;
@@ -46,7 +47,7 @@ const uniqueId = (id: string, used: Set<string>): void => {
 // PostgreSQL adds one space after a colon and comma, outside string literals.
 export const jsonbText = (value: unknown): string => {
   if (Array.isArray(value)) return `[${value.map(jsonbText).join(", ")}]`;
-  if (value !== null && typeof value === "object") return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}: ${jsonbText((value as Obj)[key])}`).join(", ")}}`;
+  if (value !== null && typeof value === "object") return `{${Object.keys(value).sort(compareCodeUnits).map(key => `${JSON.stringify(key)}: ${jsonbText((value as Obj)[key])}`).join(", ")}}`;
   return JSON.stringify(value);
 };
 export const sameWritePayload = (a: WritePayloadV1, b: WritePayloadV1): boolean => jsonbText(a) === jsonbText(b);

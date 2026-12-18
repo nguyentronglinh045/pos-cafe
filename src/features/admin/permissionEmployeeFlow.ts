@@ -5,6 +5,7 @@ import type {
   PermissionOverrides,
   SelectablePermissionRole,
 } from "@/domain/permissions";
+import { compareCodeUnits } from "@/core/sortText";
 
 export type PermissionEmployeeForm = {
   name: string;
@@ -107,7 +108,7 @@ export function overridesFromSelection(
       denies.push(permission.code);
   }
   return grants.length || denies.length
-    ? { grants: grants.sort(), denies: denies.sort() }
+    ? { grants: grants.sort(compareCodeUnits), denies: denies.sort(compareCodeUnits) }
     : null;
 }
 

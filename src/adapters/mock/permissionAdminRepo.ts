@@ -17,6 +17,7 @@ import type {
 import type { IEmployeeAdminRepo } from "@/ports/permissions";
 import { AppError, isAppError } from "@/core/appError";
 import { configuredPermissions, normalizePermissionOverrides } from "@/core/permissionOverrides";
+import { compareCodeUnits } from "@/core/sortText";
 import { permissionError } from "@/core/permissionErrors";
 import {
   permissionEmployeeName,
@@ -90,7 +91,7 @@ function stablePayload(value: unknown): string {
     if (Array.isArray(input)) return input.map(normalize);
     if (!input || typeof input !== "object") return input;
     const source = input as Record<string, unknown>;
-    return Object.fromEntries(Object.keys(source).sort().map(key => [key, normalize(source[key])]));
+    return Object.fromEntries(Object.keys(source).sort(compareCodeUnits).map(key => [key, normalize(source[key])]));
   };
   return JSON.stringify(normalize(value));
 }
@@ -248,7 +249,7 @@ export class MockPermissionAdminRepo implements IEmployeeAdminRepo {
       for (const permission of this.permissions(snapshot)) if (!actorSet.has(permission)) missing.add(permission);
     }
     if (!missing.size) return;
-    const missingPermissions = [...missing].sort();
+    const missingPermissions = [...missing].sort(compareCodeUnits);
     const names = missingPermissions.map(code => this.state.catalog.permissions.find(permission => permission.code === code)!.labelVi);
     throw new AppError(
       "PERMISSION_CEILING_EXCEEDED",
