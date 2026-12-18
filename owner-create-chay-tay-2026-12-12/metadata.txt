@@ -1,0 +1,44 @@
+HỒ SƠ CHẠY TAY BỔ SUNG – OWNER CREATE (TUẦN 9)
+================================================
+
+Ngày chạy thực tế         : Thứ Bảy, 12/12/2026 (UTC+7)
+Người trực tiếp thao tác  : Trần Thị Lâm   [Lâm xác nhận lại trước khi nộp]
+Người đối soát quán/operation : [chưa có – nhờ người phụ trách]
+
+MÔI TRƯỜNG
+- URL                : [đã che: URL staging] (thực tế dùng bản deploy Vercel công khai của đồ án)
+- Loại môi trường    : Bản deploy Vercel, backend thật, gửi email thật.
+                       CHƯA có xác nhận của nhóm rằng đây là môi trường thử được phép tạo dữ liệu.
+- Phiên bản trên app : "Phiên bản 0.1.0 · 6f17840" (đọc ở chân trang màn Chọn nhân viên, cả 2 lượt)
+- Commit đối chiếu trong hướng dẫn : main@f8470e6fa1878a69803d0b0967a105863faf5972
+  => Commit đang triển khai (6f17840) KHÁC commit đối chiếu (f8470e6). Cần người phụ trách xác nhận.
+
+LƯỢT 1 – Laptop (video test_1.mp4, dài 3:10)
+- Thời gian      : khoảng 16:25 – 16:28
+- Thiết bị       : Laptop Windows 11, chuột + bàn phím (KHÔNG phải thiết bị cảm ứng)
+- Trình duyệt    : Google Chrome
+- Độ phân giải quay : 1280x720 (OBS)
+- Hộp thư OTP    : Gmail [đã che: email]
+- Quán tạo ra    : "Lam_test_1", địa chỉ "123 dpb", Cửa hàng #0057, có tick "Khởi tạo dữ liệu mẫu"
+
+LƯỢT 2 – Máy tính bảng (video test_2.mp4, dài 6:49)
+- Thời gian      : khoảng 14:57 – 15:04
+- Thiết bị       : Máy tính bảng Android, thao tác chạm + bàn phím ảo, màn hình ngang
+                   [điền tên model máy]
+- Trình duyệt    : Google Chrome (Android)
+- Độ phân giải quay : 640x480 (ghi màn hình trên máy)
+- Hộp thư OTP    : VNPT Mail (Zimbra) [đã che: email]
+- Quán tạo ra    : "Lam_test2", địa chỉ "Abdg", Cửa hàng #0056, có tick "Khởi tạo dữ liệu mẫu"
+
+DỮ LIỆU THỬ PHÁT SINH (người phụ trách dọn riêng, không tự xóa DB/Auth)
+- Cửa hàng #0056 (Lam_test2), #0057 (Lam_test_1)
+- Nhân viên thêm: "thu ngan 1" (quán #0057), "Lamm" (quán #0056)
+- Đơn/hóa đơn #1–#4 tại quán #0056
+
+BẢO MẬT
+- Hai video gốc CHƯA che: lộ email, mã OTP, Store Key. Chỉ lưu nơi riêng, không chia sẻ.
+- Ảnh trong thư mục minh-chung/ đã che email, OTP, Store Key, tài khoản Google.
+
+LIÊN KẾT HỒ SƠ CŨ
+- Giữ nguyên dòng "Human/manual validation on physical touch device: NOT DONE in this run"
+  trong hồ sơ 01/12 như mốc lịch sử; hồ sơ này là đợt bổ sung.

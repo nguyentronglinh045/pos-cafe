@@ -1,0 +1,9 @@
+# Hồ sơ chạy tay Owner Create của Lâm ngày 12/12/2026
+
+Người dùng giao công bố thư mục `owner-create-chay-tay-2026-12-12` bằng tài khoản `TranThiLam24tx` và viết báo cáo tuần. Nhánh `lam-owner-create-chay-tay-20261212` được tách từ `origin/docs@20aa9c31b4b54a52c6488b1d67fd99a4dc9c4d3d` và hướng tới `docs`.
+
+- [Kết quả chạy tay](../../../owner-create-chay-tay-2026-12-12/ket-qua-chay-tay.md) và [metadata](../../../owner-create-chay-tay-2026-12-12/metadata.txt). Gói có 18 file, gồm 16 ảnh JPG và hai file ghi chép. 17 tệp khớp SHA-256 với nguồn. Theo lựa chọn của người dùng, ảnh `L2-03_email-otp-da-che.jpg` trong bản công bố được che thêm đúng dòng định danh hộp thư bằng ô màu đặc. Bản gốc và hai video tham chiếu lưu riêng.
+- Hồ sơ ghi hai lượt thao tác trên Chrome, một lượt laptop Windows và một lượt máy tính bảng Android cảm ứng. Cả hai lượt ghi nhận nhận OTP qua email, tạo quán, lưu Store Key, ghép trong cùng tab và dùng PIN chủ quán vào POS. Bản deploy hiển thị `0.1.0 · 6f17840`. Hồ sơ chưa có xác nhận của nhóm về môi trường được phép tạo dữ liệu hoặc đối soát quán phát sinh.
+- Ghi nhận thêm các thao tác bán mang đi, gửi phiếu bếp, thanh toán tiền mặt, tạo nhân viên và quyền theo vai trò. Khi gửi đơn với giỏ trống, hồ sơ ghi nhận thông báo lỗi chung. Mã OTP năm số bị chặn ở bước kiểm định dạng. Ca mã sai đủ sáu số, OTP hết hạn/gửi lại, ghép phiên độc lập, F5 và nhánh thử lại chưa chạy.
+- Metadata gốc ghi đây là lượt bổ sung cho công việc tuần 9. Lượt chạy ngày 12/12 thuộc báo cáo tuần 10 và bổ sung cho [hồ sơ ngày 01/12](lam-owner-create-week09-2026-12-05.md). Số liệu và nhận xét của hai mốc được giữ riêng.
+- Đợt công bố chỉ đóng gói minh chứng. Kết quả dựa trên hồ sơ người dùng đã cung cấp. [Review độc lập](../../implementation-log/lam-owner-create-chay-tay-review-2026-12-12.md).
