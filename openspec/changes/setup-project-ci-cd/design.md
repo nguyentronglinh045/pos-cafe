@@ -2,6 +2,24 @@
 
 # Thiết kế pipeline
 
+## Linter và quét secret — 17/12/2026
+
+Theo [DEC-CQ-01](../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#dec-cq-01). Lint chạy trong workflow riêng `Code quality`, không nằm trong 18 bước của POS light CI, nên bản tóm tắt CI mà controller Preview và release đọc không đổi. Quét secret nằm trong `Security scan` cạnh CodeQL và `npm audit`, dùng chung trigger; job cần thêm quyền ghi `security-events` để đẩy SARIF. gitleaks không có trong `package.json`: job tải bản phát hành, kiểm SHA-256 ghim trong workflow rồi mới giải nén. Phát hiện không phải secret được miễn trừ theo dấu vân tay thay vì theo file hay theo quy tắc, nên phát hiện mới ở cùng file vẫn làm job đỏ.
+
+## CI ba làn, quét bảo mật, giám sát, container — 17/12/2026
+
+Theo [DEC-CICD-L5-01](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#dec-cicd-l5-01). Đoạn "Một job tránh giữ nhiều bộ dependencies/browser" và phần không upload của "Không cache/upload" ở mục CI nhẹ bên dưới không còn đúng từ `main@59aa2c1`: `PROJECT_LANES` trong `scripts/project-ci-results.mjs` chia 18 bước vào ba làn, mỗi làn cài riêng dependencies và trình duyệt nếu cần. Đánh đổi là tốn thêm thời gian máy để giảm thời gian chờ. Mỗi làn tải lên đúng một bản tóm tắt an toàn; job gộp dựng lại bản tóm tắt 18 bước cùng định dạng cũ, nên controller Preview và release không phải đổi. Job gộp dùng `always()` vì GitHub coi check bắt buộc bị bỏ qua là đạt.
+
+Giám sát chạy bằng GitHub Actions và báo qua issue, không thêm dịch vụ ngoài. Phép kiểm dựa vào nội dung vì SPA rewrite trả 200 cho mọi đường dẫn. Container chỉ chứa bản mock để chạy độc lập; đường triển khai vẫn là Vercel nên không thay controller đã ghim.
+
+## Preview tự động và kiểm HTTP — 17/12/2026
+
+Theo [DEC-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#dec-cd-auto-01). Workflow Preview thêm trigger `workflow_run` sau `POS light CI` trên `main`; điều kiện job yêu cầu lượt CI là push thành công, cùng repository và `workflow_run.head_sha` bằng đầu `main`. Nhóm concurrency tách theo tên sự kiện: lượt tự động hủy lượt tự động cũ, lượt tay không bị lượt tự động hủy. Controller lấy SHA, run id và attempt từ payload rồi đi qua đúng các chặng của dispatch tay; chế độ `auto` đọc cấu hình project để chọn `mock` hoặc `supabase`.
+
+Sau `RECHECK` thêm chặng `HEALTH`. SPA rewrite trả 200 cho mọi đường dẫn, nên phép kiểm dựa vào nội dung: bundle entry phải chứa SHA ngắn do build ghi vào và URL staging khi ở `supabase`. Phương án chỉ kiểm mã 200 bị loại vì không phân biệt được bản cũ hay trang dự phòng. Secret bypass chỉ dùng khi project khai báo bảo vệ, đúng một secret, chỉ gửi tới origin của deployment mới.
+
+Workflow public demo thêm trigger `workflow_run` sau `Frontend Preview`; preflight đọc lại lượt Preview và chọn lượt CI push thành công mới nhất của cùng SHA. Nhóm concurrency `pos-frontend-release` hủy lượt đang chạy khi lượt tự động mới tới, kể cả lượt đã duyệt đang publish; đánh đổi này được ghi trong README vận hành.
+
 ## Image hook/JWT fixture repair — 23/10/2026
 
 Projection ưu tiên hook/runner facts khi required row chỉ skipped; public schema chỉ fixed bounded ordinals/status/source allowlist, unknown0, không raw exception/stack/SQL/JWT/key. Hook step, primary failure và cleanup failure được giữ riêng; không gán known cleanup code làm primary unknown.
@@ -24,6 +42,8 @@ Acceptance giữ raw source H/run/attempt. PR merge M không được relabel re
 Cầu nối cụ thể: PR head=H, base=B cố định; normal merge parents theo thứ tự [B,H], tree(M)=tree(H), không squash/rebase. Backend/join/review/fingerprint bind H; CI push main bind M. Fullgate H, bridge receipt và mainCI M đủ trước Preview approval. GitHub required light check không được mô tả là cưỡng chế fullbackend kỹ thuật; fullbackend là operator gate có bằng chứng và review.
 
 ## CI nhẹ
+
+> Từ `main@59aa2c1` (17/12/2026) CI chạy ba làn và tải lên bản tóm tắt của từng làn; xem mục "CI ba làn" ở đầu file.
 
 `.github/workflows/ci.yml`: push code branches + PR, read-only contents, pinned checkout/setup-node, Node24.16.0, ubuntu24.04, timeout30min, concurrency cancel stale CI. Một job tránh giữ nhiều bộ dependencies/browser. Không cache/upload; checkout không credentials. `scripts/project-ci.mjs` chạy các phase tuần tự, capture output có trần, fail fast và xuất safe JSON/Markdown. Unit/Node/tooling/smoke counts phải parse report thật; build exit0 không thay test counts. `VITE_DATA_MODE=mock`, URL/key trống; không gọi production.
 

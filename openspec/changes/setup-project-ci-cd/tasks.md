@@ -2,6 +2,32 @@
 
 # Thứ tự triển khai
 
+## Linter và quét secret — 17/12/2026
+
+- [x] ESLint, workflow `Code quality`, job `Secret scan`, sửa toàn bộ lỗi lint (PR #110, `main@cf03111`).
+- [x] Bật secret scanning và push protection; thêm năm check bắt buộc cho `main` (AI bật qua API ngày 17/12/2026).
+- [ ] Thành viên khác review PR trên GitHub (mục 1).
+- [x] Đo mã trùng bằng jscpd theo cấu hình ghi lại (mục 3), trên `main@cf03111`; cấu hình ở `main@afec223` (PR #112).
+- [x] Tách hộp thoại "Bỏ thay đổi?" của 4 drawer cài đặt thành component chung (`main@86c9fd2`, PR #114).
+- [ ] Gộp các script worker trùng: không làm theo DEC-CQ-03.
+- [ ] Thêm lý do cho 4 chỗ tắt `react-hooks/exhaustive-deps` có từ trước (LQ02).
+
+## CI song song, quét bảo mật, giám sát, container — 17/12/2026
+
+- [x] CI ba làn và job gộp (PR #95), giới hạn `ui-audit` và vị trí lỗi (PR #99), test watcher (PR #100).
+- [x] Quét bảo mật (PR #96), giám sát bản demo (PR #97), image container (PR #98).
+- [x] Linh trả lời Q-CD-AUTO-02 ngày 17/12/2026: "Chỉ rotation cần".
+- [x] Xử lý 13 cảnh báo CodeQL của `main@3ff59a0`: 12 sửa ở PR #104, 1 đóng vì nằm trong test (17/12/2026).
+- [ ] Quan sát lượt giám sát theo lịch và một lần mở issue thật.
+- [x] Ghi đủ 10 bản Preview tự động thành công kèm thời gian (đủ ở `main@cf03111`).
+
+## Preview tự động — 17/12/2026
+
+- [x] Trigger `workflow_run` cho Preview và public demo, guard môi trường Preview không reviewer, chế độ `auto`, chặng `HEALTH`; test Node 43/43 (PR #93, `main@cc33494`).
+- [x] Lượt tự động thật đầu tiên: CI push, Preview READY có `healthCheck: PASS`, public demo chờ duyệt (AP-T06, AP-T07).
+- [x] Linh trả lời Q-CD-AUTO-01 ngày 17/12/2026: "Bỏ cho Preview".
+- [x] Ghi đủ 5 bản Preview tự động thành công kèm thời gian: 9 bản tính tới `main@67da8ac`, xem [hồ sơ Mức 5](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#bang-chung).
+
 ## Image hook/JWT repair — 23/10/2026
 
 - [x] Phân loại T04FAIL thực, kiểm reclaim và vendor source trước sửa; không blindretry.

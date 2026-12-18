@@ -68,7 +68,7 @@ Actor: nhân viên đang ở drawer. Mục tiêu: rời màn không mất nháp 
 | action | close / pending navigation callback theo drawerNavigation hiện hữu | Đóng |
 | decision | keep/discard chỉ khi guard phát hiện draftChanged | Tiếp tục chỉnh sửa |
 
-Luồng chính: nhấn Đóng → nếu dirty và coordinator cho phép, hiện “Bỏ đơn chưa gửi?”/“Các món vừa chọn sẽ không được lưu.” → keep giữ draft, discard chạy pending navigation. Thay thế: clean đóng ngay; blocked attempt theo guard hiện có. Không có ngoại lệ domain mới cho cancel/keep.
+Luồng chính: nhấn Đóng → nếu dirty và coordinator cho phép, hiện “Bỏ đơn chưa gửi?” (đơn mới) hoặc “Bỏ thay đổi chưa gửi?” (đơn đã gửi), cùng câu “Các món vừa chọn sẽ không được lưu.” → keep giữ draft, discard chạy pending navigation. Thay thế: clean đóng ngay; blocked attempt theo guard hiện có. Không có ngoại lệ domain mới cho cancel/keep.
 
 | Output | Kiểu/tác dụng |
 |---|---|

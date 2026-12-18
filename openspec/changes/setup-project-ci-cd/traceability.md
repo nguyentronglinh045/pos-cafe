@@ -2,6 +2,41 @@
 
 # Truy vết
 
+## Linter và quét secret — 17/12/2026
+
+| Requirement | Test | Bằng chứng |
+| --- | --- | --- |
+| LQ01 | LQ-T01 | Lượt 50040157342 và 50043533783, [hồ sơ](../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#bang-chung) |
+| LQ02 | LQ-T02 | `eslint.config.js` ở `main@cf03111`; chưa đạt đủ: 4 chỗ tắt có từ trước PR #110 chưa có lý do ([giới hạn](../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#gioi-han)) |
+| LQ03 | LQ-T03 | Lượt 50039578543 (44 phát hiện), 50040157456 và 50043533759 |
+| LQ04 | LQ-T04 | `.gitleaksignore` ở `main@cf03111`: 43 dấu vân tay, 13 nhóm |
+| LQ05, LQ06 | LQ-T05 | Đọc API GitHub ngày 17/12/2026 |
+| LQ07 | LQ-T06 | [Báo cáo jscpd](../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#ma-trung) trên `main@cf03111` |
+
+## CI song song, quét bảo mật, giám sát, container — 17/12/2026
+
+| Requirement | Test | Bằng chứng |
+| --- | --- | --- |
+| LV01, LV02 | LV-T01, LV-T02 | Test Node, [các lượt CI](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#bang-chung) |
+| LV03 | LV-T02 | Lượt `9ef887a` dừng ở giới hạn cũ; lượt `ccf5394` đạt với giới hạn mới |
+| LV04 | LV-T03 | Test Node |
+| LV05 | LV-T05 | Lượt 49976230634 (13 cảnh báo CodeQL); sau PR #104 và việc đóng cảnh báo số 8, không còn cảnh báo mở trên `main@67da8ac` |
+| LV06 | LV-T06 | Test Node, lượt chạy tay 49976344398; chưa có lượt theo lịch và issue thật |
+| LV07 | LV-T07 | Lượt 49976230577 và nội dung `Dockerfile` ở `main@3ff59a0` |
+| LV08 | Không có test | README vận hành trên `main`, câu trả lời Q-CD-AUTO-02 |
+
+## Preview tự động — 17/12/2026
+
+| Requirement | Test | Bằng chứng |
+| --- | --- | --- |
+| AP01 | AP-T01, AP-T06 | Test Node, đọc workflow, [lượt thật](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#bang-chung) |
+| AP02 | AP-T02 | Test Node, môi trường đọc qua API ngày 16–17/12/2026 |
+| AP03 | AP-T03 | Test Node, receipt `dataMode` của AP-T06 |
+| AP04 | AP-T04, AP-T06 | Test Node, kiểm đột biến, receipt `healthCheck: PASS` |
+| AP05 | AP-T05, AP-T07 | Test Node, lượt public demo chờ duyệt |
+
+FP01 và FP08 trong bảng Functional Preview bên dưới không còn áp nguyên văn cho Preview; xem CICD-09. Với Preview tự động, bằng chứng "full backend/oracle manifest + hai APPROVE" của FP01 không còn bắt buộc (lượt Preview chạy tay lúc đó vẫn cần; từ Q-CD-AUTO-02 chỉ còn `supabase_rotation`) theo lựa chọn của Linh ngày 17/12/2026 ở [Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01); bằng chứng browser functional của FP08 vẫn chưa có.
+
 ## Repair trace — 23/10/2026
 
 CICD-02/03/04 → IH-T01..05 → permission-runtime-error-facts/reporter + permissionImagesFixture/beforeAll → image-hook-jwt-repair-validation01.json. T04FAIL39982830789 giữ nguyên; image-jwt-vendor-source01.json pin4officialsources cho ES256 compatibility finding. New exactsource CI/T04 receipts và hai independentreviews bắt buộc, chưa livePASS.
@@ -57,7 +92,7 @@ Candidate19 bị package reviewer CHANGES_REQUESTED trước publish: metadata-o
 | CICD-03 trace25 DOM facts | Failed preflight observation | TC-CICD-TRACE25 | Fixed screen counts, v8 references, incomplete unknown, no HTML/text export |
 | CICD-03 trace26 expect facts | Assertion/timeout distinction | TC-CICD-TRACE26 | Exact fixed locator/call correlation, booleans/ordinals only, no configured-timeout false positive |
 | CICD-04 image26 backoff | Pinned image rate limit | TC-CICD-IMAGE26 | Up to3ECR attempts for rate limits, then1same-digest GHCR fallback under mirror30; at most4outerpulls, test retry0/caps unchanged |
-| CICD-03 protocol27 | Early expect failure investigation | TC-CICD-PROTOCOL27 | Preflight-only private CDP, finite crash signal, no normal detach false positive |
+| CICD-03 protocol27 | Early expect failure investigation | TC-CICD-PROTOCOL27 | Preflight-only private CDP, finite crash signal, no normal detach false positive; giới hạn báo cáo 96 MiB và mã `REPORT_LIMIT` có test trong `scripts/project-ci-results.test.mjs` (PR #108) |
 | CICD-04 diagnostic isolated21 | Internal namespace failure receipt | TC-CICD-ISOLATED21 | Exact run/attempt/source binding, finite primary/cleanup errors; no pilot PASS |
 
 TC-CICD-TRACE22 nối CICD-03: bounded refusal/metadata/IO counters và locator diagnostic; không thay acceptance hoặc privacy.

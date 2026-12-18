@@ -1,5 +1,15 @@
 # Chỉ mục công việc
 
+- [Linter, quét secret và check bắt buộc — Linh chốt và merge 17/12/2026; đã đo mã trùng, tách hộp thoại trùng ở PR #114; review PR chưa làm, không gộp script worker](code-quality-lint-secret-2026-12-17.md)
+
+- [CI song song, quét bảo mật, giám sát và container — Linh chốt và merge 17/12/2026; đủ 10 lần triển khai tự động ở `main@cf03111`](project-cicd-level5-2026-12-17.md)
+
+- [Chuyển giao liên tục tới Preview — quyết định 16/12/2026, chạy tự động lần đầu 17/12/2026, Linh chốt Q-CD-AUTO-01 ngày 17/12/2026](project-cd-auto-preview-2026-12-17.md)
+
+- [Ghép điện thoại vào quán bằng mã QR — đặc tả 06/12/2026, duyệt 14/12/2026, phát hành 16/12/2026, chờ test máy thật](qr-device-pairing-2026-12-06.md)
+
+- [Ảnh minh chứng in PT-210 của Ngọc liên quan PR #75](ngoc-pt210-print-evidence-2026-12-12.md)
+
 - [Hồ sơ chạy tay Owner Create của Lâm ngày 12/12/2026](lam-owner-create-chay-tay-2026-12-12.md)
 
 - [In nhiệt 58mm/80mm cho phiếu POS — PR #75](thermal-print-58mm-2026-12-09.md)

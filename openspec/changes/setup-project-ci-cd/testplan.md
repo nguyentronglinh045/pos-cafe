@@ -2,6 +2,49 @@
 
 # Kiểm chứng pipeline
 
+## Linter và quét secret — 17/12/2026
+
+| TC | Kiểm chứng | Oracle |
+| --- | --- | --- |
+| LQ-T01 | Lượt `Lint` thật trên PR và `main`; chạy ESLint trên máy với cấu hình mới trước khi sửa | CI đạt khi 0 lỗi. Trên máy, lượt trước khi sửa báo lỗi và lệnh thoát khác 0. |
+| LQ-T02 | Đọc `eslint.config.js` và mọi chỗ tắt quy tắc theo dòng | Mỗi quy tắc nới có chú thích lý do; mỗi chỗ tắt theo dòng có lý do sau `--`; `reportUnusedDisableDirectives` là `error`. |
+| LQ-T03 | Lượt `Secret scan` trên PR khi chưa có `.gitleaksignore`, sau khi có, và trên `main` | Lượt đầu đỏ, có phát hiện với giá trị đã che; hai lượt sau đạt; log không chứa giá trị gốc. |
+| LQ-T04 | Đọc `.gitleaksignore` | Mỗi dấu vân tay nằm dưới một nhóm có lý do; số dấu vân tay khớp số phát hiện đã phân loại. |
+| LQ-T05 | Đọc cài đặt qua API GitHub | Đúng sáu check bắt buộc, nhánh phải cập nhật trước khi merge; secret scanning và push protection bật. |
+| LQ-T06 | Chạy jscpd theo `.jscpd.json` rồi chạy `scripts/jscpd-recount.mjs`; đối chiếu vị trí dòng của cả hai phía với nội dung file | Báo cáo có số file, số đoạn trùng, tỷ lệ của jscpd. Script liệt kê mọi phía có vị trí không hợp lệ và không đếm dòng ngoài file. Không có oracle "dưới ngưỡng". |
+
+Theo LQ-T02, `main@cf03111` chưa đạt: 11 chỗ tắt PR #110 thêm có lý do, 4 chỗ có từ trước thì chưa. Chưa có lượt CI nào đỏ vì lint, chưa có lượt quét theo lịch hằng tuần, và push protection chưa được thử bằng một lần push thật. LQ-T02 và LQ-T04 là kiểm bằng cách đọc, không có test tự động.
+
+## CI song song, quét bảo mật, giám sát, container — 17/12/2026
+
+| TC | Kiểm chứng | Oracle |
+| --- | --- | --- |
+| LV-T01 | Phân 18 bước vào ba làn; gộp ba bản tóm tắt đúng; thiếu làn, khác nguồn, khác attempt, một bước hỏng | Hợp các làn đủ 18 bước; bản gộp đúng định dạng cũ; mọi trường hợp sai không cho kết quả đạt. Test Node trong `scripts/project-ci-results.test.mjs`. |
+| LV-T02 | Lượt CI thật trên PR và `main`, có lượt một làn hỏng | Check bắt buộc đạt khi ba làn đạt và đỏ khi một làn đỏ. |
+| LV-T03 | Log lỗi của `ui-tools` và `ui-audit` có chuỗi riêng tư giả | Chỉ có các trường LV04 cho phép; không có chuỗi riêng tư. Test Node cùng file. |
+| LV-T04 | Chạy lặp làn `ui`, đếm kết quả bước `ui-tools`, trước và sau khi sửa test watcher (bằng chứng sửa lỗi, không gắn yêu cầu riêng) | Trước khi sửa có lượt hỏng ở đúng test; sau khi sửa không còn trong số lượt đã chạy. |
+| LV-T05 | `Security scan` trên PR và `main` | Hai lượt CodeQL phân tích xong và ghi cảnh báo; `npm audit` đạt theo ngưỡng LV05. Không phải oracle "không có cảnh báo". |
+| LV-T06 | Giám sát với phản hồi đúng, lỗi từng phép kiểm, lỗi tạm thời, issue đã mở, phục hồi | Mở tối đa một issue, đóng khi phục hồi, không in URL backend hay khóa. Test Node `scripts/project-monitor.test.mjs` và lượt chạy tay với bản demo thật. |
+| LV-T07 | Build và chạy image trong CI; đọc `Dockerfile` | CI: user không phải root, trang chủ, bundle, route SPA và hai trường hợp 404 đạt. Đọc file: image nền ghim digest, biến Supabase để trống. |
+
+LV-T05 và LV-T06 chưa gồm lượt theo lịch; LV-T06 chưa gồm việc mở issue thật. Với job gộp, test Node chỉ kiểm workflow có `always()` và hành vi gộp; chưa có lượt thật nào mà một làn bị hủy riêng. LV08 là điều kiện vận hành, không có test.
+
+## Preview tự động — 17/12/2026
+
+Với Preview, bước dispatch tay và người duyệt trong FP-T08 và CD-02 không còn áp: Preview tự động không chờ dispatch hay người duyệt (xem CICD-09). Tiền đề "sau full backend/oracle/review" của FP-T08 không còn áp cho Preview tự động: ngày 17/12/2026 Linh chọn "Bỏ cho Preview" khi được hỏi về Preview tự động ở [Q-CD-AUTO-01](../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01); với lượt Preview chạy tay, từ [Q-CD-AUTO-02](../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#q-cd-auto-02) tiền đề này chỉ còn áp cho `supabase_rotation`. Bước kiểm browser functional của FP-T08 vẫn là nghĩa vụ mở; application smoke vẫn NOT_RUN. CD-02 vẫn áp cho môi trường production.
+
+| TC | Kiểm chứng | Oracle |
+| --- | --- | --- |
+| AP-T01 | Sự kiện `workflow_run` hợp lệ và sai (action, run id, attempt, nguồn, lượt CI, ngữ cảnh); dispatch tay đặt `data_mode: auto` | Lượt hợp lệ lấy đúng SHA/lượt CI; mọi lỗi dừng trước POST (`CONTEXT`, `CI`). Test Node "automatic Preview takes source and CI…", "automatic Preview context and CI run fail closed…". |
+| AP-T02 | Environment Preview không reviewer, chỉ owner, reviewer khác, thêm nhánh, admin bypass | Hai cấu hình đầu được nhận; còn lại `PREVIEW_GUARD` trước request provider. Test Node "Preview accepts no reviewer or exactly the owner…". |
+| AP-T03 | Lượt tự động với cấu hình mock, supabase, khóa mã hóa; cờ rotation, cấu hình thiếu; cấu hình đổi chế độ trong lúc chạy | Theo đúng cấu hình; cờ rotation và cấu hình thiếu dừng `CONFIG` trước POST; đổi chế độ bị phát hiện ở `RECHECK` sau đúng một POST, báo `CONFIG`, không `COMPLETE`. Test Node "automatic Preview takes source…", "automatic Preview refuses the rotation flag…". |
+| AP-T04 | Trang và bundle đúng; 404, không có script, bundle là HTML, sai SHA, thiếu URL staging, lỗi mạng, lần đầu 503; bảo vệ có một, không có, hai hoặc bypass sai dạng | Đúng thì PASS; sai thì `HEALTH` sau 3 lần, không `COMPLETE`; 503 lần đầu rồi đúng thì PASS; bypass chỉ gửi tới host mới, không có trong receipt, cấu hình sai báo `HEALTH` không request. Ba test Node về health check và kiểm đột biến. |
+| AP-T05 | Public demo nhận lượt Preview tự động, chọn lượt CI push; nhận dispatch và `workflow_run`, từ chối sự kiện khác | Test Node "automatic release starts only from a successful automatic Preview…", "public demo accepts a manual or automatic main run…". |
+| AP-T06 | Lượt thật đầu tiên sau merge: CI push trên `main` rồi Preview tự động | Preview READY, đủ chặng tới `HEALTH`, receipt `healthCheck: PASS`; ghi thời gian từ push. |
+| AP-T07 | Public demo tự khởi động sau AP-T06 | Preflight đạt, job `approval` chờ môi trường production. |
+
+Điều kiện trigger, hủy lượt và concurrency nằm trong YAML, không có test Node; kiểm bằng đọc workflow. AP-T06/AP-T07 chỉ chứng minh phần kích hoạt; việc hủy lượt cũ chưa được quan sát trên lượt thật.
+
 ## Image hook/JWT regression — 23/10/2026
 
 | TC | Kiểm chứng | Oracle |
@@ -78,7 +121,7 @@ TC-CICD-TRACE26 (CICD-03): exactlandingFrame.expect before/after cho matchesfals
 
 TC-CICD-IMAGE26 (CICD-04): fake2ratefailures rồiPASS phải đúng3samepull/digest/platform/attempts1,2,3/waits10000,30000ms/5guards.Ba ECR rate failures chuyển đúng một GHCR pull cùng digest (extension30); cả bốn thất bại phải throw, không lần5; auth/network/disk/unknownkhôngwait/retry, guardfailtrongbackoffdừngtrướclần2, arbitraryimage/tagrefreject. KhôngDocker/DBthậtởunittest; actualratehandlingvẫnphảirunnercheck.
 
-TC-CICD-PROTOCOL27 (CICD-03): privateCDPInspector.targetCrashed/Pagecrashed/browserReceivedsignal11 phải chỉfixedBROWSER_RENDERER_CRASH qua publicSummary, fakeprivateprotocolfieldkhôngxuấtvàoverallFAILgiữ. NormalTarget.detachedFromTargetkhôngcrashcode. Nested RECV result.value.method, SEND outerevent và JSONbody nhắc pw:api/pw:browser cũng phải khôngcrashcode (regression27a). ReviewcontrolleronlypreflightprotocolDEBUG vàrestorebeforefullmatrix; actualcrashcầnrunnerpháthiện, localstringfixturekhôngchứngminhcrashthật.
+TC-CICD-PROTOCOL27 (CICD-03): privateCDPInspector.targetCrashed/Pagecrashed/browserReceivedsignal11 phải chỉfixedBROWSER_RENDERER_CRASH qua publicSummary, fakeprivateprotocolfieldkhôngxuấtvàoverallFAILgiữ. NormalTarget.detachedFromTargetkhôngcrashcode. Nested RECV result.value.method, SEND outerevent và JSONbody nhắc pw:api/pw:browser cũng phải khôngcrashcode (regression27a). ReviewcontrolleronlypreflightprotocolDEBUG vàrestorebeforefullmatrix; actualcrashcầnrunnerpháthiện, localstringfixturekhôngchứngminhcrashthật. Từ PR #108: báo cáo `smoke-preflight` trên 32 MiB và không quá 96 MiB được đọc và đạt khi kết quả test đạt; báo cáo vượt giới hạn làm bước FAIL với `REPORT_LIMIT`; các bước khác giữ 32 MiB.
 
 TC-CICD-ISOLATED21 (CICD-04): exact binding nhận primary+cleanup riêng; sai run/attempt/source, raw/unknown operation/facts/extra key/invalid exit/stage phải reject. Forward cause vào worker thật qua fake adapter: outercleanuptrue nhưng innerprimary/cleanupfail vẫn statusERROR/businessCountsnull; không ghép thành D12PASS. Missing record giữ unshare failure, actual newsource inneroperation vẫn cần runner. TC-CICD-TRACE21 thêm wrong version/context/browser rejection; không nhận readable trace format khác.
 

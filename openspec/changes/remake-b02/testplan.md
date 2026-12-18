@@ -12,7 +12,7 @@ Tiền điều kiện chung: mock main2da0d7e + candidate được owner duyệt
 | TC06 | UC01,UC03 | Loading/reject UNKNOWN cho menu/order; retry; menu rỗng/searchkhôngkhớp; paid/void | State/CTA/notices không biến mất, retry tới được |
 | TC07 | UC03 | Denyorder.create/update/voidOpen/payment.take; gọi flow bypass UI | FORBIDDEN và không write; không đổi ACL/backend |
 | TC08 | UC03 | Remote version đổi khi dirty, PRICE_CHANGED, WRITE_RESULT_UNKNOWN, retry/recovery, navigationrace | Giữ draft/K/payload, disable đúng, không preview/submit lặp |
-| TC09 | UC04 | Close clean; close dirty→keep/discard, cả chuột/touch/keyboard | Guard giữ hành vi; đóng/trở về sàn đúng |
+| TC09 | UC04 | Close clean; close dirty→keep/discard, cả chuột/touch/keyboard; đơn mới và đơn đã gửi | Guard giữ hành vi; đóng/trở về sàn đúng; tiêu đề và nút đúng theo loại đơn (CX-03) |
 | TC10 | UC05 | Matrix23viewport, width/heightbreakpoint±1 và sweep trong contract | Controls44, menu/cart/categoryscroll, không overflow/che CTA; không gánfidelity viewportthiếu reference |
 | TC11 | UC02,UC05 | 120chartên/note,100items/100cartlines, large money, minimum568×320 | Scroll/ellipsis tênđầyđủ, tiền không bị cắt; đóng popup vàCTA tớiđược |
 | TC12 | UC03,UC05 | Đổi canonicalprimary trong bản input test; kiểm CSS/Tailwind/MUI portal, đóng/mở scope | Cùng nguồn cập nhật, font local, không ảnh hưởng ngoài scope trái phép |

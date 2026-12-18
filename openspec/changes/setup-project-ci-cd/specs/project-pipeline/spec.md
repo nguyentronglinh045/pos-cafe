@@ -1,6 +1,55 @@
-> **Đối chiếu xuất bản 25/10/2026.** Các mục “hiện hành”18/23-10 bên dưới là checkpoint của nguồn lúc đó. M24 ngày24/10 thay gate full-backend-before-merge riêng cho tích hợp mã; điều kiện đủ gate trước functional deployment vẫn giữ. A18 hoãn thực thi HP1, D19 điều chỉnh kiểm chứng/bàn giao; không xóa nghĩa vụ nghiệm thu. Các grant/counter/cutoff cũ không mở lại. [Nguồn, trạng thái và giới hạn](../../../../../docs/workflow/tasks/docs-wip-publication-2026-10-25.md). Các yêu cầu SHALL/expected bên dưới được giữ; không đổi để hợp thức hóa code.
+> **Đối chiếu xuất bản 25/10/2026.** Các mục “hiện hành”18/23-10 bên dưới là checkpoint của nguồn lúc đó. M24 ngày24/10 thay gate full-backend-before-merge riêng cho tích hợp mã; điều kiện đủ gate trước functional deployment vẫn giữ. A18 hoãn thực thi HP1, D19 điều chỉnh kiểm chứng/bàn giao; không xóa nghĩa vụ nghiệm thu. Các grant/counter/cutoff cũ không mở lại. [Nguồn, trạng thái và giới hạn](../../../../../docs/workflow/tasks/docs-wip-publication-2026-10-25.md). Các yêu cầu SHALL/expected bên dưới được giữ; không đổi để hợp thức hóa code. Từ 17/12/2026, với Preview tự động, điều kiện đủ gate trước functional deployment được Linh bỏ; xem CICD-09. Cùng ngày, với lượt Preview chạy tay, điều kiện này chỉ còn áp cho `supabase_rotation`; xem CICD-10.
 
 # Project pipeline
+
+## CICD-11-LINT-SECRET-SCAN — 17/12/2026
+
+Nguồn: [DEC-CQ-01](../../../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#dec-cq-01). Linh chọn ngày 17/12/2026 thêm linter và quét secret vào CI, bật secret scanning, push protection và thêm check bắt buộc; công cụ, quy tắc và danh sách check do AI chọn. Hiện thực ở `main@cf03111`; LQ05 và LQ06 là cài đặt GitHub, không nằm trong code. Mục này bổ sung CICD-10: trigger của job `Secret scan` theo LV05. LQ05 bổ sung danh sách check bắt buộc của CICD-01 và thay câu "chỉ bắt buộc check `Build, unit, tooling and mock UI`" trong phần giới hạn của [hồ sơ CI Mức 5](../../../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#gioi-han).
+
+| ID | Yêu cầu SHALL |
+| --- | --- |
+| LQ01 | Workflow `Code quality` SHALL chạy job `Lint` (`npm run lint`, ESLint trên toàn repo trừ thư mục phụ thuộc, đầu ra build và báo cáo) khi có PR vào `main`, push `main` và chạy tay. Mọi lỗi lint SHALL làm job đỏ. Workflow không nhận secret của dự án và chỉ có quyền đọc nội dung repo. |
+| LQ02 | Quy tắc bị nới hoặc tắt SHALL có chú thích lý do trong `eslint.config.js`. Chỗ tắt quy tắc theo dòng SHALL kèm lý do sau `--`. Chỗ tắt không còn tác dụng SHALL bị báo lỗi. Trên `main@cf03111` còn 4 chỗ tắt có từ trước chưa có lý do sau `--`, nên LQ02 chưa đạt đủ. |
+| LQ03 | `Security scan` SHALL có job `Secret scan`: tải gitleaks bản ghim và kiểm SHA-256 trước khi chạy; quét lịch sử của mọi nhánh và tag mà bước checkout tải về, với quy tắc mặc định; che giá trị trong log và báo cáo; đẩy báo cáo SARIF vào code scanning. Phát hiện không có trong `.gitleaksignore` SHALL làm job đỏ. |
+| LQ04 | Một dấu vân tay SHALL chỉ được thêm vào `.gitleaksignore` sau khi đọc vị trí và xác định không phải secret, và SHALL nằm dưới một dòng chú thích nêu lý do. |
+| LQ05 | Branch rule của `main` SHALL bắt buộc sáu check: `Build, unit, tooling and mock UI`, `Lint`, `Secret scan`, `CodeQL (javascript-typescript)`, `CodeQL (actions)`, `Dependency advisories`; nhánh phải cập nhật theo `main` trước khi merge. |
+| LQ06 | Secret scanning và push protection của GitHub SHALL bật cho repo. |
+| LQ07 | Tỷ lệ mã trùng của mã sản phẩm SHALL được đo bằng jscpd 4.3.0 theo `.jscpd.json` (`src` trừ test, 50 token, 5 dòng). Kết quả SHALL ghi cả số jscpd báo và số đếm cả hai phía bằng `scripts/jscpd-recount.mjs`. Phép đo không chạy trong CI. Thêm theo [DEC-CQ-02](../../../../../docs/workflow/tasks/code-quality-lint-secret-2026-12-17.md#dec-cq-02); code ở `main@afec223` (PR #112). |
+
+## CICD-10-PARALLEL-SECURITY-MONITOR-CONTAINER — 17/12/2026
+
+Nguồn: [DEC-CICD-L5-01](../../../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#dec-cicd-l5-01) và [Q-CD-AUTO-02](../../../../../docs/workflow/tasks/project-cicd-level5-2026-12-17.md#q-cd-auto-02), Linh chốt ngày 17/12/2026 việc làm Mức 5 và điều kiện của lượt rotation; chi tiết LV01 tới LV07 do AI thiết kế. Hiện thực ở `main@3ff59a0`. Mục này bổ sung CICD-02, CICD-03 và CICD-07 ở bốn điểm: CI nhẹ chạy theo làn thay vì một job tuần tự; bản tóm tắt an toàn của từng làn được chuyển giữa các job bằng artifact giữ 1 ngày, là ngoại lệ duy nhất mục này thêm vào "không upload cache/artifact/package" của CICD-07; danh sách file hỏng được nêu công khai gồm thêm file test trong `ui-audit` và `ui-remake` đã có trong Git; bước `ui-audit` có giới hạn riêng ở LV03 thay cho giới hạn 8 phút mỗi lệnh. Các ràng buộc khác của CICD-01 tới CICD-09 không bị mục này thay đổi, trừ phần FP01 nêu ở LV08. Artifact ảnh `permission-pin-ui-*` trong workflow có từ trước và không thuộc mục này.
+
+| ID | Yêu cầu SHALL |
+| --- | --- |
+| LV01 | POS light CI SHALL chạy ba làn `core`, `ui`, `audit` trên ba runner. Hợp các bước của ba làn SHALL đủ 18 bước của CI nhẹ, không bỏ bước nào; mỗi làn giữ nguyên giới hạn tài nguyên và cách xuất kết quả của CI nhẹ. |
+| LV02 | Job gộp SHALL giữ tên check bắt buộc `Build, unit, tooling and mock UI`, luôn chạy kể cả khi một làn hỏng hoặc bị hủy, và chỉ đạt khi có đủ ba bản tóm tắt cùng nguồn, cùng run, cùng attempt và mọi bước đạt. |
+| LV03 | Bước `ui-audit` SHALL có giới hạn 600 giây cho lệnh con và 630 giây cho cả bước; các bước khác giữ giới hạn cũ. Số trạng thái và viewport kiểm không đổi. |
+| LV04 | Khi `ui-tools` hoặc `ui-audit` hỏng, bản tóm tắt công khai SHALL chỉ thêm file test đã có trong Git, dòng và cột, số lượng, số thứ tự hữu hạn, mã HTTP, mã thoát, số đo thời gian và tài nguyên, và mã lỗi thuộc danh sách cố định; SHALL không nêu nội dung lỗi, selector hay tên test. |
+| LV05 | `Security scan` SHALL chạy trên PR vào `main`, push `main` và hằng tuần: CodeQL cho JavaScript/TypeScript và GitHub Actions; `npm audit` từ chối mọi cảnh báo ở gói đi kèm sản phẩm và cảnh báo từ mức cao ở mọi gói. CodeQL ghi cảnh báo vào mục code scanning của repo, không làm workflow đỏ theo số cảnh báo. Workflow không nhận secret của dự án. |
+| LV06 | `Demo monitor` SHALL kiểm bản demo công khai theo lịch 30 phút: trang chủ, bundle, API và dịch vụ đăng nhập. Lỗi SHALL được thử tối đa 3 lần cách 20 giây trước khi mở issue; tối đa một issue cảnh báo đang mở; issue tự đóng khi demo hoạt động lại. Phép kiểm không đăng nhập, không ghi dữ liệu và không in URL backend hay khóa. |
+| LV07 | Image container SHALL build ở chế độ mock với image nền ghim digest, không chứa cấu hình Supabase, và chạy bằng user không phải root. CI SHALL chạy image rồi kiểm user, trang chủ, bundle mang SHA ngắn, route SPA, `/api/` trả 404 và asset thiếu trả 404. Image không được đẩy lên registry và không dùng để triển khai. |
+| LV08 | Lượt Preview chạy tay `supabase_rotation` SHALL có đủ nghiệm thu và hai review độc lập của đợt rotation đó; nghiệm thu backend và hai review xong trước khi chạy, nghiệm thu UI làm trên bản triển khai vừa tạo (thứ tự này là diễn giải của AI). Với lượt Preview chạy tay khác, mệnh đề full acceptance và hai review của FP01 không còn áp (Linh chọn "Chỉ rotation cần"). Public demo và bước duyệt `production` không đổi. Workflow không tự kiểm điều kiện của lượt rotation. |
+
+## CICD-09-AUTO-PREVIEW — 17/12/2026
+
+Nguồn: [DEC-CD-AUTO-01](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#dec-cd-auto-01), Linh chọn phương án A ngày 16/12/2026; hiện thực ở `main@cc33494`. Mục này thay các mệnh đề sau:
+
+- CICD-05-PREVIEW (18/10/2026): yêu cầu environment Preview có owner review và câu "Workflow SHALL manual" được thay bởi AP01 và AP02.
+- CICD-05 — CD frontend được bảo vệ: "CD SHALL chỉ manual" được thay bởi AP01 cho Preview và AP05 cho public demo; public demo vẫn cần owner duyệt môi trường production.
+- FP01: "Giữ Preview manual/owner gate" được thay bởi AP01 và AP02. Mệnh đề "không tạo web deployment trước full acceptance hiện hành và hai review độc lập" không còn áp cho Preview tự động: ngày 17/12/2026 Linh chọn "Bỏ cho Preview" khi được hỏi về Preview tự động ở [Q-CD-AUTO-01](../../../../../docs/workflow/tasks/project-cd-auto-preview-2026-12-17.md#q-cd-auto-01). Với lượt Preview chạy tay và web deployment khác, gồm public demo, mục này không thay mệnh đề đó; phần lượt Preview chạy tay được chốt sau ở [CICD-10](#cicd-10-parallel-security-monitor-container--17122026) (LV08).
+- FP08: "HTTP smoke vẫn NOT_RUN" được thay bởi AP04; application smoke vẫn NOT_RUN.
+- CICD-06: "chưa approval SHALL không thể đi qua đường CD" chỉ còn áp cho đường production; Preview không còn bước approval. Việc chặn Vercel tự triển khai theo Git không đổi.
+
+Các yêu cầu khác không bị mục này thay đổi; mục này không đối chiếu lại chúng với code hiện hành.
+
+| ID | Yêu cầu SHALL |
+| --- | --- |
+| AP01 | Preview SHALL tự chạy khi lượt POS light CI là `push`, thành công, trên `main`, cùng repository và commit vẫn là đầu `main`; commit đã bị commit mới vượt thì không có Preview. Lượt SHALL lấy SHA và lượt CI từ sự kiện rồi kiểm nguồn, lượt CI, file đã ghim, môi trường và cấu hình như dispatch tay. Lượt tự động mới hủy lượt tự động cũ đang chạy; dispatch tay nằm ở nhóm concurrency riêng, giữ cho rotation và dự phòng, không bị lượt tự động hủy. |
+| AP02 | Môi trường GitHub `Preview` SHALL giữ chỉ nhánh `main` và tắt admin bypass; guard chấp nhận không có reviewer hoặc chỉ owner. Phương án A dựa vào cấu hình không có reviewer; nếu đặt owner làm reviewer, lượt tự động sẽ chờ duyệt. Môi trường `production` giữ required owner review. |
+| AP03 | Lượt tự động SHALL theo cấu hình `mock`/`supabase` hiện có của project; cờ rotation hoặc cấu hình thiếu SHALL dừng ở `CONFIG` trước deployment POST. Cấu hình đổi sang chế độ khác trong lúc lượt chạy được phát hiện ở `RECHECK` sau POST và báo `CONFIG`; lượt không có `COMPLETE` hay receipt READY. |
+| AP04 | Sau `RECHECK`, Preview SHALL kiểm HTTP deployment mới: trang trả 200 và trỏ tới bundle `/assets/index-*.js`; bundle không phải HTML và chứa 7 ký tự đầu SHA nguồn, thêm URL staging khi ở `supabase`. Tối đa 3 lần cách 5 giây; lỗi báo `HEALTH`, hoặc `TIMEOUT` khi hết thời gian. Preview có bảo vệ SHALL dùng đúng một automation bypass, chỉ gửi tới host deployment mới, không ghi ra; thiếu hoặc thừa bypass báo `HEALTH` ngay, không thử lại. Receipt ghi `healthCheck: "PASS"`, `httpStatus: 200`; application smoke vẫn NOT_RUN. |
+| AP05 | Public demo SHALL tự khởi động chỉ từ lượt Preview tự động thành công của đúng SHA, tìm lượt CI push thành công của SHA đó rồi kiểm như dispatch tay, và SHALL dừng ở môi trường `production` chờ owner duyệt. Lượt tự động mới hủy mọi lượt đang chạy trong nhóm `pos-frontend-release`, kể cả lượt đã duyệt đang publish và lượt chạy tay. |
 
 ## CICD-07-IMAGE-HOOK-DIAGNOSTICS — 23/10/2026
 
@@ -8,6 +57,8 @@ Khi image beforeAll lỗi và required test bị skip, pipeline MUST giữ hook 
 
 
 ## CICD-06-FUNCTIONAL-PREVIEW — 23/10/2026
+
+> Từ 17/12/2026 một phần mục này được thay cho Preview, xem [CICD-09](#cicd-09-auto-preview--17122026). Điều kiện của lượt Preview chạy tay xem [CICD-10](#cicd-10-parallel-security-monitor-container--17122026) (LV08).
 
 | ID | Yêu cầu SHALL |
 | --- | --- |
@@ -23,6 +74,8 @@ Khi image beforeAll lỗi và required test bị skip, pipeline MUST giữ hook 
 Full backend và oracle bổ sung theo spec phân quyền/PIN hiện hành; counts không thay assertion/screenshot inspection/cleanup proof. Không đổi SHA bằng chứng cũ thành SHA merge main.
 
 ## CICD-05-PREVIEW — lần kiểm CD đầu tiên, 18/10/2026
+> Từ 17/12/2026 một phần mục này được thay cho Preview, xem [CICD-09](#cicd-09-auto-preview--17122026).
+
 Credential SHALL thuộc environment Preview yêu cầu owner `nguyentronglinh045` review, prevent_self_review=false cho soloowner, admin bypass=false và chỉ main. Owner đã cho phép chuẩn bị và chạy lần Preview đầu qua DEC-COMP-07; không hỏi lại quyền này khi sourceCI/review/target đáp ứng scope. Operator có thể thực thi bước approval của lần Preview đã được ủy quyền bằng phiên owner hiện có, ghi đúng acting-on-behalf và không tuyên bố owner đã đọc/review source. Production hoặc scope khác vẫn cần quyền riêng.
 
 
@@ -44,11 +97,15 @@ CI nhẹ SHALL chạy khi push nhánh code hoặc pull_request; SHALL không dù
 Ranh giới mới theo DEC-COMP-06 ngày18/10 thay quyết định gộp một lần: auto CI SHALL được đưa lên current main bằng nhánh CI-only từ `f9c5669`, không nhập mã/test/SQL phân quyền. Nhánh phân quyền `ci/project-pipeline-20261017` và mọi fullPIN/PERM/HP1 gate còn thiếu SHALL giữ riêng, chưa merge. Mốc DEC-CICD-05 trước đó giữ giá trị lịch sử, không là yêu cầu tiếp tục hoãn CI trên main.
 
 ## CICD-02 — CI nhẹ
+> Từ 17/12/2026 CI nhẹ chạy theo ba làn và một job gộp, xem [CICD-10](#cicd-10-parallel-security-monitor-container--17122026).
+
 Ngoại lệ tương thích đã xác minh trên actual main CI18/10: helper đọc source trong `tailwindMigration.test.ts` được sửa từ replace dấu Windows sang node:path.relative để cùng assertions chạy Linux; không đổi app/assertions/coverage. Admission lỗi trước report SHALL chỉ xuất step ordinal0..9 và source-binding guard1..6, không raw event/error. Guard điều kiện vẫn giữ nguyên khi mới thêm diagnostics.
 
 Pipeline SHALL chạy smoke-preflight bổ sung bằng đúng case desktop/pos-cafe.spec.ts:119 trước full smoke; SHALL không nhận subset/preflight là full matrix PASS. Profile MAIN_CURRENT_APP SHALL có9phase: install/build/unit/tooling/node-tools/browser/smoke-discovery/smoke-preflight/smoke, đúng lock main, build mock, toàn bộ unit coverage90, toàn bộ tooling thuần/Node và đầy đủ smoke hiện có. CI-only wrapper SHALL chọn installed Chromium mà không sửa base Playwright/app/test/lock. UI-audit chưa tồn tại trên main SHALL được công bố là feature-branch deferred, không PASS; nhánh phân quyền11phase và các gate UI/fullbackend của nó giữ nguyên. Tooling có positive DB write SHALL thuộc backend manual theo quyết định owner, được khai báo exact file/case/canonical source hash/command trong ci/backend-only-tests.json. Discovery SHALL giữ toàn inventory; light report SHALL phân biệt discovered/executed/pass/skip/manualDeferred, chỉ cho phép pending đúng case manual đã khai báo và không nhận đó là backend PASS. Mọi skip khác, fail/retry/only hoặc thiếu case/file bắt buộc SHALL không thành PASS. SHALL không sửa nội dung assertion/test/coverage/UI baseline để xanh. Applicability skips smoke đã có SHALL được công bố riêng.
 
 ## CICD-03 — Public output
+> Từ 17/12/2026 danh sách file hỏng gồm thêm file test trong `ui-audit` và `ui-remake`, và bản tóm tắt an toàn được chuyển giữa các job bằng artifact, xem [CICD-10](#cicd-10-parallel-security-monitor-container--17122026).
+
 Raw command output/report/error SHALL giữ trong job temporary storage và không upload. Public log/summary SHALL chỉ gồm fixed phase IDs, trạng thái, numeric counts/exit/time, hashes/run URL/resource metrics, source line/helper line/failing source line+column nguyên dương<=1.000.000, finite API-stage enums không chứa args/message, known projectordinal1..6 và observed progress index/total<=10.000 không dùng làm acceptance counts, diagnostic codes thuộc enum hữu hạn đã định nghĩa, và tối đa32 failed file paths tương đối src/tests đã có trong Git inventory công khai của source đó. SHALL không xuất assertion message/test title/stack/arbitrary report fields hoặc đường dẫn ngoài inventory. Parse lỗi SHALL fail closed và không in raw fallback. Không đưa credential/JWT/DSN/.env/production data vào input job.
 
 ## CICD-04 — Backend manual
@@ -57,12 +114,18 @@ Current main chưa có prepared backend source SHALL giữ fail-closed manual st
 Backend pilot SHALL chỉ chạy workflow_dispatch trên public standard GitHub Linux x64, trusted repo allowlist và exact workflow/source. SHALL giữ CPU 300%, RAM10GiB, swap0, PIDs2048, 18GiB filesystem, task20GiB, reserve30GiB và timeout hiện có, kiểm readback thực. SHALL dùng synthetic backend, đủ T09x1/T10x3 và safe evidence. Không thay acceptance full feature hoặc gọi Supabase hosted.
 
 ## CICD-05 — CD frontend được bảo vệ
+> Từ 17/12/2026 "CD SHALL chỉ manual" được thay cho Preview và cho bước khởi động public demo; public demo vẫn cần owner duyệt môi trường production. Xem [CICD-09](#cicd-09-auto-preview--17122026).
+
 CD SHALL chỉ manual, chỉ frontend Vercel, bind exact reviewed source/CI run, và kiểm production environment required reviewers trước khi có thể dùng deploy credentials. Production enable SHALL mặc định false trong đợt setup; chưa enable thì không gọi deploy/promote hoặc alias APIs. Workflow SHALL không chạy SQL hoặc Supabase deploy.
 
 ## CICD-06 — Không vượt cổng
+> Từ 17/12/2026 một phần mục này được thay cho Preview, xem [CICD-09](#cicd-09-auto-preview--17122026).
+
 Vercel automatic deployment SHALL được chặn trước khi đưa cấu hình lên main; CI fail/chưa approval/thiếu runtime compatibility/production enable false SHALL không thể đi qua đường CD. Không dùng job xanh chỉ validate input để nhận actual deploy PASS.
 
 ## CICD-07 — Tài nguyên và chi phí
+> Từ 17/12/2026 bản tóm tắt an toàn của từng làn được tải lên làm artifact giữ 1 ngày, xem [CICD-10](#cicd-10-parallel-security-monitor-container--17122026).
+
 Mọi install SHALL có download/retained/peak estimate trước run; khi có số trên1GB SHALL báo LỚN HƠN 1 GB. SHALL không nới cap hoặc tạo môi trường Windows nặng khi không vừa. Logs/summary giữ gọn; không upload cache/artifact/package. Limit chưa apply SHALL không được mô tả là quota OS đã bật.
 
 ## CICD-08 — Bàn giao
@@ -84,7 +147,7 @@ CICD-03 trace26 SHALL tách configuredtimeout khỏi observedtimeout; câu “wi
 
 CICD-04 image26 SHALL chỉ retry download exactpinnedpublic.ecr.aws/supabase repository@sha256 khi DOCKER_REGISTRY_RATE_LIMIT: tốiđa3attempts ECR, waits10s/30s, supervisor/spaceguardtrước/sauwait, sameplatformlinux/amd64/digest. Auth/network/disk/unknown/timeoutkhôngretry; sau3ECRrate-limitfail chỉ được thử1GHCR cùngdigest theo mirror30, tốiđa4outerpulls tổng cộng; hếtfallback vẫnFAIL vàfiniteimagePullAttempt. Testretry0/resourcecaps/namespace/cleanup giữnguyên, khôngcredentials/quyềnmới.
 
-CICD-03 protocol27 SHALL chỉthêmDEBUGpw:protocol cho1smoke-preflight, restorebrowser/webserverDEBUGtrướcfullsmoke vàbỏDEBUGtrướcUI. Privatecapture32MiB/command8min giữnguyên; rawCDP/DOM/header/body/URL khôngpublic. PublicchỉthêmBROWSER_RENDERER_CRASH khiInspector.targetCrashed/Pagecrashed/Receivedsignal6or11, normalTarget.detachedFromTargetkhôngbằngchứngcrash. Diagnostic khôngthayassertion/timeout/retry/matrix/acceptance;khôngcósignal thìkhôngsuycrash.
+CICD-03 protocol27 SHALL chỉthêmDEBUGpw:protocol cho1smoke-preflight, restorebrowser/webserverDEBUGtrướcfullsmoke vàbỏDEBUGtrướcUI. Giới hạn 8 phút mỗi lệnh giữ nguyên. Từ PR #108 (17/12/2026), output và báo cáo JSON của riêng `smoke-preflight` SHALL tối đa 96 MiB, các bước khác giữ 32 MiB; báo cáo quá giới hạn SHALL làm bước FAIL với mã `REPORT_LIMIT` (mức 96 MiB do AI đề xuất trong PR #108, Linh merge PR); rawCDP/DOM/header/body/URL khôngpublic. PublicchỉthêmBROWSER_RENDERER_CRASH khiInspector.targetCrashed/Pagecrashed/Receivedsignal6or11, normalTarget.detachedFromTargetkhôngbằngchứngcrash. Diagnostic khôngthayassertion/timeout/retry/matrix/acceptance;khôngcósignal thìkhôngsuycrash.
 
 CICD-04 diagnostic extension21: offline child SHALL giữ operation hữu hạn cho supervisor/loop/namespaces/mount/network/daemon/cache/bundle/stack/health/harness và daemon teardown; primary và teardown failure riêng. Khi thất bại, child chỉ ghi record private schema permission-ci1-isolated-failure-v1/runId/attempt/sourceSHA/failure/cleanupFailure. Parent SHALL chỉ đọc regular canonical root-owned mode0600-equivalent file<=8192B trong owned private dir, exact binding và exact finite sanitized schema; raw/unknown/extra fields SHALL reject. Missing receipt giữ lỗi unshare gốc. Inner failure hoặc inner cleanup failure SHALL luôn chặn COMPLETE/PASS dù outer unmount đạt; chỉ thêm isolatedFailureSeen/isolatedCleanupFailed numeric0/1, không raw process stderr/URL/credential hoặc business counts.
 

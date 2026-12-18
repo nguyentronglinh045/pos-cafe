@@ -1,0 +1,35 @@
+{
+  "files": 264,
+  "clones": 39,
+  "jscpdLines": 34287,
+  "jscpdDuplicatedLines": 310,
+  "jscpdPercentage": 0.9,
+  "physicalLines": 28982,
+  "duplicatedLinesBothSides": 650,
+  "percentageBothSides": 2.24,
+  "adjustedSecondSides": 2,
+  "adjusted": [
+    {
+      "file": "src/adapters/supabase/seedBundle.ts",
+      "reported": [
+        156,
+        82
+      ],
+      "used": [
+        156,
+        167
+      ]
+    },
+    {
+      "file": "src/domain/models.ts",
+      "reported": [
+        111,
+        24
+      ],
+      "used": [
+        111,
+        124
+      ]
+    }
+  ]
+}

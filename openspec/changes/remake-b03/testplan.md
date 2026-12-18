@@ -52,10 +52,11 @@ Các test ứng dụng đã chạy trên source `058995f4d5de99c1b48cba541293b1f
 1. Bấm +20k,+50k,Đúng tiền,200k,500k.
 2. Nhập abc/rỗng/0/124999/999999999999; nhấn00/delete/digits.
 3. Thử pay lúc thiếu.
+4. Bấm nút x trong ô nhập, rồi bấm Đúng tiền (CX-02, thêm ở PR #102 ngày 17/12/2026; không thuộc lượt chạy trên source ghi ở đầu file).
 
-**Kết quả mong đợi:** Quick lần lượt145k/175k/125k/200k/500k; input lọc/cắt9;124999 thiếu1đ, pay disabled và không execute. Quick giữ hàm riêng.
+**Kết quả mong đợi:** Quick lần lượt145k/175k/125k/200k/500k; input lọc/cắt9;124999 thiếu1đ, pay disabled và không execute. Quick giữ hàm riêng. Khi thiếu tiền, đủ5 quick vẫn hiện, ô nhập có aria-invalid và chỉ một chỗ ghi “Còn thiếu”; nút x đưa về0, Đúng tiền đưa về125k.
 
-**Nơi hiện thực:** tests/smoke/demo-runbook.spec.ts; tests/ui-remake/b03/payment.spec.ts (money input).
+**Nơi hiện thực:** tests/smoke/demo-runbook.spec.ts; tests/ui-remake/b03/payment.spec.ts (money input, insufficient cash); src/app/drawers/pos/PaymentCashierPane.test.tsx.
 
 ## TC-B03-04 — Full payment và protocol
 
