@@ -14,7 +14,8 @@
 .ui-remake .b02-remake>.drawer-body{grid-row:3;border:0;padding:0;margin:0;min-width:0}
 .ui-remake .b02-remake .b02-warning,.ui-remake .b02-remake .b02-notices>[role=alert]{margin:8px;padding:12px;border:1px solid var(--warning);border-radius:8px;background:var(--warning-soft);color:var(--warning)}
 .ui-remake .b02-remake .b02-warning button{padding:8px 12px}
-.ui-remake .b02-remake .product-image img{width:100%;height:100%;object-fit:cover}
+.ui-remake .b02-remake .product-image{position:relative;overflow:hidden}
+.ui-remake .b02-remake .product-image img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .ui-remake .b02-remake .line-note-input{width:100%;background:var(--surface);font-size:12px}
 .ui-remake .b02-remake .b02-menu-error{padding:16px;text-align:center;color:var(--muted);display:grid;justify-items:center;gap:12px}
 .ui-remake .b02-remake .b02-menu-error button{padding:8px 12px}

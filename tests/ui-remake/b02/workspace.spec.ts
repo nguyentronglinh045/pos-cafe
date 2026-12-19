@@ -79,6 +79,20 @@ for(const state of ['menu-loading','menu-error','order-loading','order-error','e
   if(state==='void')await expect(page.getByTestId('b02-header')).toContainText('Đã hủy');
   await page.screenshot({path:info.outputPath(state+'.png')});
 });
+test('menu card photos stay inside the image frame at every breakpoint',async({page},info)=>{
+  await fixture(page,'images',1920,1080);
+  await expect.poll(()=>page.locator('.product-image img').evaluateAll(imgs=>imgs.length>0&&imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBe(true);
+  for(const [width,height] of [[1920,1080],[1600,900],[1366,768],[1100,600],[1024,600],[844,390],[760,390],[568,320]]){
+    await page.setViewportSize({width,height});await geometry(page,false);
+    const escaped=await page.locator('.product-image').evaluateAll(frames=>frames.flatMap(frame=>{
+      const img=frame.querySelector('img');if(!img)return ['missing image'];
+      const f=frame.getBoundingClientRect(),i=img.getBoundingClientRect();
+      return f.width>0&&f.height>0&&Math.abs(i.x-f.x)<=1&&Math.abs(i.y-f.y)<=1&&Math.abs(i.width-f.width)<=1&&Math.abs(i.height-f.height)<=1?[]:[`${img.alt}: image ${Math.round(i.width)}x${Math.round(i.height)} in frame ${Math.round(f.width)}x${Math.round(f.height)}`];
+    }));
+    expect(escaped,`${width}x${height}`).toEqual([]);
+  }
+  await page.screenshot({path:info.outputPath('images.png')});
+});
 test('stress: 120-char labels/notes, 100 menu and cart lines, quantity 999 and large money',async({page},info)=>{
   await fixture(page,'stress');await geometry(page);await expect(page.getByTestId('order-cart-line')).toHaveCount(100);
   await page.locator('.product').last().scrollIntoViewIfNeeded();await expect(page.locator('.product').last()).toBeInViewport();
