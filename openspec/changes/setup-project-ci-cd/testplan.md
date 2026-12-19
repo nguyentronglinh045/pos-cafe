@@ -27,7 +27,7 @@ Theo LQ-T02, `main@cf03111` chưa đạt: 11 chỗ tắt PR #110 thêm có lý d
 | LV-T06 | Giám sát với phản hồi đúng, lỗi từng phép kiểm, lỗi tạm thời, issue đã mở, phục hồi | Mở tối đa một issue, đóng khi phục hồi, không in URL backend hay khóa. Test Node `scripts/project-monitor.test.mjs` và lượt chạy tay với bản demo thật. |
 | LV-T07 | Build và chạy image trong CI; đọc `Dockerfile` | CI: user không phải root, trang chủ, bundle, route SPA và hai trường hợp 404 đạt. Đọc file: image nền ghim digest, biến Supabase để trống. |
 
-LV-T05 và LV-T06 chưa gồm lượt theo lịch; LV-T06 chưa gồm việc mở issue thật. Với job gộp, test Node chỉ kiểm workflow có `always()` và hành vi gộp; chưa có lượt thật nào mà một làn bị hủy riêng. LV08 là điều kiện vận hành, không có test.
+LV-T05 chưa gồm lượt theo lịch. LV-T06 có 10 lượt theo lịch từ 17/12 tới 19/12/2026, đều đạt, nhưng chưa gồm việc mở issue thật. Với job gộp, test Node chỉ kiểm workflow có `always()` và hành vi gộp; chưa có lượt thật nào mà một làn bị hủy riêng. LV08 là điều kiện vận hành, không có test.
 
 ## Preview tự động — 17/12/2026
 

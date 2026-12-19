@@ -59,6 +59,15 @@ Ngày 17/12/2026 Linh nêu muốn phần CI/CD lấy điểm cao nhất có th�
 | `58fa70a` ([#107](https://github.com/nguyentronglinh045/pos-cafe/pull/107)) | [50013562372](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50013562372) đạt | [50014853196](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50014853196) đạt, `healthCheck: PASS` | 9 phút 11 giây |
 | `67da8ac` ([#108](https://github.com/nguyentronglinh045/pos-cafe/pull/108)) | [50017729195](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50017729195) đạt | [50019090788](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50019090788) đạt, `healthCheck: PASS` | 8 phút 51 giây |
 | `cf03111` ([#110](https://github.com/nguyentronglinh045/pos-cafe/pull/110)) | [50043533780](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50043533780) đạt | [50044987881](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50044987881) đạt, `healthCheck: PASS` | 9 phút 44 giây |
+| `afec223` ([#112](https://github.com/nguyentronglinh045/pos-cafe/pull/112)) | [50063154479](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50063154479) đạt | [50064714357](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50064714357) đạt, `healthCheck: PASS` | 9 phút 27 giây |
+| `86c9fd2` ([#114](https://github.com/nguyentronglinh045/pos-cafe/pull/114)) | [50066174464](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50066174464) đạt | [50067845115](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50067845115) đạt, `healthCheck: PASS` | 9 phút 56 giây |
+| `6be3cb3` ([#118](https://github.com/nguyentronglinh045/pos-cafe/pull/118)) | [50271651234](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50271651234) đạt | [50273052447](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50273052447) đạt, `healthCheck: PASS` | 9 phút 45 giây |
+| `2e2d9bd` ([#120](https://github.com/nguyentronglinh045/pos-cafe/pull/120)) | [50310295567](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50310295567) đạt | [50311841667](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50311841667) đạt, `healthCheck: PASS` | 10 phút 2 giây |
+| `db7fcc3` ([#122](https://github.com/nguyentronglinh045/pos-cafe/pull/122)) | [50332346499](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50332346499) đạt | [50333987634](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50333987634) đạt, `healthCheck: PASS` | 9 phút 56 giây |
+| `b88161a` ([#124](https://github.com/nguyentronglinh045/pos-cafe/pull/124)) | [50471082923](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50471082923) đạt | [50471812363](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50471812363) đạt, `healthCheck: PASS` | 9 phút 9 giây |
+| `62a8937` ([#125](https://github.com/nguyentronglinh045/pos-cafe/pull/125)) | [50490044498](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50490044498) đạt | [50490781414](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50490781414) đạt, `healthCheck: PASS` | 9 phút 1 giây |
+
+Bảy dòng từ `afec223` tới `62a8937` được bổ sung ngày 19/12/2026. Thời gian tính từ lúc PR merge (`merged_at`) tới khi lượt Preview kết thúc (`updated_at`), cùng cách với các dòng trên; `healthCheck` đọc từ log của từng lượt.
 
 Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit không còn là đầu `main` trên lượt thật. Lượt `ac466d4` cho thấy CI push trên `main` bị hủy khi merge tiếp; việc hủy một lượt Preview tự động đang chạy vẫn chưa được quan sát.
 
@@ -75,7 +84,7 @@ Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit 
 - CodeQL có 13 cảnh báo mở trên `main@3ff59a0`: 9 mức cao, 4 mức trung bình, đều thuộc JavaScript/TypeScript. AI đọc từng vị trí: 11 cảnh báo nằm trong test hoặc script tự kiểm; 2 nằm trong script vận hành. Không có cảnh báo nào ở code ứng dụng chạy thật.
 - Xử lý cùng ngày: [PR #104](https://github.com/nguyentronglinh045/pos-cafe/pull/104) sửa 12 cảnh báo. Cảnh báo còn lại (`js/disabling-certificate-validation`) nằm trong một test cố ý tắt kiểm TLS để xác nhận công cụ từ chối chạy; AI đóng với lý do "used in tests" theo yêu cầu của Linh. Trên `main@5ebde59` không còn cảnh báo CodeQL nào mở: 12 đã sửa, 1 đã đóng. PR #107 có thêm cảnh báo số 14 (`js/bad-tag-filter`) ở test mới, sửa trong chính PR trước khi merge. PR #107 không có review độc lập lúc merge; sau merge một subagent đã xem thay đổi `5ebde59..58fa70a` và không tìm thấy lỗi. Ba PR #102, #104, #105 không có review độc lập lúc merge; sau merge một subagent đã review thay đổi `3ff59a0..5ebde59` và không tìm thấy lỗi mới buộc sửa ([báo cáo](project-cicd-level5-2026-12-17/review-r3-cx-codeql.md)).
 - `npm audit`: còn 3 cảnh báo mức trung bình ở gói chỉ dùng khi phát triển (nhóm vitest), không bị ngưỡng hiện tại chặn.
-- Giám sát: lượt chạy tay [49976344398](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976344398) đạt và không mở issue. Test Node của `project-monitor` 7/7 đạt, gồm mở và đóng issue với API giả. Chưa quan sát lượt theo lịch và chưa thử mở issue thật.
+- Giám sát: lượt chạy tay [49976344398](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976344398) đạt và không mở issue. Test Node của `project-monitor` 7/7 đạt, gồm mở và đóng issue với API giả. Chưa thử mở issue thật. Cập nhật 19/12/2026: có 10 lượt theo lịch, từ [50095387177](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50095387177) (17/12/2026 16:00 UTC) tới [50483477045](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50483477045) (19/12/2026 11:46 UTC), đều đạt và không mở issue. Các lượt cách nhau khoảng 3 tới 6 giờ, thưa hơn nhiều so với lịch 30 phút đã cấu hình.
 - Container: lượt [49976230577](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/49976230577) trên `3ff59a0` đạt: build image, chạy với root chỉ đọc và không có capability, kiểm trang chủ, bundle mang SHA ngắn, route SPA, `/api/` trả 404, asset thiếu trả 404 và user không phải root. CI không kiểm việc ghim digest và việc thiếu cấu hình Supabase; hai điểm này AI đối chiếu bằng cách đọc `Dockerfile`. Chưa chạy trên máy của nhóm.
 
 ### Giải thích code và review code
@@ -94,14 +103,14 @@ Lượt `12ef1be` là lần đầu quan sát `RECHECK` từ chối một commit 
 
 Phân tích của AI theo tiêu chí TC2.6 trong bản rubric AI đọc ngày 16/12/2026; không phải đánh giá của giảng viên và không kết luận đã đạt mức nào.
 
-| Tiêu chí Mức 5 | Trạng thái ngày 17/12/2026 |
+| Tiêu chí Mức 5 | Trạng thái ngày 17/12/2026, số liệu cập nhật ngày 19/12/2026 |
 | --- | --- |
 | Container | Có image được build và kiểm trong CI. Bản triển khai thật vẫn chạy trên Vercel, không dùng image này. |
 | Quét bảo mật | Có, trên mỗi PR vào `main` và mỗi lần push `main`; lịch hằng tuần đã cấu hình, chưa có lượt nào. Không còn cảnh báo CodeQL nào mở trên `main@67da8ac`; còn 3 cảnh báo `npm audit` mức trung bình ở gói phát triển. Từ `main@cf03111` có thêm quét secret, và các job quét là check bắt buộc ([hồ sơ](code-quality-lint-secret-2026-12-17.md)). |
-| Giám sát và cảnh báo | Đã cấu hình lịch 30 phút; mới có lượt chạy tay, chưa có lượt theo lịch và chưa mở issue thật. |
-| Từ commit tới staging không quá 15 phút | Chín lượt sau khi chia làn mất từ 8 phút 51 giây tới 9 phút 50 giây, tính từ lúc merge vào `main`. |
-| Ít nhất 10 lần triển khai tự động | Có 10 lượt thành công: `cc33494`, `59aa2c1`, `ccf5394`, `3ff59a0`, `f655f5e`, `901f392`, `5ebde59`, `58fa70a`, `67da8ac`, `cf03111`. |
-| Tỷ lệ đạt từ 90% | Chưa đạt. Trong 40 lượt CI push gần nhất trên `main` tính tới `67da8ac`, 34 lượt đạt ở lần chạy đầu (85%), 5 lượt đỏ ở lần đầu và 1 lượt bị hủy. |
+| Giám sát và cảnh báo | Đã cấu hình lịch 30 phút. Tới 19/12/2026 có 10 lượt theo lịch, đều đạt, nhưng GitHub chạy cách nhau khoảng 3 tới 6 giờ; chưa mở issue thật. |
+| Từ commit tới staging không quá 15 phút | 16 lượt sau khi chia làn, tới `62a8937` ngày 19/12/2026, mất từ 8 phút 51 giây tới 10 phút 2 giây, tính từ lúc merge vào `main`. |
+| Ít nhất 10 lần triển khai tự động | Có 17 lượt thành công tới 19/12/2026: 10 lượt đầu `cc33494`, `59aa2c1`, `ccf5394`, `3ff59a0`, `f655f5e`, `901f392`, `5ebde59`, `58fa70a`, `67da8ac`, `cf03111` (đủ 10 ngày 17/12/2026), thêm `afec223`, `86c9fd2`, `6be3cb3`, `2e2d9bd`, `db7fcc3`, `b88161a`, `62a8937`. |
+| Tỷ lệ đạt từ 90% | Ngày 19/12/2026: trong 40 lượt CI push gần nhất trên `main` tính tới `62a8937` (lượt cũ nhất là `b2394e0`), 37 lượt đạt ở lần chạy đầu (92,5%); 2 lượt đỏ ở lần đầu (`2698a31` đạt khi chạy lại, `9ef887a`) và 1 lượt bị hủy (`ac466d4`). Ngày 17/12/2026, tính tới `67da8ac`: 34/40 (85%), chưa đạt. Kết quả lần chạy đầu đọc qua API attempt của từng lượt. Cửa sổ 40 lượt dịch theo mỗi commit mới nên tỷ lệ thay đổi theo từng lượt. |
 
 Tỷ lệ trên tính theo lượt chạy, không phải giá trị M09 trong [cam kết metric](../../cam-ket-san-pham-va-metric-pos-cafe.md).
 
@@ -119,7 +128,8 @@ Tỷ lệ trên tính theo lượt chạy, không phải giá trị M09 trong [c
 ## Việc còn mở
 
 - Đã xong ở `main@cf03111`: đủ 10 lượt Preview tự động thành công, mỗi lượt kèm thời gian.
-- Quan sát một lượt giám sát theo lịch, một lượt quét bảo mật hằng tuần và một lần mở issue thật.
+- Đã quan sát lượt giám sát theo lịch: 10 lượt tới 19/12/2026, chạy thưa hơn lịch 30 phút.
+- Quan sát một lượt quét bảo mật hằng tuần và một lần mở issue thật.
 - Tìm nguyên nhân hai lượt đỏ cũ ở `ui-audit`; từ `ccf5394` bản tóm tắt CI nêu được cặp màn và giai đoạn hỏng.
 
 <a id="review"></a>

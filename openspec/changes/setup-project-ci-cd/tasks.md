@@ -18,7 +18,8 @@
 - [x] Quét bảo mật (PR #96), giám sát bản demo (PR #97), image container (PR #98).
 - [x] Linh trả lời Q-CD-AUTO-02 ngày 17/12/2026: "Chỉ rotation cần".
 - [x] Xử lý 13 cảnh báo CodeQL của `main@3ff59a0`: 12 sửa ở PR #104, 1 đóng vì nằm trong test (17/12/2026).
-- [ ] Quan sát lượt giám sát theo lịch và một lần mở issue thật.
+- [x] Quan sát lượt giám sát theo lịch: 10 lượt từ 17/12 tới 19/12/2026, đều đạt.
+- [ ] Quan sát một lần mở issue thật.
 - [x] Ghi đủ 10 bản Preview tự động thành công kèm thời gian (đủ ở `main@cf03111`).
 
 ## Preview tự động — 17/12/2026

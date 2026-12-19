@@ -21,7 +21,7 @@
 | LV03 | LV-T02 | Lượt `9ef887a` dừng ở giới hạn cũ; lượt `ccf5394` đạt với giới hạn mới |
 | LV04 | LV-T03 | Test Node |
 | LV05 | LV-T05 | Lượt 49976230634 (13 cảnh báo CodeQL); sau PR #104 và việc đóng cảnh báo số 8, không còn cảnh báo mở trên `main@67da8ac` |
-| LV06 | LV-T06 | Test Node, lượt chạy tay 49976344398; chưa có lượt theo lịch và issue thật |
+| LV06 | LV-T06 | Test Node, lượt chạy tay 49976344398; 10 lượt theo lịch từ 50095387177 tới 50483477045 (17/12 tới 19/12/2026); chưa có issue thật |
 | LV07 | LV-T07 | Lượt 49976230577 và nội dung `Dockerfile` ở `main@3ff59a0` |
 | LV08 | Không có test | README vận hành trên `main`, câu trả lời Q-CD-AUTO-02 |
 
