@@ -56,6 +56,29 @@ describe("LeftNav", () => {
     expect(screen.queryByTestId("nav-takeaway")).not.toBeInTheDocument();
   });
 
+  const navOrder = () => Array.from(screen.getByRole("navigation", { name: "POS modules" }).querySelectorAll<HTMLElement>("[data-testid]"))
+    .map(element => element.dataset.testid);
+
+  it("groups the owner's management entries under one label and keeps write recovery last", async () => {
+    activateCandidateUi(await createCandidateRuntimeFixture({ role: "owner" }));
+    render(<LeftNav />);
+
+    expect(navOrder()).toEqual([
+      "nav-floor", "nav-takeaway", "nav-order-history",
+      "nav-group-admin", "nav-menu-editor", "nav-employees", "nav-floor-editor", "nav-report", "nav-payment-settings", "nav-settings",
+      "nav-write-recovery",
+    ]);
+    expect(screen.getByTestId("nav-group-admin")).toHaveTextContent("Quản lý");
+  });
+
+  it("shows no management label to a cashier and keeps write recovery after the selling entries", async () => {
+    activateCandidateUi(await createCandidateRuntimeFixture({ role: "cashier" }));
+    render(<LeftNav />);
+
+    expect(navOrder()).toEqual(["nav-floor", "nav-takeaway", "nav-order-history", "nav-write-recovery"]);
+    expect(screen.queryByTestId("nav-group-admin")).not.toBeInTheDocument();
+  });
+
   it("surfaces the signed-in employee as a dedicated session block", () => {
     useAppStore.setState({ currentEmployee: admin, drawer: null });
 

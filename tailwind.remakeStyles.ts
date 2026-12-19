@@ -110,7 +110,7 @@ export const remakeStyles = plugin(({ addBase, addComponents }) => {
     "padding": "12px",
     "display": "grid",
     "align-content": "start",
-    "gap": "6px",
+    "gap": "3px",
     "scrollbar-width": "thin"
   },
   ".ui-remake .nav-button": {
@@ -142,6 +142,18 @@ export const remakeStyles = plugin(({ addBase, addComponents }) => {
   },
   ".ui-remake .nav-button[aria-current=page]:hover": {
     "background": "var(--primary-soft)"
+  },
+  ".ui-remake .nav-group": {
+    "margin-top": "2px",
+    "padding": "8px 14px 0",
+    "border-top": "1px solid var(--line)",
+    "color": "var(--muted)",
+    "font-size": "11px",
+    "line-height": "16px",
+    "font-weight": "600",
+    "letter-spacing": ".6px",
+    "text-transform": "uppercase",
+    "white-space": "nowrap"
   },
   ".ui-remake .sidebar-footer": {
     "margin-top": "auto",
@@ -664,6 +676,10 @@ export const remakeStyles = plugin(({ addBase, addComponents }) => {
       "justify-content": "center",
       "gap": "0",
       "padding": "10px"
+    },
+    ".ui-remake .nav-group": {
+      "margin": "2px 10px",
+      "padding": "0"
     },
     ".ui-remake .sidebar-footer": {
       "padding": "8px 6px",
