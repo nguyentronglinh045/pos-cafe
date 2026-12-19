@@ -41,6 +41,14 @@ if (scenario === 'stress') {
   state.menu.menuItems = Array.from({length:100}, (_, i) => ({...item, id: crypto.randomUUID(), sortOrder:i}));
   order.items = Array.from({length:100}, (_, i) => ({...order.items[0], id:crypto.randomUUID(), menuItemId: state.menu.menuItems[i].id, itemName:state.menu.menuItems[i].name, options:[], note:'Ghi chú dài '.repeat(12).slice(0,120), quantity:i===0?999:1, unitPrice:item.price}));
 }
+if (scenario === 'images') {
+  // Photos with very different aspect ratios: each one must stay inside the fixed card image frame.
+  const photo = (width: number, height: number, color: string) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${color}"/></svg>`);
+  const photos: Record<string, string> = { portrait: photo(600, 1200, '#c9a27e'), landscape: photo(1600, 600, '#6f98c8'), square: photo(800, 800, '#9cc46b') };
+  const keys = Object.keys(photos);
+  state.menu.menuItems.forEach((item, i) => { item.imageAssetKey = keys[i % keys.length]; });
+  ports.permission!.menuImages.getImageUrl = key => (key ? photos[key] ?? null : null);
+}
 activateCandidateUi(fixture);
 useAppStore.getState().openOrder({orderId:scenario==='new'?null:order.id,tableId:order.tableId,orderType:'dine_in'});
 function Host() {
