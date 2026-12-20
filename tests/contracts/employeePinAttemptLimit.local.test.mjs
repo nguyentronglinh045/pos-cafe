@@ -4,7 +4,8 @@
 //   2. apply supabase/candidate/owner-store-key-rotation.sql, owner-store-key-rotation-otp.sql,
 //      owner-store-key-rotation-mail.sql, owner-store-key-forgot.sql, owner-store-key-forgot-receipt.sql and
 //      owner-forgot-pin.sql, in this order. Do NOT apply employee-pin-attempt-limit.sql: this test applies it,
-//      checks the guard block, and finishes by running the rollback file, so the database ends where it started;
+//      checks the guard block, applies and rolls back employee-pin-lock-holds.sql (DEC-PIN-14), and finishes by
+//      running the rollback file, so the database ends where it started;
 //   3. set POS_CAFE_PINL_TEST_DSN to the same database and run
 //      `node --test tests/contracts/employeePinAttemptLimit.local.test.mjs`.
 // The test replaces private.write_clock() with a per-connection clock for its run and restores it afterwards.
@@ -26,6 +27,10 @@ if (!target || target.protocol !== "postgresql:" || target.hostname !== "127.0.0
 const readRepo = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const APPLY_SQL = readRepo("supabase/candidate/employee-pin-attempt-limit.sql");
 const ROLLBACK_SQL = readRepo("supabase/candidate/employee-pin-attempt-limit-rollback.sql");
+// DEC-PIN-14 (PINL-T13): applied after APPLY_SQL, rolled back before ROLLBACK_SQL.
+const LOCK_HOLDS_SQL = readRepo("supabase/candidate/employee-pin-lock-holds.sql");
+const LOCK_HOLDS_ROLLBACK_SQL = readRepo("supabase/candidate/employee-pin-lock-holds-rollback.sql");
+const RESET_FN = "private.employee_pin_attempts_reset()";
 const START_FN = "public.permission_start_session(uuid,text)";
 const CHANGE_FN = "private.permission_pin_change(uuid,public.employees,jsonb,text,text,text,text)";
 const HELPERS = [
@@ -87,6 +92,15 @@ const BASE_CHANGE = md5(functionBody(readRepo("supabase/candidate/permission-ide
   "create function private.permission_pin_change("));
 const AFTER_START = md5(functionBody(APPLY_SQL, "create or replace function public.permission_start_session("));
 const AFTER_CHANGE = md5(functionBody(APPLY_SQL, "create or replace function private.permission_pin_change("));
+const BASE_RESET = md5(functionBody(APPLY_SQL, "create function private.employee_pin_attempts_reset("));
+const AFTER_RESET = md5(functionBody(LOCK_HOLDS_SQL, "create or replace function private.employee_pin_attempts_reset("));
+const resetFingerprint = (db) =>
+  value(db, "select md5(prosrc) as value from pg_proc where oid=$1::regprocedure", [RESET_FN]);
+const resetFunctionState = (db) => value(db, `select jsonb_build_object('definer',p.prosecdef,'config',p.proconfig,
+    'execute',(select bool_or(has_function_privilege(r,p.oid,'execute')) from unnest(array['anon','authenticated','service_role']) r),
+    'trigger',(select tgenabled from pg_trigger where tgname='employees_pin_attempts_reset' and tgrelid='public.employees'::regclass))
+  as value from pg_proc p where p.oid=$1::regprocedure`, [RESET_FN]);
+const RESET_FUNCTION_STATE = { definer: true, config: ["search_path=pg_catalog"], execute: false, trigger: "O" };
 
 const fingerprints = (db) => value(db, `select jsonb_build_object(
     'start',(select md5(prosrc) from pg_proc where oid=$1::regprocedure),
@@ -394,6 +408,17 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
     }
   });
 
+  await step("TC-PINL-36 (1): the lock-holds file refuses before the base apply; its fingerprints match", async () => {
+    assert.equal(guardFingerprint(LOCK_HOLDS_SQL, RESET_FN), BASE_RESET);
+    assert.equal(guardFingerprint(LOCK_HOLDS_ROLLBACK_SQL, RESET_FN), AFTER_RESET);
+    assert.equal(md5(functionBody(LOCK_HOLDS_ROLLBACK_SQL, "create or replace function private.employee_pin_attempts_reset(")),
+      BASE_RESET);
+    assert.notEqual(AFTER_RESET, BASE_RESET);
+    await assert.rejects(runFile(db, LOCK_HOLDS_SQL), /PINL_NOT_APPLIED/);
+    await assert.rejects(runFile(db, LOCK_HOLDS_ROLLBACK_SQL), /PINL_NOT_APPLIED/);
+    assert.deepEqual(await installed(db), NOT_INSTALLED);
+  });
+
   await step("TC-PINL-28 (3), TC-PINL-27 (4): apply succeeds once, then reports PINL_ALREADY_APPLIED", async () => {
     await runFile(db, APPLY_SQL);
     assert.deepEqual(await installed(db), { table: true, trigger: true, helpers: HELPERS.length });
@@ -629,17 +654,8 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
     }
   });
 
-  await step("TC-PINL-08: setting a new PIN clears the lock", async () => {
-    const reset = await shopA(db);
-    await seedLock(db, reset, reset.cashierA);
-    await at(c1, 120_000);
-    const manager = await addSession(db, reset, reset.manager1);
-    const applied = await adminResetPin(c1, reset, manager, reset.cashierA, "444444");
-    assert.equal(applied.outcome, "applied", JSON.stringify(applied));
-    assert.equal(await attemptRow(db, reset.cashierA), undefined);
-    await at(c1, 130_000);
-    assert.equal((await startSession(c1, reset, reset.cashierA, "444444")).kind, "normal");
-
+  // (b) to (e): every owner path lifts the lock, under the base file and after employee-pin-lock-holds.sql.
+  const ownerPathsLiftLock = async () => {
     const forgot = await shopA(db);
     await seedLock(db, forgot, forgot.owner);
     const otp = await requestOwnerOtp(service, forgot);
@@ -668,6 +684,72 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
     await at(c1, 130_000);
     assert.equal((await startSession(c1, required, required.owner, "777777")).kind, "normal");
     await at(c1, 0);
+  };
+
+  await step("TC-PINL-08 under the base file: setting a new PIN clears the lock", async () => {
+    const reset = await shopA(db);
+    await seedLock(db, reset, reset.cashierA);
+    await at(c1, 120_000);
+    const manager = await addSession(db, reset, reset.manager1);
+    const applied = await adminResetPin(c1, reset, manager, reset.cashierA, "444444");
+    assert.equal(applied.outcome, "applied", JSON.stringify(applied));
+    assert.equal(await attemptRow(db, reset.cashierA), undefined);
+    await at(c1, 130_000);
+    assert.equal((await startSession(c1, reset, reset.cashierA, "444444")).kind, "normal");
+    await at(c1, 0);
+    await ownerPathsLiftLock();
+  });
+
+  await step("TC-PINL-36 (2, 3): a drifted trigger body refuses the lock-holds file; the apply succeeds once", async () => {
+    assert.equal(await resetFingerprint(db), BASE_RESET);
+    const original = await value(db, "select pg_get_functiondef($1::regprocedure) as value", [RESET_FN]);
+    await db.query(`create or replace function private.employee_pin_attempts_reset() returns trigger
+      language plpgsql volatile security definer set search_path=pg_catalog as $$
+      begin -- drifted fixture body
+       delete from private.employee_pin_attempts where store_id=new.store_id and employee_id=new.id;
+       return null;
+      end $$`);
+    const drifted = await resetFingerprint(db);
+    await assert.rejects(runFile(db, LOCK_HOLDS_SQL), /PINL_LOCK_HOLDS_DRIFT/);
+    assert.equal(await resetFingerprint(db), drifted);
+    await db.query(original);
+    assert.equal(await resetFingerprint(db), BASE_RESET);
+
+    await runFile(db, LOCK_HOLDS_SQL);
+    assert.equal(await resetFingerprint(db), AFTER_RESET);
+    assert.deepEqual(await resetFunctionState(db), RESET_FUNCTION_STATE);
+    assert.deepEqual(await fingerprints(db), { start: AFTER_START, change: AFTER_CHANGE });
+    await assert.rejects(runFile(db, LOCK_HOLDS_SQL), /PINL_LOCK_HOLDS_DRIFT/);
+    assert.equal(await resetFingerprint(db), AFTER_RESET);
+  });
+
+  await step("TC-PINL-08 (DEC-PIN-14): an admin reset keeps an active lock; owner paths still lift it", async () => {
+    const a = await shopA(db);
+    await seedLock(db, a, a.cashierA);
+    const locked = await attemptRow(db, a.cashierA);
+    await at(c1, 120_000);
+    const manager = await addSession(db, a, a.manager1);
+    const applied = await adminResetPin(c1, a, manager, a.cashierA, "444444");
+    assert.equal(applied.outcome, "applied", JSON.stringify(applied));
+    assert.deepEqual(await attemptRow(db, a.cashierA), locked);
+    await at(c1, 130_000);
+    expectLocked(await startSession(c1, a, a.cashierA, "444444"), T0 + LOCK_MS, 470);
+    assert.deepEqual(await attemptRow(db, a.cashierA), locked);
+    await at(c1, 601_000);
+    assert.equal((await startSession(c1, a, a.cashierA, "444444")).kind, "normal");
+    assert.equal(await attemptRow(db, a.cashierA), undefined);
+
+    const f = await shopA(db);
+    await seedFailures(db, f, f.cashierA, 4);
+    await at(c1, 120_000);
+    const managerF = await addSession(db, f, f.manager1);
+    const appliedF = await adminResetPin(c1, f, managerF, f.cashierA, "444444");
+    assert.equal(appliedF.outcome, "applied", JSON.stringify(appliedF));
+    assert.equal(await attemptRow(db, f.cashierA), undefined);
+    await at(c1, 130_000);
+    assert.equal((await startSession(c1, f, f.cashierA, "444444")).kind, "normal");
+    await at(c1, 0);
+    await ownerPathsLiftLock();
   });
 
   await step("TC-PINL-15: refused or noop reset paths keep the lock", async () => {
@@ -910,6 +992,22 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
     assert.equal(await value(db, "select to_regprocedure('public.verify_employee_pin(uuid,text)') as value"), null);
     assert.equal(await sessionCount(db, a.cashierA), 0);
     assert.deepEqual(await attemptRow(db, a.cashierA), row);
+  });
+
+  await step("TC-PINL-36 (5): the lock-holds rollback restores the base trigger body", async () => {
+    const a = await shopA(db);
+    await seedLock(db, a, a.cashierA);
+    await runFile(db, LOCK_HOLDS_ROLLBACK_SQL);
+    assert.equal(await resetFingerprint(db), BASE_RESET);
+    assert.deepEqual(await resetFunctionState(db), RESET_FUNCTION_STATE);
+    assert.deepEqual(await fingerprints(db), { start: AFTER_START, change: AFTER_CHANGE });
+    await assert.rejects(runFile(db, LOCK_HOLDS_ROLLBACK_SQL), /PINL_LOCK_HOLDS_NOT_APPLIED/);
+    await at(c1, 120_000);
+    const manager = await addSession(db, a, a.manager1);
+    const applied = await adminResetPin(c1, a, manager, a.cashierA, "444444");
+    assert.equal(applied.outcome, "applied", JSON.stringify(applied));
+    assert.equal(await attemptRow(db, a.cashierA), undefined);
+    await at(c1, 0);
   });
 
   await step("TC-PINL-28 (4, 5): rollback restores the base functions and stops counting", async () => {

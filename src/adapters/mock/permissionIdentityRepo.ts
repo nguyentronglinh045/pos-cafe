@@ -103,13 +103,16 @@ export const mockPermissionPinMatches = (state: MockPermissionState, id: string,
 
 /**
  * Every mock PIN write goes through here. Like the server trigger on passcode_hash, a changed PIN clears the
- * failure count and lock; `forceClear` also clears it when the PIN stays the same (owner recovery, DEC-PIN-05).
+ * failure count, but a lock stays unless the employee is the owner (DEC-PIN-14). `forceClear` clears it in every
+ * case, also when the PIN stays the same (owner recovery, DEC-PIN-05).
  */
 export function mockPermissionWritePin(state: MockPermissionState, id: string, pin: string, options: { forceClear?: boolean } = {}): void {
   const store = credentials(state);
   const changed = store.pins.get(id) !== pin;
   store.pins.set(id, pin);
-  if (changed || options.forceClear) store.attempts.delete(id);
+  const locked = (store.attempts.get(id)?.lockedUntil ?? null) !== null;
+  const owner = state.employees.find(employee => employee.id === id)?.role === "owner";
+  if (options.forceClear || (changed && (!locked || owner))) store.attempts.delete(id);
 }
 
 export const mockPermissionSetPin = (state: MockPermissionState, id: string, pin: string): void => {

@@ -175,25 +175,44 @@ describe("own PIN change shares the counter (TC-PINL-07, PINL-R5)", () => {
   });
 });
 
-describe("a new PIN lifts the lock (TC-PINL-08 mock)", () => {
+describe("a new PIN and the lock (TC-PINL-08 mock, DEC-PIN-14)", () => {
   const adminLogin = (actorRole: PermissionRole) => {
     state.session = { storeId: state.storeId, employeeId: employee(actorRole).id, expiresAt: clock + 3_600_000,
       revoked: false, purpose: "normal", employeeRevision: employee(actorRole).permissionRevision };
   };
 
-  it("(a) an admin reset to a different PIN clears it, a reset to the same PIN does not", async () => {
+  it("(a) an admin reset keeps an active lock until it ends; the new PIN works afterwards", async () => {
     const cashier = employee("cashier");
     await wrongLogins(cashier.id, 10);
+    const locked = mockPermissionPinAttempts(state, cashier.id);
+    expect(locked).toEqual({ failed: 10, lockedUntil: T0 + 600_000, updatedAt: T0 });
     clock = T0 + 120_000;
     adminLogin("owner");
     const admin = new MockPermissionAdminRepo(state);
     const same = await admin.resetPin({ requestId: requestId(), targetId: cashier.id, expectedRevision: 0, newPin: PIN });
     expect(same).toMatchObject({ ok: true, outcome: "noop" });
-    expect(mockPermissionPinAttempts(state, cashier.id)?.failed).toBe(10);
+    expect(mockPermissionPinAttempts(state, cashier.id)).toEqual(locked);
+    const applied = await admin.resetPin({ requestId: requestId(), targetId: cashier.id, expectedRevision: 0, newPin: "444444" });
+    expect(applied).toMatchObject({ ok: true, outcome: "applied" });
+    expect(mockPermissionPinAttempts(state, cashier.id)).toEqual(locked);
+    clock = T0 + 130_000;
+    const refused = await fail(repo.startSession(cashier.id, "444444"));
+    expect([refused.code, refused.cause]).toEqual(["EMPLOYEE_PIN_LOCKED",
+      { lockedUntil: new Date(T0 + 600_000).toISOString(), retryAfterSeconds: 470, storeTimezone: expect.any(String) }]);
+    expect(mockPermissionPinAttempts(state, cashier.id)).toEqual(locked);
+    clock = T0 + 601_000;
+    await expect(repo.startSession(cashier.id, "444444")).resolves.toMatchObject({ kind: "normal" });
+    expect(mockPermissionPinAttempts(state, cashier.id)).toBeNull();
+  });
+
+  it("(f) an admin reset of an employee who is not locked brings the count to zero", async () => {
+    const cashier = employee("cashier");
+    await wrongLogins(cashier.id, 4);
+    adminLogin("owner");
+    const admin = new MockPermissionAdminRepo(state);
     const applied = await admin.resetPin({ requestId: requestId(), targetId: cashier.id, expectedRevision: 0, newPin: "444444" });
     expect(applied).toMatchObject({ ok: true, outcome: "applied" });
     expect(mockPermissionPinAttempts(state, cashier.id)).toBeNull();
-    clock = T0 + 130_000;
     await expect(repo.startSession(cashier.id, "444444")).resolves.toMatchObject({ kind: "normal" });
   });
 
