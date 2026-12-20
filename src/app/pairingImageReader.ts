@@ -1,3 +1,4 @@
+import jsQrExport from "jsqr";
 import { readImageDimensions } from "@/core/imageDimensions";
 import { pairingError } from "@/core/pairingErrors";
 import { parsePairingLink, PAIRING_LINK_MAX_LENGTH } from "@/core/pairingLink";
@@ -11,7 +12,10 @@ export type RgbaImage = { data: Uint8ClampedArray; width: number; height: number
 export type QrDecode = (data: Uint8ClampedArray, width: number, height: number) => { data: string } | null;
 
 export type PairingImageReaderDeps = {
-  /** Loads the QR decoder; `jsqr` comes in its own chunk, only after a file was chosen. */
+  /**
+   * Returns the QR decoder. `jsqr` is in the main bundle: a separate chunk would be renamed by the next deploy,
+   * and a tab opened before that deploy could no longer load it.
+   */
   loadDecoder: () => Promise<QrDecode>;
   /** First frame of the image, scaled so its longest edge is at most `maxEdge` px. */
   rasterize: (file: Blob, maxEdge: number) => Promise<RgbaImage>;
@@ -66,10 +70,10 @@ export async function readPairingImage(file: Blob, deps: PairingImageReaderDeps)
   return parsed.token;
 }
 
-/** `import("jsqr")`, whichever way the bundler exposes its CommonJS default export. */
+/** The `jsqr` decoder, whichever way the bundler exposes its CommonJS default export. */
 export async function loadJsQr(): Promise<QrDecode> {
-  const module = await import("jsqr") as unknown as { default: QrDecode | { default: QrDecode } };
-  const decode = typeof module.default === "function" ? module.default : module.default.default;
+  const value = jsQrExport as unknown as QrDecode | { default: QrDecode };
+  const decode = typeof value === "function" ? value : value?.default;
   if (typeof decode !== "function") throw new Error("jsqr has no decoder export");
   return decode;
 }

@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { loginAsAdmin } from "../smoke/helpers";
 import { encodePng, headers, padTo, qrGifTwoFrames, qrPng, readQrInBrowser } from "./qrImages";
 
@@ -9,7 +9,6 @@ const READING = "Đang đọc mã…";
 const TOO_LARGE = "Ảnh lớn hơn 10 MB. Hãy chọn ảnh nhỏ hơn.";
 const UNREADABLE = "Không đọc được mã QR trong ảnh. Hãy chọn ảnh rõ hơn và chụp đủ cả mã.";
 const NOT_POS = "Ảnh này không chứa mã ghép POS Cafe.";
-const READER_UNAVAILABLE = "Chưa tải được bộ đọc ảnh. Hãy kiểm tra mạng rồi tải lại trang để thử lại.";
 const JSQR = /\/jsqr[^/]*\.js(\?|$)/i;
 
 type Plan = { tokens?: Array<{ token: string; result?: unknown; hold?: boolean }> };
@@ -35,6 +34,25 @@ async function countBitmaps(page: Page) {
 }
 const bitmaps = (page: Page) => page.evaluate(() => (window as unknown as Record<string, unknown>).__qrpBitmaps as number);
 
+/** Holds every createImageBitmap call of the app page, so an image attempt stays in its reading step until released. */
+async function holdImageRead(page: Page) {
+  await page.addInitScript(() => {
+    const original = window.createImageBitmap.bind(window);
+    const target = window as unknown as Record<string, unknown>;
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    target.__qrpReleaseRead = release;
+    target.__qrpHeldReads = 0;
+    window.createImageBitmap = (async (...args: Parameters<typeof createImageBitmap>) => {
+      target.__qrpHeldReads = (target.__qrpHeldReads as number) + 1;
+      await gate;
+      return original(...args);
+    }) as typeof createImageBitmap;
+  });
+}
+const heldReads = (page: Page) => page.evaluate(() => (window as unknown as Record<string, unknown>).__qrpHeldReads as number);
+const releaseRead = (page: Page) => page.evaluate(() => ((window as unknown as Record<string, unknown>).__qrpReleaseRead as () => void)());
+
 async function openPairingScreen(page: Page) {
   await page.goto("/");
   await page.getByTestId("go-store-pairing").click();
@@ -47,7 +65,7 @@ async function importImage(page: Page, file: { name: string; mimeType: string; b
 const png = (name: string, buffer: Buffer) => ({ name, mimeType: "image/png", buffer });
 const linkOf = (page: Page, token: string) => `${new URL(page.url()).origin}/#pair-token=${token}`;
 
-test("TC-QRP-05: the PNG downloaded from the panel pairs another browser; jsqr loads only after the import", async ({ browser }, testInfo) => {
+test("TC-QRP-05: the PNG downloaded from the panel pairs another browser; choosing the file loads no jsqr file", async ({ browser }, testInfo) => {
   const owner = await browser.newContext();
   const ownerPage = await owner.newPage();
   await ownerPage.goto("/");
@@ -71,40 +89,39 @@ test("TC-QRP-05: the PNG downloaded from the panel pairs another browser; jsqr l
   const jsqrRequests: string[] = [];
   page.on("request", request => { if (JSQR.test(request.url())) jsqrRequests.push(request.url()); });
   await openPairingScreen(page);
-  expect(jsqrRequests).toEqual([]);
+  // DEC-QRP-24: the decoder came with the app, so a deploy since the page loaded cannot break the import.
+  const beforeImport = jsqrRequests.length;
   await importImage(page, png(download.suggestedFilename(), image));
   await expect(page.getByTestId("passcode-screen")).toBeVisible();
   await expect(page.getByText("Đã ghép thiết bị")).toBeVisible();
   expect(await redeems(page)).toEqual([{ name: "redeemCode", tokenIndex: 0 }]);
-  expect(jsqrRequests.length).toBeGreaterThan(0);
+  expect(jsqrRequests.length).toBe(beforeImport);
   await phone.close();
 });
 
 test("TC-QRP-07 (f3): a link opened while the image is read is dropped", async ({ page }) => {
   await withPlan(page, { tokens: [{ token: TOKEN_A, result: { kind: "paired", storeNo: 1 } }, { token: TOKEN_A2, result: { kind: "paired", storeNo: 1 } }] });
-  let release!: () => void;
-  const held = new Promise<void>(resolve => { release = resolve; });
-  await page.route(JSQR, async route => { await held; await route.continue(); });
+  await holdImageRead(page);
   await openPairingScreen(page);
   await importImage(page, png("a.png", qrPng(linkOf(page, TOKEN_A))));
   await expect(page.getByTestId("pairing-status")).toHaveText(READING);
+  await expect.poll(() => heldReads(page)).toBeGreaterThan(0);
   await page.evaluate(token => { window.location.hash = `pair-token=${token}`; }, TOKEN_A2);
   await expect.poll(() => page.url()).not.toContain("#");
-  release();
+  await releaseRead(page);
   await expect(page.getByTestId("passcode-screen")).toBeVisible();
   expect(await redeems(page)).toEqual([{ name: "redeemCode", tokenIndex: 0 }]);
   expect(page.url()).not.toContain("#");
 });
 
 test.describe("TC-QRP-07 (f4): leaving an image attempt", () => {
-  test("(f4-c) back while the jsqr chunk is held reloads to the landing screen", async ({ page }) => {
+  test("(f4-c) back while the image is being read reloads to the landing screen", async ({ page }) => {
     await withPlan(page, { tokens: [{ token: TOKEN_A, result: { kind: "paired", storeNo: 1 } }] });
-    const pending: Route[] = [];
-    await page.route(JSQR, route => { pending.push(route); });
+    await holdImageRead(page);
     await openPairingScreen(page);
     await importImage(page, png("a.png", qrPng(linkOf(page, TOKEN_A))));
     await expect(page.getByTestId("pairing-status")).toHaveText(READING);
-    await expect.poll(() => pending.length).toBeGreaterThan(0);
+    await expect.poll(() => heldReads(page)).toBeGreaterThan(0);
     await page.evaluate(() => { (window as unknown as Record<string, unknown>).__qrpBeforeReload = true; });
     page.on("dialog", dialog => { throw new Error(`Unexpected dialog: ${dialog.message()}`); });
     await page.getByRole("button", { name: "Quay lại" }).click();
@@ -116,12 +133,11 @@ test.describe("TC-QRP-07 (f4): leaving an image attempt", () => {
     expect(await page.evaluate(() => sessionStorage.getItem("pos-cafe:pairing-target"))).toBeNull();
   });
 
-  test("(f4-f), TC-QRP-13 (r): a failed jsqr chunk ends the attempt; back changes screen without reloading", async ({ page }) => {
+  test("(f4-f): a failed read ends the attempt; back changes screen without reloading", async ({ page }) => {
     await withPlan(page, { tokens: [{ token: TOKEN_A, result: { kind: "paired", storeNo: 1 } }] });
-    await page.route(JSQR, route => route.abort());
     await openPairingScreen(page);
-    await importImage(page, png("a.png", padTo(qrPng(linkOf(page, TOKEN_A)), 10_485_760)));
-    await expect(page.getByTestId("pairing-status")).toHaveText(READER_UNAVAILABLE);
+    await importImage(page, png("gradient.png", gradientPng()));
+    await expect(page.getByTestId("pairing-status")).toHaveText(UNREADABLE);
     await expect(page.getByTestId("go-passcode")).toBeEnabled();
     await expect(page.getByTestId("pairing-import-button")).toBeEnabled();
     await expect(page.getByTestId("store-key-input")).toBeEnabled();
