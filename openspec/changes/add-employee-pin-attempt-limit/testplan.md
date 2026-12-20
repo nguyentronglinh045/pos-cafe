@@ -118,7 +118,7 @@ Tích hợp SQL + đơn vị mock · PINL-R6 · UC-PINL-04
   - (b) Chủ A đặt PIN `555555` qua `owner_verify_pin_reset_otp` với mã OTP đúng của bộ dựng hợp đồng Quên PIN.
   - (c) Người vận hành gọi `private.permission_recover_owner` với role `pos_owner_recovery`, `newPin = 666666`.
   - (d) Như (c) nhưng `newPin` bằng PIN hiện tại của Chủ A.
-  - (e) Chủ A có cờ đổi PIN bắt buộc, đăng nhập phiên `required_pin_change` trước khi bị chặn bởi người khác, rồi gọi `permission_complete_required_pin_change` với `newPin = 777777`. Biến thể này chờ Q-PINL-16; kỳ vọng dưới đây theo phương án khuyến nghị.
+  - (e) Chủ A có cờ đổi PIN bắt buộc, đăng nhập phiên `required_pin_change` trước khi bị chặn bởi người khác, rồi gọi `permission_complete_required_pin_change` với `newPin = 777777`. Kỳ vọng theo DEC-PIN-10.
   - Sau mỗi biến thể, gọi `permission_start_session` với PIN mới (với (d) là PIN hiện tại) lúc `T0 + 130 giây`.
 - **Kết quả mong đợi.**
   - (a), (b), (c), (e): lối đặt trả thành công (`applied`, hoặc `{"ok": true}` với Quên PIN); dòng đếm của nhân viên bị xóa trong cùng transaction; đăng nhập sau đó trả `ok: true` (với (c) là phiên `required_pin_change`).
@@ -260,7 +260,7 @@ Giao diện (Vitest, mock) · PINL-R4, PINL-R9 · UC-PINL-01, UC-PINL-02
 - **Nơi hiện thực.** Chưa viết; mở rộng `src/app/passcodeErrorMessages.test.tsx`.
 
 ### TC-PINL-18 — Câu báo khi tự đổi PIN
-Giao diện (Vitest, mock) · PINL-R5 · UC-PINL-03 · chờ Q-PINL-17
+Giao diện (Vitest, mock) · PINL-R5 · UC-PINL-03 · DEC-PIN-11
 - **Tiền điều kiện.** Phần quản lý nhân viên mở hồ sơ của chính Chủ A.
 - **Dữ liệu thử.** Port `changeOwnPin` trả: (a) `INVALID_PIN` với `failedAttempts = 3`; (b) với `failedAttempts = 7`; (c) `EMPLOYEE_PIN_LOCKED` với `lockedUntil = "2026-12-21T08:20:00+00:00"`, `storeTimezone = "Asia/Ho_Chi_Minh"`; (d) `EMPLOYEE_PIN_LOCKED` không có `cause`.
 - **Các bước.** Nhập PIN hiện tại, PIN mới, xác nhận; bấm lưu.
@@ -292,6 +292,7 @@ Tích hợp SQL · PINL-R2, PINL-R3 · UC-PINL-01
   - `formatCountdown`: 600 → "10:00"; 599 → "9:59"; 60 → "1:00"; 59 → "0:59"; 1 → "0:01".
   - `formatLockoutTime("2026-12-21T08:20:00+00:00", "Asia/Ho_Chi_Minh")` → "15:20"; với `"2026-12-21T16:55:00Z"` → "23:55"; với `"2026-12-21T17:05:00Z"` → "00:05"; với múi giờ `"Mars/Base"` hoặc `""` → như `Asia/Saigon`.
   - Giao diện: `Date` của máy lệch +30 phút và −30 phút so với đồng hồ giả của `performance`; bàn phím vẫn tắt đúng 600 giây, câu P3 vẫn ghi "15:20".
+  - Múi giờ của máy khác múi giờ quán (DEC-PIN-13): chạy cùng ca với múi giờ tiến trình là `UTC` và `America/New_York` (đặt `TZ` cho tiến trình test); `formatLockoutTime("2026-12-21T08:20:00+00:00", "Asia/Ho_Chi_Minh")` vẫn → "15:20" và câu P3 vẫn ghi "15:20", không ghi "08:20" hay "03:20".
 - **Nơi hiện thực.** Chưa viết.
 
 ### TC-PINL-21 — Mã lỗi mới không bị khớp nhầm

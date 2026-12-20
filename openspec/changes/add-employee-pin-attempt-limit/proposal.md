@@ -1,6 +1,6 @@
 # Giới hạn số lần nhập sai PIN nhân viên
 
-Trạng thái ngày 20/12/2026: **đã viết đủ bảy artifact và qua AI review độc lập ([biên bản review](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/review-spec.md)), chờ Linh duyệt ở PINL-T00; phần giới hạn PIN chưa triển khai**. Quên PIN chủ quán đã lên domain demo và nghiệm thu ngày 20/12/2026 ([PR #128](https://github.com/nguyentronglinh045/pos-cafe/pull/128), build `8cd7595`; PINL-T01 trong [tasks.md](tasks.md)). Hai câu hỏi mới Q-PINL-16 và Q-PINL-17 ở cuối file; kiểm staging chỉ đọc theo tiền điều kiện của DEC-PIN-05 đã có kết quả ngày 20/12/2026: gói kích hoạt quyền đã áp, lối đăng nhập cũ không gọi được từ client (PINL-T02 trong [tasks.md](tasks.md)).
+Trạng thái ngày 20/12/2026: **đã viết đủ bảy artifact và qua AI review độc lập ([biên bản review](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/review-spec.md)), Linh đã trả lời Q-PINL-16, Q-PINL-17 và bảy điểm của PINL-T00 ngày 20/12/2026 (DEC-PIN-10 đến DEC-PIN-13); phần giới hạn PIN chưa triển khai**. Quên PIN chủ quán đã lên domain demo và nghiệm thu ngày 20/12/2026 ([PR #128](https://github.com/nguyentronglinh045/pos-cafe/pull/128), build `8cd7595`; PINL-T01 trong [tasks.md](tasks.md)). Kiểm staging chỉ đọc theo tiền điều kiện của DEC-PIN-05 đã có kết quả ngày 20/12/2026: gói kích hoạt quyền đã áp, lối đăng nhập cũ không gọi được từ client (PINL-T02 trong [tasks.md](tasks.md)).
 
 Trạng thái ngày 12/12/2026: **mới có proposal, chưa viết đặc tả, chưa triển khai**. Linh nêu yêu cầu ngày 07/12/2026 trong phiên trao đổi với Claude Code về change [`add-qr-device-pairing`](../add-qr-device-pairing/proposal.md) (DEC-QRP-13 của change đó) và yêu cầu lưu thành phase riêng. Hiện trạng mã được đối chiếu ở `main@29852a5`. Sáu artifact còn lại viết khi Linh giao làm change này. Ngày 12/12/2026 Linh chọn làm change QR trước, change này làm sau, và đồng ý xếp change này vào nhóm G10 của [roadmap](../../../docs/roadmap.md), sau change QR. Ngày 08/12/2026 AI thêm câu hỏi 8 và 9 khi rà lại các trường hợp biên.
 
@@ -200,28 +200,57 @@ Commit `ee93da5` ngày 16/12/2026 mở Quên Store Key trên bản demo và ghi 
 - Hiện trạng đọc ở `main@62a8937`: ba ô "PIN hiện tại", "PIN mới" và "Xác nhận PIN" chỉ đặt `inputMode: "numeric"`, nhận mọi ký tự và không giới hạn độ dài ([EmployeeDetailPane.tsx dòng 217–265](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/app/drawers/admin/EmployeeDetailPane.tsx#L217-L265)). Định dạng chỉ được kiểm khi bấm lưu qua `validateEmployeeForm` ([EmployeesDrawer.tsx dòng 155](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/app/drawers/admin/EmployeesDrawer.tsx#L155)).
 - Yêu cầu: ba ô này chỉ nhận chữ số và tối đa 6 ký tự, khớp định dạng PIN 6 chữ số. Kiểm khi lưu và kiểm ở server giữ nguyên. Yêu cầu này làm cùng phần giới hạn nhập PIN, sau phần Quên PIN trên demo.
 
-## Câu hỏi phải chốt trước khi làm
+### DEC-PIN-10 — Hoàn tất đổi PIN bắt buộc cũng gỡ chặn
+- Trạng thái: đã chấp nhận. Linh trả lời Q-PINL-16 ngày 20/12/2026, nguyên văn: "chọn A, vì code đã có sẵn rồi, giảm thời gian làm".
+- Quyết định: chủ quán hoàn tất đổi PIN bắt buộc qua `permission_complete_required_pin_change` thì số lần sai về 0 và chặn được gỡ, như ba lối ở DEC-PIN-05. Trigger trên `passcode_hash` làm việc này, không sửa hàm.
+- Phương án không chọn: (b) không gỡ, phải thêm điều kiện cho trigger và tách bước gỡ chặn của Quên PIN (design mục "Phương án không gỡ ở lối đổi PIN bắt buộc").
+- Chỗ áp dụng: PINL-R6, UC-PINL-04, TC-PINL-08 (e).
 
-Hai câu dưới đây là câu hỏi mới AI nêu ngày 20/12/2026 khi viết sáu artifact, chờ Linh trả lời. Đặc tả viết theo phương án khuyến nghị và đánh dấu chỗ phụ thuộc; trả lời khác khuyến nghị thì sửa các chỗ đó trước PINL-T03.
+### DEC-PIN-11 — Câu báo khi chủ quán tự đổi PIN
+- Trạng thái: đã chấp nhận. Linh trả lời Q-PINL-17 ngày 20/12/2026, nguyên văn: "chọn A".
+- Quyết định: lối tự đổi PIN giữ toast lỗi như hiện nay, câu theo cùng mẫu màn PIN, nguyên văn ở Q-PINL-17 (a) và UC-PINL-03.
+- Phương án không chọn: (b) một câu chung cho mọi lần sai, người dùng không biết sắp bị chặn; (c) hiện dưới ô "PIN hiện tại", phải sửa thêm cách hiện lỗi của ô.
+- Chỗ áp dụng: PINL-R5, UC-PINL-03, TC-PINL-18.
+
+### DEC-PIN-12 — Sáu điểm AI cụ thể hóa được xác nhận
+- Trạng thái: đã chấp nhận sáu điểm (1, 2, 3, 5, 6, 7) ở mục "Điểm AI cụ thể hóa"; Linh trả lời ngày 20/12/2026. Điểm 4 chốt riêng ở DEC-PIN-13.
+
+### DEC-PIN-13 — Giờ hết chặn do server tính, hiện theo múi giờ quán
+- Trạng thái: đã chấp nhận ngày 20/12/2026. Linh trả lời điểm 4 lần đầu: "cái này cần cân nhắc nên hiện theo giờ của server theo cùng". AI hỏi lại ý này và nêu ba phương án; Linh trả lời "theo khuyến nghị của bạn", tức phương án (a).
+- Quyết định (a): giữ như đặc tả. Server tính thời điểm hết chặn bằng đồng hồ DB. Lỗi chặn mang số giây còn lại và múi giờ của quán lưu trên server (`storeTimezone`, đọc từ `public.store_settings.timezone`). Màn PIN hiện "bị chặn tới HH:MM" theo giờ quán, không dùng đồng hồ hay múi giờ của thiết bị.
+- Phương án (a) đáp ứng ý ban đầu của Linh: giờ hết chặn do server tính, múi giờ cũng lấy từ server. Vì vậy thiết bị bị chỉnh sai giờ hoặc đặt múi giờ khác vẫn hiện đúng giờ hết chặn (PINL-R4, TC-PINL-20).
+- Phương án không chọn: (b) hiện giờ UTC, lệch 7 tiếng so với giờ quán ở Việt Nam; (c) chỉ hiện "thử lại sau N phút", không cho biết giờ hết chặn.
+- Chỗ áp dụng: PINL-R3, PINL-R4, UC-PINL-01, UC-PINL-02, UC-PINL-03, TC-PINL-20.
+
+## Câu hỏi Q-PINL-16 và Q-PINL-17, chốt ngày 20/12/2026
+
+AI nêu hai câu này ngày 20/12/2026 khi viết sáu artifact. Linh trả lời cùng ngày, chọn phương án AI khuyến nghị ở cả hai câu; kết quả ở DEC-PIN-10 và DEC-PIN-11. Nội dung câu hỏi giữ nguyên để đối chiếu.
 
 **Q-PINL-16 — Hoàn tất đổi PIN bắt buộc có gỡ chặn không?**
 - Bối cảnh: DEC-PIN-05 kể ba lối ghi PIN mới gỡ chặn: quản trị nhân viên, Quên PIN chủ quán, khôi phục chủ quán. Còn lối thứ tư cũng ghi PIN mới: chủ quán có cờ đổi PIN bắt buộc hoàn tất đổi PIN qua `permission_complete_required_pin_change` ([owner-provisioning-suspension.sql dòng 199–212](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/owner-provisioning-suspension.sql#L199-L212)). Trường hợp xảy ra: chủ quán đang ở phiên đổi PIN bắt buộc thì người khác nhập sai PIN của chủ quán tới mức bị chặn.
-- **(a)** Có gỡ chặn, như ba lối kia. AI khuyến nghị cách này: đúng nguyên tắc "ghi PIN mới thì gỡ chặn" của DEC-PIN-05; trigger trên `passcode_hash` làm việc này sẵn, không phải sửa hàm; chủ quán vừa đặt PIN mới đăng nhập được ngay.
-- **(b)** Không gỡ. Chủ quán đặt PIN mới xong vẫn phải chờ hết 10 phút. Phải thêm cờ để trigger bỏ qua lối này (design mục "Nếu Q-PINL-16 chọn không gỡ").
+- **(a)** Có gỡ chặn, như ba lối kia. **Linh chọn (a)** (DEC-PIN-10). AI khuyến nghị cách này: đúng nguyên tắc "ghi PIN mới thì gỡ chặn" của DEC-PIN-05; trigger trên `passcode_hash` làm việc này sẵn, không phải sửa hàm; chủ quán vừa đặt PIN mới đăng nhập được ngay.
+- **(b)** Không gỡ. Chủ quán đặt PIN mới xong vẫn phải chờ hết 10 phút. Phải thêm cờ để trigger bỏ qua lối này (design mục "Phương án không gỡ ở lối đổi PIN bắt buộc").
 - Chỗ phụ thuộc: PINL-R6, UC-PINL-04, TC-PINL-08 (e).
 
 **Q-PINL-17 — Câu báo khi chủ quán tự đổi PIN mà nhập sai PIN hiện tại?**
 - Bối cảnh: DEC-PIN-05 cho lối tự đổi PIN dùng chung bộ đếm, nhưng câu 2 và câu 6 chỉ chốt câu báo ở màn nhập PIN. Lối tự đổi PIN hiện báo lỗi bằng toast "PIN hiện tại không đúng." ([permissionIdentityRepo.ts dòng 114](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/adapters/supabase/permissionIdentityRepo.ts#L114), [EmployeesDrawer.tsx dòng 258–261](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/app/drawers/admin/EmployeesDrawer.tsx#L258-L261)).
-- **(a)** Dùng toast như hiện nay, câu theo cùng mẫu màn PIN. Lần 1–5: "PIN hiện tại không đúng." Lần 6–9: "PIN hiện tại không đúng. Bạn đã nhập sai {n} lần. Sai thêm {10 − n} lần, đăng nhập bằng PIN sẽ bị chặn 10 phút." Bị chặn: "PIN của bạn đang bị chặn tới {HH:MM}. Phiên đang mở vẫn dùng được; thử đổi PIN lại sau thời điểm này." Không có giờ: "PIN của bạn đang tạm bị chặn. Vui lòng thử lại sau." AI khuyến nghị cách này: cùng mẫu với màn PIN, nói rõ phiên đang mở không bị đóng (DEC-PIN-06 câu 9), không phải thêm thành phần giao diện.
+- **(a)** Dùng toast như hiện nay, câu theo cùng mẫu màn PIN. **Linh chọn (a).** Lần 1–5: "PIN hiện tại không đúng." Lần 6–9: "PIN hiện tại không đúng. Bạn đã nhập sai {n} lần. Sai thêm {10 − n} lần, đăng nhập bằng PIN sẽ bị chặn 10 phút." Bị chặn: "PIN của bạn đang bị chặn tới {HH:MM}. Phiên đang mở vẫn dùng được; thử đổi PIN lại sau thời điểm này." Không có giờ: "PIN của bạn đang tạm bị chặn. Vui lòng thử lại sau." AI khuyến nghị cách này: cùng mẫu với màn PIN, nói rõ phiên đang mở không bị đóng (DEC-PIN-06 câu 9), không phải thêm thành phần giao diện.
 - **(b)** Giữ "PIN hiện tại không đúng." cho mọi lần sai và một câu chung khi bị chặn. Ít chữ hơn, nhưng người dùng không biết sắp bị chặn đăng nhập.
 - **(c)** Như (a) nhưng hiện dưới ô "PIN hiện tại" thay vì toast. Dễ thấy hơn, phải sửa thêm cách hiện lỗi của ô.
 - Chỗ phụ thuộc: PINL-R5, UC-PINL-03, TC-PINL-18.
 
-**Điểm AI cụ thể hóa trong đặc tả, Linh xác nhận khi duyệt ở PINL-T00:**
-- Vô hiệu rồi kích hoạt lại nhân viên không đổi số lần sai (PINL-R1, TC-PINL-12 (g)).
-- Nhân viên có vai trò bị tắt vẫn được đếm; người biết UUID của họ vì vậy biết được họ tồn tại qua `details` (design mục Rủi ro).
-- Nhập đúng PIN thì số lần sai về 0 cả khi vai trò bị tắt và đăng nhập trả `EMPLOYEE_ROLE_UNAVAILABLE` (PINL-R1).
-- Lỗi chặn mang múi giờ của quán để màn PIN hiện đúng giờ hết chặn khi chưa có phiên nhân viên (PINL-R3, design mục Phương án đã cân nhắc).
-- Ở lối tự đổi PIN, lần sai thứ 10 vẫn ghi audit `INVALID_PIN` như các lần sai khác; yêu cầu gửi khi đang bị chặn không ghi audit và không lưu kết quả theo `requestId` (PINL-R5).
-- Gỡ chặn bằng trigger trên `passcode_hash` thay vì sửa từng hàm ghi PIN (design).
-- File áp từ chối chạy khi database còn lối cũ gọi được từ client: đăng nhập `start_employee_session`, `verify_employee_pin`, hoặc ghi PIN `reset_employee_pin`, `seed_employee` (PINL-R8).
+## Điểm AI cụ thể hóa, Linh trả lời ngày 20/12/2026 ở PINL-T00
+
+AI nêu bảy điểm dưới đây để Linh xác nhận khi duyệt ở PINL-T00. Linh trả lời ngày 20/12/2026, nguyên văn: "1: đồng ý, 2: đúng, 3: đúng, 4: cái này cần cân nhắc nên hiện theo giờ của server theo cùng, 5: đúng, 6: đồng ý, 7: đồng ý". Sáu điểm đã chốt ở DEC-PIN-12. Điểm 4 AI hỏi lại và Linh chốt cùng ngày ở DEC-PIN-13.
+
+1. Vô hiệu rồi kích hoạt lại nhân viên không đổi số lần sai (PINL-R1, TC-PINL-12 (g)). Linh: đồng ý.
+2. Nhân viên có vai trò bị tắt vẫn được đếm; người biết UUID của họ vì vậy biết được họ tồn tại qua `details` (design mục Rủi ro). Linh: đúng.
+3. Nhập đúng PIN thì số lần sai về 0 cả khi vai trò bị tắt và đăng nhập trả `EMPLOYEE_ROLE_UNAVAILABLE` (PINL-R1). Linh: đúng.
+4. Lỗi chặn mang múi giờ của quán để màn PIN hiện đúng giờ hết chặn khi chưa có phiên nhân viên (PINL-R3, design mục Phương án đã cân nhắc). Linh: "cái này cần cân nhắc nên hiện theo giờ của server theo cùng". AI hỏi lại ý "theo giờ của server", nêu ba phương án; Linh trả lời "theo khuyến nghị của bạn", tức phương án (a). Đã chốt ở DEC-PIN-13; thiết kế giữ như bản đã viết.
+5. Ở lối tự đổi PIN, lần sai thứ 10 vẫn ghi audit `INVALID_PIN` như các lần sai khác; yêu cầu gửi khi đang bị chặn không ghi audit và không lưu kết quả theo `requestId` (PINL-R5). Linh: đúng.
+6. Gỡ chặn bằng trigger trên `passcode_hash` thay vì sửa từng hàm ghi PIN (design). Linh: đồng ý.
+7. File áp từ chối chạy khi database còn lối cũ gọi được từ client: đăng nhập `start_employee_session`, `verify_employee_pin`, hoặc ghi PIN `reset_employee_pin`, `seed_employee` (PINL-R8). Linh: đồng ý.
+
+## Câu hỏi phải chốt trước khi làm
+
+Không còn câu hỏi mở tính tới ngày 20/12/2026.

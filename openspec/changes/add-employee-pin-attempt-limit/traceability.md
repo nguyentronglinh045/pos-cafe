@@ -1,6 +1,6 @@
 # Ma trận truy vết giới hạn số lần nhập sai PIN
 
-Viết ngày 20/12/2026. Cột trái là requirement trong `specs/`. "Requirement sửa" là requirement "Chọn nhân viên và xác minh PIN" của capability `employee-session`, được thay ở mục MODIFIED của [spec delta](specs/employee-session/spec.md). Các ca chờ câu hỏi mở được đánh dấu; trả lời khác khuyến nghị thì sửa ca, không bỏ dòng.
+Viết ngày 20/12/2026. Cột trái là requirement trong `specs/`. "Requirement sửa" là requirement "Chọn nhân viên và xác minh PIN" của capability `employee-session`, được thay ở mục MODIFIED của [spec delta](specs/employee-session/spec.md). Q-PINL-16 và Q-PINL-17 đã chốt ngày 20/12/2026 (DEC-PIN-10, DEC-PIN-11), nên các ca phụ thuộc không còn dấu chờ. Bảy điểm của PINL-T00 cũng đã chốt (DEC-PIN-12, DEC-PIN-13); không còn ca nào chờ câu hỏi mở.
 
 ## Requirement, use case và test case
 
@@ -11,8 +11,8 @@ Viết ngày 20/12/2026. Cột trái là requirement trong `specs/`. "Requiremen
 | PINL-R2 | Cảnh báo từ lần sai thứ 6 | FR-03 | UC-PINL-01 | TC-PINL-02, 03, 10, 16, 19, 32, 33 |
 | PINL-R3 | Chặn 10 phút ở lần sai thứ 10 | FR-03 | UC-PINL-01, UC-PINL-02, UC-PINL-03 | TC-PINL-04, 06, 10, 11, 13, 16, 19, 23, 26, 29, 30, 32, 33 |
 | PINL-R4 | Màn nhập PIN khi nhân viên bị chặn | FR-03 | UC-PINL-02, UC-PINL-04 | TC-PINL-05, 10, 17, 20, 25, 26, 32, 33, 34 |
-| PINL-R5 | Lối tự đổi PIN của chủ quán dùng chung bộ đếm | FR-03 | UC-PINL-03 | TC-PINL-07, 13, 14, 18 (chờ Q-PINL-17) |
-| PINL-R6 | Đặt PIN mới gỡ chặn | FR-03, FR-05 | UC-PINL-02, UC-PINL-03, UC-PINL-04 | TC-PINL-08 (biến thể (e) chờ Q-PINL-16), 10, 15, 27, 32 |
+| PINL-R5 | Lối tự đổi PIN của chủ quán dùng chung bộ đếm | FR-03 | UC-PINL-03 | TC-PINL-07, 13, 14, 18 |
+| PINL-R6 | Đặt PIN mới gỡ chặn | FR-03, FR-05 | UC-PINL-02, UC-PINL-03, UC-PINL-04 | TC-PINL-08, 10, 15, 27, 32 |
 | PINL-R7 | Lưu trữ và bảo vệ trạng thái đếm | NFR-02 | UC-PINL-06 | TC-PINL-24, 25 |
 | PINL-R8 | Không còn lối cũ đi vòng qua bộ đếm | FR-03 | UC-PINL-06 | TC-PINL-27, 28 |
 | PINL-R9 | Phát hành giao diện trước, tương thích hai chiều | FR-03 | UC-PINL-01, UC-PINL-06 | TC-PINL-16, 17, 21, 28, 31, 33, 35 |

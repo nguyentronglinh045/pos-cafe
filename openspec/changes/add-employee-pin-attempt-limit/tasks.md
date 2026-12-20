@@ -1,6 +1,6 @@
 # Các bước thực hiện giới hạn số lần nhập sai PIN
 
-Trạng thái ngày 20/12/2026: **PINL-T01 và PINL-T02 xong; các task còn lại chưa bắt đầu**. Bộ spec đã qua AI review độc lập (hai reviewer `APPROVE` bản ở commit `7783bca`, [biên bản review](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/review-spec.md)), chờ Linh duyệt ở PINL-T00. Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
+Trạng thái ngày 20/12/2026: **PINL-T00 (về nội dung Linh trả lời), PINL-T01 và PINL-T02 xong; các task còn lại chưa bắt đầu**. Bộ spec đã qua AI review độc lập (hai reviewer `APPROVE` bản ở commit `7783bca`, [biên bản review](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/review-spec.md)), PINL-T00 hoàn tất về nội dung Linh trả lời ngày 20/12/2026 (DEC-PIN-10 đến DEC-PIN-13). Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
 
 Phần bật Quên PIN chủ quán trên bản demo (DEC-PIN-07, DEC-PIN-08) không nằm trong file này; một phiên làm việc khác đã làm phần đó và nghiệm thu ngày 20/12/2026. File này chỉ dùng kết quả nghiệm thu của phần đó làm cổng ở PINL-T01.
 
@@ -14,7 +14,14 @@ Duyệt spec không tự cho phép áp SQL lên staging hay phát hành lên dom
 `ci/release-policy.json` ghim hash của mọi file trong `trustedFiles`. Change này chạm ít nhất `ui-audit/config.json` ([release-policy.json dòng 31](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/ci/release-policy.json#L31)), ở PINL-T08a. Có thể chạm thêm, tùy cách viết test: `tests/smoke/helpers.ts`, `ci/smoke-applicability.json` (E2E ở PINL-T08a) và `scripts/project-preview.mjs` (script Preview ở PINL-T11). Task sửa một file có trong `trustedFiles` phải cập nhật hash trong cùng PR; Linh review thay đổi hash như một thay đổi về độ tin cậy phát hành. Không thêm script vào `package.json` nếu không cần; nếu cần thì cũng cập nhật hash.
 
 ## PINL-T00 — Linh duyệt bộ spec và trả lời câu hỏi mới
-- **Input:** bảy artifact của change này; Q-PINL-16 và Q-PINL-17 trong proposal.
+- **Trạng thái:** hoàn tất về nội dung Linh trả lời, ngày 20/12/2026. Ngày 20/12/2026 Linh trả lời qua phiên khởi tạo change (phiên Claude Code "Kế hoạch giới hạn thử passcode"); phiên viết đặc tả ghi lại.
+  - Q-PINL-16: "chọn A, vì code đã có sẵn rồi, giảm thời gian làm" (DEC-PIN-10).
+  - Q-PINL-17: "chọn A" (DEC-PIN-11).
+  - Bảy điểm AI cụ thể hóa: "1: đồng ý, 2: đúng, 3: đúng, 4: cái này cần cân nhắc nên hiện theo giờ của server theo cùng, 5: đúng, 6: đồng ý, 7: đồng ý". Sáu điểm đã chốt (DEC-PIN-12).
+  - Điểm 4: AI hỏi lại ý "theo giờ của server" và nêu ba phương án; Linh trả lời "theo khuyến nghị của bạn", tức phương án (a), giữ như đặc tả (DEC-PIN-13).
+  - Phiên khởi tạo change báo PINL-T00 hoàn tất về mặt nội dung Linh trả lời. Trong các trả lời trên không có câu riêng của Linh duyệt toàn bộ bộ spec; nếu cần câu duyệt đó trước PINL-T03 thì hỏi Linh.
+  - Mọi trả lời đều trùng phương án đặc tả đã viết, nên không phải sửa thiết kế; chỉ bỏ các dấu "chờ" và thêm một scenario, một ca kiểm cho máy đặt múi giờ khác múi giờ quán (PINL-R4, TC-PINL-20).
+- **Input:** bảy artifact của change này; Q-PINL-16, Q-PINL-17 và bảy điểm AI cụ thể hóa trong proposal.
 - **Output:**
   - Quyết định duyệt, hoặc yêu cầu sửa, ghi vào proposal kèm ngày.
   - Trả lời Q-PINL-16 (đổi PIN bắt buộc có gỡ chặn không) và Q-PINL-17 (câu báo khi tự đổi PIN). Trả lời khác khuyến nghị thì sửa spec, use case, design, testplan và traceability trước PINL-T03.
@@ -71,7 +78,7 @@ Duyệt spec không tự cho phép áp SQL lên staging hay phát hành lên dom
 - **Cách kiểm:** TC-PINL-01, 02, 04, 06, 11, 12, 19, 25 (phần lối đọc), 26 (a)(b), 29, 30.
 
 ## PINL-T04c — SQL áp: tự đổi PIN và các lối gỡ chặn
-- **Input:** design mục `private.permission_pin_change` sau khi thay; trả lời Q-PINL-16 (mục "Nếu Q-PINL-16 chọn không gỡ" nếu Linh chọn không).
+- **Input:** design mục `private.permission_pin_change` sau khi thay; DEC-PIN-10 (lối đổi PIN bắt buộc cũng gỡ chặn, không thêm điều kiện cho trigger).
 - **Output:** phần thay `private.permission_pin_change` trong file áp, gồm kiểm chặn trước bước so PIN, đếm khi sai, xóa dòng đếm khi đúng (kể cả `noop`) và khi khôi phục chủ quán trả `applied`; ca kiểm tương ứng trong test hợp đồng.
 - **Điều kiện bắt đầu:** PINL-T04b.
 - **Cách kiểm:** TC-PINL-07, 08, 13, 14, 15.
@@ -113,7 +120,7 @@ Duyệt spec không tự cho phép áp SQL lên staging hay phát hành lên dom
 - **Cách kiểm:** TC-PINL-03, 05, 17, 20 (phần giao diện), 31 (b).
 
 ## PINL-T07 — Ô PIN và câu báo ở quản lý nhân viên
-- **Input:** spec PINL-R10; design mục Quản lý nhân viên; trả lời Q-PINL-17.
+- **Input:** spec PINL-R10; design mục Quản lý nhân viên; DEC-PIN-11.
 - **Output:**
   - Ba ô `employee-current-pin-input`, `employee-pin-input`, `employee-confirm-pin-input` lọc bằng `pinInputValue`, không đặt `maxLength`.
   - `EmployeesDrawer` hiện câu báo tự đổi PIN theo `selfPinErrorMessage`.

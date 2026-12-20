@@ -93,7 +93,7 @@ Khi lần sai thứ n chưa đạt mốc chặn (1 ≤ n ≤ 9), server SHALL tr
 Lần sai thứ 10 SHALL đặt giờ hết chặn bằng giờ server cộng đúng 600 giây và trả ngay `EMPLOYEE_PIN_LOCKED`, MUST NOT trả `INVALID_PIN`. Mọi phản hồi `EMPLOYEE_PIN_LOCKED` SHALL kèm `details = { lockedUntil, retryAfterSeconds, storeTimezone }`:
 - `lockedUntil`: giờ hết chặn theo giờ server, chuỗi ISO 8601 có offset, phần giây có thể có tới 6 chữ số thập phân;
 - `retryAfterSeconds`: số giây nguyên còn lại tới `lockedUntil`, làm tròn lên, từ 1 tới 600;
-- `storeTimezone`: múi giờ cấu hình của quán (`public.store_settings.timezone`).
+- `storeTimezone`: múi giờ cấu hình của quán (`public.store_settings.timezone`). Giờ do server tính và múi giờ lấy từ server theo DEC-PIN-13 trong proposal.
 
 Trong lúc giờ server nhỏ hơn giờ hết chặn, mọi lời gọi `permission_start_session` cho nhân viên đó đã qua các bước kiểm có trước bước so PIN (phiên quán, định dạng PIN, quán hoạt động, nhân viên tồn tại và đang hoạt động) SHALL trả `EMPLOYEE_PIN_LOCKED`, kể cả khi PIN đúng. Các bước kiểm đó giữ mã lỗi hiện có. Server MUST NOT so PIN, MUST NOT tăng số đếm và MUST NOT kéo dài giờ hết chặn ở các lời gọi này.
 
@@ -126,7 +126,7 @@ Chặn MUST chỉ áp cho nhân viên đó; nhân viên khác cùng quán vẫn 
 Màn nhập PIN SHALL biết nhân viên bị chặn chỉ qua lỗi `EMPLOYEE_PIN_LOCKED` trả về ở lần nhập PIN. Danh sách nhân viên (`permission_list_roster`) MUST NOT thêm trạng thái chặn hay giờ hết chặn.
 
 Khi nhận `EMPLOYEE_PIN_LOCKED` có `details` hợp lệ, máy đó SHALL giữ trạng thái chặn của nhân viên đó trong bộ nhớ của trang, không ghi vào bộ nhớ lâu dài của trình duyệt, và trong lúc nhân viên đó đang được chọn:
-- hiện câu báo kèm giờ hết chặn dạng `HH:MM`, tính từ `lockedUntil` theo `storeTimezone`; múi giờ không hợp lệ thì dùng `Asia/Saigon`;
+- hiện câu báo kèm giờ hết chặn dạng `HH:MM`, tính từ `lockedUntil` theo `storeTimezone`; múi giờ không hợp lệ thì dùng `Asia/Saigon`; MUST NOT dùng giờ hay múi giờ của máy;
 - hiện đếm ngược `m:ss`, tính từ `retryAfterSeconds` bằng đồng hồ đơn điệu của trình duyệt, MUST NOT phụ thuộc giờ hệ thống của máy;
 - tắt mười phím số, phím xóa và nút "Mở khoá".
 
@@ -144,6 +144,11 @@ Phản hồi `EMPLOYEE_PIN_LOCKED` không có `details` hợp lệ thì màn PIN
 - **WHEN** đồng hồ hệ thống của máy chạy nhanh 30 phút và máy nhận `retryAfterSeconds = 600`
 - **THEN** bàn phím của nhân viên đó bị tắt đúng 600 giây rồi bật lại, và giờ hết chặn hiển thị theo `lockedUntil` của server
 
+#### Scenario: Máy đặt múi giờ khác múi giờ quán
+
+- **WHEN** máy đặt múi giờ UTC và nhận `EMPLOYEE_PIN_LOCKED` với `lockedUntil` là 08:20:00Z, `storeTimezone = 'Asia/Ho_Chi_Minh'`
+- **THEN** màn PIN hiện "PIN của Thu ngân A đang bị chặn tới 15:20.", không hiện "08:20"
+
 #### Scenario: Máy khác chưa biết đang bị chặn
 
 - **WHEN** Thu ngân A đang bị chặn và người dùng ở một máy khác chọn Thu ngân A
@@ -158,7 +163,7 @@ Phản hồi `EMPLOYEE_PIN_LOCKED` không có `details` hợp lệ thì màn PIN
 
 Các nhánh trả lỗi trước bước so PIN MUST NOT đổi số đếm và giữ nguyên hành vi hiện tại: thiếu phiên hay phiên không hợp lệ, vai trò không phải chủ quán (`FORBIDDEN`), yêu cầu sai cấu trúc hay PIN sai định dạng (`INVALID_EMPLOYEE_REQUEST`), `expectedRevision` lệch (`EMPLOYEE_VERSION_CONFLICT`). Gửi lại cùng `requestId` và cùng nội dung SHALL trả kết quả đã lưu, MUST NOT so PIN lại và MUST NOT đổi số đếm.
 
-Phần quản lý nhân viên SHALL hiện câu báo của `INVALID_PIN` có cảnh báo và của `EMPLOYEE_PIN_LOCKED` theo UC-PINL-03. Câu chữ ở phần này chờ Linh trả lời Q-PINL-17 trong proposal.
+Phần quản lý nhân viên SHALL hiện câu báo của `INVALID_PIN` có cảnh báo và của `EMPLOYEE_PIN_LOCKED` theo UC-PINL-03, đúng câu chữ Linh chốt ở DEC-PIN-11 trong proposal.
 
 #### Scenario: Dò PIN chủ quán qua phiên bị bỏ quên
 
@@ -176,7 +181,7 @@ Khi một lối đặt PIN mới thật sự ghi PIN mới, server SHALL đưa s
 - đặt lại PIN trong quản trị nhân viên (`permission_admin_reset_pin`) với kết quả `applied`;
 - chủ quán đặt PIN mới bằng mã OTP qua Quên PIN (`owner_verify_pin_reset_otp`) thành công;
 - người vận hành khôi phục chủ quán (`private.permission_recover_owner`) với kết quả `applied`, kể cả khi PIN mới trùng PIN cũ, vì lối này luôn bắt đổi PIN ở lần đăng nhập sau;
-- chủ quán hoàn tất đổi PIN bắt buộc (`permission_complete_required_pin_change`) thành công. Vế này là khuyến nghị của AI, chờ Linh trả lời Q-PINL-16 trong proposal.
+- chủ quán hoàn tất đổi PIN bắt buộc (`permission_complete_required_pin_change`) thành công (DEC-PIN-10 trong proposal).
 
 Đặt lại PIN trong quản trị với PIN mới trùng PIN hiện tại trả `noop` và MUST NOT đổi số lần sai hay giờ hết chặn. Lối đặt lại PIN bị từ chối (thiếu quyền, sai phiên bản, OTP sai, PIN trùng) MUST NOT đổi số lần sai hay giờ hết chặn. Ngoài khôi phục chủ quán với kết quả `applied` (DEC-PIN-05), không có lối nào gỡ chặn mà không ghi PIN mới.
 

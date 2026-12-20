@@ -118,7 +118,7 @@ Máy offline không gửi PIN ([PasscodeScreen.tsx dòng 60](https://github.com/
 | Không có | Ghi trạng thái chặn vào `localStorage`, `sessionStorage`, IndexedDB hay cookie |
 
 **Tiêu chí chấp nhận.**
-- Giờ hiển thị đúng `HH:MM` của `lockedUntil` theo múi giờ quán, kể cả khi đồng hồ máy lệch.
+- Giờ hiển thị đúng `HH:MM` của `lockedUntil` theo múi giờ quán, kể cả khi đồng hồ máy lệch hoặc máy đặt múi giờ khác múi giờ quán (DEC-PIN-13).
 - Bàn phím bị tắt đúng `retryAfterSeconds` giây rồi tự bật lại.
 - Nhân viên khác đăng nhập được trong lúc X bị chặn.
 - Chủ quán bị chặn vẫn mở được hộp "Quên mã PIN".
@@ -155,7 +155,7 @@ Máy offline không gửi PIN ([PasscodeScreen.tsx dòng 60](https://github.com/
 - **PIN mới trùng PIN hiện tại:** bước 5 trả `noop`, số lần sai vẫn về 0; máy báo "PIN mới trùng PIN hiện tại; không có thay đổi." như hiện nay.
 - **Gửi lại cùng `requestId` và cùng nội dung:** bước 3 trả kết quả đã lưu, không qua bước 4 và 5, không đổi số đếm.
 
-**Luồng ngoại lệ.** Câu chữ của ba dòng đầu chờ Linh trả lời Q-PINL-17; bảng ghi phương án AI khuyến nghị. Mọi thông báo hiện bằng toast lỗi như hiện nay ([EmployeesDrawer.tsx dòng 258–261](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/app/drawers/admin/EmployeesDrawer.tsx#L258-L261)); các ô giữ giá trị đã nhập.
+**Luồng ngoại lệ.** Câu chữ của hai dòng đầu theo DEC-PIN-11 (Linh chọn Q-PINL-17 (a) ngày 20/12/2026). Mọi thông báo hiện bằng toast lỗi như hiện nay ([EmployeesDrawer.tsx dòng 258–261](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/app/drawers/admin/EmployeesDrawer.tsx#L258-L261)); các ô giữ giá trị đã nhập.
 
 | Mã lỗi | Khi nào | Thông báo | Số lần sai |
 |---|---|---|---|
@@ -192,7 +192,7 @@ Máy offline không gửi PIN ([PasscodeScreen.tsx dòng 60](https://github.com/
 | Đầu vào | Kiểu và ràng buộc | Bắt buộc | Ví dụ |
 |---|---|---|---|
 | PIN mới | Chuỗi đúng 6 chữ số `0-9` | Có | `927416` |
-| Lối đặt | Một trong: `permission_admin_reset_pin`, `owner_verify_pin_reset_otp`, `private.permission_recover_owner`, `permission_complete_required_pin_change` (chờ Q-PINL-16) | Có | — |
+| Lối đặt | Một trong: `permission_admin_reset_pin`, `owner_verify_pin_reset_otp`, `private.permission_recover_owner`, `permission_complete_required_pin_change` (DEC-PIN-10) | Có | — |
 | Dữ liệu riêng của lối | Như hiện nay: `requestId`, `expectedRevision`; hoặc `attemptId`, `challengeId`, mã OTP; hoặc `operatorRef`, `caseRef`, `proofRef` | Có, theo lối | — |
 
 **Luồng chính.**
@@ -203,7 +203,7 @@ Máy offline không gửi PIN ([PasscodeScreen.tsx dòng 60](https://github.com/
 
 **Luồng thay thế.**
 - **Người vận hành khôi phục với PIN mới trùng PIN cũ:** bước 2 không đổi giá trị băm, nhưng kết quả vẫn là `applied`; server vẫn làm bước 3 (DEC-PIN-05).
-- **Chủ quán hoàn tất đổi PIN bắt buộc:** server làm bước 3 khi ghi PIN mới. Nhánh này chờ Q-PINL-16; phương án AI khuyến nghị là có gỡ chặn.
+- **Chủ quán hoàn tất đổi PIN bắt buộc:** server làm bước 3 khi ghi PIN mới (DEC-PIN-10).
 
 **Luồng ngoại lệ.**
 
@@ -220,7 +220,7 @@ Máy offline không gửi PIN ([PasscodeScreen.tsx dòng 60](https://github.com/
 | Giao diện | Không đổi ở quản trị. Ở màn PIN, máy vừa đặt lại qua "Quên mã PIN" xóa trạng thái chặn của chủ quán (UC-PINL-02) |
 
 **Tiêu chí chấp nhận.**
-- Ba lối, và lối đổi PIN bắt buộc nếu Q-PINL-16 chọn có, gỡ chặn ngay khi ghi PIN mới.
+- Bốn lối, gồm cả lối hoàn tất đổi PIN bắt buộc (DEC-PIN-10), gỡ chặn ngay khi ghi PIN mới.
 - `noop` và các lần bị từ chối không gỡ chặn.
 - Ngoài khôi phục chủ quán với kết quả `applied` (DEC-PIN-05), không có lối nào gỡ chặn mà không ghi PIN mới.
 
