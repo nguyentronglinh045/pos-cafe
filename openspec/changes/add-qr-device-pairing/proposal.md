@@ -1,6 +1,6 @@
 # Ghép điện thoại vào quán bằng mã QR
 
-Trạng thái ngày 16/12/2026: **đặc tả đã duyệt; vòng review code QRP-T14 đạt ngày 16/12/2026; code vào `main` qua PR #89 và PR #90; QRP-T15 trên staging và Preview xong ngày 16/12/2026, trừ TC-QRP-19 chuyển sang sau phát hành (DEC-QRP-22); phát hành lên domain chính ngày 16/12/2026 ở commit `b895844` (QRP-T16); TC-QRP-29 và TC-QRP-19 trên máy thật chưa chạy**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất, DEC-QRP-18 về UI audit, PostgreSQL cục bộ và các việc chờ, DEC-QRP-19 đổi cảnh báo trong panel QR thành lưu ý chung, DEC-QRP-20 về cách chạy spike QRP-T01, ngày 16/12/2026 DEC-QRP-21 đưa code QR vào `main` trước QRP-T15, cùng ngày DEC-QRP-22 chạy TC-QRP-19 trên domain chính sau khi phát hành, và DEC-QRP-23 để AI chạy workflow phát hành, Linh duyệt. Spike QRP-T01 chạy ngày 15/12/2026 và đạt. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
+Trạng thái ngày 16/12/2026: **đặc tả đã duyệt; vòng review code QRP-T14 đạt ngày 16/12/2026; code vào `main` qua PR #89 và PR #90; QRP-T15 trên staging và Preview xong ngày 16/12/2026, trừ TC-QRP-19 chuyển sang sau phát hành (DEC-QRP-22); phát hành lên domain chính ngày 16/12/2026 ở commit `b895844` (QRP-T16); TC-QRP-29 và TC-QRP-19 trên máy thật chưa chạy**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất, DEC-QRP-18 về UI audit, PostgreSQL cục bộ và các việc chờ, DEC-QRP-19 đổi cảnh báo trong panel QR thành lưu ý chung, DEC-QRP-20 về cách chạy spike QRP-T01, ngày 16/12/2026 DEC-QRP-21 đưa code QR vào `main` trước QRP-T15, cùng ngày DEC-QRP-22 chạy TC-QRP-19 trên domain chính sau khi phát hành, và DEC-QRP-23 để AI chạy workflow phát hành, Linh duyệt. Ngày 20/12/2026, sau hai lỗi Linh ghi nhận trên domain chính, DEC-QRP-24 đưa `jsqr` vào gói tải ban đầu và DEC-QRP-25 giữ panel mã QR khi app kiểm lại quyền (QRP-T17). Spike QRP-T01 chạy ngày 15/12/2026 và đạt. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 
 ## Why
 
@@ -409,6 +409,28 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
   - Linh tự duyệt environment `production`. AI không duyệt thay.
   - AI đọc kết quả workflow và chạy bước kiểm sau phát hành, rồi báo Linh trước khi nhóm test theo phiếu.
 - Hệ quả: proposal mục Impact (Phát hành) và DEC-QRP-12 phần cách làm; tasks phần mở đầu và QRP-T16 (Output). Câu "AI không chạy workflow và không duyệt" đổi thành "AI chạy workflow, Linh duyệt".
+
+### DEC-QRP-24 — Đưa `jsqr` vào gói tải ban đầu
+
+- Trạng thái: đã chấp nhận ngày 20/12/2026.
+- Nguồn: Linh ghi nhận trên domain chính (bản `8cd7595`) rằng máy bàn không nhập được ảnh mã QR, console báo `Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of "text/html"`. AI tìm nguyên nhân và nêu hai hướng: gộp `jsqr` vào gói tải ban đầu, hoặc giữ cách nạp khi bấm nút và chỉ thêm nút tải lại trang. Linh chọn "Gộp jsqr, sửa spec".
+- Nguyên nhân: `jsqr` nằm ở chunk riêng, và chunk này import từ chunk khởi động nên tên của nó đổi sau mỗi lượt deploy. Tab mở từ trước lượt deploy gần nhất xin chunk tên cũ; rewrite của `vercel.json` trả `index.html` (200, `text/html`) cho file không tồn tại, nên trình duyệt từ chối và app báo `PAIRING_IMAGE_READER_UNAVAILABLE`. Máy POS thường mở tab nhiều ngày, nên lỗi này không hiếm như design giả định ngày 09/12/2026. Đây là chunk tải riêng duy nhất của app.
+- Cách làm:
+  - `src/app/pairingImageReader.ts` import tĩnh `jsqr`. Build không còn chunk `jsQR-*.js`; chunk khởi động tăng khoảng 48 KB sau gzip (đo trên bản mock: 467,6 KB lên 515,5 KB).
+  - QRP-R6 bỏ ràng buộc "thư viện đọc ảnh chỉ được tải khi bấm nút". Mã lỗi `PAIRING_IMAGE_READER_UNAVAILABLE` và nhánh xử lý của nó được giữ để phòng, nhưng trên trình duyệt không còn đường nào dẫn tới.
+  - Test ranh giới TC-QRP-26 đổi sang yêu cầu import tĩnh, cấm `import("jsqr")`. Các ca E2E từng giữ hoặc chặn request chunk `jsqr` (TC-QRP-07 (f3), (f4-c), (f4-f)) giữ lượt ghép ở bước đọc ảnh bằng cách giữ `createImageBitmap`, hoặc dùng ảnh không đọc được.
+- Hệ quả: spec QRP-R6; design mục Ranh giới, Nhập ảnh và Rủi ro; usecases UC-QRP-04; testplan TC-QRP-05, TC-QRP-07, TC-QRP-13 (r), TC-QRP-26; truy vết QRP-R6; tasks QRP-T17.
+
+### DEC-QRP-25 — Kiểm lại quyền không đóng panel mã QR
+
+- Trạng thái: đã chấp nhận ngày 20/12/2026.
+- Nguồn: Linh ghi nhận trên domain chính rằng khi đang hiện mã, rời cửa sổ rồi quay lại thì app hiện phần kiểm tra quyền, sau đó tự tạo mã mới và đếm lại 5 phút. Linh đề xuất có thể làm nút "Tạo mã QR" và nhờ AI chọn phương án. Linh giao AI sửa trước lỗi tự kiểm được và bảo đảm được, phần còn lại để AI tự quyết.
+- Nguyên nhân: `PermissionLifecycle` gọi `resume()` ở mọi sự kiện `focus`, `visibilitychange` và `online`, đặt trạng thái quyền về `unverified` trước khi hỏi lại server. Trong lúc đó `usePermission("settings.manage")` trả `false`, drawer Cài đặt hiện nhánh "Không có quyền" và tháo panel. Khi quyền về `verified`, panel gắn lại và gọi tạo mã như lần mở đầu. Mã cũ vẫn còn hạn trên server, nên mỗi lần quay lại cửa sổ sinh thêm một mã sống 5 phút, trái QRP-R2.
+- Cách làm (AI chọn):
+  - Drawer giữ panel gắn trong lúc kiểm lại quyền nếu bundle quyền gần nhất vẫn có `settings.manage`; panel bị ẩn, drawer hiện "Đang kiểm tra lại quyền." cho tới khi quyền về `verified`. Lần làm mới quyền bỏ `settings.manage` thì drawer đóng panel như trước. Key của panel gồm `generation` của phiên quyền, nên đổi người đăng nhập thì panel bắt đầu lại.
+  - Không thêm nút "Tạo mã QR": nút này chỉ bớt lời gọi lúc mở panel, không giữ được mã khi panel bị tháo. Không lưu mã ra ngoài panel, vì design không lưu token sau khi đóng panel.
+  - Không đổi hành vi hạ quyền khi cửa sổ lấy lại focus của `PermissionLifecycle`; việc đó thuộc phạm vi phân quyền.
+- Hệ quả: spec QRP-R2 (thêm scenario); design mục Cách làm mới; testplan TC-QRP-18 (i); truy vết QRP-R2; tasks QRP-T17.
 
 ## Câu hỏi phải chốt
 

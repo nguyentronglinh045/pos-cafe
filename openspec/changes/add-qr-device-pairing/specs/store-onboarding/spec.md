@@ -65,6 +65,10 @@ Phần ghép SHALL có tối đa một lời gọi tạo mã chưa bị hủy t�
 - **WHEN** lời gọi tạo mã gửi lúc mã hết hạn bị lỗi
 - **THEN** máy hiện "Chưa tạo được mã QR. Vui lòng thử lại." kèm nút "Thử lại", và không tự gọi tạo mã lúc tab hiển thị lại
 
+#### Scenario: Kiểm lại quyền khi quay lại cửa sổ
+- **WHEN** mã đang hiện, người dùng rời cửa sổ rồi quay lại, và app kiểm lại quyền với server mà quyền `settings.manage` không đổi
+- **THEN** trong lúc kiểm, phần ghép ẩn mã và hiện "Đang kiểm tra lại quyền."; kiểm xong, phần ghép hiện lại đúng mã đó với đếm ngược tiếp tục, và máy không gọi tạo mã (DEC-QRP-25)
+
 ### Requirement: QRP-R3 — Sao chép và tải ảnh mã
 
 Phần ghép điện thoại SHALL có nút "Sao chép ảnh" và "Tải ảnh" cho mã đang hiện. Ảnh SHALL là PNG gồm:
@@ -144,7 +148,7 @@ Ngoại lệ: khi máy chưa ghép và tab đang ở màn tạo quán, kể cả
 
 Màn ghép thiết bị SHALL có nút "Nhập ảnh mã QR". Nút chỉ bật khi kết quả phiên quán là chưa ghép. Người dùng chọn một ảnh PNG, JPEG, WebP, GIF hoặc BMP tối đa 10 MB và 40 triệu điểm ảnh. Định dạng ảnh SHALL được xác định theo chữ ký ở đầu file, không theo kiểu MIME trình duyệt báo. Số điểm ảnh MUST được kiểm từ header của file trước khi giải mã ảnh.
 
-App SHALL đọc mã trong trình duyệt. Thư viện đọc ảnh MUST chỉ được tải khi người dùng bấm nút. App SHALL chỉ chấp nhận nội dung là link mã ghép có:
+App SHALL đọc mã trong trình duyệt. Thư viện đọc ảnh SHALL nằm trong gói tải ban đầu của app, không tách thành phần tải riêng, để tab mở từ trước một lượt phát hành mới vẫn đọc được ảnh (DEC-QRP-24). App SHALL chỉ chấp nhận nội dung là link mã ghép có:
 - nội dung không dài quá 2048 ký tự;
 - origin trùng origin chính hoặc origin đang mở;
 - token đúng 43 ký tự base64url.

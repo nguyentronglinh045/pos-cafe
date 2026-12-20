@@ -1,6 +1,6 @@
 # Các bước thực hiện ghép điện thoại bằng mã QR
 
-Trạng thái ngày 16/12/2026: QRP-T00 đến QRP-T14 xong; QRP-T15 xong trừ TC-QRP-19, ca này chuyển sang QRP-T16 (DEC-QRP-22); QRP-T16 đã phát hành lên domain chính ở commit `b895844`, còn TC-QRP-29 và TC-QRP-19 trên máy thật **chưa chạy**. Chi tiết ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md). Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
+Trạng thái ngày 16/12/2026: QRP-T00 đến QRP-T14 xong; QRP-T15 xong trừ TC-QRP-19, ca này chuyển sang QRP-T16 (DEC-QRP-22); QRP-T16 đã phát hành lên domain chính ở commit `b895844`, còn TC-QRP-29 và TC-QRP-19 trên máy thật **chưa chạy**. Ngày 20/12/2026 thêm QRP-T17 sửa hai lỗi ghi nhận trên domain chính, code xong cục bộ, chưa phát hành. Chi tiết ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md). Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
 
 Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên staging, cũng không cho phát hành demo. Ngày 12/12/2026 Linh trả lời "ok" cho phạm vi giao (DEC-QRP-14 mục 11): sau khi duyệt spec, làm code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt, và sau khi AI hỏi lại Linh và được Linh đồng ý trước bước ghi đầu tiên lên staging (DEC-QRP-15). Tính năng bật trên bản Preview từ QRP-T04 và QRP-T05. Phát hành lên domain chính là QRP-T16, theo DEC-QRP-12; Linh giao riêng; theo DEC-QRP-23, AI chạy workflow phát hành và Linh duyệt environment `production`.
 
@@ -275,3 +275,15 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - TC-QRP-29 và TC-QRP-19 trên domain chính, theo DEC-QRP-22.
 - **Lùi lại:** nếu TC-QRP-29 lỗi, Linh tắt nhanh bằng cờ Edge Function hoặc gỡ hẳn bằng revert, theo mục Rủi ro của design. Sau khi tắt nhanh, Linh kiểm cờ đã có hiệu lực theo cách ghi ở design và ghi kết quả vào biên bản. AI ghi lỗi vào hồ sơ task và báo lại trước khi phát hành lần nữa.
 - **Tài liệu cần cập nhật:** hồ sơ task và trạng thái tasks.md này.
+
+## QRP-T17 — Sửa hai lỗi ghi nhận trên domain chính
+- **Trạng thái:** code xong cục bộ ngày 20/12/2026, chưa commit, chưa mở PR, chưa phát hành.
+- **Input:** DEC-QRP-24, DEC-QRP-25; ba lỗi Linh ghi nhận trên domain chính bản `8cd7595`.
+- **Output:**
+  - `src/app/drawers/admin/GeneralSettingsDrawer.tsx`: giữ panel mã QR trong lúc kiểm lại quyền (DEC-QRP-25).
+  - `src/app/pairingImageReader.ts`: import tĩnh `jsqr` (DEC-QRP-24).
+  - Test: `src/app/drawers/admin/PairingQrPanel.test.tsx` thêm TC-QRP-18 (i-a), (i-c); `tests/qr-pairing/qr-pairing-panel.spec.ts` thêm TC-QRP-18 (i-b); `src/architectureBoundaries.test.ts` đổi TC-QRP-26; `tests/qr-pairing/qr-pairing-image.spec.ts` đổi TC-QRP-05, TC-QRP-07 (f3), (f4-c), (f4-f).
+  - Không sửa file nào thuộc `trustedFiles` của `ci/release-policy.json`.
+- **Ngoài phạm vi:** lỗi thứ ba (điện thoại không dùng được camera trong app) chưa làm. Trình quét camera trong app vẫn ở mục Ngoài phạm vi của proposal; cần kiểm trên điện thoại thật trước khi chọn phương án.
+- **Cách kiểm:** Vitest toàn bộ, `tsc -b`, ESLint, bộ Playwright `playwright.qr-pairing.config.ts`, build và thử lượt deploy xen giữa lúc tải trang và lúc nhập ảnh. Kết quả ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md), mục QRP-T17.
+- **Sau khi merge:** phát hành theo quy trình hiện có; trên domain chính, kiểm lại hai lỗi bằng tab mở từ trước lượt phát hành.
