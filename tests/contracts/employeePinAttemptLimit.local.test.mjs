@@ -376,17 +376,19 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
   });
 
   await step("TC-PINL-28 (2): a drifted base function refuses the apply", async () => {
-    const original = await value(db, "select pg_get_functiondef($1::regprocedure) as value", [START_FN]);
-    const drifted = original.replace(/\$function\$\s*$/, "-- drift\n$function$");
-    assert.notEqual(drifted, original);
-    await db.query(drifted);
-    try {
-      await assert.rejects(runFile(db, APPLY_SQL), /PINL_BASE_FUNCTION_DRIFT: public\.permission_start_session/);
-      assert.deepEqual(await installed(db), NOT_INSTALLED);
-    } finally {
-      await db.query(original);
+    for (const [fn, label] of [[START_FN, "public\\.permission_start_session"], [CHANGE_FN, "private\\.permission_pin_change"]]) {
+      const original = await value(db, "select pg_get_functiondef($1::regprocedure) as value", [fn]);
+      const drifted = original.replace(/\$function\$\s*$/, "-- drift\n$function$");
+      assert.notEqual(drifted, original);
+      await db.query(drifted);
+      try {
+        await assert.rejects(runFile(db, APPLY_SQL), new RegExp(`PINL_BASE_FUNCTION_DRIFT: ${label}`));
+        assert.deepEqual(await installed(db), NOT_INSTALLED);
+      } finally {
+        await db.query(original);
+      }
+      assert.deepEqual(await fingerprints(db), { start: BASE_START, change: BASE_CHANGE });
     }
-    assert.deepEqual(await fingerprints(db), { start: BASE_START, change: BASE_CHANGE });
   });
 
   await step("TC-PINL-28 (3), TC-PINL-27 (4): apply succeeds once, then reports PINL_ALREADY_APPLIED", async () => {
@@ -413,6 +415,10 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
     assert.deepEqual(await value(db, `select jsonb_object_agg(r, has_function_privilege(r,$1,'execute')) as value
       from unnest(array['anon','authenticated','service_role']) r`, [START_FN]),
     { anon: false, authenticated: true, service_role: false });
+    assert.deepEqual(await value(db, `select jsonb_object_agg(f, jsonb_build_object('definer',p.prosecdef,
+        'config',p.proconfig)) as value from unnest($1::text[]) f join pg_proc p on p.oid=to_regprocedure(f)`, [HELPERS]),
+    Object.fromEntries(HELPERS.map((fn) => [fn, { definer: fn === "private.employee_pin_attempts_reset()",
+      config: ["search_path=pg_catalog"] }])));
     assert.equal(await value(db, `select tgenabled as value from pg_trigger
       where tgname='employees_pin_attempts_reset' and tgrelid='public.employees'::regclass`), "O");
   });
@@ -548,8 +554,13 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
     const token = await addSession(db, a, a.owner);
     const audit = await auditCount(db, a);
     const r1 = await selfPinBody(db, a.owner, WRONG, "927416");
-    expectInvalid(await changeOwnPin(c1, a, token, r1), 9, selfPinBase);
+    const requests = await requestCount(db, a);
+    const first = await changeOwnPin(c1, a, token, r1);
+    expectInvalid(first, 9, selfPinBase);
     assert.equal(await auditCount(db, a), audit + 1);
+    assert.equal(await requestCount(db, a), requests + 1);
+    assert.deepEqual(await value(db, `select terminal_outcome as value from private.employee_admin_requests
+      where store_id=$1 and request_id=$2`, [a.store, r1.requestId]), first);
     const r2 = await selfPinBody(db, a.owner, WRONG, "927416");
     const locked = await changeOwnPin(c1, a, token, r2);
     expectLocked(locked, T0 + LOCK_MS, 600);
@@ -591,6 +602,15 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
     expectCode(await changeOwnPin(c1, a, token, { ...r1, newPin: "927417" }), "ADMIN_REQUEST_REUSED");
     expectCode(await changeOwnPin(c1, a, null, await selfPinBody(db, a.owner, WRONG, "927416")), "EMPLOYEE_SESSION_REQUIRED");
     assert.equal((await attemptRow(db, a.owner)).failed, 4);
+  });
+
+  await step("own PIN change after an expired lock counts from 1 again", async () => {
+    const a = await shopA(db);
+    await seedLock(db, a, a.owner);
+    const token = await addSession(db, a, a.owner);
+    await at(c1, LOCK_MS);
+    expectInvalid(await changeOwnPin(c1, a, token, await selfPinBody(db, a.owner, WRONG, "927416")), 1, selfPinBase);
+    assert.deepEqual(await attemptRow(db, a.owner), { failed: 1, lockedUntil: null, updatedAt: T0 + LOCK_MS });
   });
 
   await step("TC-PINL-07: own PIN change with the right current PIN clears the count", async () => {
@@ -862,8 +882,15 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
     assert.equal(before.revoked, null);
   });
 
+  await step("retryAfterSeconds stays within 1-600 when the server clock steps back", async () => {
+    const a = await shopA(db);
+    await seedLock(db, a, a.cashierA);
+    await at(c1, -5_000);
+    expectLocked(await startSession(c1, a, a.cashierA, WRONG), T0 + LOCK_MS, 600);
+  });
+
   await step("storeTimezone falls back to Asia/Saigon", async () => {
-    for (const timezone of [null, ""]) {
+    for (const timezone of [null, "", "   ", "x".repeat(65)]) {
       const a = await shopA(db, { timezone });
       await seedFailures(db, a, a.cashierA, 9);
       expectLocked(await startSession(c1, a, a.cashierA, WRONG), T0 + LOCK_MS, 600, "Asia/Saigon");

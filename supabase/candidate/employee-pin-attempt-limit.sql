@@ -60,13 +60,16 @@ language sql immutable set search_path=pg_catalog as $$
   jsonb_build_object('failedAttempts',n,'remainingAttempts',10-n))
 $$;
 
+-- retryAfterSeconds and storeTimezone always stay inside the response contract (1-600, 1-64 characters):
+-- a clock step back or an unusual stored timezone must not make the client drop the details.
 create function private.pin_locked_failure(sid uuid,locked_until timestamptz,now_at timestamptz) returns jsonb
 language sql stable set search_path=pg_catalog as $$
  select jsonb_build_object('ok',false,'error',jsonb_build_object('code','EMPLOYEE_PIN_LOCKED',
   'message','Đăng nhập bằng PIN của nhân viên này đang tạm bị chặn.',
   'details',jsonb_build_object('lockedUntil',locked_until,
-   'retryAfterSeconds',ceil(extract(epoch from locked_until-now_at))::integer,
-   'storeTimezone',coalesce(nullif((select s.timezone from public.store_settings s where s.store_id=sid),''),'Asia/Saigon'))))
+   'retryAfterSeconds',least(600,greatest(1,ceil(extract(epoch from locked_until-now_at))))::integer,
+   'storeTimezone',(select case when char_length(btrim(tz.value)) between 1 and 64 then tz.value else 'Asia/Saigon' end
+    from (select (select s.timezone from public.store_settings s where s.store_id=sid) as value) tz))))
 $$;
 
 -- One statement, so the check constraint sees failed_count 10 and locked_until together.
