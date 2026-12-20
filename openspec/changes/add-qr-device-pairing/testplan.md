@@ -481,6 +481,19 @@ Thủ công trên Preview + staging, quán thử; theo DEC-QRP-22 chạy trên d
   - Ghi model máy, phiên bản hệ điều hành và trình duyệt vào biên bản.
 - **Nơi hiện thực.** Biên bản thủ công, chưa chạy.
 
+### TC-QRP-30 — Chụp mã QR trên màn cảm ứng
+Thành phần, E2E mock, thiết bị thật · QRP-R6 · UC-QRP-04 · DEC-QRP-26
+- **Thực hiện.**
+  - (a) Mở màn ghép trên máy dùng chuột, rồi đổi kết quả `matchMedia("(pointer: coarse)")` sang khớp.
+  - (b) Trên màn cảm ứng, chọn ảnh mã còn hạn qua ô `pairing-capture-input`.
+  - (c) E2E: context Chromium có `hasTouch` và `isMobile`, bấm "Chụp mã QR", nạp ảnh mã còn hạn vào hộp chọn file.
+  - (d) Thiết bị thật: trên iPhone (Safari) và Android (Chrome), bấm "Chụp mã QR" và chụp mã đang hiện trên máy tính; chụp thêm một lần ở chế độ độ phân giải cao nhất của máy nếu có.
+- **Mong đợi.**
+  - (a) Máy dùng chuột không có nút "Chụp mã QR"; khi truy vấn khớp, nút hiện mà không cần tải lại trang, ô của nút có `capture="environment"` và cùng `accept` với ô nhập ảnh. Nút "Nhập ảnh mã QR" vẫn còn.
+  - (b), (c) Đổi mã đúng một lần và vào màn nhập PIN. Ở (c), máy dùng chuột trong cùng lượt chạy không có nút.
+  - (d) Nút mở camera sau, không mở hộp chọn ảnh; ảnh chụp vào màn nhập PIN. Ảnh độ phân giải cao bị báo lỗi thì ghi model máy, kích thước và dung lượng ảnh vào biên bản; Linh chọn có đổi giới hạn hay không.
+- **Nơi hiện thực.** (a), (b): `src/app/qrPairingFlow.test.tsx`. (c): `tests/qr-pairing/qr-pairing-image.spec.ts`. (d): biên bản thủ công, chưa chạy.
+
 ### TC-QRP-20 — Gọi thẳng tầng dữ liệu
 Tích hợp SQL · QRP-R1, QRP-R5, QRP-R9 · UC-QRP-01, UC-QRP-03
 - **Thực hiện.**
