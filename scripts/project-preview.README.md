@@ -107,11 +107,12 @@ The build sets `VITE_OWNER_PROVISIONING=1` for the validated `supabase` mode.
 The Supabase-backed Protected Preview build also sets `VITE_FORGOT_STORE_KEY=1`
 and `VITE_FORGOT_OWNER_PIN=1`. The PIN recovery button still depends on a positive
 eligibility response from the Edge function.
-The public demo build sets `VITE_FORGOT_STORE_KEY=1` as well, and its gateway
-forwards `forgotStoreKey` and `confirmForgotStoreKeyReceipt` with the demo ingress
-key. It still refuses PIN reset, ownership transfer and email change. Both builds
-share the staging `POS_CAFE_FORGOT_STORE_KEY_ENABLED` Edge flag, so the rollback
-below also pauses forgotten-key requests from the public demo.
+The public demo build sets `VITE_FORGOT_STORE_KEY=1` and `VITE_FORGOT_OWNER_PIN=1`
+as well, and its gateway forwards `forgotStoreKey`, `confirmForgotStoreKeyReceipt`
+and `requestOwnerPinResetOtp` with the demo ingress key. It still refuses ownership
+transfer and email change. Both builds share the staging
+`POS_CAFE_FORGOT_STORE_KEY_ENABLED` and `POS_CAFE_FORGOT_OWNER_PIN_ENABLED` Edge
+flags, so turning either flag off also pauses that recovery from the public demo.
 Only its opt-in rotation build sets `VITE_OWNER_RECOVERY=1`.
 For the forgotten-key rollout, use this sequence on the pinned staging project:
 
