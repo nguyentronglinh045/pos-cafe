@@ -80,3 +80,29 @@ test("TC-QRP-06 (b): without ClipboardItem the panel says so and the download st
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("pairing-download-image").click()]);
   expect(download.suggestedFilename()).toMatch(/\.png$/);
 });
+
+test("leaving the window and coming back re-checks permissions without a new code or a reset countdown", async ({ page }) => {
+  await page.clock.install();
+  await openPairingPanel(page);
+  const issued = () => page.evaluate(() =>
+    ((window as unknown as Record<string, unknown>).__posQrPairingLog as Array<{ name: string }>)
+      .filter(entry => entry.name === "issueCode").length);
+  expect(await issued()).toBe(1);
+  const expiry = await page.getByTestId("pairing-expires-at").textContent();
+  await page.clock.runFor(60_000);
+  await expect(page.getByTestId("pairing-countdown")).toHaveText(/^Còn [34]:\d{2}$/);
+  // Window focus and a tab shown again both make PermissionLifecycle re-check permissions with the server.
+  for (const leave of ["focus", "visibility"] as const) {
+    await page.evaluate(kind => {
+      if (kind === "focus") window.dispatchEvent(new Event("focus"));
+      else document.dispatchEvent(new Event("visibilitychange"));
+    }, leave);
+    await expect(page.getByTestId("permission-verification-gate")).toHaveCount(0);
+    await expect(page.getByTestId("pairing-qr-image")).toBeVisible();
+  }
+  // A new code would restart the countdown at 5:00.
+  await page.clock.runFor(1_000);
+  await expect(page.getByTestId("pairing-countdown")).toHaveText(/^Còn [34]:\d{2}$/);
+  await expect(page.getByTestId("pairing-expires-at")).toHaveText(expiry!);
+  expect(await issued()).toBe(1);
+});

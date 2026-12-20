@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { usePermission, usePermissionSession } from "@/features/shared/permissionSession";
+import { sessionHasPermission, usePermission, usePermissionSession } from "@/features/shared/permissionSession";
 import { usePorts } from "@/features/shared/portsContext";
 import { useStoreSessionQuery } from "@/features/session";
 import { sessionQueryKeys } from "@/features/session/useSessionFlow";
@@ -57,6 +57,10 @@ export function GeneralSettingsDrawer() {
   const currentEmployee = useAppStore((state) => state.currentEmployee);
   const allowed = usePermission("settings.manage");
   const canClear = usePermission("data.clearDemo");
+  // settings.manage in the last bundle, whatever the verification status. Window focus, a tab shown again and
+  // reconnecting set the status to unverified before the server answers; that alone must not close the QR panel.
+  const lastBundleAllows = usePermissionSession(state =>
+    sessionHasPermission("settings.manage", { ...state, status: "verified" }));
   const isOwner = usePermissionSession(state => state.bundle?.snapshot.role === "owner");
   const verifiedOwnerStore = usePermissionSession(state =>
     state.status === "verified" && state.bundle?.snapshot.role === "owner" ? state.bundle.snapshot.storeId : null);
@@ -175,6 +179,9 @@ export function GeneralSettingsDrawer() {
   const keepEmail = !!ownerEmailChange && !!transferScope && section === "email";
   // QRP-R1: everyone with settings.manage (the drawer already requires it) on a paired, active store.
   const canPair = !!pairedStore && pairedStore.status !== "suspended";
+  // Keep the panel mounted while permissions are re-checked, so the code on screen and its countdown survive
+  // (QRP-R2, DEC-QRP-25: a code stays until it expires). It is hidden until verified, and closes once a refresh removes the grant.
+  const keepPairing = canPair && section === "pairing" && lastBundleAllows;
   const sections = [...SECTIONS, ...(canPair ? [PAIRING_SECTION] : []), ...(canRotate ? [ROTATION_SECTION] : []),
     ...(ownerEmailChange && (canTransfer || keepEmail) ? [EMAIL_SECTION] : []),
     ...(ownershipTransfer && (canTransfer || keepTransfer) ? [TRANSFER_SECTION] : [])];
@@ -201,7 +208,7 @@ export function GeneralSettingsDrawer() {
     void queryClient.invalidateQueries({ queryKey: ["owner-pin-recovery-eligibility", pairedStore?.storeId] });
   }
 
-  if (!allowed && !keepTransfer && !keepEmail) {
+  if (!allowed && !keepTransfer && !keepEmail && !keepPairing) {
     return (
       <PortalDrawer testId="settings-drawer" onOutsideClick={closeDrawer}>
         <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-pos-line bg-white/95 px-[18px] py-3 max-[980px]:min-h-[50px] max-[980px]:gap-x-2.5 max-[980px]:gap-y-2 max-[980px]:px-2.5 max-[980px]:py-2">
@@ -300,8 +307,13 @@ export function GeneralSettingsDrawer() {
               </div>
 
               {visibleSection === "pairing" && canPair ? (
-                <PairingQrPanel key={pairedStore?.storeId} port={devicePairing} timeZone={settingsQuery.data?.timezone}
-                  origin={qrPairingLinkOrigin()} storeName={settingsQuery.data?.displayName ?? ""} storeNo={pairedStore?.storeNo ?? 0} />
+                <>
+                  {!allowed && <p role="status">Đang kiểm tra lại quyền.</p>}
+                  <div hidden={!allowed}>
+                    <PairingQrPanel key={`${ownerGeneration}:${pairedStore?.storeId}`} port={devicePairing} timeZone={settingsQuery.data?.timezone}
+                      origin={qrPairingLinkOrigin()} storeName={settingsQuery.data?.displayName ?? ""} storeNo={pairedStore?.storeNo ?? 0} />
+                  </div>
+                </>
               ) : visibleSection === "rotation" && ownerRecovery && canRotate ? (
                 <StoreKeyRotationPanel key={otpScope} port={ownerRecovery} storeName={rotationStoreName ?? ""}
                   pendingOtp={currentReceipt} setPendingOtp={updatePendingOtp} otpRequest={otpRequest} rotationResult={rotationResult} />

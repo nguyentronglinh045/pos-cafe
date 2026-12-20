@@ -200,12 +200,14 @@ describe("architecture boundaries", () => {
     const violations = qrImports
       .filter(record => record.sourceFile.layer !== "app")
       .map(record => formatViolation(record, "QR libraries belong to src/app"));
-    const staticJsqr = qrImports
+    // DEC-QRP-24: jsqr is in the main bundle. A lazy chunk is renamed by every deploy, and a tab opened before
+    // the deploy then gets index.html for it ("Failed to load module script ... text/html").
+    const lazyJsqr = qrImports
       .filter(record => record.specifier.startsWith("jsqr"))
-      .filter(record => !/import\(\s*["']jsqr["']\s*\)/.test(readFileSync(record.sourceFile.absolutePath, "utf8"))
-        || /^\s*import\s[^;]*["']jsqr["']/m.test(readFileSync(record.sourceFile.absolutePath, "utf8")))
-      .map(record => formatViolation(record, "jsqr must be loaded with import()"));
-    expect([...violations, ...staticJsqr]).toEqual([]);
+      .filter(record => /import\(\s*["']jsqr["']\s*\)/.test(readFileSync(record.sourceFile.absolutePath, "utf8")))
+      .map(record => formatViolation(record, "jsqr must be imported statically, not with import()"));
+    expect(qrImports.some(record => record.specifier.startsWith("jsqr"))).toBe(true);
+    expect([...violations, ...lazyJsqr]).toEqual([]);
   });
 
   it("keeps retired helper and adapter boundaries from regressing", () => {
