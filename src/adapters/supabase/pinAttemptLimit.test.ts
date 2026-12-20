@@ -157,9 +157,10 @@ describe("TC-PINL-31 (a) new adapter on the old server", () => {
     const { client } = clientReturning(...responses);
     const repo = new SupabasePermissionIdentityRepo(client);
     for (let attempt = 0; attempt < 12; attempt++) {
-      const error = await repo.startSession(owner.id, "000000").catch(caught => caught as AppError);
+      const error = await repo.startSession(owner.id, "000000").then(() => null, (caught: unknown) => caught);
+      expect(error).toBeInstanceOf(AppError);
       expect(error).toMatchObject({ code: "INVALID_PIN" });
-      expect(error.cause).toBeUndefined();
+      expect((error as AppError).cause).toBeUndefined();
     }
     await expect(repo.startSession(owner.id, "384729")).resolves.toMatchObject({ kind: "normal" });
   });
