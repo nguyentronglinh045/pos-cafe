@@ -739,3 +739,21 @@ Vòng 40 `APPROVE` cho DEC-QRP-21, ba ghi chú không chặn; AI sửa theo câu
 | A-138 | Lý do "cờ Edge mặc định tắt" chỉ đúng tới khi QRP-T15 bật cờ | Ghi rõ từ QRP-T15 bản demo dựa vào hai lớp chặn còn lại |
 | A-139 | Điều kiện merge ở QRP-T15 đặt sai chỗ; Edge triển khai trước merge có thể lệch `main` | Chỉ bước Preview chờ merge; ghi commit bundle Edge, triển khai lại nếu PR đổi Edge |
 | A-140 | Thiếu nguồn điều kiện CI và hệ quả của hướng (2) | Thêm AGENTS.md của `main`, câu AI đã nêu khi hỏi, hệ quả thiếu TC-QRP-04 và TC-QRP-19 |
+
+## QRP-T17 — Sửa lỗi sau phát hành (20/12/2026)
+
+Linh ghi nhận ba lỗi trên domain chính, bản `8cd7595`: (1) web trên điện thoại không dùng được camera; (2) máy bàn không nhập được ảnh mã QR, console báo `Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of "text/html"`; (3) khi đang hiện mã, rời cửa sổ rồi quay lại thì app hiện phần kiểm tra quyền, tạo mã mới và đếm lại 5 phút. Linh giao AI tìm nguyên nhân trước, sau đó sửa trước lỗi AI tự kiểm được và bảo đảm được. Với lỗi (2), Linh chọn gộp `jsqr` vào gói tải ban đầu và sửa spec.
+
+| Lỗi | Nguyên nhân | Xử lý |
+|---|---|---|
+| (3) | `PermissionLifecycle.resume()` đặt quyền về `unverified` ở mọi lần cửa sổ lấy lại focus; drawer Cài đặt coi đó là mất quyền và tháo panel; panel gắn lại thì tạo mã mới | DEC-QRP-25, đã sửa |
+| (2) | Chunk `jsqr` đổi tên sau mỗi lượt deploy; tab mở trước đó nhận `index.html` từ rewrite của `vercel.json` | DEC-QRP-24, đã sửa |
+| (1) | Trình quét camera trong app nằm ở mục Ngoài phạm vi; nút nhập ảnh không có `capture` | Chưa làm, cần điện thoại thật |
+
+Kết quả kiểm do AI chạy ngày 20/12/2026 trên máy, Vite 8.2.1 và Vitest 4.1.10 của checkout gốc trỏ vào worktree (Windows Application Control chặn binding rolldown của Vite 8.4.4 theo lockfile):
+- Lỗi (2) tái hiện trên domain chính (chỉ đọc, không đăng nhập): chunk `jsQR-Cgq6R5FR.js` import từ `./index-CaDY7vWb.js`; một tên chunk không tồn tại trả 200 `text/html`; `import()` tên đó trong trình duyệt cho đúng thông báo console của Linh.
+- Thử lượt deploy xen giữa: build hai bản mock khác `VITE_BUILD_SHA` cho cả code cũ và code mới, phục vụ bằng server tĩnh có rewrite như `vercel.json`. Mở màn ghép ở bản a, đổi server sang bản b, rồi nhập ảnh QR lạ. Code cũ: tên chunk `jsqr` đổi giữa hai bản (`jsQR-DHcW6KzO.js`, `jsQR-CpvpKl_z.js`), app báo `PAIRING_IMAGE_READER_UNAVAILABLE` và console có đúng lỗi MIME. Code mới: không có chunk `jsqr`, app đọc được ảnh và báo `PAIRING_IMAGE_NOT_POS`, console không có lỗi.
+- Build mock: chunk khởi động 467,61 KB gzip cùng chunk `jsqr` 47,49 KB gzip trước khi sửa; 515,45 KB gzip và không có chunk `jsqr` sau khi sửa.
+- Lỗi (3): hai test Vitest mới và test Playwright mới thất bại khi chưa có bản sửa (test Playwright thấy giờ hết hạn đổi từ 12:39 sang 12:40, tức đã tạo mã mới) và đạt khi có bản sửa.
+- Vitest 1491/1491 (143 file), `tsc -b`, ESLint các file đã sửa, Playwright `playwright.qr-pairing.config.ts` 21/21 trên Chromium desktop: đạt.
+- Chưa kiểm trên staging hay domain chính sau khi sửa; bộ Playwright QR không nằm trong CI.

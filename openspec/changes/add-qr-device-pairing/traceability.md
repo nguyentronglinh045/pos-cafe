@@ -23,7 +23,7 @@ Ghi chú theo vế của requirement:
   - Định nghĩa lượt đổi key đang chạy, đọc dưới khóa dòng quán ở bước kiểm lại trước khi trả phiên, kiểm ở TC-QRP-09 (e1)–(e7). Thứ tự với bước bắt đầu lượt đổi key khi chạy đồng thời kiểm ở TC-QRP-09 (f1), (f2).
   - Dòng hướng dẫn trên panel kiểm ở TC-QRP-01.
   - Lưu ý hiện ở mọi trạng thái của panel (DEC-QRP-19) kiểm ở TC-QRP-01 (đang có mã), TC-QRP-18 (g) (đang tạo mã), (d1) (lỗi) và (a) (tạm dừng).
-- **QRP-R2:** mã đang hiện không bị thay trước giờ hết hạn và mã mới được lấy lúc hết hạn, kiểm ở TC-QRP-03 (a) và TC-QRP-18 (h). Dừng làm mới sau 30 phút không thao tác, kể cả mốc đúng 30 phút và thao tác sau khi đã dừng, kiểm ở TC-QRP-18 (a), (a'), (a''). Trường hợp tab bị ẩn kiểm ở TC-QRP-18 (b), (b'), (b''). Một lời gọi tại một thời điểm và không tự gọi lại sau lỗi kiểm ở TC-QRP-18 (d1), (d2), (e). Thời gian chờ 20 giây của lời gọi tạo mã kiểm ở TC-QRP-18 (f), (f'). Đóng panel khi lời gọi còn chạy kiểm ở TC-QRP-18 (g), (g'). Quét mã ở những giây cuối mà yêu cầu tới server sau giờ hết hạn kiểm ở TC-QRP-08.
+- **QRP-R2:** mã đang hiện không bị thay trước giờ hết hạn và mã mới được lấy lúc hết hạn, kiểm ở TC-QRP-03 (a) và TC-QRP-18 (h). Dừng làm mới sau 30 phút không thao tác, kể cả mốc đúng 30 phút và thao tác sau khi đã dừng, kiểm ở TC-QRP-18 (a), (a'), (a''). Trường hợp tab bị ẩn kiểm ở TC-QRP-18 (b), (b'), (b''). Một lời gọi tại một thời điểm và không tự gọi lại sau lỗi kiểm ở TC-QRP-18 (d1), (d2), (e). Thời gian chờ 20 giây của lời gọi tạo mã kiểm ở TC-QRP-18 (f), (f'). Đóng panel khi lời gọi còn chạy kiểm ở TC-QRP-18 (g), (g'). Quét mã ở những giây cuối mà yêu cầu tới server sau giờ hết hạn kiểm ở TC-QRP-08. Kiểm lại quyền không thay mã đang hiện (DEC-QRP-25) kiểm ở TC-QRP-18 (i).
 - **QRP-R3:** vế "không có sao chép link" kiểm ở TC-QRP-06 (c). Dòng "Ghép máy vào quán <tên quán>" kiểm ở TC-QRP-05 (DEC-QRP-17).
 - **QRP-R4:**
   - Origin cấu hình và origin đang mở kiểm ở TC-QRP-28. Origin domain chính trên bản đã phát hành kiểm ở TC-QRP-29 (a).
@@ -39,7 +39,8 @@ Ghi chú theo vế của requirement:
   - Kiểm số điểm ảnh từ header trước khi giải mã ở TC-QRP-13 (g), (i), (j), (l)–(p).
   - Giới hạn 2048 ký tự kiểm ở TC-QRP-13 (k).
   - Nhận định dạng theo chữ ký đầu file khi MIME rỗng kiểm ở TC-QRP-13 (q).
-  - Lỗi tải thư viện đọc ảnh kết thúc lượt ghép, kiểm ở TC-QRP-13 (r).
+  - Lỗi tải thư viện đọc ảnh kết thúc lượt ghép, kiểm ở TC-QRP-13 (r), chỉ ở test thành phần.
+  - Thư viện đọc ảnh nằm trong gói tải ban đầu (DEC-QRP-24), kiểm ở TC-QRP-05 và TC-QRP-26.
 - **QRP-R8:** lượt đổi key hoặc việc tạm ngưng quán xen vào sau bước đổi mã kiểm ở TC-QRP-09 (e2), (e3), (e5), (f1) và TC-QRP-12 (k), (k2), (m).
 - **QRP-R9:**
   - Dọn mã hết hạn kiểm ở TC-QRP-03.

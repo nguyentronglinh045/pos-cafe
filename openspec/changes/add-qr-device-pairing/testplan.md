@@ -88,7 +88,7 @@ E2E mock · QRP-R3, QRP-R6 · UC-QRP-02, UC-QRP-04
   - File tên `ghep-may-quan-0012-1505.png`, PNG 720 × 960. Vùng QR trong ảnh ít nhất 480 × 480 px.
   - Ảnh có dòng "Ghép máy vào quán <tên quán>" đúng từng chữ (DEC-QRP-17), dòng "Hết hạn lúc 15:05 06/12/2026" và dòng hướng dẫn.
   - Máy chưa ghép vào màn nhập PIN của quán A.
-  - Script `jsqr` chỉ được tải sau khi bấm `pairing-import-button`.
+  - Chọn file ở `pairing-import-input` không tạo request tải script `jsqr` nào: bộ đọc đã có từ lúc tải trang (DEC-QRP-24).
   - Với tên quán 120 ký tự có dấu cách giữa các từ, dòng "Ghép máy vào quán <tên quán>" nằm trong tối đa 2 dòng, dòng đầu bắt đầu bằng "Ghép máy vào quán", dòng thứ hai kết thúc bằng “…”. Quán số 12345 có file `ghep-may-quan-12345-1505.png`.
 - **Nơi hiện thực.** Trên `main@b895844`: `src/app/drawers/admin/PairingQrPanel.test.tsx`, `src/app/drawers/admin/pairingQrImage.test.ts`, `src/app/qrPairingFlow.test.tsx`, `src/core/pairingPanelTime.test.ts`, `tests/qr-pairing/qr-pairing-image.spec.ts`, `tests/qr-pairing/qr-pairing-panel.spec.ts`.
 
@@ -117,7 +117,7 @@ Tích hợp SQL + mock + đơn vị Edge + thành phần + E2E mock · QRP-R1, Q
     - (f1) nhập Store Key đúng của quán B rồi bấm "Ghép thiết bị". Trong lúc lượt ghép bằng key chưa xong, đổi `location.hash` sang link mã hợp lệ của quán A;
     - (f2) mở link mã quán A. Trong lúc lượt đổi mã chưa xong, kiểm trạng thái các điều khiển của màn ghép, rồi gõ Store Key đúng của quán B vào ô key và nhấn Enter;
     - (f3) chọn ảnh mã quán A ở `pairing-import-input`. Trong lúc app đang đọc ảnh, đổi `location.hash` sang một link mã hợp lệ khác.
-    - (f4) bỏ lượt ghép, bảy biến thể. Ở (f4-a), (f4-b), (f4-c), (f4-g), đặt `window.__qrpBeforeReload = true` trước khi bấm nút: (f4-a) mở link mã quán A, mock giữ lượt đổi mã không trả về, bấm "Quay lại"; (f4-b) nhập Store Key quán B rồi bấm "Ghép thiết bị", mock giữ `pairStore` không trả về, bấm "Chưa có quán? Tạo quán mới"; (f4-c) chọn ảnh mã quán A trong lúc request tải chunk `jsqr` bị `page.route` giữ không trả về, bấm "Quay lại"; (f4-d) mở link mã quán A, mock trả `PAIRING_UNAVAILABLE`, sau đó bấm "Quay lại"; (f4-e) nhập Store Key quán B rồi bấm "Ghép thiết bị", mock `pairStore` báo `AppError("AUTH_REQUIRED", "Phiên cửa hàng không hợp lệ.")`, giống adapter Supabase khi đăng nhập bằng key thất bại: `throwIfError(error, "AUTH_REQUIRED")` ở [authRepo.ts dòng 28](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/authRepo.ts#L28) dùng câu mặc định của `AUTH_REQUIRED` ([errors.ts dòng 8, 59](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/errors.ts#L8-L59)), sau đó bấm "Chưa có quán? Tạo quán mới"; (f4-f) như (f4-c) nhưng gọi `route.abort()` cho request `jsqr`, sau đó bấm "Quay lại"; (f4-g) như (f4-b), và `page.addInitScript` làm `sessionStorage.setItem` ném lỗi.
+    - (f4) bỏ lượt ghép, bảy biến thể. Ở (f4-a), (f4-b), (f4-c), (f4-g), đặt `window.__qrpBeforeReload = true` trước khi bấm nút: (f4-a) mở link mã quán A, mock giữ lượt đổi mã không trả về, bấm "Quay lại"; (f4-b) nhập Store Key quán B rồi bấm "Ghép thiết bị", mock giữ `pairStore` không trả về, bấm "Chưa có quán? Tạo quán mới"; (f4-c) chọn ảnh mã quán A trong lúc `createImageBitmap` của trang bị giữ không trả về, tức lượt đang ở bước đọc ảnh, bấm "Quay lại"; (f4-d) mở link mã quán A, mock trả `PAIRING_UNAVAILABLE`, sau đó bấm "Quay lại"; (f4-e) nhập Store Key quán B rồi bấm "Ghép thiết bị", mock `pairStore` báo `AppError("AUTH_REQUIRED", "Phiên cửa hàng không hợp lệ.")`, giống adapter Supabase khi đăng nhập bằng key thất bại: `throwIfError(error, "AUTH_REQUIRED")` ở [authRepo.ts dòng 28](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/authRepo.ts#L28) dùng câu mặc định của `AUTH_REQUIRED` ([errors.ts dòng 8, 59](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/errors.ts#L8-L59)), sau đó bấm "Chưa có quán? Tạo quán mới"; (f4-f) chọn một ảnh không có mã QR, chờ báo `PAIRING_IMAGE_UNREADABLE`, sau đó bấm "Quay lại"; (f4-g) như (f4-b), và `page.addInitScript` làm `sessionStorage.setItem` ném lỗi.
   - (f5) Thành phần, Vitest với jsdom: client Supabase thật tạo bằng `createSupabaseBrowserClient` với fetch giả lập, `SupabaseAuthRepo` thật, `localStorage` của jsdom. Phiên ngoài là phiên do tab khác ghi: test ghi thẳng vào `localStorage` dưới khóa mặc định `sb-<project-ref>-auth-token` tính từ URL của test theo công thức của supabase-js. Trừ (f5-i), sau khi tạo client test chờ `client.auth.initialize()` xong rồi mới mở kênh nghe, đăng ký subscriber và ghi phiên ngoài, để bước khôi phục phiên lúc khởi tạo client không phát thêm tin vào phần trước lúc bấm. Trước mỗi ca, test mở một `BroadcastChannel` cùng tên với khóa đó để nghe, và đăng ký một subscriber `onAuthStateChange` trên client. Tin qua kênh được giao không đồng bộ, nên ngay trước khi gọi `abandonPairingAttempt()`, test chờ tới khi kênh nghe nhận đủ số tin mà phần trước lúc bấm phát ra rồi chốt mốc đếm; sau bước cuối của ca, test chờ 100 ms rồi mới kiểm.
     - (f5-a) Storage trống. Gọi `beginPairingAttempt()`, rồi `pairStore` bằng key quán A. Fetch giả lập trả phiên cho `POST /auth/v1/token?grant_type=password` và giữ lời gọi `permission_get_store_session` không trả về. Gọi `abandonPairingAttempt()`, rồi cho lời gọi đang giữ trả phiên quán A.
     - (f5-b) Ghi phiên ngoài P của quán B. Gọi `beginPairingAttempt()`, rồi `pairStore` bằng key quán C; fetch giả lập giữ `POST /auth/v1/token?grant_type=password`. Gọi `abandonPairingAttempt()`, rồi cho lời gọi đang giữ trả phiên của quán C.
@@ -321,7 +321,7 @@ Giao diện · QRP-R6 · UC-QRP-04
   - (o) GIF khung logic 1 × 1, khung ảnh đầu khai 20000 × 20000.
   - (p) BMP header 40 byte khai rộng 0.
   - (q) PNG chứa mã còn hạn của quán A, đối tượng `File` có `type` rỗng.
-  - (r) Ảnh (f), nhưng `import()` của `jsqr` bị giả lập lỗi mạng.
+  - (r) Ảnh (f), nhưng bộ đọc ảnh bị giả lập không nạp được. Chỉ chạy ở test thành phần (Vitest), vì từ DEC-QRP-24 `jsqr` nằm trong gói tải ban đầu và trình duyệt không còn request riêng để chặn.
 - **Mong đợi.**
   - (a) `PAIRING_IMAGE_TOO_LARGE`. (b), (c), (g), (i), (j), (m), (n), (o), (p) `PAIRING_IMAGE_UNREADABLE`. (d), (e), (k) `PAIRING_IMAGE_NOT_POS`.
   - (a)–(e), (g), (i)–(k), (m)–(p): hiện đúng câu ở design.md, không có yêu cầu `redeemPairingCode`, không có yêu cầu nào tới `example.com`.
@@ -440,6 +440,7 @@ Mock cấp mã ngay khi được gọi, trừ ca (e), (f'), (g), (g'). Khi tab h
   - (g) Mock giữ lời gọi tạo mã đầu tiên. Mở panel lúc T0, đóng panel lúc T0+5 giây, mock trả mã lúc T0+8 giây, mở lại panel lúc T0+10 giây.
   - (g') Mock giữ lời gọi tạo mã đầu tiên tới T0+8 giây và cho lời gọi thứ hai trả mã lúc T0+9 giây. Mở panel lúc T0, đóng lúc T0+5 giây, mở lại lúc T0+6 giây.
   - (h) Thao tác mỗi 10 giây từ T0 tới T0+290 giây. Ẩn tab lúc T0+100 giây và hiện lại lúc T0+110 giây.
+  - (i) Kiểm lại quyền (DEC-QRP-25), hai biến thể: (i-a) drawer Cài đặt thật trên runtime mock, mở panel lúc T0, đặt trạng thái quyền `unverified` rồi `verified` lúc T0+60 giây; (i-b) E2E trên dev server mock, mở panel, tua 60 giây, bắn sự kiện `focus` của `window` và `visibilitychange` của `document`. Thêm (i-c): đặt trạng thái `unavailable`, rồi áp bundle quyền không còn `settings.manage` và trạng thái `verified`.
 - **Mong đợi.**
   - (a) Có 5 lời gọi làm mới, lúc T0+300k giây với k từ 1 đến 5, tức từ T0+5:00 đến T0+25:00. Lúc T0+30:00, khi mã cấp lúc T0+25:00 hết hạn và đã đủ 30 phút không thao tác, không có lời gọi; màn ẩn mã, hiện "Mã đã hết hạn và tạm dừng làm mới." và `pairing-show-new`, `pairing-warning` vẫn hiện lưu ý (DEC-QRP-19). Bấm nút thì có 1 lời gọi.
   - (a') Lúc T0+1800 giây có 1 lời gọi làm mới, vì lần thao tác cuối cách chưa tới 30 phút.
@@ -456,7 +457,8 @@ Mock cấp mã ngay khi được gọi, trừ ca (e), (f'), (g), (g'). Khi tab h
   - (g) Từ T0 tới T0+5 giây panel hiện "Đang tạo mã QR…" và `pairing-warning` vẫn hiện lưu ý (DEC-QRP-19). Mã trả lúc T0+8 giây không được hiện ở đâu. Mở lại lúc T0+10 giây có 1 lời gọi tạo mã mới, và panel hiện mã của lời gọi đó.
   - (g') Lúc T0+5 giây signal của lời gọi đầu bị hủy. Mở lại có đúng 1 lời gọi mới lúc T0+6 giây. Từ T0+6 tới T0+9 giây chỉ có một lời gọi chưa bị hủy. Panel chỉ hiện mã của lời gọi mới; kết quả của lời gọi đầu, nếu mock vẫn trả lúc T0+8 giây, không được hiện.
   - (h) Từ T0 tới T0+299,999 giây chỉ có lời gọi tạo mã lúc mở panel, kể cả lúc tab hiện lại, và panel hiện cùng một token. Lúc T0+300 giây có 1 lời gọi.
-- **Nơi hiện thực.** Trên `main@b895844`: `src/adapters/supabase/devicePairingPort.test.ts`, `src/app/drawers/admin/PairingQrPanel.test.tsx`.
+  - (i) (i-a), (i-b): trong lúc kiểm, panel bị ẩn và drawer hiện "Đang kiểm tra lại quyền.", không hiện "Không có quyền". Kiểm xong, panel hiện lại cùng mã, cùng giờ hết hạn, đếm ngược tiếp tục (không về 5:00), và chỉ có 1 lời gọi tạo mã từ lúc mở panel. (i-c): lúc `unavailable` panel bị ẩn; sau khi áp bundle mất quyền, drawer hiện "Không có quyền", panel bị tháo và không có lời gọi tạo mã nào thêm.
+- **Nơi hiện thực.** Trên `main@b895844`: `src/adapters/supabase/devicePairingPort.test.ts`, `src/app/drawers/admin/PairingQrPanel.test.tsx`. Ca (i) thêm ngày 20/12/2026 ở `src/app/drawers/admin/PairingQrPanel.test.tsx` và `tests/qr-pairing/qr-pairing-panel.spec.ts` (QRP-T17).
 
 ## Quyền, bảo mật và thiết bị thật
 
@@ -593,9 +595,9 @@ Tích hợp staging, quán thử · QRP-R4, QRP-R5 · UC-QRP-03
 - **Thực hiện.** Chạy test ranh giới kiến trúc hiện có, `npm run build`, đọc danh sách chunk.
 - **Mong đợi.**
   - `src/domain`, `src/core`, `src/ports` không import `qrcode-generator`, `jsqr` hay adapter.
-  - `jsqr` nằm ở chunk tách riêng, không có trong chunk khởi động.
-  - Ghi kích thước hai chunk liên quan.
-- **Nơi hiện thực.** Trên `main@b895844`: `src/architectureBoundaries.test.ts`.
+  - `jsqr` được import tĩnh, không qua `import()`; build không có chunk `jsQR-*.js` (DEC-QRP-24).
+  - Ghi kích thước chunk khởi động.
+- **Nơi hiện thực.** `src/architectureBoundaries.test.ts`. Kết quả build ngày 20/12/2026 ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md), mục QRP-T17.
 
 ### TC-QRP-27 — Hợp đồng cổng `/api/owner-otp`
 Đơn vị cổng · QRP-R5, QRP-R9, QRP-R11 · UC-QRP-03

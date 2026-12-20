@@ -181,7 +181,7 @@ Ngay sau mọi lỗi, trừ `WRITE_PROTOCOL_UNSUPPORTED`, màn ghép vẫn mở.
 
 **Luồng chính.**
 1. Người dùng bấm "Nhập ảnh mã QR" và chọn ảnh. Trên điện thoại, hộp chọn có thể cho chụp ảnh mới.
-2. App tải thư viện đọc ảnh và hiện "Đang đọc mã…".
+2. App hiện "Đang đọc mã…" và đọc ảnh bằng thư viện đọc ảnh đã có trong gói tải ban đầu (DEC-QRP-24).
 3. App xác định định dạng theo chữ ký ở đầu file và đọc kích thước ảnh từ header, chưa giải mã ảnh. Kích thước hợp lệ thì app giải mã, thu ảnh về cạnh dài tối đa 1600 px rồi đọc QR.
 4. App kiểm origin và token, rồi làm từ bước 4 của UC-QRP-03.
 
@@ -189,7 +189,7 @@ Ngay sau mọi lỗi, trừ `WRITE_PROTOCOL_UNSUPPORTED`, màn ghép vẫn mở.
 - **Người dùng hủy hộp chọn ảnh:** màn ghép giữ nguyên, không có thông báo.
 - **Query phiên quán chưa xong:** nút tắt.
 - **Đang có một lượt ghép khác**, ví dụ đang ghép bằng Store Key: nút tắt.
-- **Bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép bằng ảnh chưa có kết quả**, kể cả lúc đang tải bộ đọc mã hoặc đọc ảnh: app bỏ lượt và tải lại trang như UC-QRP-03. Lượt chưa tới bước đổi mã thì chưa ghi phiên nào; app đọc xong ảnh sau lúc bấm thì không gửi yêu cầu đổi mã.
+- **Bấm "Quay lại" hoặc "Chưa có quán? Tạo quán mới" khi lượt ghép bằng ảnh chưa có kết quả**, kể cả lúc đang đọc ảnh: app bỏ lượt và tải lại trang như UC-QRP-03. Lượt chưa tới bước đổi mã thì chưa ghi phiên nào; app đọc xong ảnh sau lúc bấm thì không gửi yêu cầu đổi mã.
 - **Lỗi ở bước tải thư viện, đọc file hay giải mã ảnh:** lượt ghép kết thúc, nút "Ghép thiết bị" và "Nhập ảnh mã QR" bật lại.
 - **Ảnh có nhiều mã QR:** bộ đọc chỉ lấy một mã. Nếu mã lấy được không phải mã ghép thì app báo `PAIRING_IMAGE_NOT_POS`; người dùng cắt ảnh chỉ còn mã ghép rồi nhập lại.
 - **Máy có phiên quán trong lúc đang ở màn ghép**, ví dụ vừa ghép bằng key ở tab khác: nút tắt và màn ghép giữ nguyên. App không tự chuyển màn, giống hiện trạng ([App.tsx dòng 65](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/app/App.tsx#L65)).
@@ -200,7 +200,7 @@ Ngay sau mọi lỗi, trừ `WRITE_PROTOCOL_UNSUPPORTED`, màn ghép vẫn mở.
 |---|---|---|
 | `PAIRING_IMAGE_TOO_LARGE` | File lớn hơn 10.485.760 byte | "Ảnh lớn hơn 10 MB. Hãy chọn ảnh nhỏ hơn." |
 | `PAIRING_IMAGE_UNREADABLE` | Chữ ký đầu file không thuộc định dạng nào trong danh sách, ảnh hỏng, header không đọc được, quá 40 triệu điểm ảnh theo header, hoặc không tìm thấy QR | "Không đọc được mã QR trong ảnh. Hãy chọn ảnh rõ hơn và chụp đủ cả mã." |
-| `PAIRING_IMAGE_READER_UNAVAILABLE` | Không tải được thư viện đọc ảnh, ví dụ mất mạng | "Chưa tải được bộ đọc ảnh. Hãy kiểm tra mạng rồi tải lại trang để thử lại." |
+| `PAIRING_IMAGE_READER_UNAVAILABLE` | Không nạp được thư viện đọc ảnh. Từ DEC-QRP-24 thư viện nằm trong gói tải ban đầu, nên đây chỉ còn là nhánh phòng | "Chưa tải được bộ đọc ảnh. Hãy kiểm tra mạng rồi tải lại trang để thử lại." |
 | `PAIRING_IMAGE_NOT_POS` | Có QR nhưng không phải link mã ghép hợp lệ của POS Cafe, kể cả link mã của origin khác như một bản Preview khác, hoặc nội dung dài quá 2048 ký tự | "Ảnh này không chứa mã ghép POS Cafe." |
 | `PAIRING_ALREADY_PAIRED` | Lúc kiểm lại ở bước 4 của UC-QRP-03, máy đã có phiên quán | Như UC-QRP-05 |
 | Các mã của UC-QRP-03 | Như UC-QRP-03 | Như UC-QRP-03 |
@@ -208,12 +208,12 @@ Ngay sau mọi lỗi, trừ `WRITE_PROTOCOL_UNSUPPORTED`, màn ghép vẫn mở.
 | Đầu ra | Nội dung |
 |---|---|
 | Thành công | Như UC-QRP-03 |
-| Thất bại ở bước đọc ảnh | Không có yêu cầu mạng nào ngoài việc tải thư viện đọc ảnh, không mở link nào |
+| Thất bại ở bước đọc ảnh | Không có yêu cầu mạng nào, không mở link nào |
 
 **Tiêu chí chấp nhận.**
 - Ảnh tải từ UC-QRP-02 ghép được trên máy tính và điện thoại.
 - Ảnh có QR lạ không tạo yêu cầu tới địa chỉ trong QR.
-- Thư viện đọc ảnh không nằm trong gói tải ban đầu.
+- Thư viện đọc ảnh nằm trong gói tải ban đầu, nên tab mở từ trước một lượt phát hành mới vẫn đọc được ảnh (DEC-QRP-24).
 - Máy đã ghép không đổi quán qua lối nhập ảnh.
 
 **Truy vết.** QRP-R5, QRP-R6, QRP-R7, QRP-R11.
