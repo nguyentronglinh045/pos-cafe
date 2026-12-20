@@ -30,7 +30,7 @@ Duyệt spec không tự cho phép áp SQL lên staging hay phát hành lên dom
 - **Cách kiểm:** đọc biên bản; không chạy lại.
 
 ## PINL-T02 — Kiểm staging chỉ đọc: đã có kết quả, không còn chặn
-- **Trạng thái:** xong ngày 20/12/2026. Phiên khởi tạo change (phiên Claude Code "Kế hoạch giới hạn thử passcode") báo đã chạy truy vấn chỉ đọc trong SQL Editor của project Supabase staging (`has_function_privilege`, `pg_proc`, đọc cấu hình cờ Edge và `private.mail_dispatches`) và gửi kết quả sang phiên viết đặc tả. Đây là kết quả do phiên đó báo; phiên viết đặc tả không tự chạy lại. Tin báo không ghi người chạy và giờ chạy; bổ sung vào hồ sơ task khi có.
+- **Trạng thái:** xong ngày 20/12/2026. Phiên khởi tạo change (phiên Claude Code "Kế hoạch giới hạn thử passcode") báo đã chạy truy vấn chỉ đọc trong SQL Editor của project Supabase staging (`has_function_privilege`, `pg_proc`, đọc cấu hình cờ Edge và `private.mail_dispatches`) và gửi kết quả sang phiên viết đặc tả. Đây là kết quả do phiên đó báo; phiên viết đặc tả không tự chạy lại. Người chạy: AI (Claude Code, phiên gốc của Linh), bằng SQL Editor của Supabase dashboard trong Chrome đã đăng nhập của Linh, ngày 20/12/2026, khoảng 11:15–11:20 giờ Việt Nam (UTC+7); giờ là ước lượng theo lịch sử phiên. Truy vấn chỉ đọc trên `pg_proc` với `has_function_privilege` và trên `private.mail_dispatches`; cờ Edge đọc từ digest ở trang Edge Function Secrets.
 - **Kết quả:**
   - Gói kích hoạt quyền đã áp lên staging.
   - `public.verify_employee_pin` không còn tồn tại.
