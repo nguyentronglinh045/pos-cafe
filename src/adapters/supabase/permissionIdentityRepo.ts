@@ -4,22 +4,35 @@ import { AppError } from "@/core/appError";
 import { validatePermissionCatalog } from "@/core/permissionCatalog";
 import { permissionEmployeeName, permissionPin, permissionRevision, permissionUuid } from "@/core/permissionInputs";
 import { parseOwnerPinChange, parseRequiredPinChange } from "@/core/permissionIdentityInputs";
+import { parsePinAttemptDetails, parsePinLockoutDetails } from "@/core/pinAttemptLimit";
 import { mapSupabaseError } from "./errors";
 import { employeeCredential, clearEmployeeCredential } from "./employeeCredential";
 import type { SupabaseAnyClient } from "./repoShared";
 
 const stale = () => new AppError("EMPLOYEE_SESSION_REQUIRED", "Phiên nhân viên không còn hợp lệ. Vui lòng đăng nhập lại.");
+/**
+ * Details of a PIN comparison failure. Only fields that pass the core parser are copied into a new object, so
+ * nothing else from the server response reaches the UI error.
+ */
+const pinErrorDetails = (code: string, data: unknown) => {
+  const details = typeof data === "object" && data !== null && typeof (data as { error?: unknown }).error === "object"
+    ? ((data as { error: { details?: unknown } | null }).error?.details) : undefined;
+  if (code === "INVALID_PIN") return parsePinAttemptDetails(details) ?? undefined;
+  if (code === "EMPLOYEE_PIN_LOCKED") return parsePinLockoutDetails(details) ?? undefined;
+  return undefined;
+};
 /** Permission identity adapter. Employee credentials remain private to the runtime. */
 export class SupabasePermissionIdentityRepo implements IPermissionSessionRepo, IPermissionAuthorityRepo {
   private restricted: { generation: number; session: RequiredPinSession } | null = null;
   constructor(private readonly client: SupabaseAnyClient) {}
-  private async call(name: string, args?: Record<string, unknown>, token?: string) {
+  private async call(name: string, args?: Record<string, unknown>, token?: string, pinDetails = false) {
     const call = this.client.rpc(name, args);
     const { data, error } = await (token ? call.setHeader("x-pos-employee-token", token) : call);
     if (error || data?.ok !== true) {
       const mapped = mapSupabaseError(error ?? { message: data?.error?.code }, "PERMISSION_UPDATE_UNAVAILABLE");
       // Never keep raw request/response objects (potential credential material) in the UI error.
-      throw new AppError(mapped.code, mapped.message);
+      const details = pinDetails && !error && data?.error?.code === mapped.code ? pinErrorDetails(mapped.code, data) : undefined;
+      throw new AppError(mapped.code, mapped.message, details);
     }
     return data;
   }
@@ -38,7 +51,7 @@ export class SupabasePermissionIdentityRepo implements IPermissionSessionRepo, I
     const credential = employeeCredential(this.client), generation = credential.generation;
     permissionUuid(employeeId);
     try { permissionPin(pin); } catch { throw new AppError("INVALID_PIN", "PIN không đúng."); }
-    const data = await this.call("permission_start_session", { p_employee_id: employeeId, p_pin: pin });
+    const data = await this.call("permission_start_session", { p_employee_id: employeeId, p_pin: pin }, undefined, true);
     this.assertGeneration(generation);
     const duration = data.kind === "normal" ? 43200000 : data.kind === "required_pin_change" ? 300000 : 0;
     if (!duration || typeof data.token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(data.token)
@@ -108,10 +121,10 @@ export class SupabasePermissionIdentityRepo implements IPermissionSessionRepo, I
     const p = parseOwnerPinChange(request), credential = employeeCredential(this.client), generation = credential.generation;
     if (!credential.token) throw stale();
     let data;
-    try { data = await this.call("permission_change_own_pin", { p_request: p }, credential.token); }
+    try { data = await this.call("permission_change_own_pin", { p_request: p }, credential.token, true); }
     catch (error) {
       this.assertGeneration(generation);
-      if (error instanceof AppError && error.code === "INVALID_PIN") throw new AppError("INVALID_PIN", "PIN hiện tại không đúng.");
+      if (error instanceof AppError && error.code === "INVALID_PIN") throw new AppError("INVALID_PIN", "PIN hiện tại không đúng.", error.cause);
       throw error;
     }
     this.assertGeneration(generation);

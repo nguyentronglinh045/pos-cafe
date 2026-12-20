@@ -16,8 +16,13 @@ export interface IPermissionAuthorityRepo {
   listRoster(): Promise<EmployeeRosterEntry[]>;
 }
 export interface IPermissionSessionRepo {
+  /**
+   * An `INVALID_PIN` failure may carry `cause: PinAttemptDetails`; an `EMPLOYEE_PIN_LOCKED` failure may carry
+   * `cause: PinLockoutDetails`. Both are absent when the server sends no details or details outside the contract.
+   */
   startSession(employeeId: string, pin: string): Promise<PermissionSession>;
   revokeSession(): Promise<void>;
+  /** Same `cause` contract as `startSession` for `INVALID_PIN` and `EMPLOYEE_PIN_LOCKED`. */
   changeOwnPin(request: OwnerPinChangeRequest): Promise<PermissionPinChangeResult>;
   checkRequiredPinSession(): Promise<RequiredPinSessionProof>;
   completeRequiredPinChange(request: RequiredPinChangeRequest): Promise<RequiredPinChangeResult>;
