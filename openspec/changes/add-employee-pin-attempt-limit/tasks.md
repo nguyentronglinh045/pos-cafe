@@ -1,6 +1,6 @@
 # Các bước thực hiện giới hạn số lần nhập sai PIN
 
-Trạng thái ngày 20/12/2026: **PINL-T00 (về nội dung Linh trả lời), PINL-T01 và PINL-T02 xong; các task còn lại chưa bắt đầu**. Bộ spec đã qua AI review độc lập (hai reviewer `APPROVE` bản ở commit `7783bca`, [biên bản review](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/review-spec.md)), PINL-T00 hoàn tất về nội dung Linh trả lời ngày 20/12/2026 (DEC-PIN-10 đến DEC-PIN-13). Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
+Trạng thái ngày 20/12/2026: **PINL-T00, PINL-T01 và PINL-T02 xong; sẵn sàng làm PINL-T03; các task còn lại chưa bắt đầu**. Bộ spec đã qua AI review độc lập (hai reviewer `APPROVE` bản ở commit `7783bca`, [biên bản review](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/review-spec.md)), Linh đã trả lời các câu hỏi (DEC-PIN-10 đến DEC-PIN-13) và duyệt bộ spec ngày 20/12/2026 (PINL-T00). Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
 
 Phần bật Quên PIN chủ quán trên bản demo (DEC-PIN-07, DEC-PIN-08) không nằm trong file này; một phiên làm việc khác đã làm phần đó và nghiệm thu ngày 20/12/2026. File này chỉ dùng kết quả nghiệm thu của phần đó làm cổng ở PINL-T01.
 
@@ -14,12 +14,12 @@ Duyệt spec không tự cho phép áp SQL lên staging hay phát hành lên dom
 `ci/release-policy.json` ghim hash của mọi file trong `trustedFiles`. Change này chạm ít nhất `ui-audit/config.json` ([release-policy.json dòng 31](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/ci/release-policy.json#L31)), ở PINL-T08a. Có thể chạm thêm, tùy cách viết test: `tests/smoke/helpers.ts`, `ci/smoke-applicability.json` (E2E ở PINL-T08a) và `scripts/project-preview.mjs` (script Preview ở PINL-T11). Task sửa một file có trong `trustedFiles` phải cập nhật hash trong cùng PR; Linh review thay đổi hash như một thay đổi về độ tin cậy phát hành. Không thêm script vào `package.json` nếu không cần; nếu cần thì cũng cập nhật hash.
 
 ## PINL-T00 — Linh duyệt bộ spec và trả lời câu hỏi mới
-- **Trạng thái:** hoàn tất về nội dung Linh trả lời, ngày 20/12/2026. Ngày 20/12/2026 Linh trả lời qua phiên khởi tạo change (phiên Claude Code "Kế hoạch giới hạn thử passcode"); phiên viết đặc tả ghi lại.
+- **Trạng thái:** xong ngày 20/12/2026. Ngày 20/12/2026 Linh trả lời qua phiên khởi tạo change (phiên Claude Code "Kế hoạch giới hạn thử passcode"); phiên viết đặc tả ghi lại.
   - Q-PINL-16: "chọn A, vì code đã có sẵn rồi, giảm thời gian làm" (DEC-PIN-10).
   - Q-PINL-17: "chọn A" (DEC-PIN-11).
   - Bảy điểm AI cụ thể hóa: "1: đồng ý, 2: đúng, 3: đúng, 4: cái này cần cân nhắc nên hiện theo giờ của server theo cùng, 5: đúng, 6: đồng ý, 7: đồng ý". Sáu điểm đã chốt (DEC-PIN-12).
   - Điểm 4: AI hỏi lại ý "theo giờ của server" và nêu ba phương án; Linh trả lời "theo khuyến nghị của bạn", tức phương án (a), giữ như đặc tả (DEC-PIN-13).
-  - Phiên khởi tạo change báo PINL-T00 hoàn tất về mặt nội dung Linh trả lời. Trong các trả lời trên không có câu riêng của Linh duyệt toàn bộ bộ spec; nếu cần câu duyệt đó trước PINL-T03 thì hỏi Linh.
+  - Duyệt: Linh duyệt toàn bộ bộ spec ngày 20/12/2026, nguyên văn "Duyệt spec", trả lời câu AI hỏi "Bạn duyệt toàn bộ spec giới hạn PIN để bắt đầu code chưa?"; bản được duyệt là commit `6f3b468`, qua phiên khởi tạo change.
   - Mọi trả lời đều trùng phương án đặc tả đã viết, nên không phải sửa thiết kế; chỉ bỏ các dấu "chờ" và thêm một scenario, một ca kiểm cho máy đặt múi giờ khác múi giờ quán (PINL-R4, TC-PINL-20).
 - **Input:** bảy artifact của change này; Q-PINL-16, Q-PINL-17 và bảy điểm AI cụ thể hóa trong proposal.
 - **Output:**
