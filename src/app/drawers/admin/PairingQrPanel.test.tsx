@@ -103,6 +103,46 @@ describe("Settings section (mock runtime)", () => {
     }
   });
 
+  it("a permission re-check (window focus, tab shown again) keeps the code on screen and sends no new request", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(T0);
+    const { issue } = await openDrawer("manager", true);
+    fireEvent.click(await screen.findByTestId("settings-section-pairing"));
+    expect(await screen.findByTestId("pairing-expires-at")).toHaveTextContent("Hết hạn lúc 15:05");
+    const [link] = drawn();
+    // PermissionLifecycle.resume() and hide() set "unverified" before asking the server again.
+    act(() => usePermissionSession.getState().setStatus("unverified"));
+    expect(screen.getByText("Đang kiểm tra lại quyền.")).toBeInTheDocument();
+    expect(screen.getByTestId("pairing-qr-panel")).not.toBeVisible();
+    expect(screen.queryByText("Không có quyền")).toBeNull();
+    vi.setSystemTime(T0 + MINUTE);
+    act(() => usePermissionSession.getState().setStatus("verified"));
+    expect(screen.queryByText("Đang kiểm tra lại quyền.")).toBeNull();
+    expect(screen.getByTestId("pairing-qr-panel")).toBeVisible();
+    expect(screen.getByTestId("pairing-expires-at")).toHaveTextContent("Hết hạn lúc 15:05");
+    await waitFor(() => expect(screen.getByTestId("pairing-countdown")).toHaveTextContent("Còn 4:00"));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(issue).toHaveBeenCalledTimes(1);
+    expect(drawn()).toEqual([link]);
+  });
+
+  it("a re-check that fails keeps the code hidden; a refresh that removes settings.manage closes the panel", async () => {
+    const { issue } = await openDrawer("manager", true);
+    fireEvent.click(await screen.findByTestId("settings-section-pairing"));
+    await screen.findByTestId("pairing-expires-at");
+    act(() => usePermissionSession.getState().setStatus("unavailable"));
+    expect(screen.getByTestId("pairing-qr-panel")).not.toBeVisible();
+    const bundle = usePermissionSession.getState().bundle!;
+    act(() => {
+      usePermissionSession.getState().apply({ ...bundle,
+        snapshot: { ...bundle.snapshot, permissions: bundle.snapshot.permissions.filter(code => code !== "settings.manage") } });
+      usePermissionSession.getState().setStatus("verified");
+    });
+    expect(screen.getByText("Không có quyền")).toBeInTheDocument();
+    expect(screen.queryByTestId("pairing-qr-panel")).toBeNull();
+    expect(issue).toHaveBeenCalledTimes(1);
+  });
+
   it("TC-QRP-15 (a) (mock): the server refuses a manager whose grant was revoked; no QR is shown", async () => {
     const { fixture } = await openDrawer("manager", true);
     fixture.owner.overrides = null;
