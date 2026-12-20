@@ -74,9 +74,12 @@ function functionBody(sql, head) {
   return sql.slice(first, sql.indexOf("$$", first));
 }
 const guardFingerprint = (sql, fn) => {
-  const match = sql.match(new RegExp(`oid='${fn.replace(/[().]/g, "\\$&")}'::regprocedure\\)\\) <> '([0-9a-f]{32})'`));
-  assert.ok(match, `guard fingerprint for ${fn}`);
-  return match[1];
+  const needle = `oid='${fn}'::regprocedure)) <> '`;
+  const start = sql.indexOf(needle);
+  assert.notEqual(start, -1, `guard fingerprint for ${fn}`);
+  const fingerprint = sql.slice(start + needle.length, start + needle.length + 32);
+  assert.match(fingerprint, /^[0-9a-f]{32}$/);
+  return fingerprint;
 };
 const BASE_START = md5(functionBody(readRepo("supabase/candidate/owner-provisioning-suspension.sql"),
   "create or replace function public.permission_start_session("));
