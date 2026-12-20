@@ -157,7 +157,6 @@ test("TC-QRP-27 (e2), (e3): demo blocks stay unchanged and allowed demo actions 
   const bearer = { authorization: "Bearer test.claim.signature" };
   const employee = { ...bearer, "x-pos-employee-token": "e".repeat(43) };
   const blocked = [
-    [{ action: "requestOwnerPinResetOtp" }, bearer],
     [{ action: "requestOwnershipTransferOtp" }, employee],
     [{ action: "requestCurrentOwnerEmailOtp" }, employee],
     [{ action: "requestNewOwnerEmailOtp", email: "fixture@invalid.test" }, employee],
@@ -176,7 +175,9 @@ test("TC-QRP-27 (e2), (e3): demo blocks stay unchanged and allowed demo actions 
   for (const [body, extra] of [[{ action: "requestCreateStoreOtp", requestId: "example" }, {}],
     [{ action: "requestRotateStoreKeyOtp" }, employee],
     [{ action: "forgotStoreKey", email: "fixture@invalid.test", receiptProtocol: 1 }, {}],
-    [{ action: "confirmForgotStoreKeyReceipt", receipt: "6f1c2d3e-4b5a-4c6d-8e7f-0123456789ab" }, {}]]) {
+    [{ action: "confirmForgotStoreKeyReceipt", receipt: "6f1c2d3e-4b5a-4c6d-8e7f-0123456789ab" }, {}],
+    // Owner PIN recovery was released to the public demo on 20/12/2026 (DEC-PIN-08).
+    [{ action: "requestOwnerPinResetOtp" }, bearer]]) {
     const demo = await run({ environment: demoEnv, body, headers: { "x-vercel-forwarded-for": ip, ...extra }, answer: refused });
     assert.equal(demo.calls.length, 1, body.action);
     assert.equal(demo.calls[0].init.headers.apikey, demoKey);
