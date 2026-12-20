@@ -1,8 +1,8 @@
 # Các bước thực hiện giới hạn số lần nhập sai PIN
 
-Trạng thái ngày 20/12/2026: **chưa task nào bắt đầu**. Bộ spec chờ review độc lập và chờ Linh duyệt ở PINL-T00. Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
+Trạng thái ngày 20/12/2026: **PINL-T01 và PINL-T02 xong; các task còn lại chưa bắt đầu**. Bộ spec đã qua AI review độc lập (hai reviewer `APPROVE` bản ở commit `7783bca`, [biên bản review](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/review-spec.md)), chờ Linh duyệt ở PINL-T00. Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
 
-Phần bật Quên PIN chủ quán trên bản demo (DEC-PIN-07, DEC-PIN-08) không nằm trong file này; một phiên làm việc khác đang làm phần đó. File này chỉ dùng kết quả nghiệm thu của phần đó làm cổng ở PINL-T01.
+Phần bật Quên PIN chủ quán trên bản demo (DEC-PIN-07, DEC-PIN-08) không nằm trong file này; một phiên làm việc khác đã làm phần đó và nghiệm thu ngày 20/12/2026. File này chỉ dùng kết quả nghiệm thu của phần đó làm cổng ở PINL-T01.
 
 Thứ tự bắt buộc:
 1. Quên PIN trên demo đã nghiệm thu (DEC-PIN-08 câu 14) trước khi bắt đầu code phần giới hạn PIN (PINL-T03 trở đi).
@@ -23,6 +23,12 @@ Duyệt spec không tự cho phép áp SQL lên staging hay phát hành lên dom
 - **Cách kiểm:** không áp dụng.
 
 ## PINL-T01 — Cổng: Quên PIN trên demo đã nghiệm thu
+- **Trạng thái:** xong ngày 20/12/2026, theo kết quả phiên khởi tạo change (phiên Claude Code "Kế hoạch giới hạn thử passcode") gửi sang. Phiên viết đặc tả không chạy lại. Mục này là hồ sơ nghiệm thu của PINL-T01; chưa có hồ sơ riêng dưới `docs/workflow/tasks/`.
+- **Kết quả:**
+  - [PR #128](https://github.com/nguyentronglinh045/pos-cafe/pull/128) merge vào `main` tại `8cd7595` sau CI xanh 16/16. Linh duyệt environment `production`; [run phát hành](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50582075837) thành công; domain demo chạy build `8cd7595`.
+  - Trên domain demo với quán thử #0032 (staging): nút "Quên mã PIN" hiện khi chọn chủ quán, ẩn khi chọn thu ngân và quản lý; AI kiểm trên Chrome của Linh. Hộp thoại không lộ email. AI bấm "Gửi mã xác minh"; Linh nhập OTP, đặt PIN mới và đăng nhập lại bằng PIN mới.
+  - AI truy vấn chỉ đọc trên staging qua SQL Editor, khoảng 16:22 giờ Việt Nam: 1 challenge `owner_pin_reset` lúc 16:19:42 (`failed_attempts = 0`); 1 thư `pin_reset_otp` trạng thái `submitted`; 1 yêu cầu cho 1 nhân viên; 1 lượt so mã kết quả `reset` lúc 16:20:18; 17 phiên cũ của chủ quán bị thu hồi lúc 16:20:19; 1 phiên mới lúc 16:20:51 còn hiệu lực. Lúc truy vấn, `redacted_at` của challenge còn trống; chưa kiểm job dọn mã.
+  - Giới hạn: một vòng thử với một quán; chưa thử OTP sai, hết hạn hay gửi lại mã trên domain demo.
 - **Input:** biên bản nghiệm thu của phần Quên PIN chủ quán trên demo (DEC-PIN-08 câu 15).
 - **Output:** dòng trong hồ sơ task ghi commit đã phát hành, ngày nghiệm thu và kết quả các ca trên domain demo.
 - **Điều kiện đạt:** biên bản ghi chủ quán thấy "Quên mã PIN", nhận thư, đặt PIN mới và vào POS trên domain demo; thu ngân không thấy nút. Chưa đạt thì không bắt đầu PINL-T03.

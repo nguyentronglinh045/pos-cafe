@@ -22,7 +22,7 @@
 | [Report](#report) — Người có report.view; chọn kỳ → đọc tổng hợp và các pane được phép | FR-19; NFR-01 | [reporting](spec-reconciliation.md#reporting) | Không export; quyền report không tự mở history detail. |
 | [Settings & Maintenance](#settings--maintenance) — Người có quyền settings; sửa thông tin; owner clear mẫu | FR-20; G04 | [store-settings](spec-reconciliation.md#store-settings) | [R06-A/B](spec-reconciliation.md#r06-decisions): retry tại thông báo chung đã chốt; reseed sau xóa hoãn. |
 | [Đồng bộ nhiều thiết bị](#đồng-bộ-nhiều-thiết-bị) — Nhân viên đang online; signal/reconnect → tải lại theo purpose | FR-21; G09 | [multi-device-sync](spec-reconciliation.md#multi-device-sync) | Có code signal/poll; chưa có SLA nguồn cuối. |
-| [Tài khoản chủ và sở hữu](#tài-khoản-chủ-và-sở-hữu) — Xác minh email để tạo quán, sau đó dùng PIN trong POS | G05/G06 | [store-onboarding](spec-reconciliation.md#store-onboarding) | T06 có bằng chứng tạo quán. Khôi phục và chuyển chủ theo T08/T09. |
+| [Tài khoản chủ và sở hữu](#tài-khoản-chủ-và-sở-hữu) — Xác minh email để tạo quán, sau đó dùng PIN trong POS | G05/G06 | [store-onboarding](spec-reconciliation.md#store-onboarding) | T06 có bằng chứng tạo quán. Quên PIN chủ quán có trên bản demo từ 20/12/2026; các phần khôi phục khác và chuyển chủ theo T08/T09. |
 
 **Trạng thái chung:** các dòng có code không tự là đã nghiệm thu hoặc phát hành. E-UI kiểm candidate cùng tree với main; E-PH27 thuộc source cũ; E-BACKEND và deployment còn giữ gate. Từng quyết định được duyệt đọc tại hồ sơ chính, không suy cả danh mục đã được chủ dự án nghiệm thu từ việc đưa vào trang này. [Hồi quy tiểu luận](regression-map.md) nối phạm vi cũ, thay đổi và test/evidence cần đối chiếu.
 
@@ -194,7 +194,9 @@ Nguồn: [invalidation/reconnect](https://github.com/nguyentronglinh045/pos-cafe
 
 Ngày 17/11/2026, T06 đã có hai vòng thử OTP email thật trên Protected Preview với staging. Mỗi quán gắn một tài khoản chủ theo email đã xác minh. Một chủ có thể tạo nhiều quán trong hạn mức. OTP cấp quyền tạo quán cho lượt đó. Phiên POS được mở sau khi ghép thiết bị và nhập PIN. [Mô hình chủ và quán](data-model.md#danh-tính-chủ-và-tạo-quán-t06) · [Hai vòng TC-OWNER-104](workflow/tasks/g01-g10-t06-staging-inventory-2026-11-17.md).
 
-Bộ đặc tả owner đã có use cases, testplan và traceability. Quên/cấp lại Store Key, khôi phục PIN, đổi thông tin và chuyển chủ thuộc giai đoạn 2. Quy trình recovery operator tiếp tục theo phạm vi chuyển tiếp đã chốt. [Bộ đặc tả owner](../openspec/changes/add-owner-account-and-store-provisioning/proposal.md) · [Phụ thuộc T08/T09](workflow/g01-g10-plan.md).
+Bộ đặc tả owner đã có use cases, testplan và traceability. Quên/cấp lại Store Key, đổi thông tin và chuyển chủ thuộc giai đoạn 2. Quy trình recovery operator tiếp tục theo phạm vi chuyển tiếp đã chốt. [Bộ đặc tả owner](../openspec/changes/add-owner-account-and-store-provisioning/proposal.md) · [Phụ thuộc T08/T09](workflow/g01-g10-plan.md).
+
+**Quên PIN chủ quán** có trên bản demo từ 20/12/2026 ([PR #128](https://github.com/nguyentronglinh045/pos-cafe/pull/128), build `8cd7595`). Chỉ chủ quán dùng được: màn chọn nhân viên chỉ hiện "Quên mã PIN" khi chọn chủ quán, và máy phải đã ghép quán. Mã OTP gửi về email của chủ; hộp thoại không hiện địa chỉ email. Nghiệm thu một vòng trên domain demo với một quán thử: chủ quán nhận mã, đặt PIN mới và đăng nhập lại; chưa thử OTP sai, hết hạn hay gửi lại mã trên domain demo. [Quyết định DEC-PIN-07, DEC-PIN-08](../openspec/changes/add-employee-pin-attempt-limit/proposal.md) · [Kết quả nghiệm thu (PINL-T01)](../openspec/changes/add-employee-pin-attempt-limit/tasks.md).
 
 ## Seam: Có Code Nhưng CHƯA Dùng Trên UI
 
@@ -234,7 +236,7 @@ Nguồn nghiệp vụ đang dùng: [orderFlow.ts:250](https://github.com/nguyent
 | **G03 — Vai trò và quyền** | [Catalog/quyền](#role--permission), [quyết định](workflow/decisions.md#nghiệp-vụ-và-quyền) | Catalog15 có code; kiểm quản trị, trần quyền và audit đủ profiles. |
 | **G04 — Kiểm quyền tại DB** | [Spec access-control](spec-reconciliation.md#access-control), [R07 hosted](workflow/tasks/g01-g10-t06-owner-implementation-2026-11-11.md#r07-hosted-2026-11-15) | Có bằng chứng nền khóa quán T06; nghiệm thu quyền tổng thể còn mở. |
 | **G05 — Chủ quán, email, quyền tạo quán** | [Owner](#tài-khoản-chủ-và-sở-hữu) | Staging đã kiểm luồng OTP, ghép thiết bị và nhập PIN. Bản vá SQL/Edge (#32) và bộ smoke ghép quán (#30) đã vào `main`. Còn kiểm hồi quy trên bản ứng viên phát hành. |
-| **G06 — Recovery, thông tin chủ, chuyển sở hữu** | [Owner](#tài-khoản-chủ-và-sở-hữu), [quyết định chuyển tiếp](workflow/decisions.md#nghiệp-vụ-và-quyền) | Đã có đặc tả. T08/T09 còn chờ điều kiện triển khai. |
+| **G06 — Recovery, thông tin chủ, chuyển sở hữu** | [Owner](#tài-khoản-chủ-và-sở-hữu), [quyết định chuyển tiếp](workflow/decisions.md#nghiệp-vụ-và-quyền) | Đã có đặc tả. Quên PIN chủ quán đã lên bản demo ngày 20/12/2026 ([chi tiết](#tài-khoản-chủ-và-sở-hữu)); các phần khác của T08/T09 còn chờ điều kiện triển khai. |
 | **G07 — Đổi PIN mặc định lần đầu** | [Session](#store--session), [PIN delta](spec-reconciliation.md#employee-session) | Scope đã chốt owner bootstrap/recovery; có code, full gate còn mở. Không tự mở non-owner. |
 | **G08 — UI bàn, gọi món, thanh toán, mang đi** | [UI](#shared-ui-behavior), [E-UI](testing.md#bản-đồ-bằng-chứng) | B01–03 tích hợp/đã kiểm scope local; mang đi có chức năng, chưa có batch remake riêng được nhận hoàn tất. |
 | **G09 — Đồng bộ nhiều thiết bị** | [Realtime](#đồng-bộ-nhiều-thiết-bị) | Có signal/refetch, join-only còn giới hạn; cần bài đo/kiểm dịch vụ thật theo expected. |
