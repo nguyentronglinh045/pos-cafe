@@ -55,7 +55,7 @@ Các lời gọi sau MUST NOT tạo hay tăng số đếm, và giữ nguyên mã
 - nhân viên không tồn tại, thuộc quán khác hoặc đã vô hiệu: trả `INVALID_PIN`;
 - không có phiên quán (`AUTH_REQUIRED`) hoặc quán tạm ngưng (`STORE_SUSPENDED`).
 
-Số lần sai MUST NOT tự giảm theo thời gian. Ngoài PIN đúng, chỉ hết chặn (PINL-R3), tự đổi PIN đúng PIN hiện tại (PINL-R5) và đặt PIN mới (PINL-R6) đưa số lần sai về 0. Vô hiệu rồi kích hoạt lại nhân viên không đổi số lần sai.
+Số lần sai MUST NOT tự giảm theo thời gian. Ngoài PIN đúng, chỉ hết chặn (PINL-R3), tự đổi PIN đúng PIN hiện tại (PINL-R5) và đặt PIN mới trong các trường hợp ở PINL-R6 đưa số lần sai về 0. Vô hiệu rồi kích hoạt lại nhân viên không đổi số lần sai.
 
 #### Scenario: Hai máy cùng nhập sai một lúc
 
@@ -175,20 +175,24 @@ Phần quản lý nhân viên SHALL hiện câu báo của `INVALID_PIN` có c�
 - **WHEN** một yêu cầu đổi PIN với PIN hiện tại sai đã nhận `INVALID_PIN` với `failedAttempts = 3`, và người gọi gửi lại đúng yêu cầu đó
 - **THEN** server trả lại đúng phản hồi đã lưu và số lần sai vẫn là 3
 
-### Requirement: PINL-R6 — Đặt PIN mới gỡ chặn
+### Requirement: PINL-R6 — Đặt PIN mới và trạng thái chặn
 
-Khi một lối đặt PIN mới thật sự ghi PIN mới, server SHALL đưa số lần sai của nhân viên đó về 0 và gỡ chặn ngay, trong cùng transaction với bước ghi PIN:
-- đặt lại PIN trong quản trị nhân viên (`permission_admin_reset_pin`) với kết quả `applied`;
-- chủ quán đặt PIN mới bằng mã OTP qua Quên PIN (`owner_verify_pin_reset_otp`) thành công;
-- người vận hành khôi phục chủ quán (`private.permission_recover_owner`) với kết quả `applied`, kể cả khi PIN mới trùng PIN cũ, vì lối này luôn bắt đổi PIN ở lần đăng nhập sau;
-- chủ quán hoàn tất đổi PIN bắt buộc (`permission_complete_required_pin_change`) thành công (DEC-PIN-10 trong proposal).
+Khi một lối đặt PIN mới thật sự ghi PIN mới, server SHALL xử lý trạng thái đếm của nhân viên đó trong cùng transaction với bước ghi PIN, theo DEC-PIN-14 trong proposal:
+- nhân viên chưa bị chặn (1–9 lần sai): số lần sai về 0, ở mọi lối ghi PIN mới;
+- nhân viên vai trò `owner` đang bị chặn: số lần sai về 0 và chặn được gỡ ngay khi chủ quán đặt PIN mới bằng mã OTP qua Quên PIN (`owner_verify_pin_reset_otp`) thành công, khi người vận hành khôi phục chủ quán (`private.permission_recover_owner`) với kết quả `applied` (kể cả khi PIN mới trùng PIN cũ, vì lối này luôn bắt đổi PIN ở lần đăng nhập sau), hoặc khi chủ quán hoàn tất đổi PIN bắt buộc (`permission_complete_required_pin_change`) thành công (DEC-PIN-10);
+- nhân viên vai trò khác `owner` đang bị chặn: đặt lại PIN trong quản trị nhân viên (`permission_admin_reset_pin`) với kết quả `applied` ghi PIN mới, nhưng MUST NOT gỡ chặn, đổi số lần sai hay đổi giờ hết chặn. Từ giờ hết chặn, nhân viên đăng nhập bằng PIN mới.
 
 Đặt lại PIN trong quản trị với PIN mới trùng PIN hiện tại trả `noop` và MUST NOT đổi số lần sai hay giờ hết chặn. Lối đặt lại PIN bị từ chối (thiếu quyền, sai phiên bản, OTP sai, PIN trùng) MUST NOT đổi số lần sai hay giờ hết chặn. Ngoài khôi phục chủ quán với kết quả `applied` (DEC-PIN-05), không có lối nào gỡ chặn mà không ghi PIN mới.
 
 #### Scenario: Quản lý đặt PIN mới cho thu ngân đang bị chặn
 
 - **WHEN** Thu ngân A đang bị chặn tới 15:20 và quản lý có quyền đặt PIN mới khác PIN hiện tại lúc 15:12
-- **THEN** đặt lại PIN trả `applied`, và Thu ngân A đăng nhập được ngay bằng PIN mới lúc 15:13
+- **THEN** đặt lại PIN trả `applied`; đăng nhập bằng PIN mới lúc 15:13 trả `EMPLOYEE_PIN_LOCKED` với giờ hết chặn 15:20 và không tăng số lần sai; đăng nhập bằng PIN mới lúc 15:21 trả phiên làm việc
+
+#### Scenario: Quản lý đặt PIN mới cho thu ngân chưa bị chặn
+
+- **WHEN** Thu ngân A có 4 lần sai và quản lý có quyền đặt PIN mới khác PIN hiện tại
+- **THEN** đặt lại PIN trả `applied`, số lần sai của Thu ngân A về 0, và Thu ngân A đăng nhập được ngay bằng PIN mới
 
 #### Scenario: Đặt lại bằng đúng PIN hiện tại
 

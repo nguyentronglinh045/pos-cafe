@@ -1,6 +1,6 @@
 # Ma trận truy vết giới hạn số lần nhập sai PIN
 
-Viết ngày 20/12/2026. Cột trái là requirement trong `specs/`. "Requirement sửa" là requirement "Chọn nhân viên và xác minh PIN" của capability `employee-session`, được thay ở mục MODIFIED của [spec delta](specs/employee-session/spec.md). Q-PINL-16 và Q-PINL-17 đã chốt ngày 20/12/2026 (DEC-PIN-10, DEC-PIN-11), nên các ca phụ thuộc không còn dấu chờ. Bảy điểm của PINL-T00 cũng đã chốt (DEC-PIN-12, DEC-PIN-13); không còn ca nào chờ câu hỏi mở.
+Viết ngày 20/12/2026. Cột trái là requirement trong `specs/`. "Requirement sửa" là requirement "Chọn nhân viên và xác minh PIN" của capability `employee-session`, được thay ở mục MODIFIED của [spec delta](specs/employee-session/spec.md). Q-PINL-16 và Q-PINL-17 đã chốt ngày 20/12/2026 (DEC-PIN-10, DEC-PIN-11), nên các ca phụ thuộc không còn dấu chờ. Bảy điểm của PINL-T00 cũng đã chốt (DEC-PIN-12, DEC-PIN-13); không còn ca nào chờ câu hỏi mở. Ngày 20/12/2026 thêm DEC-PIN-14: PINL-R6 đổi tên và nội dung, TC-PINL-08, 32, 33 sửa, thêm TC-PINL-36.
 
 ## Requirement, use case và test case
 
@@ -12,8 +12,8 @@ Viết ngày 20/12/2026. Cột trái là requirement trong `specs/`. "Requiremen
 | PINL-R3 | Chặn 10 phút ở lần sai thứ 10 | FR-03 | UC-PINL-01, UC-PINL-02, UC-PINL-03 | TC-PINL-04, 06, 10, 11, 13, 16, 19, 23, 26, 29, 30, 32, 33 |
 | PINL-R4 | Màn nhập PIN khi nhân viên bị chặn | FR-03 | UC-PINL-02, UC-PINL-04 | TC-PINL-05, 10, 17, 20, 25, 26, 32, 33, 34 |
 | PINL-R5 | Lối tự đổi PIN của chủ quán dùng chung bộ đếm | FR-03 | UC-PINL-03 | TC-PINL-07, 13, 14, 18 |
-| PINL-R6 | Đặt PIN mới gỡ chặn | FR-03, FR-05 | UC-PINL-02, UC-PINL-03, UC-PINL-04 | TC-PINL-08, 10, 15, 27, 32 |
-| PINL-R7 | Lưu trữ và bảo vệ trạng thái đếm | NFR-02 | UC-PINL-06 | TC-PINL-24, 25 |
+| PINL-R6 | Đặt PIN mới và trạng thái chặn (DEC-PIN-14) | FR-03, FR-05 | UC-PINL-02, UC-PINL-03, UC-PINL-04 | TC-PINL-08, 10, 15, 27, 32, 33, 36 |
+| PINL-R7 | Lưu trữ và bảo vệ trạng thái đếm | NFR-02 | UC-PINL-06 | TC-PINL-24, 25, 36 |
 | PINL-R8 | Không còn lối cũ đi vòng qua bộ đếm | FR-03 | UC-PINL-06 | TC-PINL-27, 28 |
 | PINL-R9 | Phát hành giao diện trước, tương thích hai chiều | FR-03 | UC-PINL-01, UC-PINL-06 | TC-PINL-16, 17, 21, 28, 31, 33, 35 |
 | PINL-R10 | Ô PIN ở quản lý nhân viên chỉ nhận chữ số, tối đa 6 ký tự | FR-05 | UC-PINL-05 | TC-PINL-09, 22 |
@@ -25,9 +25,9 @@ Viết ngày 20/12/2026. Cột trái là requirement trong `specs/`. "Requiremen
 | UC-PINL-01 — Nhân viên nhập PIN để mở phiên | TC-PINL-01, 02, 03, 04, 06, 10, 11, 12, 16, 17, 19, 21, 23, 25, 26, 29, 31, 32, 33 |
 | UC-PINL-02 — Nhập PIN khi nhân viên đang bị chặn | TC-PINL-05, 10, 11, 16, 17, 20, 25, 26, 30, 32, 33, 34 |
 | UC-PINL-03 — Chủ quán tự đổi PIN | TC-PINL-07, 13, 14, 16, 18 |
-| UC-PINL-04 — Đặt PIN mới cho nhân viên đang bị chặn | TC-PINL-08, 10, 15, 32 |
+| UC-PINL-04 — Đặt PIN mới cho nhân viên đang bị chặn | TC-PINL-08, 10, 15, 32, 36 |
 | UC-PINL-05 — Nhập PIN ở màn quản lý nhân viên | TC-PINL-09, 14, 22 |
-| UC-PINL-06 — Người vận hành áp và gỡ SQL giới hạn PIN | TC-PINL-24, 27, 28, 35 |
+| UC-PINL-06 — Người vận hành áp và gỡ SQL giới hạn PIN | TC-PINL-24, 27, 28, 35, 36 |
 
 ## Luồng ngoại lệ và mã lỗi
 
