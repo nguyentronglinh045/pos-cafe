@@ -104,7 +104,11 @@ export type PermissionErrorCode =
   | "PERMISSION_REFRESH_UNAVAILABLE" | "OWNER_MIGRATION_REVIEW_REQUIRED"
   | "OWNER_RECOVERY_REVIEW_REQUIRED" | "BOOTSTRAP_CONFLICT"
   | "PIN_CHANGE_REQUIRED" | "PIN_REUSE_NOT_ALLOWED" | "PIN_CONFIRMATION_MISMATCH" | "INITIAL_SEED_ATTEMPT_STALE"
-  | "INITIAL_SEED_NOT_READY" | "STORE_SUSPENDED" | "OWNER_ROLE_REQUIRED";
+  | "INITIAL_SEED_NOT_READY" | "STORE_SUSPENDED" | "OWNER_ROLE_REQUIRED" | "EMPLOYEE_PIN_LOCKED";
+/** `INVALID_PIN` details once the server counts a wrong PIN (1 to 9 failures, the two numbers add up to 10). */
+export type PinAttemptDetails = { failedAttempts: number; remainingAttempts: number };
+/** `EMPLOYEE_PIN_LOCKED` details: server lock end, whole seconds left (1 to 600) and the store time zone. */
+export type PinLockoutDetails = { lockedUntil: string; retryAfterSeconds: number; storeTimezone: string };
 export type PermissionFieldErrors = Partial<Record<"name" | "pin" | "confirmPin", string>>;
 export type PermissionErrorDetails = {
   fieldErrors?: PermissionFieldErrors; missingPermissions?: PermissionCode[];

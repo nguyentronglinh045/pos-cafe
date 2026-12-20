@@ -1,7 +1,7 @@
 import { AppError } from "@/core/appError";
 import type { IAuthRepo } from "@/ports";
 import type { IForgotOwnerPinPort, IOwnerRecoveryPort, PinResetError, RotationConfirmation, RotationOtpResult } from "@/ports/ownerRecovery";
-import { mockPermissionRevokeSessions, mockPermissionSetPin } from "./permissionIdentityRepo";
+import { mockPermissionRevokeSessions, mockPermissionWritePin } from "./permissionIdentityRepo";
 import { mockPermissionSetPinChangeRequired, type MockPermissionState } from "./permissionState";
 
 /** Development fixture used by the rendered UI checks. It does not send mail. */
@@ -99,7 +99,7 @@ export function forgotOwnerPinFixture(state: MockPermissionState): IForgotOwnerP
 
       const employee = owner(employeeId);
       if (!employee) return { kind: "error", code: "OWNER_ROLE_REQUIRED" };
-      mockPermissionSetPin(state, employee.id, input.newPin);
+      mockPermissionWritePin(state, employee.id, input.newPin);
       mockPermissionSetPinChangeRequired(state, employee.id, false);
       mockPermissionRevokeSessions(state, employee.id);
       employee.permissionRevision++;

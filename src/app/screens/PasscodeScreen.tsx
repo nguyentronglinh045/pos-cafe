@@ -12,6 +12,8 @@ import { AppVersion } from "../components/AppVersion";
 import { usePairingAttemptStore } from "../pairingAttempt";
 import { PAIRING_EMBEDDED_BROWSER_HINT } from "@/core/pairingErrors";
 import { ForgotOwnerPinDialog } from "../components/ForgotOwnerPinDialog";
+import { formatCountdown, parsePinLockoutDetails, passcodePinErrorMessage, pinLockedMessage } from "@/core/pinAttemptLimit";
+import { pinLockoutKey, pinLockoutRemainingSeconds, usePinLockoutStore } from "../pinLockoutStore";
 export function PasscodeScreen() {
   const setScreen = useAppStore((state) => state.setScreen);
   const setCurrentEmployee = useAppStore((state) => state.setCurrentEmployee);
@@ -35,6 +37,26 @@ export function PasscodeScreen() {
   const loginGeneration = useRef(0);
   useEffect(() => () => { loginGeneration.current += 1; }, []);
   const selectedEmployeeIsVisible = visibleEmployees.some(employee => employee.id === selectedEmployeeId);
+  const lockStoreId = storeSession?.storeId ?? "";
+  const selectedLockKey = selectedEmployeeId ? pinLockoutKey(lockStoreId, selectedEmployeeId) : "";
+  const lockout = usePinLockoutStore((state) => (selectedLockKey ? state.entries.get(selectedLockKey) : undefined));
+  const lockEmployee = usePinLockoutStore((state) => state.lock);
+  const clearLockout = usePinLockoutStore((state) => state.clear);
+  const clearAllLockouts = usePinLockoutStore((state) => state.clearAll);
+  const [, setLockoutTick] = useState(0);
+  const lockoutSeconds = lockout ? pinLockoutRemainingSeconds(lockout) : 0;
+  const locked = !!lockout && lockoutSeconds > 0;
+  useEffect(() => {
+    if (!lockout) return;
+    // One tick a second while the selected employee is locked; stops on another employee or on leaving the screen.
+    const tick = () => {
+      if (pinLockoutRemainingSeconds(lockout) <= 0) clearLockout(selectedLockKey);
+      else setLockoutTick((value) => value + 1);
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [lockout, selectedLockKey, clearLockout]);
   const canCheckRecovery = !!forgotOwnerPin && !!pairedStoreId && selectedEmployeeIsVisible;
   const ownerPinEligibility = useQuery({
     queryKey: ["owner-pin-recovery-eligibility", pairedStoreId, selectedEmployeeId],
@@ -57,10 +79,13 @@ export function PasscodeScreen() {
   }, [selectedEmployeeIsVisible, visibleEmployees]);
 
   const verifyPin = () => {
-    if (verifyMutation.isPending || !navigator.onLine || !/^[0-9]{6}$/.test(pin)) return;
+    if (locked || verifyMutation.isPending || !navigator.onLine || !/^[0-9]{6}$/.test(pin)) return;
     const generation = ++loginGeneration.current;
+    const employeeId = selectedEmployeeId;
+    const lockKey = selectedLockKey;
+    const employeeName = visibleEmployees.find(employee => employee.id === employeeId)?.name ?? "";
     verifyMutation.mutate(
-      { employeeId: selectedEmployeeId, pin },
+      { employeeId, pin },
       {
         onSuccess: (session) => {
           if (generation !== loginGeneration.current) return;
@@ -77,13 +102,24 @@ export function PasscodeScreen() {
         },
         onError: (error) => {
           if (generation !== loginGeneration.current) return;
+          setPin("");
+          if (isAppError(error) && error.code === "EMPLOYEE_PIN_LOCKED") {
+            // P3 with a countdown when the server sent valid details; P4 otherwise. A lock does not shake the PIN box.
+            const details = parsePinLockoutDetails(error.cause);
+            if (details) {
+              setPinError("");
+              lockEmployee(lockKey, details);
+            } else {
+              setPinError(passcodePinErrorMessage(error.code, undefined, employeeName)!);
+            }
+            return;
+          }
           const msg = isAppError(error) && error.code === "INVALID_PIN"
-            ? "PIN không đúng. Vui lòng thử lại."
+            ? passcodePinErrorMessage(error.code, error.cause, employeeName)!
             : isAppError(error) && error.code === "AUTH_REQUIRED"
               ? "Phiên cửa hàng không còn hợp lệ. Vui lòng ghép quán lại."
               : toToastError(error);
           setPinError(msg);
-          setPin("");
           setShaking(true);
           setTimeout(() => setShaking(false), 500);
         },
@@ -97,6 +133,7 @@ export function PasscodeScreen() {
     unpairMutation.mutate(undefined, {
       onSuccess: () => {
         setCurrentEmployee(null);
+        clearAllLockouts();
         setPin("");
         setSelectedEmployeeId("");
         setScreen("landing");
@@ -111,16 +148,19 @@ export function PasscodeScreen() {
   };
 
   const appendPin = (value: string) => {
+    if (locked) return;
     setPinError("");
     setPin((current) => (current.length < 6 ? `${current}${value}` : current));
   };
 
   const backspace = () => {
+    if (locked) return;
     setPinError("");
     setPin((current) => current.slice(0, -1));
   };
 
-  const keypadButtonClass = "flex min-h-0 items-center justify-center rounded-pos border border-pos-line bg-pos-surface text-[clamp(18px,3dvh,38px)] font-extrabold text-pos-ink";
+  const keypadButtonClass = "flex min-h-0 items-center justify-center rounded-pos border border-pos-line bg-pos-surface text-[clamp(18px,3dvh,38px)] font-extrabold text-pos-ink disabled:cursor-not-allowed disabled:opacity-45";
+  const lockoutEmployeeName = visibleEmployees.find(employee => employee.id === selectedEmployeeId)?.name ?? "";
 
   return (
     <main
@@ -201,25 +241,34 @@ export function PasscodeScreen() {
         {/* Right — passcode entry, scales with the viewport, never scrolls */}
         <section className="flex min-h-0 items-center justify-center max-[700px]:items-start">
           <div className={clsx("flex h-full max-h-[min(86dvh,630px)] w-full max-w-[min(92%,560px)] flex-col gap-[clamp(8px,1.6dvh,22px)] max-[700px]:h-[300px] max-[700px]:max-h-none max-[700px]:max-w-none max-[700px]:gap-2", shaking && "animate-[pin-shake_0.45s_ease]")}>
-            <div className={clsx("flex h-[clamp(44px,8dvh,96px)] shrink-0 items-center justify-center gap-[clamp(8px,1vw,18px)] rounded-pos border border-pos-line bg-pos-surface", pinError && "border-pos-danger")} aria-label="PIN hiện tại">
+            <div className={clsx("flex h-[clamp(44px,8dvh,96px)] shrink-0 items-center justify-center gap-[clamp(8px,1vw,18px)] rounded-pos border border-pos-line bg-pos-surface", (pinError || locked) && "border-pos-danger")} aria-label="PIN hiện tại">
               {Array.from({ length: 6 }).map((_, index) => (
                 <span className={clsx("h-[clamp(10px,1.2dvh,18px)] w-[clamp(10px,1.2dvh,18px)] rounded-full transition-colors", index < pin.length ? "bg-pos-ink" : "bg-transparent")} key={index} />
               ))}
             </div>
-            {pinError && <p className="m-0 shrink-0 text-center text-[clamp(12px,1vw,16px)] font-semibold text-pos-danger">{pinError}</p>}
+            {locked && lockout ? (
+              <div className="grid shrink-0 gap-0.5 text-center">
+                <p className="m-0 text-[clamp(12px,1vw,16px)] font-semibold text-pos-danger" role="alert" data-testid="pin-lockout-message">
+                  {pinLockedMessage(lockoutEmployeeName, lockout.lockedUntil, lockout.storeTimezone)}
+                </p>
+                <p className="m-0 text-[clamp(12px,1vw,16px)] font-bold tabular-nums text-pos-ink" role="timer" aria-live="off" data-testid="pin-lockout-countdown">
+                  {`Còn ${formatCountdown(lockoutSeconds)}`}
+                </p>
+              </div>
+            ) : pinError && <p className="m-0 shrink-0 text-center text-[clamp(12px,1vw,16px)] font-semibold text-pos-danger" data-testid="pin-error">{pinError}</p>}
 
             <div className="grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-[clamp(6px,1.2dvh,18px)]">
               {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((value) => (
-                <button className={keypadButtonClass} data-testid={`pin-${value}`} key={value} onClick={() => appendPin(value)}>
+                <button className={keypadButtonClass} data-testid={`pin-${value}`} key={value} disabled={locked} onClick={() => appendPin(value)}>
                   {value}
                 </button>
               ))}
-              <button className={keypadButtonClass} onClick={backspace} aria-label="Xoá ký tự">⌫</button>
-              <button className={keypadButtonClass} data-testid="pin-0" onClick={() => appendPin("0")}>0</button>
+              <button className={keypadButtonClass} data-testid="pin-backspace" disabled={locked} onClick={backspace} aria-label="Xoá ký tự">⌫</button>
+              <button className={keypadButtonClass} data-testid="pin-0" disabled={locked} onClick={() => appendPin("0")}>0</button>
               <Button
                 variant="contained"
                 data-testid="unlock-button"
-                disabled={!selectedEmployeeId || pin.length !== 6 || verifyMutation.isPending || !navigator.onLine}
+                disabled={locked || !selectedEmployeeId || pin.length !== 6 || verifyMutation.isPending || !navigator.onLine}
                 onClick={verifyPin}
                 className="!min-h-0 !rounded-pos !text-[clamp(14px,1.3vw,24px)] !font-bold"
               >
@@ -245,7 +294,10 @@ export function PasscodeScreen() {
           requestOtp={requestId => forgotOwnerPin.requestOtp(recoveryTarget.employeeId, requestId)}
           resetPin={input => forgotOwnerPin.resetPin(recoveryTarget.employeeId, input)}
           onClose={() => setRecoveryTarget(null)}
-          onReset={() => { setPin(""); setPinError(""); setRecoveryTarget(null); }} />
+          onReset={() => {
+            clearLockout(pinLockoutKey(lockStoreId, recoveryTarget.employeeId));
+            setPin(""); setPinError(""); setRecoveryTarget(null);
+          }} />
       )}
     </main>
   );

@@ -25,6 +25,7 @@ export const permissionErrorMessages: Record<PermissionErrorCode, string> = {
   PIN_REUSE_NOT_ALLOWED: "PIN mới phải khác PIN tạm đang dùng.",
   PIN_CONFIRMATION_MISMATCH: "Hai lần nhập PIN mới chưa khớp.",
   INITIAL_SEED_ATTEMPT_STALE: "Tiến trình dữ liệu mẫu đã thay đổi. Kiểm tra trạng thái trước khi thử lại.",
+  EMPLOYEE_PIN_LOCKED: "Đăng nhập bằng PIN của nhân viên này đang tạm bị chặn.",
 };
 
 export const permissionError = (code: PermissionErrorCode, details?: PermissionErrorDetails): AppError =>

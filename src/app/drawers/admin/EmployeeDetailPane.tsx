@@ -12,6 +12,7 @@ import {
   type PermissionEmployeeErrors,
   type PermissionEmployeeForm,
 } from "@/features/admin/permissionEmployeeFlow";
+import { pinInputValue } from "@/core/pinAttemptLimit";
 const toggleClass =
   "relative h-5 w-9 shrink-0 appearance-none rounded-full bg-pos-line before:absolute before:left-0.5 before:top-0.5 before:h-4 before:w-4 before:rounded-full before:bg-white checked:bg-pos-primary checked:before:translate-x-4 disabled:opacity-50";
 export function EmployeeDetailPane(p: {
@@ -225,7 +226,7 @@ export function EmployeeDetailPane(p: {
                 inputMode: "numeric",
               }}
               onChange={(e) => {
-                set({ currentPin: e.target.value });
+                set({ currentPin: pinInputValue(e.target.value) });
                 p.setErrors((x) => ({ ...x, currentPin: undefined }));
               }}
             />
@@ -243,7 +244,7 @@ export function EmployeeDetailPane(p: {
                 inputMode: "numeric",
               }}
               onChange={(e) => {
-                set({ newPin: e.target.value });
+                set({ newPin: pinInputValue(e.target.value) });
                 p.setErrors((x) => ({ ...x, pin: undefined }));
               }}
             />
@@ -259,7 +260,7 @@ export function EmployeeDetailPane(p: {
                 inputMode: "numeric",
               }}
               onChange={(e) => {
-                set({ confirmPin: e.target.value });
+                set({ confirmPin: pinInputValue(e.target.value) });
                 p.setErrors((x) => ({ ...x, confirmPin: undefined }));
               }}
             />

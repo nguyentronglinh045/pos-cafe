@@ -1,0 +1,91 @@
+name: PIN attempt limit SQL contracts
+# add-employee-pin-attempt-limit (PINL-T04c) on real PostgreSQL 16. The test applies
+# employee-pin-attempt-limit.sql itself (guard block, fingerprints), runs every SQL case,
+# including TC-PINL-23 with two concurrent connections, and ends with the rollback file.
+# Disposable service container on the runner; no hosted database, no secrets.
+on:
+  push:
+    branches: ['feat/employee-pin-attempt-limit-*', 'claude/feat-employee-pin-attempt-limit-*']
+  pull_request:
+    paths:
+      - '.github/workflows/pin-attempt-limit-sql.yml'
+      - 'supabase/migrations/**'
+      - 'supabase/candidate/**'
+      - 'tests/contracts/ownerProvisioning.setup.local.mjs'
+      - 'tests/contracts/employeePinAttemptLimit.local.test.mjs'
+      - 'scripts/permission-activation-*.mjs'
+      - 'scripts/owner-provisioning-bundle.mjs'
+      - 'scripts/permission-operator-error.mjs'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pin-attempt-limit-sql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: PIN attempt limit SQL contracts on PostgreSQL 16
+    if: github.repository_id == '1263057386'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16.15-bookworm
+        env:
+          POSTGRES_DB: pos_cafe_t06_contract_pinl
+          POSTGRES_PASSWORD: pinl-ci-fixture-only
+        ports: [127.0.0.1:55491:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pos_cafe_t06_contract_pinl"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      DSN: postgresql://postgres:pinl-ci-fixture-only@127.0.0.1:55491/pos_cafe_t06_contract_pinl
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Install dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build the contract schema
+        env:
+          POS_CAFE_T06_TEST_DSN: ${{ env.DSN }}
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          node tests/contracts/ownerProvisioning.setup.local.mjs
+          # Base chain only. The contract applies employee-pin-attempt-limit.sql itself.
+          for file in owner-store-key-rotation.sql owner-store-key-rotation-otp.sql owner-store-key-rotation-mail.sql \
+            owner-store-key-forgot.sql owner-store-key-forgot-receipt.sql owner-forgot-pin.sql; do
+            docker exec -i "$POSTGRES_CONTAINER" psql -X -q -v ON_ERROR_STOP=1 -U postgres -d pos_cafe_t06_contract_pinl \
+              < "$GITHUB_WORKSPACE/supabase/candidate/$file"
+          done
+          docker exec "$POSTGRES_CONTAINER" psql -X -A -t -U postgres -d pos_cafe_t06_contract_pinl -c 'select version()'
+      - name: Run the PIN attempt limit contracts
+        env:
+          POS_CAFE_PINL_TEST_DSN: ${{ env.DSN }}
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=spec tests/contracts/employeePinAttemptLimit.local.test.mjs | tee "$RUNNER_TEMP/pinl.txt"
+          # The concurrent cases and the apply/rollback guard cases are proven only here, so a skip,
+          # a todo or a renamed or removed case must fail the job, not pass it quietly.
+          grep -qx 'ℹ skipped 0' "$RUNNER_TEMP/pinl.txt"
+          grep -qx 'ℹ todo 0' "$RUNNER_TEMP/pinl.txt"
+          for name in 'TC-PINL-23 (a)' 'TC-PINL-23 (b)' 'TC-PINL-23 (c)' 'TC-PINL-23 (d)' 'TC-PINL-27 (1-3)' \
+            'TC-PINL-28 (1)' 'TC-PINL-28 (2)' 'TC-PINL-28 (3), TC-PINL-27 (4)' 'TC-PINL-28 (4, 5)'; do
+            grep -qF "✔ $name:" "$RUNNER_TEMP/pinl.txt"
+          done
+          {
+            echo '# PIN attempt limit SQL contracts'
+            echo
+            echo '```'
+            grep -E '^\s*(✔|✖|﹣)|^ℹ (tests|pass|fail|skipped|todo)' "$RUNNER_TEMP/pinl.txt" || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
