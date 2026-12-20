@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   code: "INVALID_PIN" as AppErrorCode,
   queue: [] as Outcome[],
   calls: [] as { employeeId: string; pin: string }[],
+  unpairs: 0,
 }));
 vi.mock("@/features/session", () => ({
   useActiveEmployeesQuery: () => ({ data: [
@@ -23,7 +24,8 @@ vi.mock("@/features/session", () => ({
     { id: "cashier-b", name: "Thu ngân B" },
   ], isLoading: false }),
   useStoreSessionQuery: () => ({ data: { session: { storeNo: 1, storeId: "store-a", status: "active" } } }),
-  useUnpairStoreMutation: () => ({ mutate: vi.fn() }),
+  useUnpairStoreMutation: () => ({ isPending: false,
+    mutate: (_input: undefined, options: { onSuccess: () => void }) => { state.unpairs += 1; options.onSuccess(); } }),
   useVerifyEmployeeMutation: () => ({ isPending: false,
     mutate: (request: { employeeId: string; pin: string },
       options: { onError: (error: Error) => void; onSuccess: (session: unknown) => void }) => {
@@ -66,6 +68,7 @@ beforeEach(() => {
   state.code = "INVALID_PIN";
   state.queue = [];
   state.calls = [];
+  state.unpairs = 0;
   usePinLockoutStore.getState().clearAll();
 });
 afterEach(() => {
@@ -97,11 +100,26 @@ describe("TC-PINL-03 P1 and P2", () => {
       const expected = n <= 5 ? "PIN không đúng. Vui lòng thử lại."
         : `PIN không đúng. Bạn đã nhập sai ${n} lần. Sai thêm ${10 - n} lần, đăng nhập bằng PIN sẽ bị chặn 10 phút.`;
       expect(screen.getByTestId("pin-error")).toHaveTextContent(expected);
+      // The PIN box is empty again after every attempt.
+      expect(screen.getByLabelText("PIN hiện tại").querySelectorAll(".bg-pos-ink")).toHaveLength(0);
       expect(screen.getByTestId("unlock-button")).toBeDisabled();
       for (const key of keypad().slice(0, 11)) expect(key).toBeEnabled();
       expect(screen.queryByTestId("pin-lockout-message")).not.toBeInTheDocument();
     }
     expect(state.calls).toHaveLength(9);
+  });
+});
+
+describe("unpairing the device", () => {
+  it("drops every remembered PIN lockout", () => {
+    state.queue = [locked(lockout)];
+    renderScreen();
+    submit("cashier-a");
+    expect(screen.getByTestId("pin-lockout-message")).toBeVisible();
+    expect(usePinLockoutStore.getState().entries.size).toBe(1);
+    fireEvent.click(screen.getByText("Gỡ ghép thiết bị này"));
+    expect(state.unpairs).toBe(1);
+    expect(usePinLockoutStore.getState().entries.size).toBe(0);
   });
 });
 

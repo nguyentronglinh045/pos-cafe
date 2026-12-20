@@ -212,13 +212,11 @@ export class MockPermissionIdentityRepo implements IPermissionSessionRepo {
     const accepted = previewPin ? (await previewPin) ?? (store.pins.get(employeeId) === pin) : store.pins.get(employeeId) === pin;
     if (!this.state.paired || employee.storeId !== this.state.storeId)
       throw new AppError("INVALID_PIN", "PIN không đúng.");
-    if (!accepted) {
-      const now = this.state.now();
-      // The lock may have been set while the preview check awaited; it is never extended.
-      const current = currentAttempts(this.state, employee.id, now);
-      if (current?.lockedUntil) throw lockedError(this.state, current.lockedUntil, now);
-      throw failedAttempt(this.state, employee.id, now, "PIN không đúng.");
-    }
+    const now = this.state.now();
+    // The lock may have been set while the preview check awaited; it is never extended or cleared here.
+    const current = currentAttempts(this.state, employee.id, now);
+    if (current?.lockedUntil) throw lockedError(this.state, current.lockedUntil, now);
+    if (!accepted) throw failedAttempt(this.state, employee.id, now, "PIN không đúng.");
     store.attempts.delete(employee.id);
     if (!this.state.catalog.roles.some(role => role.code === employee.role && role.enabled))
       throw permissionError("EMPLOYEE_ROLE_UNAVAILABLE");

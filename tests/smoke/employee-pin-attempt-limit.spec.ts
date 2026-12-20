@@ -9,6 +9,7 @@ const CASHIER = "30000000-0000-4000-8000-000000000013";
 const WAITER = "30000000-0000-4000-8000-000000000014";
 const START = new Date("2026-12-21T08:10:00.000Z");
 const LOCK_AT = new Date("2026-12-21T08:12:00.000Z");
+const OWNER_LOCK_AT = new Date("2026-12-21T08:15:00.000Z");
 const WRONG = "000000";
 
 async function enterPin(passcode: Locator, pin: string) {
@@ -85,9 +86,11 @@ test("ten wrong PINs lock only that employee and Forgot PIN unlocks the owner", 
   // Step 3: the owner is locked too, and Forgot PIN stays available and clears the lock.
   await passcode.getByTestId(`employee-${OWNER}`).click();
   await wrongUntilWarning(passcode, "owner");
+  await page.clock.pauseAt(OWNER_LOCK_AT);
   await enterPin(passcode, WRONG);
-  await expect(message).toContainText(`PIN của ${ownerName} đang bị chặn tới `);
+  await expect(message).toHaveText(`PIN của ${ownerName} đang bị chặn tới 15:25.`);
   await expectKeypad(passcode, false);
+  await page.clock.resume();
   const recovery = passcode.getByTestId("forgot-owner-pin");
   await expect(recovery).toBeEnabled();
   await recovery.click();

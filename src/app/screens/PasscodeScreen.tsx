@@ -247,11 +247,11 @@ export function PasscodeScreen() {
               ))}
             </div>
             {locked && lockout ? (
-              <div className="grid shrink-0 gap-0.5 text-center" role="alert">
-                <p className="m-0 text-[clamp(12px,1vw,16px)] font-semibold text-pos-danger" data-testid="pin-lockout-message">
+              <div className="grid shrink-0 gap-0.5 text-center">
+                <p className="m-0 text-[clamp(12px,1vw,16px)] font-semibold text-pos-danger" role="alert" data-testid="pin-lockout-message">
                   {pinLockedMessage(lockoutEmployeeName, lockout.lockedUntil, lockout.storeTimezone)}
                 </p>
-                <p className="m-0 text-[clamp(12px,1vw,16px)] font-bold tabular-nums text-pos-ink" data-testid="pin-lockout-countdown">
+                <p className="m-0 text-[clamp(12px,1vw,16px)] font-bold tabular-nums text-pos-ink" role="timer" aria-live="off" data-testid="pin-lockout-countdown">
                   {`Còn ${formatCountdown(lockoutSeconds)}`}
                 </p>
               </div>

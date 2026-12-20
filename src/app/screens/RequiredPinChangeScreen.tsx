@@ -5,6 +5,7 @@ import { usePorts } from "@/features/shared/portsContext";
 import { usePermissionSession } from "@/features/shared/permissionSession";
 import { useAppStore } from "../useAppStore";
 import { useUnpairStoreMutation } from "@/features/session";
+import { usePinLockoutStore } from "../pinLockoutStore";
 
 const SESSION_ENDED = "Phiên nhân viên không còn hợp lệ. Vui lòng đăng nhập lại.";
 const LOST_ACK = "Chưa xác nhận được việc đổi PIN. Vui lòng đăng nhập lại bằng PIN mới; nếu chưa được, thử lại bằng PIN tạm.";
@@ -172,6 +173,8 @@ export function RequiredPinChangeScreen() {
     setScreen("landing");
     const generation = usePermissionSession.getState().generation;
     void unpairStore.mutateAsync().then(() => {
+      // Unpairing the device drops every PIN lockout this page remembers (design "Màn nhập PIN").
+      usePinLockoutStore.getState().clearAll();
       const session = usePermissionSession.getState();
       const screen = useAppStore.getState().screen;
       if (session.generation === generation && !session.requiredPinSession && !session.session
