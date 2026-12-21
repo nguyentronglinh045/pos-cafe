@@ -108,6 +108,8 @@ Nguồn: [PaymentDrawer.tsx:47](https://github.com/nguyentronglinh045/pos-cafe/b
 
 **Luồng đã chốt ngày 03/12.** Người có cả `order.create` và `payment.take` vào thẳng chọn món. Nút Thanh toán đầu mở màn thu tiền; Quay lại giữ giỏ, thoát hẳn hoặc F5 trước xác nhận bỏ nháp. Khi xác nhận thành công, quán có một đơn đã trả, bàn `null`, cùng một khoản thu. Có thể in bill sau đó và tra đơn mang nhãn “Mang đi” ở Lịch sử chung. [Đặc tả F04/T11](../openspec/changes/streamline-takeaway-checkout/specs/takeaway-checkout/spec.md)
 
+**Màn thu tiền dùng chung với tại bàn (21/12/2026, [PR #139](https://github.com/nguyentronglinh045/pos-cafe/pull/139) chưa merge vào `main`).** Bán mang đi và thanh toán tại bàn mở cùng một màn thanh toán với cùng bố cục: cột hóa đơn có dòng "Tổng đơn" và "Thanh toán lần này"; cột thu tiền có tiêu đề "Phương thức thanh toán", danh sách Tiền mặt/Thẻ/Chuyển khoản/QR (chỉ Tiền mặt dùng được), ô tiền khách đưa, nút tiền nhanh và bàn phím số. Ở màn hình hẹp, hai luồng xếp cùng một cột như nhau. Riêng mang đi không có ô chọn món, nút tăng số lượng thanh toán và nút "In tạm tính", vì F04 thu toàn đơn và không in tạm; số lượng hiện dạng `× n`, ghi chú cuối cột thu tiền là "Đơn mang đi thu toàn bộ một lần bằng tiền mặt.", và nút Quay lại trả về giỏ. Trước đó màn mang đi ẩn thêm danh sách phương thức và dòng "Tổng đơn", đổi tiêu đề thành "Tiền mặt" và có bố cục hai cột riêng ở màn hẹp. [Hồ sơ thay đổi](workflow/tasks/t11-f04-ban-mang-di-2026-12-03.md#đồng-bộ-màn-thu-tiền-với-tại-bàn-ngày-21122026)
+
 **Hành vi đã đối chiếu trên `main@17c6adf`, trước khi triển khai F04 mới:**
 
 - Xem danh sách order takeaway đang mở.
