@@ -1,0 +1,3 @@
+# SQL candidate files are applied by pasting or psql; their function bodies are checked by MD5,
+# so they must keep LF line endings on every checkout, including Windows with core.autocrlf=true.
+supabase/candidate/*.sql text eol=lf

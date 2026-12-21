@@ -27,6 +27,8 @@ const approved = {
   INITIAL_SEED_NOT_READY: "Quán đang chuẩn bị dữ liệu mẫu.",
   STORE_SUSPENDED: "Quán đang tạm ngưng nên chưa thực hiện được thao tác này.",
   OWNER_ROLE_REQUIRED: "Chỉ tài khoản chủ quán mới thực hiện được thao tác này.",
+  // add-employee-pin-attempt-limit, design "Mã lỗi mới".
+  EMPLOYEE_PIN_LOCKED: "Đăng nhập bằng PIN của nhân viên này đang tạm bị chặn.",
 } as const;
 
 describe("TC-PERM-56 approved Vietnamese permission error catalog", () => {

@@ -3,6 +3,7 @@ import { ShieldAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { AppError } from "@/core/appError";
+import { selfPinErrorMessage } from "@/core/pinAttemptLimit";
 import type { EmployeeAdminView, EmployeePermissionPatch } from "@/domain/permissions";
 import {
   usePermission,
@@ -159,6 +160,7 @@ function EmployeesDrawer() {
     );
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
+    let selfPinChange = false;
     try {
       if (selectedId === "new") {
         if (!canManage) return;
@@ -218,6 +220,7 @@ function EmployeesDrawer() {
       }
       if (form.newPin) {
         if (ownerSelf) {
+          selfPinChange = true;
           const changed = await mutations.changeOwnPin.mutateAsync({
             requestId: createRequestId(),
             expectedRevision: revision,
@@ -258,7 +261,9 @@ function EmployeesDrawer() {
     } catch (error) {
       if (!isCurrent()) return;
       fieldErrors(error);
-      toast.error(toToastError(error));
+      // DEC-PIN-11: the owner's own PIN change words wrong-PIN warnings and locks itself.
+      const selfPinMessage = selfPinChange && error instanceof AppError ? selfPinErrorMessage(error.code, error.cause) : null;
+      toast.error(selfPinMessage ?? toToastError(error));
     }
   };
   if (!allowed || !catalog || !actor)
