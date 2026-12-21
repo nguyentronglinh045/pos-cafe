@@ -574,9 +574,27 @@ export const remakeStyles = plugin(({ addBase, addComponents }) => {
     "font-weight": "600"
   },
   ".ui-remake .order-number": {
+    "flex": "none",
     "font-size": "12px",
     "line-height": "20px",
     "color": "var(--muted)"
+  },
+  ".ui-remake .order-card.carried-over": {
+    "border-color": "var(--warning)"
+  },
+  ".ui-remake .order-card.carried-over .order-number": {
+    "color": "var(--warning)",
+    "font-weight": "600"
+  },
+  ".ui-remake .order-carry-note": {
+    "justify-self": "start",
+    "padding": "2px 8px",
+    "border-radius": "6px",
+    "background": "color-mix(in srgb, var(--warning) 10%, var(--surface))",
+    "color": "var(--warning)",
+    "font-size": "11px",
+    "line-height": "18px",
+    "font-weight": "500"
   },
   ".ui-remake .order-status": {
     "display": "inline-flex",
