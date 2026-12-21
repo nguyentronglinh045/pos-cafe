@@ -68,6 +68,22 @@ it("keeps an overlong takeaway note in the cart until it is corrected", async ()
   expect(register).not.toHaveBeenCalled();
 });
 
+it("shows takeaway payment with the dine-in layout but without partial payment controls", async () => {
+  await openPayment();
+  const cashier = screen.getByTestId("payment-cashier-console");
+  expect(cashier).toHaveTextContent("Phương thức thanh toán");
+  expect(screen.getByTestId("payment-method-list")).toBeInTheDocument();
+  expect(screen.getByTestId("b03-method-cash")).toBeEnabled();
+  for (const method of ["card", "transfer", "qr"]) expect(screen.getByTestId(`b03-method-${method}`)).toBeDisabled();
+  expect(screen.getByTestId("payment-order-total-value")).toHaveTextContent("30.000");
+  expect(cashier).toHaveTextContent("Đơn mang đi thu toàn bộ một lần bằng tiền mặt.");
+  expect(cashier).not.toHaveTextContent("thanh toán một phần");
+  for (const testId of ["pay-select-all", "pay-item-checkbox", "pay-item-plus", "print-provisional-button"]) {
+    expect(screen.queryByTestId(testId)).toBeNull();
+  }
+  expect(screen.getByTestId("b03-quantity")).toHaveTextContent("× 1");
+});
+
 it("requires review and a new confirmation when the takeaway quote changes", async () => {
   const { business, item, register } = await openPayment();
   item.price = 35_000;
