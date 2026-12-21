@@ -1,6 +1,6 @@
 # Ca kiểm thử giới hạn số lần nhập sai PIN
 
-**Trạng thái.** Kế hoạch ngày 20/12/2026, chưa có ca nào được viết hay chạy. Cột "Nơi hiện thực" điền khi viết test. Kết quả chạy ghi ở biên bản bàn giao, gắn source và môi trường. Kết quả trên mock hoặc PostgreSQL thử không thay cho staging hay bản demo.
+**Trạng thái.** Kế hoạch ngày 20/12/2026. Cập nhật 21/12/2026: các ca tự động đã viết và chạy trong [PR #134](https://github.com/nguyentronglinh045/pos-cafe/pull/134) và [PR #136](https://github.com/nguyentronglinh045/pos-cafe/pull/136); TC-PINL-31 (c), TC-PINL-32 đã chạy trên Preview dùng staging, kết quả ở [biên bản nghiệm thu](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md); TC-PINL-33 và TC-PINL-35 chưa chạy. Cột "Nơi hiện thực" của các ca tự động chưa điền lại theo code; tên ca trong file test là nguồn đối chiếu. Kết quả chạy ghi ở biên bản bàn giao, gắn source và môi trường. Kết quả trên mock hoặc PostgreSQL thử không thay cho staging hay bản demo.
 
 **Dữ liệu chung.**
 - **Quán A:** `status = active`, `store_settings.timezone = 'Asia/Ho_Chi_Minh'`. **Quán B:** `active`.
@@ -25,7 +25,7 @@
 - Chỉ dùng quán thử #0032 trên staging, nhân viên thử "Thu ngân thử PINL" do Linh tạo và đặt PIN. AI không biết PIN đúng.
 - AI chỉ nhập PIN sai `000000` và chỉ trên bản Preview dùng staging. Ngoại lệ duy nhất là bước 7 của TC-PINL-32: script của AI gọi thẳng RPC trên staging bằng phiên quán của bản Preview; bước này cần Linh đồng ý riêng ngay trước khi chạy, và không ghi JWT hay token của phiên quán vào log, biên bản hay chat. Trên domain demo, AI không nhập email, OTP hay PIN (DEC-PIN-08 câu 15); Linh nhập. Bước cần PIN đúng, OTP hay Store Key do Linh làm.
 - AI đọc database staging ở chế độ chỉ đọc. Không ghi PIN, token, khóa hay URL staging chưa che vào biên bản, commit hay chat.
-- Dọn sau khi chạy: Linh đăng nhập đúng PIN một lần hoặc đặt PIN mới cho nhân viên thử, để số lần sai về 0 (số đếm không tự giảm; chờ hết chặn chỉ xóa dòng đang bị chặn). Làm cả sau bước 7 của TC-PINL-32. Không xóa dữ liệu.
+- Dọn sau khi chạy: Linh đăng nhập đúng PIN một lần, hoặc đặt PIN mới cho nhân viên thử khi nhân viên chưa bị chặn, để số lần sai về 0 (số đếm không tự giảm; chờ hết chặn chỉ xóa dòng đang bị chặn; từ DEC-PIN-14 đặt PIN mới không gỡ chặn nhân viên thử). Làm cả sau bước 7 của TC-PINL-32. Không xóa dữ liệu.
 
 ## Luồng chính
 
@@ -110,20 +110,23 @@ Tích hợp SQL + đơn vị mock · PINL-R5 · UC-PINL-03
   - Mock cho cùng kết quả.
 - **Nơi hiện thực.** Chưa viết.
 
-### TC-PINL-08 — Đặt PIN mới gỡ chặn
+### TC-PINL-08 — Đặt PIN mới và trạng thái chặn
 Tích hợp SQL + đơn vị mock · PINL-R6 · UC-PINL-04
-- **Tiền điều kiện.** Nhân viên mục tiêu bị chặn tới `T0 + 600 giây`. Đồng hồ `T0 + 120 giây`.
+- **Tiền điều kiện.** Nhân viên mục tiêu bị chặn tới `T0 + 600 giây`, trừ (f). Đồng hồ `T0 + 120 giây`.
 - **Dữ liệu thử và các bước.**
-  - (a) Quản lý A1 gọi `permission_admin_reset_pin` cho Thu ngân A với `newPin = 444444`.
+  - (a) Quản lý A1 gọi `permission_admin_reset_pin` cho Thu ngân A với `newPin = 444444`. Theo DEC-PIN-14: sau đó gọi `permission_start_session` với `444444` lúc `T0 + 130 giây`, rồi lúc `T0 + 601 giây`.
+  - (f) Thu ngân A có 4 lần sai, không bị chặn; Quản lý A1 gọi `permission_admin_reset_pin` với `newPin = 444444`; gọi `permission_start_session` với `444444` lúc `T0 + 130 giây`.
   - (b) Chủ A đặt PIN `555555` qua `owner_verify_pin_reset_otp` với mã OTP đúng của bộ dựng hợp đồng Quên PIN.
   - (c) Người vận hành gọi `private.permission_recover_owner` với role `pos_owner_recovery`, `newPin = 666666`.
   - (d) Như (c) nhưng `newPin` bằng PIN hiện tại của Chủ A.
   - (e) Chủ A có cờ đổi PIN bắt buộc, đăng nhập phiên `required_pin_change` trước khi bị chặn bởi người khác, rồi gọi `permission_complete_required_pin_change` với `newPin = 777777`. Kỳ vọng theo DEC-PIN-10.
-  - Sau mỗi biến thể, gọi `permission_start_session` với PIN mới (với (d) là PIN hiện tại) lúc `T0 + 130 giây`.
+  - Với (b) đến (e), sau mỗi biến thể gọi `permission_start_session` với PIN mới (với (d) là PIN hiện tại) lúc `T0 + 130 giây`.
 - **Kết quả mong đợi.**
-  - (a), (b), (c), (e): lối đặt trả thành công (`applied`, hoặc `{"ok": true}` với Quên PIN); dòng đếm của nhân viên bị xóa trong cùng transaction; đăng nhập sau đó trả `ok: true` (với (c) là phiên `required_pin_change`).
+  - (a): đặt lại trả `applied`; dòng đếm giữ nguyên `failed_count = 10`, `locked_until = T0 + 600 giây`. Đăng nhập lúc `T0 + 130 giây` trả `EMPLOYEE_PIN_LOCKED` với `retryAfterSeconds = 470`, dòng đếm không đổi. Đăng nhập lúc `T0 + 601 giây` trả `ok: true`; không còn dòng đếm.
+  - (f): đặt lại trả `applied`; dòng đếm bị xóa trong cùng transaction; đăng nhập trả `ok: true`.
+  - (b), (c), (e): lối đặt trả thành công (`applied`, hoặc `{"ok": true}` với Quên PIN); dòng đếm của chủ quán bị xóa trong cùng transaction; đăng nhập sau đó trả `ok: true` (với (c) là phiên `required_pin_change`).
   - (d): khôi phục trả `applied`, `credentialChanged = false`; dòng đếm bị xóa; đăng nhập trả phiên `required_pin_change`.
-  - Mock cho cùng kết quả với (a), (b), (c), (d) qua `mockPermissionWritePin`.
+  - Mock cho cùng kết quả với (a), (b), (c), (d), (f) qua `mockPermissionWritePin`.
 - **Nơi hiện thực.** Chưa viết.
 
 ### TC-PINL-09 — Ô PIN ở màn quản lý nhân viên chỉ nhận chữ số
@@ -414,17 +417,21 @@ E2E trên Preview dùng staging · requirement sửa, PINL-R1 đến PINL-R4, PI
   2. AI đọc chỉ đọc dòng đếm của nhân viên thử.
   3. AI tải lại trang, chọn nhân viên thử, nhập `000000` một lần.
   4. Linh đăng nhập một nhân viên khác của quán thử trên cùng máy.
-  5. Linh đặt PIN mới cho nhân viên thử trong quản trị, rồi đăng nhập nhân viên thử bằng PIN mới.
+  5. Theo DEC-PIN-14, sau khi áp `employee-pin-lock-holds.sql` (PINL-T14):
+     - (a) Khi nhân viên thử đang bị chặn, Linh đặt PIN mới cho nhân viên thử trong quản trị. AI đọc chỉ đọc dòng đếm. Linh tải lại trang, chọn nhân viên thử, nhập PIN mới một lần.
+     - (b) Sau giờ hết chặn, Linh đăng nhập nhân viên thử bằng PIN mới.
+     - (c) AI nhập `000000` ba lần cho nhân viên thử. Linh đặt PIN mới khác cho nhân viên thử trong quản trị. AI đọc chỉ đọc dòng đếm. Linh đăng nhập nhân viên thử bằng PIN vừa đặt.
   6. AI đọc chỉ đọc dòng đếm.
-  7. AI chạy script gửi một lời gọi `permission_start_session` cho nhân viên thử với PIN `000000` và header `Prefer: tx=rollback`, bằng phiên quán của bản Preview; đọc chỉ đọc dòng đếm.
+  7. AI chạy script gửi một lời gọi `permission_start_session` cho nhân viên thử với PIN `000000` và header `Prefer: tx=rollback`, bằng phiên quán của bản Preview; đọc chỉ đọc dòng đếm. Lời gọi phải kèm header `x-pos-permission-contract: 2` như ứng dụng; thiếu header này server trả HTTP 426 `WRITE_PROTOCOL_UNSUPPORTED` trước khi chạy RPC, không phải kết quả của bước này.
 - **Kết quả mong đợi.**
   - Bước 1: lần 6 hiện P2 với 6 và 4; lần 10 hiện P3 với giờ quán và "Còn 10:00" hoặc "Còn 9:59", bàn phím tắt.
   - Bước 2: `failed_count = 10`, `locked_until` cách `updated_at` đúng 600 giây.
   - Bước 3: P3 hiện lại với số giây còn lại nhỏ hơn; dòng đếm không đổi.
   - Bước 4: vào được POS.
-  - Bước 5: vào được POS bằng PIN mới. Bước 6: không còn dòng đếm.
+  - Bước 5 (a): đặt lại thành công; dòng đếm giữ `failed_count = 10` và `locked_until` cũ; nhập PIN mới hiện P3 với giờ hết chặn cũ, dòng đếm không đổi. (b): vào được POS bằng PIN mới. (c): sau khi đặt lại không còn dòng đếm; vào được POS ngay bằng PIN vừa đặt.
+  - Bước 6: không còn dòng đếm.
   - Bước 7, một trong hai kết quả an toàn: (a) lời gọi nhận `INVALID_PIN` và dòng đếm có `failed_count = 1`, tức lời gọi vẫn được commit; (b) PostgREST từ chối header bằng lỗi 4xx, không tạo phiên và không có dòng đếm. Nếu lời gọi nhận phản hồi so PIN (`INVALID_PIN` hoặc `ok`) mà không có dòng đếm thì dừng và báo Linh (design mục Rủi ro).
-- **Nơi hiện thực.** Chưa viết; script đặt cạnh các script Preview hiện có, không chứa PIN đúng.
+- **Nơi hiện thực.** Chạy tay trên Preview `54df680` ngày 20 và 21/12/2026; bước 7 là script chạy trong trang Preview, không lưu vào repo. Kết quả ở [biên bản nghiệm thu](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md).
 
 ### TC-PINL-33 — Nghiệm thu trên domain demo
 Thủ công có AI đọc database · PINL-R2, PINL-R3, PINL-R4, PINL-R9 · UC-PINL-01, UC-PINL-02
@@ -433,8 +440,8 @@ Thủ công có AI đọc database · PINL-R2, PINL-R3, PINL-R4, PINL-R9 · UC-P
   1. Linh nhập sai 6 lần cho "Thu ngân thử PINL"; chụp màn.
   2. Linh nhập sai thêm 4 lần; chụp màn.
   3. AI đọc chỉ đọc dòng đếm và so giờ hết chặn với câu P3 trong ảnh.
-  4. Linh đặt PIN mới cho nhân viên thử hoặc chờ hết đếm ngược, rồi đăng nhập.
-- **Kết quả mong đợi.** Như bước 1, 2, 5 của TC-PINL-32; giờ trong P3 bằng `locked_until` theo giờ quán.
+  4. Linh chờ hết đếm ngược, rồi đăng nhập bằng PIN đúng.
+- **Kết quả mong đợi.** Như bước 1, 2 của TC-PINL-32; giờ trong P3 bằng `locked_until` theo giờ quán; bước 4 vào được POS và không còn dòng đếm.
 - **Nơi hiện thực.** Biên bản nghiệm thu PINL-T11.
 
 ### TC-PINL-34 — ui-audit màn PIN khi bị chặn
@@ -448,3 +455,20 @@ Rà soát · PINL-R9 · UC-PINL-06
 - **Các bước.** Đọc biên bản: ngày giờ nghiệm thu Quên PIN trên demo, commit và giờ phát hành giao diện ở PINL-T09, giờ áp SQL ở PINL-T10.
 - **Kết quả mong đợi.** Nghiệm thu Quên PIN trước phát hành giao diện; phát hành giao diện trước áp SQL; commit áp SQL bằng commit trên `main` có file ứng viên đã qua TC-PINL-28.
 - **Nơi hiện thực.** Biên bản PINL-T10.
+
+### TC-PINL-36 — File bổ sung giữ chặn: áp, gỡ và khối kiểm
+Tích hợp SQL · PINL-R6, PINL-R7 · UC-PINL-04, UC-PINL-06
+- **Tiền điều kiện.** Database thử đã áp `employee-pin-attempt-limit.sql` ở `main@54df680`, trừ bước 1.
+- **Các bước.**
+  1. Trên database chưa áp `employee-pin-attempt-limit.sql`, chạy `employee-pin-lock-holds.sql`.
+  2. Đổi thân hàm `private.employee_pin_attempts_reset()` thành một bản khác (thêm một dòng chú thích); chạy file áp bổ sung. Trả thân hàm về bản gốc.
+  3. Chạy file áp bổ sung; chạy lại lần hai.
+  4. Chạy TC-PINL-08 (a), (b), (e), (f) và TC-PINL-15.
+  5. Chạy file gỡ bổ sung; chạy lại lần hai; chạy lại TC-PINL-08 (a) với thân hàm cũ.
+- **Kết quả mong đợi.**
+  - Bước 1: lỗi `PINL_NOT_APPLIED`, database không đổi.
+  - Bước 2: lỗi `PINL_LOCK_HOLDS_DRIFT`, thân hàm không đổi.
+  - Bước 3: lần đầu thành công; MD5 thân hàm bằng giá trị "sau khi áp" trong design; trigger vẫn bật; hàm trigger vẫn `security definer`; `anon`, `authenticated`, `service_role` không có quyền `execute`; MD5 `permission_start_session` và `private.permission_pin_change` không đổi. Lần hai: lỗi `PINL_LOCK_HOLDS_DRIFT`.
+  - Bước 4: kết quả như TC-PINL-08 và TC-PINL-15.
+  - Bước 5: lần đầu thành công, MD5 thân hàm về `7f68bcc77b7c8dc471f294a1bf3aca15`; lần hai bị khối kiểm từ chối; TC-PINL-08 (a) với thân hàm cũ cho thấy đặt lại PIN xóa dòng đếm (hành vi trước DEC-PIN-14).
+- **Nơi hiện thực.** `tests/contracts/employeePinAttemptLimit.local.test.mjs`, các bước `TC-PINL-36 (1)`, `TC-PINL-36 (2, 3)`, `TC-PINL-36 (5)`, chạy trong workflow `pin-attempt-limit-sql` ([PR #136](https://github.com/nguyentronglinh045/pos-cafe/pull/136)). Bước áp trên staging ở PINL-T14.

@@ -11,7 +11,7 @@ Viết ngày 20/12/2026. Hiện trạng đối chiếu ở `main@62a8937c5f14f0e
 | [permission-identity.sql dòng 264–309](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/permission-identity.sql#L264-L309): `private.permission_pin_change` dùng chung cho tự đổi PIN (`self_pin`) và khôi phục chủ quán (`owner_recovery`). Tìm kết quả đã lưu của `requestId` (dòng 270–277), kiểm `expectedRevision` (dòng 278), so PIN hiện tại (dòng 279), ghi audit và kết quả cho mọi nhánh (dòng 304–307). Khôi phục luôn `applied` và luôn tăng `permission_revision` (dòng 285–293). | Thay bằng `create or replace`. Chèn bước kiểm chặn ngay trước dòng 279, đếm khi sai, đưa về 0 khi đúng; khôi phục chủ quán luôn đưa về 0. Nhánh đang bị chặn trả ngay, không ghi audit và không lưu kết quả. |
 | [permission-identity.sql dòng 405–419](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/permission-identity.sql#L405-L419): `permission_change_own_pin` khóa, kiểm phiên bằng `permission_current_employee(false)`, chỉ cho chủ quán (dòng 413), kiểm cấu trúc, rồi gọi `permission_pin_change`. Khối `exception when others` (dòng 418–419) chỉ bắt lỗi raise. | Không sửa. Nhánh mới trong `permission_pin_change` trả bằng `return`, nên không đi vào khối `exception` và lần đếm không bị rollback. |
 | [permission-identity.sql dòng 109–127](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/permission-identity.sql#L109-L127) và bản thay ở [owner-provisioning-suspension.sql dòng 59–80](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/owner-provisioning-suspension.sql#L59-L80): `private.permission_failure` luôn đặt `details = null`. | Không sửa. Thêm hàm riêng dựng phản hồi có `details` cho `INVALID_PIN` và `EMPLOYEE_PIN_LOCKED`. |
-| [permission-administration.sql dòng 184–186](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/permission-administration.sql#L184-L186): đặt lại PIN trong quản trị chỉ `update passcode_hash` khi PIN mới khác PIN hiện tại; trùng thì `noop`. | Không sửa hàm. Trigger trên `passcode_hash` gỡ chặn khi có `update` thật. |
+| [permission-administration.sql dòng 184–186](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/permission-administration.sql#L184-L186): đặt lại PIN trong quản trị chỉ `update passcode_hash` khi PIN mới khác PIN hiện tại; trùng thì `noop`. | Không sửa hàm. Trigger trên `passcode_hash` đưa số lần sai về 0 khi có `update` thật; từ DEC-PIN-14, không gỡ chặn đang hiệu lực của nhân viên khác chủ quán. |
 | [owner-forgot-pin.sql dòng 168, 201–209](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/owner-forgot-pin.sql#L168-L209): Quên PIN lấy cùng khóa định danh, từ chối PIN trùng, rồi `update passcode_hash`. | Không sửa. Trigger gỡ chặn. |
 | [owner-provisioning-suspension.sql dòng 199–212](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/owner-provisioning-suspension.sql#L199-L212): hoàn tất đổi PIN bắt buộc từ chối PIN trùng rồi `update passcode_hash`. | Không sửa. Trigger gỡ chặn theo DEC-PIN-10. Phương án không chọn ở mục "Phương án không gỡ ở lối đổi PIN bắt buộc". |
 | [permission-identity.sql dòng 220–225](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/permission-identity.sql#L220-L225) và [owner-provisioning-suspension.sql dòng 109–116](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/owner-provisioning-suspension.sql#L109-L116): `permission_list_roster` chỉ trả `id`, `name`. | Không sửa (DEC-PIN-04 câu 10). |
@@ -33,7 +33,7 @@ Viết ngày 20/12/2026. Hiện trạng đối chiếu ở `main@62a8937c5f14f0e
 | `src/core` | `pinAttemptLimit.ts`, hàm thuần: hằng số `PIN_ATTEMPT_LIMIT = 10`, `PIN_WARNING_FROM = 6`, `PIN_LOCK_SECONDS = 600`; `parsePinAttemptDetails(value): PinAttemptDetails \| null`; `parsePinLockoutDetails(value): PinLockoutDetails \| null`, nhận `lockedUntil` dạng ISO 8601 có offset (`Z` hoặc `±HH:MM`) với 0–6 chữ số thập phân của giây, không kiểm bằng ví dụ cố định; `passcodePinErrorMessage(code, details, employeeName)` trả P1–P4; `selfPinErrorMessage(code, details)` trả câu của UC-PINL-03; `formatLockoutTime(lockedUntil, timeZone)` trả `HH:MM`, múi giờ không hợp lệ thì dùng `Asia/Saigon`; `formatCountdown(seconds)` trả `m:ss`; `pinInputValue(raw)` trả `raw.replace(/[^0-9]/g, "").slice(0, 6)`. `permissionErrors.ts`: câu mặc định của mã mới | Không import React, Supabase hay `performance`. Có unit test |
 | `src/ports` | Không đổi chữ ký. `IPermissionSessionRepo.startSession` và `changeOwnPin` ([permissions.ts dòng 18–24](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/ports/permissions.ts#L18-L24)) được ghi rõ trong chú thích: lỗi `INVALID_PIN` có thể mang `cause: PinAttemptDetails`, lỗi `EMPLOYEE_PIN_LOCKED` có thể mang `cause: PinLockoutDetails` | Không thêm cờ hay phụ thuộc |
 | `src/adapters/supabase` | `permissionIdentityRepo.ts`: hàm `pinError(data)` dùng cho `startSession` và `changeOwnPin`. Đọc `data.error.code` và `data.error.details`, gọi parser ở `core`, ném `AppError(code, message, details ?? undefined)`. `changeOwnPin` giữ `cause` khi đổi câu ở dòng 114 | Không giữ object phản hồi, header hay token trong lỗi |
-| `src/adapters/mock` | `permissionIdentityRepo.ts`: kho đếm theo nhân viên trong `IdentityPrivateState`, cùng quy tắc với server, dùng `state.now()`. `mockPermissionSetPin` và hai chỗ ghi PIN trực tiếp đi qua hàm `mockPermissionWritePin(state, id, pin, { forceClear })`, gỡ chặn khi giá trị đổi hoặc khi `forceClear` (khôi phục chủ quán). Quên PIN mock ([ownerRecoveryFixture.ts dòng 102](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/adapters/mock/ownerRecoveryFixture.ts#L102)) cũng đi qua hàm này. `mockPermissionReplaceCredentials` (dòng 103–113, thay toàn bộ PIN khi dựng lại dữ liệu mẫu) xóa toàn bộ trạng thái đếm. `startSession` đếm theo kết quả so PIN cuối cùng, kể cả khi PIN chủ quán được kiểm qua `checkOwnerPin` của bản xem thử (dòng 152–153) | Cho phép test đủ 10 lần, hết chặn, gỡ chặn mà không chờ thật |
+| `src/adapters/mock` | `permissionIdentityRepo.ts`: kho đếm theo nhân viên trong `IdentityPrivateState`, cùng quy tắc với server, dùng `state.now()`. `mockPermissionSetPin` và hai chỗ ghi PIN trực tiếp đi qua hàm `mockPermissionWritePin(state, id, pin, { forceClear })`, xóa trạng thái đếm khi giá trị đổi (từ DEC-PIN-14: chỉ khi chưa bị chặn hoặc nhân viên là chủ quán, giống trigger) hoặc khi `forceClear` (khôi phục chủ quán). Quên PIN mock ([ownerRecoveryFixture.ts dòng 102](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/adapters/mock/ownerRecoveryFixture.ts#L102)) cũng đi qua hàm này. `mockPermissionReplaceCredentials` (dòng 103–113, thay toàn bộ PIN khi dựng lại dữ liệu mẫu) xóa toàn bộ trạng thái đếm. `startSession` đếm theo kết quả so PIN cuối cùng, kể cả khi PIN chủ quán được kiểm qua `checkOwnerPin` của bản xem thử (dòng 152–153) | Cho phép test đủ 10 lần, hết chặn, gỡ chặn mà không chờ thật |
 | `src/app` | `screens/PasscodeScreen.tsx`; `pinLockoutStore.ts` (Zustand không `persist`); `drawers/admin/EmployeeDetailPane.tsx`; `drawers/admin/EmployeesDrawer.tsx` | Trạng thái chặn chỉ trong bộ nhớ trang |
 
 Test ranh giới kiến trúc hiện có ([architectureBoundaries.test.ts dòng 121](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/architectureBoundaries.test.ts#L121)) phải tiếp tục đạt.
@@ -46,6 +46,8 @@ Test ranh giới kiến trúc hiện có ([architectureBoundaries.test.ts dòng 
 |---|---|
 | `supabase/candidate/employee-pin-attempt-limit.sql` | Áp: khối kiểm, bảng, hàm phụ, trigger, thay hai hàm, quyền |
 | `supabase/candidate/employee-pin-attempt-limit-rollback.sql` | Gỡ: khối kiểm, trả hai hàm về thân cũ, bỏ trigger, hàm phụ, bảng |
+| `supabase/candidate/employee-pin-lock-holds.sql` | Áp bổ sung theo DEC-PIN-14: khối kiểm, thay thân hàm trigger `private.employee_pin_attempts_reset()` |
+| `supabase/candidate/employee-pin-lock-holds-rollback.sql` | Gỡ phần bổ sung: khối kiểm, trả thân hàm trigger về bản của `employee-pin-attempt-limit.sql` |
 | `tests/contracts/employeePinAttemptLimit.local.test.mjs` | Test hợp đồng trên PostgreSQL thật, cùng cách dựng của [storePairingCode.local.test.mjs](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/tests/contracts/storePairingCode.local.test.mjs) |
 | `.github/workflows/pin-attempt-limit-sql.yml` | Chạy test hợp đồng trên PostgreSQL 16 trong CI, kể cả ca nhiều kết nối đồng thời |
 
@@ -85,7 +87,7 @@ Mọi hàm phụ nằm trong schema `private`, `set search_path = pg_catalog`, c
 | `private.pin_attempt_clear(sid uuid, eid uuid) returns void` | Xóa dòng. |
 | `private.pin_invalid_failure(n integer, ctx text) returns jsonb` | Như `private.permission_failure('INVALID_PIN', ctx)` nhưng `details = {"failedAttempts": n, "remainingAttempts": 10 − n}`. |
 | `private.pin_locked_failure(sid uuid, locked_until timestamptz, now_at timestamptz) returns jsonb` | Phản hồi `EMPLOYEE_PIN_LOCKED` với `details` ở mục Hợp đồng phản hồi; `storeTimezone` đọc từ `public.store_settings.timezone` của quán, rỗng thì `Asia/Saigon`. |
-| `private.employee_pin_attempts_reset() returns trigger` | `security definer`. Xóa dòng của `new.store_id`, `new.id`. |
+| `private.employee_pin_attempts_reset() returns trigger` | `security definer`. Xóa dòng của `new.store_id`, `new.id`. Từ DEC-PIN-14 chỉ xóa khi dòng chưa bị chặn hoặc nhân viên là chủ quán (mục "Giữ chặn khi đặt lại PIN trong quản trị"). |
 
 ```sql
 create trigger employees_pin_attempts_reset
@@ -144,6 +146,41 @@ Giữ nguyên thân ở permission-identity.sql dòng 264–309, thêm:
 ### Phương án không gỡ ở lối đổi PIN bắt buộc
 
 Linh chọn gỡ chặn ở lối này (DEC-PIN-10), nên trigger áp cho cả `permission_complete_required_pin_change` và không có điều kiện riêng. Mục này giữ phương án không chọn để đối chiếu. Nếu không gỡ chặn ở lối này, trigger đổi điều kiện thành `when (old.passcode_hash is distinct from new.passcode_hash and not (old.pin_change_required and not new.pin_change_required and old.role = 'owner'))`. Điều kiện này cũng bỏ qua Quên PIN khi chủ quán đang có cờ đổi PIN bắt buộc, nên Quên PIN phải gọi `pin_attempt_clear` riêng bằng cách thay `owner_verify_pin_reset_otp`. Vì làm thiết kế phức tạp hơn, AI khuyến nghị gỡ. Linh chọn gỡ, lý do nguyên văn: "vì code đã có sẵn rồi, giảm thời gian làm" (DEC-PIN-10).
+
+### Giữ chặn khi đặt lại PIN trong quản trị (DEC-PIN-14)
+
+Thêm ngày 20/12/2026, sau khi `employee-pin-attempt-limit.sql` đã áp lên staging. Phần này nằm ở một cặp file ứng viên mới, không sửa file đã áp, theo cùng lý do ở mục "Phương án đã cân nhắc" (file đã áp không tạo được bước áp riêng).
+
+Thân hàm trigger mới:
+
+```sql
+create or replace function private.employee_pin_attempts_reset() returns trigger
+language plpgsql volatile security definer set search_path=pg_catalog as $$
+begin
+ delete from private.employee_pin_attempts
+ where store_id=new.store_id and employee_id=new.id
+   and (locked_until is null or new.role='owner'); -- DEC-PIN-14
+ return null;
+end $$;
+```
+
+- Định nghĩa trigger `employees_pin_attempts_reset` giữ nguyên (`after update of passcode_hash … when (old.passcode_hash is distinct from new.passcode_hash)`). `create or replace` giữ owner, `security definer` và quyền đã thu của hàm; file áp vẫn chạy lại câu `revoke all on function private.employee_pin_attempts_reset() from public, anon, authenticated, service_role`.
+- Kết quả theo lối ghi PIN:
+
+| Lối | Nhân viên | Chưa bị chặn (1–9 lần sai) | Đang bị chặn |
+|---|---|---|---|
+| `permission_admin_reset_pin`, `applied` | Khác chủ quán | Xóa dòng, số lần sai về 0 | Giữ dòng, giữ giờ hết chặn |
+| `owner_verify_pin_reset_otp` | Chủ quán | Xóa dòng | Xóa dòng, gỡ chặn |
+| `permission_complete_required_pin_change` | Chủ quán | Xóa dòng | Xóa dòng, gỡ chặn |
+| `private.permission_recover_owner`, `applied` | Chủ quán | Xóa dòng (`pin_attempt_clear`, như trước) | Xóa dòng, gỡ chặn (như trước) |
+
+- Dòng có `locked_until` đã qua giờ hết chặn nhưng chưa bị xóa lười được giữ lại khi đặt PIN mới; lần đăng nhập kế tiếp `pin_attempt_current` xóa dòng đó như hiện nay, nên kết quả vẫn là số lần sai bằng 0.
+- Quản lý không ghi được PIN của chủ quán (`OWNER_PROTECTED`, TC-PINL-15 (e)), nên điều kiện `new.role='owner'` chỉ áp cho các lối do chủ quán hoặc người vận hành làm.
+- Khối kiểm đầu file áp: bảng `private.employee_pin_attempts` đã có, nếu không thì `raise exception 'PINL_NOT_APPLIED'`; MD5 `prosrc` của `private.employee_pin_attempts_reset()` bằng `7f68bcc77b7c8dc471f294a1bf3aca15` (thân hàm trong `employee-pin-attempt-limit.sql` ở `main@54df680`, dòng LF), nếu không thì `raise exception 'PINL_LOCK_HOLDS_DRIFT'`. Áp lần hai bị từ chối vì MD5 đã đổi.
+- Khối kiểm đầu file gỡ: MD5 `prosrc` bằng giá trị sau khi áp, `fbd7c851cd72063175085dcc965035fb` (thân hàm trong `employee-pin-lock-holds.sql` ở `main@10aa5c8`, dòng LF), nếu không thì `raise exception 'PINL_LOCK_HOLDS_NOT_APPLIED'`; file gỡ trả thân hàm về bản cũ, MD5 về `7f68bcc77b7c8dc471f294a1bf3aca15`. Khi gỡ cả hai file, chạy file gỡ này trước `employee-pin-attempt-limit-rollback.sql`.
+- Cả hai file chạy trong một transaction, có `set local lock_timeout = '5s'` ngay sau `begin`.
+- Kiểm sau khi áp: MD5 thân hàm trigger bằng giá trị sau khi áp; trigger `employees_pin_attempts_reset` vẫn bật; hàm trigger vẫn `security definer` và các role `anon`, `authenticated`, `service_role` không có quyền `execute`; MD5 hai hàm `permission_start_session`, `private.permission_pin_change` vẫn bằng `fe862808d9b2ffd6203577847e2db760` và `f718314cadf25f11648278c14137e6b9`.
+- Màn nhập PIN không đổi. Máy đã thấy chặn giữ trạng thái chặn trong bộ nhớ trang tới hết đếm ngược, nay khớp với server.
 
 ### Khối kiểm đầu file
 
@@ -257,6 +294,7 @@ Thứ tự: Quên PIN trên demo đã nghiệm thu (DEC-PIN-08 câu 14) → PINL
 | Raise exception khi PIN sai hoặc bị chặn | Transaction rollback làm mất lần tăng số đếm (proposal, ràng buộc ngày 07/12/2026) |
 | Gỡ chặn bằng cách sửa từng hàm ghi PIN | Phải chép lại `permission_admin_execute` và `owner_verify_pin_reset_otp`, dễ lệch với bản gốc; lối ghi PIN mới sau này dễ quên. Trigger trên `passcode_hash` bắt mọi lần ghi PIN thật, chỉ cần thêm hai chỗ không đổi giá trị băm: khôi phục trùng PIN và tự đổi `noop` |
 | Sửa thẳng các file ứng viên hiện có | Các file đó đã áp lên staging; sửa tại chỗ không tạo được bước áp riêng, không có khối kiểm và bản gỡ. File thay thế riêng theo mẫu `owner-provisioning-suspension.sql` thay hàm của `permission-identity.sql` |
+| Màn chọn nhân viên nghe tín hiệu Realtime để xóa chặn trên máy khi quản lý đặt PIN mới | Phụ thuộc kết nối Realtime; máy mất kết nối vẫn khóa tới hết đếm ngược. Linh chọn giữ chặn ở server (DEC-PIN-14) |
 | Bảng nhật ký từng lần sai, đếm trong cửa sổ thời gian | DEC-PIN-04 chọn không tự giảm theo thời gian; nhật ký khi bị chặn nằm ngoài phạm vi |
 | Chỉ trả `lockedUntil`, máy tự tính giờ còn lại | Phụ thuộc giờ máy (DEC-PIN-06 chọn đếm theo số giây server trả) |
 | Lấy múi giờ quán bằng cách đọc cài đặt quán | Cài đặt quán cần phiên nhân viên ([permission-read.sql dòng 311–320](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/supabase/candidate/permission-read.sql#L311-L320)); màn PIN chưa có phiên. Thêm vào `permission_list_roster` thì trái DEC-PIN-04 câu 10. Gửi kèm trong `details` chỉ lộ múi giờ cho máy đã ghép quán đó |
@@ -265,9 +303,9 @@ Thứ tự: Quên PIN trên demo đã nghiệm thu (DEC-PIN-08 câu 14) → PINL
 
 ## Rủi ro và giới hạn
 
-- **Cố ý chặn người khác:** ai có máy đã ghép nhập sai 10 lần là chặn được một nhân viên 10 phút, kể cả chủ quán, và lặp lại được. Linh chấp nhận ở DEC-PIN-04 câu 1; chủ quán có Quên PIN (DEC-PIN-07), nhân viên khác được quản lý đặt PIN mới.
+- **Cố ý chặn người khác:** ai có máy đã ghép nhập sai 10 lần là chặn được một nhân viên 10 phút, kể cả chủ quán, và lặp lại được. Linh chấp nhận ở DEC-PIN-04 câu 1; chủ quán có Quên PIN (DEC-PIN-07). Từ DEC-PIN-14, nhân viên khác chủ quán bị cố ý chặn không có lối gỡ: đặt PIN mới không rút ngắn thời gian chặn, nên nhân viên đó phải chờ hết từng lượt 10 phút, hoặc dùng tài khoản nhân viên khác trong lúc chờ. Kẻ chặn vẫn phải có một máy đã ghép quán.
 - **Tốc độ dò:** mỗi nhân viên còn khoảng 1.440 lượt mỗi ngày (DEC-PIN-03). Không giới hạn theo IP hay thiết bị (ngoài phạm vi).
-- **Máy khác chưa biết chặn:** người dùng phải nhập đủ 6 số mới thấy (DEC-PIN-04 câu 10). Máy đã khóa bàn phím vẫn khóa tới hết đếm ngược dù PIN đã được đặt lại ở máy khác; tải lại trang thì hết.
+- **Máy khác chưa biết chặn:** người dùng phải nhập đủ 6 số mới thấy (DEC-PIN-04 câu 10). Từ DEC-PIN-14, đặt PIN mới trong quản trị không gỡ chặn nhân viên khác chủ quán, nên máy đã khóa bàn phím và server cùng chặn tới một giờ.
 - **Bản thay lệch bản gốc:** nếu sau này sửa `permission_start_session` ở `owner-provisioning-suspension.sql` hoặc `permission_pin_change` ở `permission-identity.sql`, file của change này phải sửa theo. Dấu vân tay trong khối kiểm và test hợp đồng phát hiện lệch.
 - **Kết quả đã lưu của lần sai thứ 10 ở lối tự đổi PIN:** gửi lại đúng `requestId` đó trả `details` lúc lưu, có thể đã cũ. Chỉ xảy ra khi gọi thẳng RPC; server vẫn kiểm chặn ở mọi yêu cầu mới.
 - **Lối cũ trước khi kích hoạt quyền:** staging đã áp gói kích hoạt quyền (PINL-T02, ngày 20/12/2026). Với database đích chưa kích hoạt, `start_employee_session` vẫn so PIN không giới hạn; file áp sẽ từ chối với `PINL_LEGACY_PIN_PATH_OPEN`, và cần Linh quyết định riêng. Hàm `reset_employee_pin` và `seed_employee` cũ nếu còn gọi được sẽ băm lại PIN với muối mới nên trigger gỡ chặn cả khi PIN không đổi; khối kiểm đầu file từ chối áp trong trường hợp này (PINL-R8).

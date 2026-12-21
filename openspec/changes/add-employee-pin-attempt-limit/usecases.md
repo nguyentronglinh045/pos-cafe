@@ -102,7 +102,7 @@ Máy offline không gửi PIN ([PasscodeScreen.tsx dòng 60](https://github.com/
 - **Máy 2 chưa biết:** máy 2 vẫn cho chọn X và nhập 6 số. Bấm "Mở khoá" thì server trả `EMPLOYEE_PIN_LOCKED` với `retryAfterSeconds` còn lại; máy 2 làm từ bước 1 (DEC-PIN-04 câu 10).
 - **Tải lại trang:** trạng thái chặn trên máy 1 mất; máy 1 biết lại ở lần nhập kế tiếp như máy 2.
 - **X là chủ quán:** nút "Quên mã PIN" vẫn hiện và bấm được nếu chủ quán đủ điều kiện như hiện nay ([PasscodeScreen.tsx dòng 39–47, 229–235](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/app/screens/PasscodeScreen.tsx#L39-L235)). Đặt PIN mới thành công (UC-PINL-04, nhánh Quên PIN) thì máy xóa trạng thái chặn của chủ quán, ẩn P3 và bật bàn phím.
-- **Quản lý đã đặt PIN mới cho X trên máy khác:** máy 1 vẫn khóa bàn phím tới hết đếm ngược, vì màn PIN chỉ biết chặn qua lỗi server (DEC-PIN-04 câu 10). Máy 2 hoặc máy 1 sau khi tải lại trang đăng nhập được ngay bằng PIN mới.
+- **Quản lý đã đặt PIN mới cho X, trên máy này hay máy khác:** X vẫn bị chặn tới giờ hết chặn cũ (DEC-PIN-14). Máy 1, máy 2 và máy 1 sau khi tải lại trang cùng hiện P3 với cùng giờ hết chặn. Hết chặn thì X đăng nhập bằng PIN mới.
 
 **Luồng ngoại lệ.**
 
@@ -185,7 +185,7 @@ Máy offline không gửi PIN ([PasscodeScreen.tsx dòng 60](https://github.com/
 
 **Tác nhân.** Một trong ba: quản lý có quyền đặt lại PIN nhân viên trong phần quản trị; chủ quán dùng "Quên mã PIN" ở màn nhập PIN; người vận hành khôi phục chủ quán bằng role `pos_owner_recovery`. Bị ảnh hưởng: nhân viên được đặt PIN mới.
 
-**Mục tiêu.** Nhân viên bị chặn, kể cả bị người khác cố ý chặn, đăng nhập lại được ngay bằng PIN mới mà không phải chờ hết 10 phút.
+**Mục tiêu.** Chủ quán bị chặn, kể cả bị người khác cố ý chặn, đăng nhập lại được ngay bằng PIN mới mà không phải chờ hết 10 phút. Nhân viên khác được đặt PIN mới dùng PIN đó từ giờ hết chặn; đặt PIN mới không rút ngắn thời gian chặn của họ (DEC-PIN-14).
 
 **Tiền điều kiện.** Nhân viên mục tiêu có số lần sai từ 1 đến 10, có thể đang bị chặn. Tác nhân thỏa điều kiện hiện có của lối mình dùng: quyền và trần quyền trong quản trị; mã OTP còn hạn gửi tới email chủ quán; hồ sơ khôi phục của người vận hành.
 
@@ -198,10 +198,11 @@ Máy offline không gửi PIN ([PasscodeScreen.tsx dòng 60](https://github.com/
 **Luồng chính.**
 1. Tác nhân đặt PIN mới qua lối của mình như hiện nay.
 2. Server ghi giá trị băm PIN mới vào `public.employees`.
-3. Trong cùng transaction, server xóa trạng thái đếm của nhân viên: số lần sai về 0 và hết chặn.
+3. Trong cùng transaction, server xóa trạng thái đếm của nhân viên nếu nhân viên chưa bị chặn hoặc có vai trò `owner`: số lần sai về 0 và hết chặn (DEC-PIN-14).
 4. Nhân viên đăng nhập ngay bằng PIN mới (UC-PINL-01).
 
 **Luồng thay thế.**
+- **Quản lý đặt PIN mới cho nhân viên khác chủ quán đang bị chặn:** bước 2 ghi PIN mới; bước 3 không xóa trạng thái đếm, số lần sai và giờ hết chặn giữ nguyên (DEC-PIN-14). Mọi máy hiện P3 với giờ hết chặn cũ (UC-PINL-02). Từ giờ hết chặn, nhân viên đăng nhập bằng PIN mới.
 - **Người vận hành khôi phục với PIN mới trùng PIN cũ:** bước 2 không đổi giá trị băm, nhưng kết quả vẫn là `applied`; server vẫn làm bước 3 (DEC-PIN-05).
 - **Chủ quán hoàn tất đổi PIN bắt buộc:** server làm bước 3 khi ghi PIN mới (DEC-PIN-10).
 
@@ -216,11 +217,12 @@ Máy offline không gửi PIN ([PasscodeScreen.tsx dòng 60](https://github.com/
 
 | Đầu ra | Nội dung |
 |---|---|
-| Dữ liệu | Như hiện nay; thêm: dòng `private.employee_pin_attempts` của nhân viên bị xóa khi PIN thật sự đổi, hoặc khi khôi phục chủ quán trả `applied` |
-| Giao diện | Không đổi ở quản trị. Ở màn PIN, máy vừa đặt lại qua "Quên mã PIN" xóa trạng thái chặn của chủ quán (UC-PINL-02) |
+| Dữ liệu | Như hiện nay; thêm: dòng `private.employee_pin_attempts` của nhân viên bị xóa khi PIN thật sự đổi và dòng chưa bị chặn hoặc nhân viên là chủ quán, hoặc khi khôi phục chủ quán trả `applied` |
+| Giao diện | Không đổi ở quản trị, kể cả khi nhân viên được đặt lại đang bị chặn (DEC-PIN-14 điểm 2). Ở màn PIN, máy vừa đặt lại qua "Quên mã PIN" xóa trạng thái chặn của chủ quán (UC-PINL-02) |
 
 **Tiêu chí chấp nhận.**
-- Bốn lối, gồm cả lối hoàn tất đổi PIN bắt buộc (DEC-PIN-10), gỡ chặn ngay khi ghi PIN mới.
+- Ba lối của chủ quán, gồm cả lối hoàn tất đổi PIN bắt buộc (DEC-PIN-10), gỡ chặn ngay khi ghi PIN mới.
+- Đặt PIN mới trong quản trị đưa số lần sai về 0 khi nhân viên chưa bị chặn, và không gỡ chặn, không đổi giờ hết chặn khi nhân viên đang bị chặn (DEC-PIN-14).
 - `noop` và các lần bị từ chối không gỡ chặn.
 - Ngoài khôi phục chủ quán với kết quả `applied` (DEC-PIN-05), không có lối nào gỡ chặn mà không ghi PIN mới.
 

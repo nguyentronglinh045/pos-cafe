@@ -2,6 +2,10 @@
 
 Trạng thái ngày 20/12/2026: **PINL-T00, PINL-T01 và PINL-T02 xong; sẵn sàng làm PINL-T03; các task còn lại chưa bắt đầu**. Bộ spec đã qua AI review độc lập (hai reviewer `APPROVE` bản ở commit `7783bca`, [biên bản review](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/review-spec.md)), Linh đã trả lời các câu hỏi (DEC-PIN-10 đến DEC-PIN-13) và duyệt bộ spec ngày 20/12/2026 (PINL-T00). Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
 
+Cập nhật tối ngày 20/12/2026: PINL-T03 đến PINL-T08b xong qua [PR #134](https://github.com/nguyentronglinh045/pos-cafe/pull/134), merge vào `main` ở `54df680`. PINL-T09 xong: giao diện `54df680` chạy trên Preview và domain demo. PINL-T10 xong: Linh đồng ý áp ("Đồng ý áp"), AI áp file lên staging qua SQL Editor; kết quả kiểm sau khi áp đạt cả sáu mục, MD5 hai hàm bằng `fe862808d9b2ffd6203577847e2db760` và `f718314cadf25f11648278c14137e6b9`. PINL-T11 đang dừng: TC-PINL-32 bước 1 đến 4 đạt; ở bước 5, đặt PIN mới gỡ chặn ở server nhưng màn PIN trên cùng máy vẫn khóa tới hết đếm ngược. Linh chốt DEC-PIN-14 (giữ chặn khi đặt PIN mới, trừ chủ quán); phần sửa ở PINL-T13 đến PINL-T15; Linh duyệt spec ngày 20/12/2026 ("Duyệt spec", bản `88168b8`), sẵn sàng làm PINL-T13. Biên bản chi tiết ghi ở PINL-T12.
+
+Cập nhật sáng ngày 21/12/2026: PINL-T13 xong qua [PR #136](https://github.com/nguyentronglinh045/pos-cafe/pull/136), merge vào `main` ở `10aa5c8`; PR được merge chỉ dựa trên test hợp đồng SQL và CI; review độc lập (AI review) chạy bổ sung sau khi merge, kết luận `APPROVE` với 2 minor và 3 nit; 2 minor và nit về dòng LF sửa ở [PR #137](https://github.com/nguyentronglinh045/pos-cafe/pull/137) (merge `f166067`), ghi trong biên bản. PINL-T14 xong: Linh đồng ý áp, MD5 thân hàm trigger trên staging đổi từ `7f68bcc77b7c8dc471f294a1bf3aca15` sang `fbd7c851cd72063175085dcc965035fb`, kiểm sau khi áp đạt. PINL-T15: TC-PINL-32 bước 5 đến 7 đạt; TC-PINL-33 trên domain demo chưa chạy. Biên bản PINL-T09 đến PINL-T15 ở [biên bản nghiệm thu](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md); phần còn lại của PINL-T12 (tài liệu gốc, archive) chưa làm.
+
 Phần bật Quên PIN chủ quán trên bản demo (DEC-PIN-07, DEC-PIN-08) không nằm trong file này; một phiên làm việc khác đã làm phần đó và nghiệm thu ngày 20/12/2026. File này chỉ dùng kết quả nghiệm thu của phần đó làm cổng ở PINL-T01.
 
 Thứ tự bắt buộc:
@@ -177,7 +181,7 @@ Duyệt spec không tự cho phép áp SQL lên staging hay phát hành lên dom
   - TC-PINL-35: rà thứ tự nghiệm thu Quên PIN, phát hành giao diện và áp SQL.
   - Biên bản nghiệm thu gắn commit và môi trường.
 - **Phạm vi và quyền:** dữ liệu thử chỉ trên quán thử #0032 và "Thu ngân thử PINL" do Linh tạo. AI không biết PIN đúng; không nhập email, OTP hay PIN trên domain demo.
-- **Điều kiện bắt đầu:** PINL-T10.
+- **Điều kiện bắt đầu:** PINL-T10. Từ DEC-PIN-14, bước 5 của TC-PINL-32 và TC-PINL-33 chạy sau PINL-T14.
 - **Cách kiểm:** TC-PINL-32, 33, 35.
 
 ## PINL-T12 — Cập nhật tài liệu nhánh `docs`
@@ -189,5 +193,36 @@ Duyệt spec không tự cho phép áp SQL lên staging hay phát hành lên dom
   - `docs/limitations.md`: cố ý chặn người khác, máy khác chưa biết chặn.
   - `docs/workflow/g01-g10-plan.md` và hồ sơ task: trạng thái, bằng chứng, việc còn lại.
   - Sau khi nghiệm thu: archive change và gộp delta vào `openspec/specs/employee-session/spec.md`, `openspec/specs/employee-management/spec.md`.
-- **Điều kiện bắt đầu:** từng phần cập nhật ngay khi task tương ứng xong; archive sau PINL-T11.
+- **Điều kiện bắt đầu:** từng phần cập nhật ngay khi task tương ứng xong; archive sau PINL-T11 và PINL-T15.
 - **Cách kiểm:** review độc lập theo cổng review; `openspec validate` đạt.
+
+## PINL-T13 — SQL bổ sung giữ chặn, mock và test (DEC-PIN-14)
+- **Input:** design mục "Giữ chặn khi đặt lại PIN trong quản trị"; DEC-PIN-14; testplan TC-PINL-08, TC-PINL-36.
+- **Output:**
+  - Nhánh topic mới tách từ `main` mới nhất.
+  - `supabase/candidate/employee-pin-lock-holds.sql` và `employee-pin-lock-holds-rollback.sql`, dòng LF; ghi MD5 thân hàm sau khi áp vào design.
+  - Mock: `mockPermissionWritePin` chỉ xóa trạng thái đếm khi chưa bị chặn hoặc nhân viên là chủ quán; `forceClear` giữ nguyên.
+  - Test: SQL hợp đồng cho TC-PINL-08 (a), (f) và TC-PINL-36 trong workflow `pin-attempt-limit-sql`; unit mock cho TC-PINL-08 (a), (f).
+  - Review độc lập phần SQL; PR vào `main`, check `Build, unit, tooling and mock UI` và workflow `pin-attempt-limit-sql` đạt. Merge do Linh quyết định.
+- **Phạm vi:** không sửa màn PIN, màn quản trị hay hai hàm đã thay (DEC-PIN-14 điểm 2).
+- **Điều kiện bắt đầu:** Linh duyệt bản spec có DEC-PIN-14.
+- **Cách kiểm:** TC-PINL-08, TC-PINL-15, TC-PINL-36.
+
+## PINL-T14 — Áp SQL bổ sung lên staging
+- **Input:** `supabase/candidate/employee-pin-lock-holds.sql` tại commit đã merge vào `main` ở PINL-T13.
+- **Output:**
+  - AI đọc chỉ đọc MD5 thân hàm trigger trên staging, so với `7f68bcc77b7c8dc471f294a1bf3aca15`; lệch thì dừng và báo Linh.
+  - File áp đã chạy trong một transaction trên staging; kết quả kiểm sau khi áp theo design.
+  - Biên bản: commit của file, giờ áp, người chạy, kết quả kiểm; không ghi khóa, token hay URL staging chưa che.
+- **Phạm vi và quyền:** AI hỏi lại và chờ Linh đồng ý ngay trước bước ghi đầu tiên lên staging. Không dùng database gốc. Giao diện không cần phát hành lại.
+- **Nếu khối kiểm báo lỗi:** database giữ nguyên; dừng và báo Linh kèm mã lỗi.
+- **Gỡ khẩn cấp:** chạy `employee-pin-lock-holds-rollback.sql`, cũng cần Linh đồng ý.
+- **Điều kiện bắt đầu:** PINL-T13 đã merge.
+- **Cách kiểm:** kết quả kiểm sau khi áp khớp design.
+
+## PINL-T15 — Nghiệm thu lại phần đặt PIN mới
+- **Input:** testplan TC-PINL-32 bước 5 đến 7, TC-PINL-33.
+- **Output:** biên bản nghiệm thu bổ sung vào biên bản PINL-T11, gắn commit và môi trường.
+- **Phạm vi và quyền:** như PINL-T11.
+- **Điều kiện bắt đầu:** PINL-T14.
+- **Cách kiểm:** TC-PINL-32 bước 5 đến 7, TC-PINL-33.

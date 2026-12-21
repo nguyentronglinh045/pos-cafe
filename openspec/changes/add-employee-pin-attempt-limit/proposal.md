@@ -2,6 +2,10 @@
 
 Trạng thái ngày 20/12/2026: **đã viết đủ bảy artifact và qua AI review độc lập ([biên bản review](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/review-spec.md)), Linh đã trả lời Q-PINL-16, Q-PINL-17 và bảy điểm của PINL-T00 (DEC-PIN-10 đến DEC-PIN-13) và duyệt bộ spec ngày 20/12/2026, nguyên văn "Duyệt spec", bản ở commit `6f3b468`; sẵn sàng làm PINL-T03, phần giới hạn PIN chưa triển khai**. Quên PIN chủ quán đã lên domain demo và nghiệm thu ngày 20/12/2026 ([PR #128](https://github.com/nguyentronglinh045/pos-cafe/pull/128), build `8cd7595`; PINL-T01 trong [tasks.md](tasks.md)). Kiểm staging chỉ đọc theo tiền điều kiện của DEC-PIN-05 đã có kết quả ngày 20/12/2026: gói kích hoạt quyền đã áp, lối đăng nhập cũ không gọi được từ client (PINL-T02 trong [tasks.md](tasks.md)).
 
+Cập nhật tối ngày 20/12/2026: phần giới hạn PIN đã merge vào `main` ([PR #134](https://github.com/nguyentronglinh045/pos-cafe/pull/134), commit `54df680`), giao diện đã lên Preview và domain demo (PINL-T09), SQL đã áp lên staging (PINL-T10). Khi nghiệm thu TC-PINL-32 bước 5, Linh chốt thêm DEC-PIN-14: đặt PIN mới trong quản trị nhân viên không gỡ chặn đang hiệu lực; chỉ các lối đổi PIN của chủ quán gỡ chặn. Linh duyệt bản spec có DEC-PIN-14 ngày 20/12/2026, nguyên văn "Duyệt spec", bản ở commit `88168b8`; **phần sửa theo DEC-PIN-14 chưa có code**; việc còn lại ở PINL-T13 đến PINL-T15 trong [tasks.md](tasks.md).
+
+Cập nhật sáng ngày 21/12/2026: phần sửa theo DEC-PIN-14 đã merge vào `main` ([PR #136](https://github.com/nguyentronglinh045/pos-cafe/pull/136), commit `10aa5c8`) và áp lên staging (PINL-T14). TC-PINL-32 trên Preview đạt đủ bảy bước; **TC-PINL-33 trên domain demo chưa chạy**, change chưa archive. Kết quả ở [biên bản nghiệm thu](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md).
+
 Trạng thái ngày 12/12/2026: **mới có proposal, chưa viết đặc tả, chưa triển khai**. Linh nêu yêu cầu ngày 07/12/2026 trong phiên trao đổi với Claude Code về change [`add-qr-device-pairing`](../add-qr-device-pairing/proposal.md) (DEC-QRP-13 của change đó) và yêu cầu lưu thành phase riêng. Hiện trạng mã được đối chiếu ở `main@29852a5`. Sáu artifact còn lại viết khi Linh giao làm change này. Ngày 12/12/2026 Linh chọn làm change QR trước, change này làm sau, và đồng ý xếp change này vào nhóm G10 của [roadmap](../../../docs/roadmap.md), sau change QR. Ngày 08/12/2026 AI thêm câu hỏi 8 và 9 khi rà lại các trường hợp biên.
 
 Cập nhật ngày 20/12/2026: Linh giao làm change này. AI đối chiếu lại mã ở `main@62a8937`: `permission_start_session` và cách báo lỗi của màn PIN không đổi so với `29852a5`; ghép QR đã lên domain demo ngày 16/12/2026, nên khoảng rủi ro nêu ở phần Why đang có thật trên bản chạy. Linh đổi thời gian chặn từ 15 phút xuống 10 phút, duyệt toàn bộ khuyến nghị của câu 1–11 (DEC-PIN-03 đến DEC-PIN-06) và gộp việc bật Quên PIN chủ quán trên bản demo vào change này (DEC-PIN-07). Cùng ngày Linh chốt bốn câu 12–15 về Quên PIN trên demo (DEC-PIN-08) và thêm yêu cầu giới hạn ô nhập PIN ở màn quản lý nhân viên (DEC-PIN-09). Thứ tự làm: bật Quên PIN trên demo và kiểm từ code tới bản chạy thật trước, sau đó mới làm phần giới hạn nhập PIN. Sáu artifact còn lại viết cho phần giới hạn nhập PIN.
@@ -21,7 +25,7 @@ Tìm trong `supabase/` và `src/` ngày 06/12/2026 chỉ thấy cơ chế khóa 
 - Lần sai thứ 10 làm việc đăng nhập bằng PIN của nhân viên đó bị chặn 10 phút (DEC-PIN-03). Nhân viên khác vẫn đăng nhập được.
 - Trong 10 phút bị chặn, server từ chối cả PIN đúng. Refresh trang, xóa dữ liệu web hay ghép lại máy đều không gỡ được chặn, vì trạng thái chặn nằm ở database chứ không ở trình duyệt.
 - Lần nhập sai PIN hiện tại ở lối tự đổi PIN của chủ quán dùng chung bộ đếm (DEC-PIN-05).
-- Đặt PIN mới qua quản trị nhân viên, Quên PIN chủ quán hoặc khôi phục chủ quán của người vận hành gỡ chặn (DEC-PIN-05).
+- Đặt PIN mới cho nhân viên chưa bị chặn đưa số lần sai về 0. Nhân viên đang bị chặn vẫn bị chặn tới hết 10 phút khi được đặt PIN mới trong quản trị nhân viên; chỉ các lối đổi PIN của chủ quán (Quên PIN, khôi phục chủ quán của người vận hành, hoàn tất đổi PIN bắt buộc) gỡ chặn ngay (DEC-PIN-05, DEC-PIN-14).
 - Bật Quên PIN chủ quán trên bản demo công khai, để chủ quán bị người khác cố ý chặn có lối thoát (DEC-PIN-07, DEC-PIN-08).
 - Ở màn quản lý nhân viên, các ô PIN hiện tại, PIN mới và Xác nhận PIN chỉ nhận chữ số và tối đa 6 ký tự (DEC-PIN-09).
 - Định dạng PIN giữ nguyên.
@@ -174,7 +178,7 @@ Commit `ee93da5` ngày 16/12/2026 mở Quên Store Key trên bản demo và ghi 
 ### DEC-PIN-05 — Lối đổi PIN dùng chung bộ đếm và gỡ chặn
 - Trạng thái: đã chấp nhận. Linh duyệt khuyến nghị câu 5 và 8 ngày 20/12/2026.
 - Lần nhập sai PIN hiện tại ở `permission_change_own_pin` dùng chung bộ đếm với đăng nhập; tự đổi PIN thành công tính như một lần nhập đúng (câu 5).
-- Đặt PIN mới qua quản trị nhân viên, Quên PIN chủ quán hoặc khôi phục chủ quán của người vận hành thì số lần sai về 0 và chặn được gỡ, chỉ khi lối đó thật sự ghi PIN mới. Kết quả `noop` không gỡ chặn (câu 8 (a)).
+- Đặt PIN mới qua quản trị nhân viên, Quên PIN chủ quán hoặc khôi phục chủ quán của người vận hành thì số lần sai về 0 và chặn được gỡ, chỉ khi lối đó thật sự ghi PIN mới. Kết quả `noop` không gỡ chặn (câu 8 (a)). Ngày 20/12/2026 DEC-PIN-14 thu hẹp ý này: lối quản trị nhân viên không gỡ chặn đang hiệu lực.
 - Tiền điều kiện của bước viết đặc tả: kiểm trên staging gói kích hoạt quyền đã áp chưa và quyền gọi thực tế của `verify_employee_pin`, `start_employee_session` (câu 5).
 
 ### DEC-PIN-06 — Trình bày, phiên đang mở, phát hành và ngoài phạm vi
@@ -221,6 +225,25 @@ Commit `ee93da5` ngày 16/12/2026 mở Quên Store Key trên bản demo và ghi 
 - Phương án (a) đáp ứng ý ban đầu của Linh: giờ hết chặn do server tính, múi giờ cũng lấy từ server. Vì vậy thiết bị bị chỉnh sai giờ hoặc đặt múi giờ khác vẫn hiện đúng giờ hết chặn (PINL-R4, TC-PINL-20).
 - Phương án không chọn: (b) hiện giờ UTC, lệch 7 tiếng so với giờ quán ở Việt Nam; (c) chỉ hiện "thử lại sau N phút", không cho biết giờ hết chặn.
 - Chỗ áp dụng: PINL-R3, PINL-R4, UC-PINL-01, UC-PINL-02, UC-PINL-03, TC-PINL-20.
+
+### DEC-PIN-14 — Đặt PIN mới trong quản trị không gỡ chặn; chỉ chủ quán là ngoại lệ
+- Trạng thái: đã chấp nhận. Linh chốt hướng và duyệt bản spec ngày 20/12/2026, nguyên văn "Duyệt spec", bản ở commit `88168b8`; ba điểm AI cụ thể hóa được duyệt cùng bản spec.
+- Bối cảnh: khi nghiệm thu TC-PINL-32 trên Preview dùng staging (build `54df680`), "Thu ngân thử PINL" bị chặn tới 22:01. Linh đặt PIN mới cho nhân viên này trong quản trị; server xóa dòng đếm, nhưng màn chọn nhân viên trên cùng máy vẫn khóa bàn phím tới hết đếm ngược, vì máy chỉ biết chặn qua lỗi server (DEC-PIN-04 câu 10, UC-PINL-02 luồng "Quản lý đã đặt PIN mới cho X trên máy khác"). Tải lại trang thì đăng nhập được bằng PIN mới. AI đề xuất cho màn chọn nhân viên nghe tín hiệu Realtime để xóa khóa trên máy. Linh hỏi trường hợp đổi PIN trên máy khác, rồi đề xuất, nguyên văn: "tôi nghĩ nó nên bắt buộc chặn nhân viên đó, kể cả đã đổi pass luôn cho đơn giản". AI nêu riêng trường hợp Quên PIN chủ quán qua OTP; Linh trả lời, nguyên văn: "vậy thì chỉ ngoại lệ chủ quán thôi".
+- Quyết định:
+  - Nhân viên đang bị chặn vẫn bị chặn tới đúng giờ hết chặn cũ khi được đặt PIN mới trong quản trị nhân viên (`permission_admin_reset_pin`, kết quả `applied`). PIN mới được ghi ngay và dùng được từ giờ hết chặn.
+  - Đặt PIN mới cho nhân viên chưa bị chặn (1–9 lần sai) vẫn đưa số lần sai về 0, như DEC-PIN-05.
+  - Ngoại lệ chủ quán: mọi lối ghi PIN mới cho nhân viên vai trò `owner` vẫn gỡ chặn ngay, gồm Quên PIN bằng OTP, khôi phục chủ quán của người vận hành và hoàn tất đổi PIN bắt buộc (DEC-PIN-10). Quản lý không đặt lại được PIN chủ quán (`OWNER_PROTECTED`), nên ngoại lệ không mở thêm lối cho người khác gỡ chặn chủ quán.
+  - Cách làm: chỉ sửa thân hàm trigger `private.employee_pin_attempts_reset()`, xóa dòng đếm khi dòng chưa bị chặn hoặc nhân viên có vai trò `owner`. Không sửa hai hàm đã thay, không sửa màn nhập PIN.
+- Hệ quả: máy đã thấy chặn, máy khác và server cùng chặn tới một giờ; lệch giữa máy và server ở lối quản trị không còn. Thay một phần DEC-PIN-05 (lối quản trị nhân viên); DEC-PIN-10 giữ nguyên.
+- Phương án không chọn:
+  - (a) Màn chọn nhân viên nghe tín hiệu `store_change_signals` để xóa khóa trên máy, giữ gỡ chặn khi đặt PIN mới. Phụ thuộc kết nối Realtime; máy mất kết nối vẫn khóa tới hết đếm ngược.
+  - (b) Không tắt bàn phím trên máy, để server quyết định ở mỗi lần nhập. Trái DEC-PIN-06 câu 6.
+  - (c) Chặn cả lối của chủ quán. Chủ quán đã xác minh bằng OTP vẫn phải chờ tới 10 phút; phải sửa thêm `private.permission_pin_change`.
+- Điểm AI cụ thể hóa, Linh xác nhận khi duyệt:
+  1. Vai trò lấy từ dòng nhân viên lúc ghi PIN (`new.role` trong trigger).
+  2. Màn quản trị không đổi: không thêm câu báo nhân viên đang bị chặn, vì dữ liệu quản trị không chứa trạng thái đếm (PINL-R7). Toast sau khi đặt lại giữ "Đã đặt lại PIN. Nhân viên cần đăng nhập lại.". Vì vậy không cần phát hành lại giao diện.
+  3. Phần SQL là một cặp file ứng viên mới (áp và gỡ), có khối kiểm riêng; áp lên staging cần Linh đồng ý riêng (PINL-T14).
+- Chỗ áp dụng: requirement PINL-R1 (đoạn số lần sai về 0), PINL-R6, UC-PINL-02, UC-PINL-04, design mục "Giữ chặn khi đặt lại PIN trong quản trị", TC-PINL-08, TC-PINL-32, TC-PINL-33, TC-PINL-36, PINL-T13 đến PINL-T15.
 
 ## Câu hỏi Q-PINL-16 và Q-PINL-17, chốt ngày 20/12/2026
 
