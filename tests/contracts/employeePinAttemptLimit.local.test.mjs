@@ -748,6 +748,19 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
     assert.equal(await attemptRow(db, f.cashierA), undefined);
     await at(c1, 130_000);
     assert.equal((await startSession(c1, f, f.cashierA, "444444")).kind, "normal");
+
+    // A lock that has ended but whose row is still there: the reset keeps the row, the next login removes it.
+    const e = await shopA(db);
+    await seedLock(db, e, e.cashierA);
+    const ended = await attemptRow(db, e.cashierA);
+    await at(c1, 700_000);
+    const managerE = await addSession(db, e, e.manager1);
+    const appliedE = await adminResetPin(c1, e, managerE, e.cashierA, "444444");
+    assert.equal(appliedE.outcome, "applied", JSON.stringify(appliedE));
+    assert.deepEqual(await attemptRow(db, e.cashierA), ended);
+    await at(c1, 710_000);
+    assert.equal((await startSession(c1, e, e.cashierA, "444444")).kind, "normal");
+    assert.equal(await attemptRow(db, e.cashierA), undefined);
     await at(c1, 0);
     await ownerPathsLiftLock();
   });
@@ -861,6 +874,35 @@ test("employee PIN attempt limit PostgreSQL contracts", async (t) => {
 
     const resetFirst = await shopA(db);
     await seedFailures(db, resetFirst, resetFirst.cashierA, 4);
+    const manager2 = await addSession(db, resetFirst, resetFirst.manager1);
+    const reset2 = JSON.stringify(await resetPinRequest(db, resetFirst.cashierA, "444444"));
+    const heldReset = await heldRpc(c1, RESET_SQL, [reset2], { store: resetFirst.store, token: manager2 });
+    const pendingWrong = rpc(c2, START_SQL, [resetFirst.cashierA, WRONG], { store: resetFirst.store });
+    await waitBlocked(db, c2);
+    await heldReset.commit();
+    assert.equal(heldReset.result.outcome, "applied");
+    expectInvalid(await pendingWrong, 1);
+    assert.equal((await attemptRow(db, resetFirst.cashierA)).failed, 1);
+  });
+
+  await step("TC-PINL-23 (e): the locking tenth wrong PIN racing an admin reset (DEC-PIN-14)", async () => {
+    const wrongFirst = await shopA(db);
+    await seedFailures(db, wrongFirst, wrongFirst.cashierA, 9);
+    const manager = await addSession(db, wrongFirst, wrongFirst.manager1);
+    const reset = JSON.stringify(await resetPinRequest(db, wrongFirst.cashierA, "444444"));
+    const held = await heldRpc(c1, START_SQL, [wrongFirst.cashierA, WRONG], { store: wrongFirst.store });
+    const pendingReset = rpc(c2, RESET_SQL, [reset], { store: wrongFirst.store, token: manager });
+    await waitBlocked(db, c2);
+    await held.commit();
+    expectLocked(held.result, T0 + LOCK_MS, 600);
+    const locked = await attemptRow(db, wrongFirst.cashierA);
+    assert.equal((await pendingReset).outcome, "applied");
+    assert.deepEqual(await attemptRow(db, wrongFirst.cashierA), locked);
+    assert.equal(locked.failed, 10);
+    assert.equal(locked.lockedUntil, T0 + LOCK_MS);
+
+    const resetFirst = await shopA(db);
+    await seedFailures(db, resetFirst, resetFirst.cashierA, 9);
     const manager2 = await addSession(db, resetFirst, resetFirst.manager1);
     const reset2 = JSON.stringify(await resetPinRequest(db, resetFirst.cashierA, "444444"));
     const heldReset = await heldRpc(c1, RESET_SQL, [reset2], { store: resetFirst.store, token: manager2 });
