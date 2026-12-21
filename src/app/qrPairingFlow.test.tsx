@@ -600,6 +600,49 @@ describe("UC-QRP-04: image import on the pairing screen", () => {
     vi.unstubAllEnvs();
   });
 
+  it("TC-QRP-30 (a), (b): only a touch screen offers the camera, and a photo pairs through the same reader", async () => {
+    const queries: string[] = [];
+    const listeners = new Set<() => void>();
+    let coarse = false;
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: (query: string) => {
+        queries.push(query);
+        return {
+          get matches() { return query === "(pointer: coarse)" && coarse; },
+          media: query,
+          addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+          removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+        };
+      },
+    });
+    try {
+      const { ports, control } = makePorts();
+      await openPairingScreen(ports);
+      // (a) A mouse or trackpad keeps only the image picker.
+      expect(screen.getByTestId("pairing-import-button")).toBeInTheDocument();
+      expect(screen.queryByTestId("pairing-capture-button")).toBeNull();
+      expect(queries).toContain("(pointer: coarse)");
+
+      coarse = true;
+      act(() => listeners.forEach(listener => listener()));
+      const button = await screen.findByTestId("pairing-capture-button");
+      expect(button).toHaveTextContent("Chụp mã QR");
+      const input = screen.getByTestId("pairing-capture-input");
+      expect(input).toHaveAttribute("capture", "environment");
+      expect(input).toHaveAttribute("accept", screen.getByTestId("pairing-import-input").getAttribute("accept"));
+      expect(screen.getByTestId("pairing-import-button")).toBeInTheDocument();
+
+      // (b) The photo goes through the import reader and redeems once.
+      await waitFor(() => expect(button).toBeEnabled());
+      fireEvent.change(input, { target: { files: [qrImageFile("photo.png", linkOf(TOKEN_A))] } });
+      expect(await screen.findByTestId("passcode-screen")).toBeInTheDocument();
+      expect(redeems(control).map(entry => entry.tokenIndex)).toEqual([0]);
+    } finally {
+      Reflect.deleteProperty(window, "matchMedia");
+    }
+  });
+
   it("TC-QRP-07 (f2) (ảnh), (f3): while reading, only the key field and the exits stay usable and a new link is dropped", async () => {
     const { ports, control } = makePorts();
     const gate = deferred();

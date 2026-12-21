@@ -99,6 +99,27 @@ test("TC-QRP-05: the PNG downloaded from the panel pairs another browser; choosi
   await phone.close();
 });
 
+test("TC-QRP-30 (a), (c): a touch screen opens the rear camera and the photo pairs; a mouse sees no camera button", async ({ browser, page }) => {
+  await openPairingScreen(page);
+  await expect(page.getByTestId("pairing-capture-button")).toHaveCount(0);
+
+  const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const phonePage = await phone.newPage();
+  await withPlan(phonePage, { tokens: [{ token: TOKEN_A, result: { kind: "paired", storeNo: 1 } }] });
+  await openPairingScreen(phonePage);
+  expect(await phonePage.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+  const capture = phonePage.getByTestId("pairing-capture-button");
+  await expect(capture).toBeEnabled();
+  await expect(phonePage.getByTestId("pairing-import-button")).toBeVisible();
+  const [chooser] = await Promise.all([phonePage.waitForEvent("filechooser"), capture.click()]);
+  expect(await chooser.element().getAttribute("capture")).toBe("environment");
+  expect(chooser.isMultiple()).toBe(false);
+  await chooser.setFiles(png("photo.png", qrPng(linkOf(phonePage, TOKEN_A))));
+  await expect(phonePage.getByTestId("passcode-screen")).toBeVisible();
+  expect(await redeems(phonePage)).toEqual([{ name: "redeemCode", tokenIndex: 0 }]);
+  await phone.close();
+});
+
 test("TC-QRP-07 (f3): a link opened while the image is read is dropped", async ({ page }) => {
   await withPlan(page, { tokens: [{ token: TOKEN_A, result: { kind: "paired", storeNo: 1 } }, { token: TOKEN_A2, result: { kind: "paired", storeNo: 1 } }] });
   await holdImageRead(page);

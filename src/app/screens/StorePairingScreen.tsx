@@ -1,6 +1,6 @@
-import { ArrowLeft, ImageUp, KeyRound, RotateCcw, Store } from "lucide-react";
+import { ArrowLeft, Camera, ImageUp, KeyRound, RotateCcw, Store } from "lucide-react";
 import { Button, TextField } from "@mui/material";
-import { useRef, useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { usePairStoreMutation, useStoreSessionQuery } from "@/features/session";
 import { usePorts } from "@/features/shared/portsContext";
 import { ForgotStoreKeyDialog } from "../components/ForgotStoreKeyDialog";
@@ -13,6 +13,7 @@ import { completePairing, usePairingCodeRunner } from "../usePairingCodeRunner";
 import { browserPairingImageReader, readPairingImage } from "../pairingImageReader";
 import { qrPairingPublicOrigin } from "../qrPairingOrigin";
 import { PAIRING_READING_IMAGE_MESSAGE } from "@/core/pairingErrors";
+import { useCoarsePointer } from "../useCoarsePointer";
 
 const sampleStoreKey = "0001-X8F3QA";
 /** Formats the picker offers; the reader checks the file signature, not `file.type` (design, Nhập ảnh). */
@@ -26,6 +27,8 @@ export function StorePairingScreen() {
   const status = usePairingAttemptStore(state => state.status);
   const reloading = usePairingAttemptStore(state => state.reloading);
   const importInput = useRef<HTMLInputElement>(null);
+  const captureInput = useRef<HTMLInputElement>(null);
+  const touchScreen = useCoarsePointer();
   const setScreen = useAppStore((state) => state.setScreen);
   const rePairingStore = useAppStore((state) => state.rePairingStore);
   const notice = useAppStore((state) => state.sessionNotice);
@@ -87,6 +90,12 @@ export function StorePairingScreen() {
     );
   };
 
+  const chooseImage = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    importImage(file);
+  };
+
   const leave = (target: PairingTarget) => {
     if (abandonPairingAttempt(ports.auth, target)) return;
     setNotice(null);
@@ -146,17 +155,21 @@ export function StorePairingScreen() {
               {loading ? "Đang ghép..." : "Ghép thiết bị"}
             </Button>
 
+            {/* DEC-QRP-26: on a touch screen the camera opens straight away; the photo goes through the same reader. */}
+            {touchScreen && <>
+              <Button variant="outlined" fullWidth startIcon={<Camera size={16} />} data-testid="pairing-capture-button"
+                disabled={!importReady} onClick={() => captureInput.current?.click()}>
+                Chụp mã QR
+              </Button>
+              <input ref={captureInput} type="file" hidden accept={PAIRING_IMAGE_ACCEPT} capture="environment"
+                data-testid="pairing-capture-input" disabled={!importReady} onChange={chooseImage} />
+            </>}
             <Button variant="outlined" fullWidth startIcon={<ImageUp size={16} />} data-testid="pairing-import-button"
               disabled={!importReady} onClick={() => importInput.current?.click()}>
               Nhập ảnh mã QR
             </Button>
             <input ref={importInput} type="file" hidden accept={PAIRING_IMAGE_ACCEPT} data-testid="pairing-import-input"
-              disabled={!importReady}
-              onChange={event => {
-                const file = event.currentTarget.files?.[0];
-                event.currentTarget.value = "";
-                importImage(file);
-              }} />
+              disabled={!importReady} onChange={chooseImage} />
             <p className={`m-0 min-h-5 text-sm ${status?.kind === "error" ? "text-pos-danger" : "text-pos-muted"}`}
               data-testid="pairing-status" role={status?.kind === "error" ? "alert" : "status"} aria-live="polite">
               {status?.message ?? ""}
