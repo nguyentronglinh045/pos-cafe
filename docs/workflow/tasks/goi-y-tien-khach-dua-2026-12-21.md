@@ -1,6 +1,6 @@
 # Gợi ý tiền khách đưa theo số phải trả — 21/12/2026
 
-Trạng thái: [PR #142](https://github.com/nguyentronglinh045/pos-cafe/pull/142) (nhánh `claude/quick-cash-amounts-20261221`, commit `a0dc73e`), chưa merge vào `main`.
+Trạng thái: [PR #142](https://github.com/nguyentronglinh045/pos-cafe/pull/142) (nhánh `claude/quick-cash-amounts-20261221`, commit `a0dc73e`) đạt CI 16/16 check, Linh duyệt merge, merge vào `main` thành `main@5e12521` ngày 21/12/2026. Lúc ghi, bản này chưa phát hành lên domain demo.
 
 ## Vấn đề
 
@@ -50,11 +50,11 @@ Gợi ý tính lại theo số phải trả của lần thanh toán này, nên k
 | Smoke Playwright mock, bốn project ngang | 83 đạt, 37 bỏ qua, 0 lỗi |
 | Trình duyệt, đơn B02 125.000đ ở 1280×800 và 568×320 | nút hiện đúng bảng, trang không cuộn ngang |
 
-Chưa kiểm: bấm thử với giá bán thật của quán trên máy thật; chưa chạy ESLint trên máy, CI của PR #142 chạy phần này.
+Chưa kiểm: bấm thử với giá bán thật của quán trên máy thật; ESLint không chạy được trên máy, CI của PR #142 đã chạy và đạt.
 
 Ghi chú môi trường: ca smoke `owner-create-otp-phase1` FE-01 lỗi khi chạy smoke nhiều lượt liên tiếp trên cùng một dev server, vì mock gửi mã giới hạn mỗi IP 10 lần gửi trong 60 phút (`src/adapters/mock/ownerOtpServer.ts`). Khởi động lại server rồi chạy một lượt thì đạt.
 
-## Tài liệu cần sửa sau khi merge
+## Tài liệu cần sửa sau khi phát hành
 
-- `docs/demo-runbook.md` bước 9.2 còn ghi các nút **+20k**, **+50k**, **200k**, **500k**.
+- `docs/demo-runbook.md` bước 9.2 mô tả bản demo đang chạy nên vẫn ghi các nút **+20k**, **+50k**, **200k**, **500k**. Sửa khi domain demo chạy commit chứa `5e12521`.
 - Biên bản chạy tay và báo cáo tuần 4–5 ghi **+20k**/**+50k** là kết quả lúc đó, giữ nguyên.

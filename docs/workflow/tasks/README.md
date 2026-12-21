@@ -1,6 +1,6 @@
 # Chỉ mục công việc
 
-- [Gợi ý tiền khách đưa theo số phải trả, thay nút +20k/+50k — Linh chọn 21/12/2026; PR #142 chưa merge](goi-y-tien-khach-dua-2026-12-21.md)
+- [Gợi ý tiền khách đưa theo số phải trả, thay nút +20k/+50k — Linh chọn 21/12/2026; PR #142 merge thành `main@5e12521`, demo chưa phát hành](goi-y-tien-khach-dua-2026-12-21.md)
 
 - [Đo lỗi Blocker/Critical bằng SonarQube cho M08, sửa 192 lỗi (PR #120, #122), dừng ở 7 Blocker, 29 Critical — Linh chốt 18/12/2026](sonarqube-m08-2026-12-18.md)
 - [Sửa nhanh D04 (sort() không có hàm so sánh trong src), D10 (test Vite quá giờ chờ) và tắt tự điền ô Store Key — Linh chốt 18/12/2026; PR #120 merge thành `main@2e2d9bd`](sua-nhanh-d04-d10-store-key-2026-12-18.md)
