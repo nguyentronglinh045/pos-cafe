@@ -1,6 +1,6 @@
 # Đánh dấu đơn mở từ ngày trước trên panel Đơn đang mở — 21/12/2026
 
-Trạng thái: [PR #145](https://github.com/nguyentronglinh045/pos-cafe/pull/145) (nhánh `claude/floorplan-ui-hash-1-mark-02886c`, commit `b4d9616`, tách từ `main@58f22e6`) đạt CI 16/16 check, Linh duyệt merge, merge vào `main` thành [`main@073a88a`](https://github.com/nguyentronglinh045/pos-cafe/commit/073a88a42bedf2b48c5751f9fb429ca55b0d1ba4) ngày 21/12/2026. Chưa phát hành lên demo.
+Trạng thái: [PR #145](https://github.com/nguyentronglinh045/pos-cafe/pull/145) (nhánh `claude/floorplan-ui-hash-1-mark-02886c`, commit `b4d9616`, tách từ `main@58f22e6`) đạt CI 16/16 check, Linh duyệt merge, merge vào `main` thành [`main@073a88a`](https://github.com/nguyentronglinh045/pos-cafe/commit/073a88a42bedf2b48c5751f9fb429ca55b0d1ba4) ngày 21/12/2026. Bản `073a88a` phát hành lên domain demo ngày 21/12/2026 sau khi Linh duyệt environment `Production` (workflow "Frontend public demo", run 50840550197, Vercel `READY`); chân trang ghi "Phiên bản 0.1.0 · 073a88a", file JS và CSS chính có chuỗi "Đơn mở từ ngày" và class `carried-over`. Chưa thao tác màn sơ đồ bàn trên domain demo.
 
 ## Vấn đề
 
