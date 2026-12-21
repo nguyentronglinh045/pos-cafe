@@ -180,7 +180,7 @@ Ngay sau mọi lỗi, trừ `WRITE_PROTOCOL_UNSUPPORTED`, màn ghép vẫn mở.
 | Nội dung đọc được | Chuỗi URL tối đa 2048 ký tự. Origin phải trùng origin chính hoặc origin đang mở. Fragment đúng `pair-token=<43 ký tự base64url>` | như UC-QRP-03 |
 
 **Luồng chính.**
-1. Người dùng bấm "Nhập ảnh mã QR" và chọn ảnh. Trên màn cảm ứng, người dùng có thể bấm "Chụp mã QR" để mở camera sau và chụp mã đang hiện trên máy khác (DEC-QRP-26); ảnh chụp đi tiếp từ bước 2 như ảnh chọn.
+1. Người dùng bấm "Nhập ảnh mã QR" và chọn ảnh có sẵn. Màn ghép không có nút chụp ảnh (DEC-QRP-27); điện thoại muốn dùng camera thì quét theo UC-QRP-03.
 2. App hiện "Đang đọc mã…" và đọc ảnh bằng thư viện đọc ảnh đã có trong gói tải ban đầu (DEC-QRP-24).
 3. App xác định định dạng theo chữ ký ở đầu file và đọc kích thước ảnh từ header, chưa giải mã ảnh. Kích thước hợp lệ thì app giải mã, thu ảnh về cạnh dài tối đa 1600 px rồi đọc QR.
 4. App kiểm origin và token, rồi làm từ bước 4 của UC-QRP-03.

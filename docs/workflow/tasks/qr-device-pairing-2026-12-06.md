@@ -767,3 +767,14 @@ Kết quả kiểm do AI chạy ngày 20/12/2026 trên máy, bằng Vite và Vit
 - TC-QRP-30 (c) bằng Playwright, context Chromium `hasTouch` và `isMobile` 390 × 844: `(pointer: coarse)` khớp, hộp chọn file mở từ nút có `capture="environment"`, ảnh vào màn nhập PIN; trang dùng chuột không có nút.
 - Vitest 1492/1492 (143 file), `tsc -b`, ESLint các file đã sửa, Playwright `playwright.qr-pairing.config.ts` 22/22, build mock: đạt.
 - Chưa kiểm trên điện thoại thật: trình duyệt có mở camera hay không, và ảnh độ phân giải cao có vượt giới hạn không (TC-QRP-30 (d)).
+
+## QRP-T19 — Gỡ nút "Chụp mã QR" (21/12/2026)
+
+Bản có nút "Chụp mã QR" lên domain chính ngày 21/12/2026 ở `af4c40e` (Linh duyệt `Production`). Linh test tay:
+- Rời cửa sổ rồi quay lại khi đang hiện mã: không còn tạo mã mới (lỗi của QRP-T17 đã hết).
+- Nút "Chụp mã QR" mở được camera điện thoại, nhưng ảnh chụp không đọc được mã QR.
+- Quét mã tạo trên web bằng app camera của điện thoại rồi mở link: ghép được.
+
+AI đọc lại bộ đọc ảnh và chạy mô phỏng bằng ảnh 12 MP tự tạo trên Chromium: ảnh sạch đọc được ở mọi cỡ; ảnh có nhiễu và vân sọc màn hình không đọc được ở cỡ 1600 px, có ca chỉ đọc được ở 800 px. Mô phỏng không thay được ảnh thật, nên nguyên nhân chưa xác định. AI nêu hai mức sửa (đổi bộ đọc; trình quét trong trang) kèm khối lượng. Linh chọn gỡ nút vì không đủ thời gian (DEC-QRP-27).
+
+Kết quả kiểm do AI chạy ngày 21/12/2026 trên nhánh của PR #138: `tsc -b`, ESLint các file đã sửa, Vitest 1622/1622 (148 file), Playwright `playwright.qr-pairing.config.ts` 21/21 đạt. `src/` và `tests/` trùng với `main@f166067`.

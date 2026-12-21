@@ -1,6 +1,6 @@
 # Các bước thực hiện ghép điện thoại bằng mã QR
 
-Trạng thái ngày 16/12/2026: QRP-T00 đến QRP-T14 xong; QRP-T15 xong trừ TC-QRP-19, ca này chuyển sang QRP-T16 (DEC-QRP-22); QRP-T16 đã phát hành lên domain chính ở commit `b895844`, còn TC-QRP-29 và TC-QRP-19 trên máy thật **chưa chạy**. Ngày 20/12/2026 thêm QRP-T17 sửa hai lỗi ghi nhận trên domain chính (merge qua PR #129), và QRP-T18 thêm nút "Chụp mã QR" trên màn cảm ứng (PR #131), chưa phát hành. Chi tiết ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md). Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
+Trạng thái ngày 16/12/2026: QRP-T00 đến QRP-T14 xong; QRP-T15 xong trừ TC-QRP-19, ca này chuyển sang QRP-T16 (DEC-QRP-22); QRP-T16 đã phát hành lên domain chính ở commit `b895844`, còn TC-QRP-29 và TC-QRP-19 trên máy thật **chưa chạy**. Ngày 20/12/2026 thêm QRP-T17 sửa hai lỗi ghi nhận trên domain chính (merge qua PR #129), và QRP-T18 thêm nút "Chụp mã QR" trên màn cảm ứng (PR #131, phát hành ngày 21/12/2026 ở `af4c40e`). Ngày 21/12/2026 QRP-T19 gỡ nút này (DEC-QRP-27). Chi tiết ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md). Mỗi task ước lượng tối đa khoảng 2 giờ. Code nằm trên nhánh topic tách từ `main`; tài liệu nằm trên `docs`.
 
 Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên staging, cũng không cho phát hành demo. Ngày 12/12/2026 Linh trả lời "ok" cho phạm vi giao (DEC-QRP-14 mục 11): sau khi duyệt spec, làm code cục bộ và QRP-T01; áp staging và triển khai Preview ở QRP-T15 sau khi vòng code QRP-T14 đạt, và sau khi AI hỏi lại Linh và được Linh đồng ý trước bước ghi đầu tiên lên staging (DEC-QRP-15). Tính năng bật trên bản Preview từ QRP-T04 và QRP-T05. Phát hành lên domain chính là QRP-T16, theo DEC-QRP-12; Linh giao riêng; theo DEC-QRP-23, AI chạy workflow phát hành và Linh duyệt environment `production`.
 
@@ -289,7 +289,7 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
 - **Sau khi merge:** phát hành theo quy trình hiện có; trên domain chính, kiểm lại hai lỗi bằng tab mở từ trước lượt phát hành.
 
 ## QRP-T18 — Nút "Chụp mã QR" trên màn cảm ứng
-- **Trạng thái:** code xong ngày 20/12/2026, mở PR #131 vào `main`, chưa merge, chưa phát hành.
+- **Trạng thái:** merge qua PR #131 (`af4c40e`) và phát hành ngày 21/12/2026; gỡ ở QRP-T19 vì ảnh chụp không đọc được mã.
 - **Input:** DEC-QRP-26; lỗi thứ ba Linh ghi nhận trên domain chính.
 - **Output:**
   - `src/app/useCoarsePointer.ts`: hook theo dõi `(pointer: coarse)`.
@@ -298,3 +298,10 @@ Duyệt spec không tự cho phép áp SQL hay triển khai Edge Function lên s
   - Không sửa file nào thuộc `trustedFiles` của `ci/release-policy.json`.
 - **Cách kiểm:** Vitest toàn bộ, `tsc -b`, ESLint, bộ Playwright `playwright.qr-pairing.config.ts`, build mock. Kết quả ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md), mục QRP-T18.
 - **Sau khi merge:** phát hành theo quy trình hiện có, rồi chạy TC-QRP-30 (d) trên iPhone và Android thật. Nếu nút mở hộp chọn ảnh thay vì camera, ghi trình duyệt và phiên bản vào biên bản.
+
+## QRP-T19 — Gỡ nút "Chụp mã QR"
+- **Trạng thái:** mở PR #138 vào `main` ngày 21/12/2026.
+- **Input:** DEC-QRP-27; kết quả Linh test trên domain chính ngày 21/12/2026.
+- **Output:** hoàn tác PR #131: bỏ `src/app/useCoarsePointer.ts`, nút và ô chụp trên `StorePairingScreen.tsx`, test TC-QRP-30. `src/` và `tests/` trở về như `main@f166067`. Không sửa file nào thuộc `trustedFiles` của `ci/release-policy.json`.
+- **Cách kiểm:** `tsc -b`, ESLint, Vitest toàn bộ, bộ Playwright `playwright.qr-pairing.config.ts`. Kết quả ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md), mục QRP-T19.
+- **Sau khi merge:** phát hành theo quy trình hiện có; trên domain chính, màn ghép trên điện thoại chỉ còn "Nhập ảnh mã QR".

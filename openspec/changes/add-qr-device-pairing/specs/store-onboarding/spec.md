@@ -155,15 +155,9 @@ App SHALL đọc mã trong trình duyệt. Thư viện đọc ảnh SHALL nằm 
 
 App MUST NOT mở hay tải bất kỳ link nào đọc được từ ảnh. Token hợp lệ đi cùng đường đổi mã như QRP-R5. Mọi lỗi ở bước tải thư viện, đọc file hay giải mã ảnh SHALL kết thúc lượt ghép. Lỗi tải thư viện đọc ảnh SHALL được báo riêng, không báo là ảnh không đọc được.
 
-Trên máy có con trỏ chính là màn cảm ứng, màn ghép SHALL có thêm nút "Chụp mã QR" mở camera sau của máy để chụp ảnh mã (DEC-QRP-26). Ảnh chụp SHALL đi cùng đường, cùng giới hạn và cùng thông báo lỗi với ảnh chọn. Nút "Nhập ảnh mã QR" SHALL vẫn có trên mọi máy. Máy dùng chuột MUST NOT hiện nút "Chụp mã QR".
-
 #### Scenario: Ảnh chứa QR của trang khác
 - **WHEN** người dùng nhập ảnh có QR trỏ tới `https://example.com/khuyen-mai`
 - **THEN** app báo "Ảnh này không chứa mã ghép POS Cafe." và không có yêu cầu mạng nào tới địa chỉ đó
-
-#### Scenario: Chụp mã bằng điện thoại
-- **WHEN** người dùng điện thoại chưa ghép bấm "Chụp mã QR" và chụp mã còn hạn đang hiện trên máy tính
-- **THEN** app đọc ảnh chụp như ảnh chọn và điện thoại vào màn nhập PIN của quán
 
 #### Scenario: Ảnh nhận qua ứng dụng nhắn tin không có kiểu MIME
 - **WHEN** người dùng chọn một ảnh PNG chứa mã còn hạn mà trình duyệt báo kiểu MIME rỗng
