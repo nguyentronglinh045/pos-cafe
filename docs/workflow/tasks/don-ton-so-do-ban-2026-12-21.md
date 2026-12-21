@@ -1,6 +1,6 @@
 # Đánh dấu đơn mở từ ngày trước trên panel Đơn đang mở — 21/12/2026
 
-Trạng thái: [PR #145](https://github.com/nguyentronglinh045/pos-cafe/pull/145) (nhánh `claude/floorplan-ui-hash-1-mark-02886c`, commit `b4d9616`, tách từ `main@58f22e6`), chưa merge vào `main`, chưa phát hành lên demo.
+Trạng thái: [PR #145](https://github.com/nguyentronglinh045/pos-cafe/pull/145) (nhánh `claude/floorplan-ui-hash-1-mark-02886c`, commit `b4d9616`, tách từ `main@58f22e6`) đạt CI 16/16 check, Linh duyệt merge, merge vào `main` thành [`main@073a88a`](https://github.com/nguyentronglinh045/pos-cafe/commit/073a88a42bedf2b48c5751f9fb429ca55b0d1ba4) ngày 21/12/2026. Chưa phát hành lên demo.
 
 ## Vấn đề
 
@@ -39,4 +39,4 @@ Nguồn: `src/core/openOrderDay.ts` (`describeOpenOrderDay`, `sortOpenOrders`), 
 
 Linh xem kết quả trong trình duyệt tích hợp và nhận xét có vẻ ổn (21/12/2026).
 
-Chưa kiểm: ESLint, toàn bộ Vitest và Playwright trên máy local (để CI của PR #145 chạy); dữ liệu staging có đơn tồn thật.
+Chưa kiểm: ESLint, toàn bộ Vitest và Playwright trên máy local; CI của PR #145 đã chạy và đạt 16/16 check. Chưa kiểm với dữ liệu staging có đơn tồn thật.
