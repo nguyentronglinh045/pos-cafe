@@ -9,7 +9,7 @@ R là requirement trong [spec](specs/store-onboarding/spec.md), UC là [use case
 | QRP-R3 — Sao chép và tải ảnh mã | UC-QRP-02 | TC-QRP-05, TC-QRP-06, TC-QRP-21 |
 | QRP-R4 — Link mã giữ địa chỉ web chính | UC-QRP-01, UC-QRP-03, UC-QRP-05 | TC-QRP-04, TC-QRP-07, TC-QRP-14, TC-QRP-21, TC-QRP-25, TC-QRP-28, TC-QRP-29 |
 | QRP-R5 — Ghép máy chưa ghép bằng link mã | UC-QRP-03, UC-QRP-04 | TC-QRP-04, TC-QRP-07, TC-QRP-09, TC-QRP-11, TC-QRP-12, TC-QRP-14, TC-QRP-19, TC-QRP-20, TC-QRP-21, TC-QRP-22, TC-QRP-25, TC-QRP-27, TC-QRP-29 |
-| QRP-R6 — Nhập ảnh mã trên màn ghép | UC-QRP-04 | TC-QRP-05, TC-QRP-13, TC-QRP-19, TC-QRP-26, TC-QRP-28 |
+| QRP-R6 — Nhập ảnh mã trên màn ghép | UC-QRP-04 | TC-QRP-05, TC-QRP-13, TC-QRP-19, TC-QRP-26, TC-QRP-28, TC-QRP-30 |
 | QRP-R7 — Máy đã ghép không dùng mã | UC-QRP-04, UC-QRP-05 | TC-QRP-14 |
 | QRP-R8 — Mã hết hiệu lực | UC-QRP-01, UC-QRP-03 | TC-QRP-03, TC-QRP-08, TC-QRP-09, TC-QRP-10, TC-QRP-11, TC-QRP-12, TC-QRP-16, TC-QRP-22 |
 | QRP-R9 — Giới hạn đổi mã và dọn dữ liệu | UC-QRP-01, UC-QRP-03 | TC-QRP-03, TC-QRP-11, TC-QRP-12, TC-QRP-17, TC-QRP-20, TC-QRP-27 |
@@ -40,6 +40,7 @@ Ghi chú theo vế của requirement:
   - Giới hạn 2048 ký tự kiểm ở TC-QRP-13 (k).
   - Nhận định dạng theo chữ ký đầu file khi MIME rỗng kiểm ở TC-QRP-13 (q).
   - Lỗi tải thư viện đọc ảnh kết thúc lượt ghép, kiểm ở TC-QRP-13 (r), chỉ ở test thành phần.
+  - Nút "Chụp mã QR" chỉ trên màn cảm ứng và ảnh chụp đi cùng đường với ảnh chọn, kiểm ở TC-QRP-30 (a)–(c); camera thật mở được và ảnh độ phân giải cao, ở TC-QRP-30 (d), chưa chạy.
   - Thư viện đọc ảnh nằm trong gói tải ban đầu (DEC-QRP-24), kiểm ở TC-QRP-05 và TC-QRP-26.
 - **QRP-R8:** lượt đổi key hoặc việc tạm ngưng quán xen vào sau bước đổi mã kiểm ở TC-QRP-09 (e2), (e3), (e5), (f1) và TC-QRP-12 (k), (k2), (m).
 - **QRP-R9:**

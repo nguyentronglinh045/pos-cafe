@@ -757,3 +757,13 @@ Kết quả kiểm do AI chạy ngày 20/12/2026 trên máy, Vite 8.2.1 và Vite
 - Lỗi (3): hai test Vitest mới và test Playwright mới thất bại khi chưa có bản sửa (test Playwright thấy giờ hết hạn đổi từ 12:39 sang 12:40, tức đã tạo mã mới) và đạt khi có bản sửa.
 - Vitest 1491/1491 (143 file), `tsc -b`, ESLint các file đã sửa, Playwright `playwright.qr-pairing.config.ts` 21/21 trên Chromium desktop: đạt.
 - Chưa kiểm trên staging hay domain chính sau khi sửa; bộ Playwright QR không nằm trong CI.
+
+## QRP-T18 — Nút "Chụp mã QR" trên màn cảm ứng (20/12/2026)
+
+Sau khi PR #129 và PR #130 được merge, Linh hỏi lỗi camera trên điện thoại đã xử lý chưa. AI trả lời chưa, nêu hai phương án: (A) nút "Chụp mã QR" mở camera của máy qua `capture`, (B) quét trong trang bằng `getUserMedia`. AI khuyến nghị A; Linh chọn "Làm phương án A" (DEC-QRP-26).
+
+Kết quả kiểm do AI chạy ngày 20/12/2026 trên máy, bằng Vite và Vitest theo lockfile của worktree:
+- TC-QRP-30 (a), (b) bằng Vitest: máy dùng chuột không có nút; đổi `(pointer: coarse)` sang khớp thì nút hiện, ô có `capture="environment"`; ảnh mã đi qua bộ đọc và đổi mã một lần.
+- TC-QRP-30 (c) bằng Playwright, context Chromium `hasTouch` và `isMobile` 390 × 844: `(pointer: coarse)` khớp, hộp chọn file mở từ nút có `capture="environment"`, ảnh vào màn nhập PIN; trang dùng chuột không có nút.
+- Vitest 1492/1492 (143 file), `tsc -b`, ESLint các file đã sửa, Playwright `playwright.qr-pairing.config.ts` 22/22, build mock: đạt.
+- Chưa kiểm trên điện thoại thật: trình duyệt có mở camera hay không, và ảnh độ phân giải cao có vượt giới hạn không (TC-QRP-30 (d)).
