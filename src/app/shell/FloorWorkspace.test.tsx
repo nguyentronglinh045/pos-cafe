@@ -149,6 +149,29 @@ describe("FloorWorkspace", () => {
     );
   });
 
+  it("shows the day of an order carried over from an earlier day and lists it first", async () => {
+    const carriedId = "7e2f462b-e6ff-491a-85f8-9f4eb53d9c4c";
+    const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+    const { fixture } = await renderWorkspace((state) => {
+      const carried = state.orders.find((order) => order.id === carriedId)!;
+      carried.createdAt = twoDaysAgo;
+      state.orders.push({ ...structuredClone(carried), id: "11111111-1111-4111-8111-111111111111", tableId: "7b035353-73d6-44bc-8ec4-1ab9951f7a58", orderNo: 1, createdAt: new Date().toISOString() });
+    });
+
+    const card = await screen.findByTestId(`floor-order-${carriedId}`);
+    const timeZone = fixture.business.settings.timezone;
+    const label = new Intl.DateTimeFormat("en-GB", { timeZone, day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(twoDaysAgo));
+    await waitFor(() => expect(card).toHaveAttribute("data-carried-over", "true"));
+    expect(within(card).getByTestId(`floor-order-carry-${carriedId}`)).toHaveTextContent(`Đơn mở từ ngày ${label}, chưa thanh toán`);
+    expect(within(card).getByTitle(`Số bill #${fixture.business.orders.find((order) => order.id === carriedId)!.orderNo} của ngày ${label}`)).toHaveTextContent(` · ${label.slice(0, 5)}`);
+
+    const today = screen.getByTestId("floor-order-11111111-1111-4111-8111-111111111111");
+    expect(today).not.toHaveAttribute("data-carried-over");
+    expect(screen.queryByTestId("floor-order-carry-11111111-1111-4111-8111-111111111111")).not.toBeInTheDocument();
+    const cards = screen.getAllByTestId(/^floor-order-[0-9a-f-]+$/);
+    expect(cards.indexOf(card)).toBeLessThan(cards.indexOf(today));
+  });
+
   it("renders the approved floor heading and accessible refresh control", async () => {
     await renderWorkspace();
 

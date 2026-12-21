@@ -6,6 +6,7 @@ import type { OperationalOrderSummary } from "@/ports/permissions";
 import { sessionHasPermission } from "@/features/shared/permissionSession";
 import { useViewLifetime } from "../useViewLifetime";
 import { formatCompactVnd, formatVndShort } from "@/core/money";
+import { describeOpenOrderDay, sortOpenOrders } from "@/core/openOrderDay";
 import { useFloorPlanQuery, useOpenOrdersQuery } from "@/features/pos";
 import { useStoreDisplayQuery } from "@/features/pos/usePosData";
 import { useAppStore } from "../useAppStore";
@@ -76,8 +77,11 @@ export function FloorWorkspace() {
     if (sessionHasPermission("order.create")) openOrder({ orderId: null, tableId: table.id, orderType: "dine_in" });
   };
   const filteredTables = allTables.filter((t) => tableFilter === "empty" ? !isOccupied(t.id) : tableFilter === "occupied" ? isOccupied(t.id) : true);
-  const dineInOrders = orders.filter((o) => o.orderType === "dine_in");
-  const takeawayOrders = orders.filter((o) => o.orderType === "takeaway");
+  const timeZone = settings.data?.timezone;
+  const now = new Date();
+  const sortedOrders = sortOpenOrders(orders, timeZone, now);
+  const dineInOrders = sortedOrders.filter((o) => o.orderType === "dine_in");
+  const takeawayOrders = sortedOrders.filter((o) => o.orderType === "takeaway");
   const area = floorPlan?.areas.find((a) => a.id === areaId);
   const messageState = floorPlanQuery.isLoading || floorPlanQuery.isError || allTables.length === 0 || filteredTables.length === 0;
   const onPanelKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -93,9 +97,14 @@ export function FloorWorkspace() {
   const orderCard = (order: OperationalOrderSummary) => {
     const table = floorPlan?.tables.find((t) => t.id === order.tableId);
     const name = order.orderType === "takeaway" ? "Mang đi" : table?.name ?? order.tableId ?? "";
-    return <button key={order.id} className="order-card" data-testid={`floor-order-${order.id}`} onClick={() => { setOrdersOpen(false); openExistingOrder(order); }}>
-      <span className="order-card-top"><strong title={name}>{name}</strong><span className="order-number">#{order.orderNo}</span></span>
+    // Bill numbers restart every business day, so an unpaid order from an earlier day can share "#1" with today's.
+    const day = describeOpenOrderDay(order.createdAt, timeZone, now);
+    const carriedOver = day?.carriedOver === true;
+    const numberTitle = day ? `Số bill #${order.orderNo} của ngày ${day.fullLabel}` : `Số bill #${order.orderNo} trong ngày`;
+    return <button key={order.id} className={`order-card${carriedOver ? " carried-over" : ""}`} data-testid={`floor-order-${order.id}`} data-carried-over={carriedOver || undefined} onClick={() => { setOrdersOpen(false); openExistingOrder(order); }}>
+      <span className="order-card-top"><strong title={name}>{name}</strong><span className="order-number" title={numberTitle}>#{order.orderNo}{carriedOver && ` · ${day.shortLabel}`}</span></span>
       <span className="order-card-bottom"><span className="order-status"><span className="status-dot"/>Đang phục vụ</span><strong className="order-total" title={formatVndShort(order.total)}>{formatVndShort(order.total)}</strong></span>
+      {carriedOver && <span className="order-carry-note" data-testid={`floor-order-carry-${order.id}`}>Đơn mở từ ngày {day.fullLabel}, chưa thanh toán</span>}
       <span className="order-card-hint">Mở đơn hàng <span aria-hidden="true">→</span></span>
     </button>;
   };
