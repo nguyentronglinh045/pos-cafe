@@ -79,8 +79,18 @@ Các lần không tính và ghi chú:
 - Lần đăng nhập lúc 09:26:06 tạo phiên cho Chủ quán, không phải nhân viên thử (log API chỉ có một lời gọi `permission_start_session` sau 09:24 trước khi Linh làm lại). Sau khi tải lại trang, màn chọn nhân viên tô sẵn thẻ "Chủ quán"; dễ nhập PIN cho nhầm người. Điểm này ngoài phạm vi DEC-PIN-14, ghi lại để xem xét UX.
 - Bước 7, lần gọi đầu thiếu header `x-pos-permission-contract: 2` mà ứng dụng luôn gửi; server trả HTTP 426 `WRITE_PROTOCOL_UNSUPPORTED` ở bước kiểm trước request, RPC chưa chạy, không có dòng đếm. Lần gọi thứ hai có header này. Script không in JWT, token hay khóa ra log hay chat. Trình duyệt không cho đọc header `Preference-Applied`; kết luận dựa trên dòng đếm.
 
+## CI của mã nguồn
+
+Các lần chạy CI trên commit đầu nhánh của từng PR, tất cả đều đạt:
+
+- [PR #134](https://github.com/nguyentronglinh045/pos-cafe/pull/134), commit `5d52eeb`: [POS light CI](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50616398367), [PIN attempt limit SQL contracts](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50616398385).
+- [PR #136](https://github.com/nguyentronglinh045/pos-cafe/pull/136), commit `720e349`: [POS light CI](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50643323554), [PIN attempt limit SQL contracts](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50643323405).
+- [PR #137](https://github.com/nguyentronglinh045/pos-cafe/pull/137), commit `82e9f94`: [POS light CI](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50720303526), [PIN attempt limit SQL contracts](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50720303610).
+
+Bản demo đang chạy giao diện `54df680`. PR #136 và PR #137 không đổi giao diện; lần phát hành `f166067` ([run 50722790549](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50722790549)) đang chờ duyệt môi trường `production` lúc ghi.
+
 ## Việc còn lại
 
-- TC-PINL-33 trên domain demo (Linh nhập PIN, AI đọc database).
+- TC-PINL-33 trên domain demo: Linh giao cho thành viên khác chạy theo kịch bản AI soạn ngày 21/12/2026; kết quả chưa có.
 - TC-PINL-35: rà thứ tự nghiệm thu Quên PIN, phát hành giao diện và áp SQL theo biên bản này.
 - Phần còn lại của PINL-T12: tài liệu gốc trong `docs/`, archive change sau khi nghiệm thu xong.
