@@ -205,6 +205,21 @@ describe("a new PIN and the lock (TC-PINL-08 mock, DEC-PIN-14)", () => {
     expect(mockPermissionPinAttempts(state, cashier.id)).toBeNull();
   });
 
+  it("(e) an admin reset after the lock has ended keeps the row; the next login with the new PIN removes it", async () => {
+    const cashier = employee("cashier");
+    await wrongLogins(cashier.id, 10);
+    const ended = mockPermissionPinAttempts(state, cashier.id);
+    clock = T0 + 700_000;
+    adminLogin("owner");
+    const admin = new MockPermissionAdminRepo(state);
+    const applied = await admin.resetPin({ requestId: requestId(), targetId: cashier.id, expectedRevision: 0, newPin: "444444" });
+    expect(applied).toMatchObject({ ok: true, outcome: "applied" });
+    expect(mockPermissionPinAttempts(state, cashier.id)).toEqual(ended);
+    clock = T0 + 710_000;
+    await expect(repo.startSession(cashier.id, "444444")).resolves.toMatchObject({ kind: "normal" });
+    expect(mockPermissionPinAttempts(state, cashier.id)).toBeNull();
+  });
+
   it("(f) an admin reset of an employee who is not locked brings the count to zero", async () => {
     const cashier = employee("cashier");
     await wrongLogins(cashier.id, 4);

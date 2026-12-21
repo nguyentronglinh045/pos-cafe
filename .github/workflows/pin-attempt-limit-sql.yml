@@ -79,7 +79,7 @@ jobs:
           # a todo or a renamed or removed case must fail the job, not pass it quietly.
           grep -qx 'ℹ skipped 0' "$RUNNER_TEMP/pinl.txt"
           grep -qx 'ℹ todo 0' "$RUNNER_TEMP/pinl.txt"
-          for name in 'TC-PINL-23 (a)' 'TC-PINL-23 (b)' 'TC-PINL-23 (c)' 'TC-PINL-23 (d)' 'TC-PINL-27 (1-3)' \
+          for name in 'TC-PINL-23 (a)' 'TC-PINL-23 (b)' 'TC-PINL-23 (c)' 'TC-PINL-23 (d)' 'TC-PINL-23 (e)' 'TC-PINL-27 (1-3)' \
             'TC-PINL-28 (1)' 'TC-PINL-28 (2)' 'TC-PINL-28 (3), TC-PINL-27 (4)' 'TC-PINL-28 (4, 5)' \
             'TC-PINL-36 (1)' 'TC-PINL-36 (2, 3)' 'TC-PINL-08 (DEC-PIN-14)' 'TC-PINL-36 (5)'; do
             grep -qF "✔ $name:" "$RUNNER_TEMP/pinl.txt"
