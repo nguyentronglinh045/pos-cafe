@@ -43,7 +43,13 @@ Kết quả bước 5 dẫn tới DEC-PIN-14: Linh chốt giữ chặn khi đặ
 - File mới `supabase/candidate/employee-pin-lock-holds.sql` và `employee-pin-lock-holds-rollback.sql`, dòng LF. MD5 thân hàm trigger sau khi áp: `fbd7c851cd72063175085dcc965035fb`. SHA-256 file áp trong git: `8d6e1fc829c9694d2d397f10519a241bacc6ebaf8fdd47735981b93994e658e8`.
 - Mock `mockPermissionWritePin` theo cùng quy tắc; unit mock TC-PINL-08 (a), (f).
 - Kiểm trên máy: test hợp đồng SQL trên PostgreSQL 16 thử (loopback, database nhân bản từ chuỗi nền) đạt 36/36, gồm TC-PINL-08 dưới thân hàm cũ và mới, TC-PINL-36 (1), (2, 3), (5); `vitest run src/adapters/mock` đạt 228/228.
-- **Lệch so với task:** PINL-T13 ghi "review độc lập phần SQL". Lần này không có reviewer độc lập riêng cho PR #136; bằng chứng là test hợp đồng và CI. Không có review của Linh về code trước khi merge ngoài việc cho merge khi CI xanh.
+- **Lệch so với task:** PINL-T13 ghi "review độc lập phần SQL", nhưng PR #136 được merge chỉ dựa trên test hợp đồng và CI. Linh không review code trước khi merge ngoài việc cho merge khi CI xanh.
+- **Review độc lập bổ sung sau khi merge (21/12/2026, Linh yêu cầu).** Đây là **AI review**: một subagent Claude Code chỉ đọc, đối chiếu diff `54df680..720e349` (merge `10aa5c8` giống hệt) với DEC-PIN-14, PINL-R6, TC-PINL-08, TC-PINL-36. Kết luận `APPROVE`, không có lỗi chặn. Reviewer tự tính lại hai MD5, kiểm khối kiểm, transaction, quyền, các lối của chủ quán, lối quản trị không đổi được vai trò thành chủ quán (`OWNER_PROTECTED`), tranh chấp với lần sai thứ 10, thứ tự gỡ (file gỡ gốc `drop` hàm trigger, không kiểm MD5 của nó) và mock. Phát hiện chưa sửa:
+  - minor: chưa có ca đặt lại PIN khi dòng chặn đã hết hạn nhưng chưa bị xóa (SQL và mock);
+  - minor: chưa có ca tranh chấp ở 9 lần sai giữa lần sai thứ 10 và đặt lại PIN dưới thân hàm mới;
+  - nit: repo không có `.gitattributes`; áp file từ bản checkout CRLF trên Windows làm MD5 lệch, file gỡ sẽ từ chối (an toàn nhưng chặn việc gỡ);
+  - nit: hai lần áp chạy đồng thời báo lỗi PostgreSQL thay vì mã PINL;
+  - nit: TC-PINL-23 (d) chỉ còn chạy với thân hàm mới.
 
 ## PINL-T14 — Áp `employee-pin-lock-holds.sql` lên staging (21/12/2026)
 
