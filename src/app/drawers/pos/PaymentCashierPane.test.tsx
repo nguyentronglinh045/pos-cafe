@@ -31,10 +31,18 @@ describe("PaymentCashierPane received cash", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAccessibleDescription(/Còn thiếu.*35\.640/);
     expect(screen.getAllByText(/Còn thiếu/)).toHaveLength(1);
-    for (const name of ["Đúng tiền", "+20k", "+50k", "200k", "500k"]) expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    expect(screen.getAllByTestId(/^b03-quick-/).map(button => button.textContent)).toEqual(["Đúng tiền", "40k", "50k", "100k", "500k"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Đúng tiền" }));
     expect(onSetReceivedAmount).toHaveBeenCalledWith(36_000);
+    fireEvent.click(screen.getByRole("button", { name: "50k" }));
+    expect(onSetReceivedAmount).toHaveBeenLastCalledWith(50_000);
+  });
+
+  it("offers only the exact amount when nothing is due", () => {
+    renderPane(0, 0);
+
+    expect(screen.getAllByTestId(/^b03-quick-/).map(button => button.textContent)).toEqual(["Đúng tiền"]);
   });
 
   it("clears the whole amount with one tap", () => {
