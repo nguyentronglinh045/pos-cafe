@@ -236,8 +236,9 @@ test("money input, quick options, insufficient and refetch intent", async ({
   await fixture(page);
   const amount = page.getByTestId("payment-received-amount");
   await amount.fill("200000");
+  await expect(page.locator('[data-testid^="b03-quick-"]')).toHaveText(["Đúng tiền", "130k", "150k", "200k", "500k"]);
   await page.getByTestId("b03-quick-1").click();
-  await expect(amount).toHaveValue("145.000");
+  await expect(amount).toHaveValue("130.000");
   await amount.fill("124999");
   await expect(page.getByTestId("payment-change-summary-value")).toHaveText(/^1\D*$/);
   await expect(page.getByTestId("pay-button-footer")).toBeDisabled();
@@ -249,6 +250,22 @@ test("money input, quick options, insufficient and refetch intent", async ({
   await page.evaluate(() => (window as any).b03.remote());
   await expect(page.getByTestId("pay-select-all")).not.toBeChecked();
   await expect(page.getByTestId("payment-amount-due-value")).toHaveAttribute("data-amount", "0");
+});
+test("quick cash amounts follow the amount due of a partial payment and fit the smallest screen", async ({
+  page
+}) => {
+  await fixture(page, "full", 568, 320);
+  const quick = page.locator('[data-testid^="b03-quick-"]');
+  await expect(quick).toHaveText(["Đúng tiền", "130k", "150k", "200k", "500k"]);
+  // Leaving out the 32.000 line makes this payment 93.000.
+  await page.getByTestId("pay-item-checkbox").nth(1).uncheck();
+  await expect(page.getByTestId("payment-amount-due-value")).toHaveAttribute("data-amount", "93000");
+  await expect(quick).toHaveText(["Đúng tiền", "100k", "200k", "500k", "1.000k"]);
+  for (const button of await quick.all()) expect(await button.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  await page.getByTestId("b03-quick-4").click();
+  await expect(page.getByTestId("payment-received-amount")).toHaveValue("1.000.000");
+  await expect(page.getByTestId("b03-quick-4")).toHaveClass(/chosen/);
+  await geometry(page);
 });
 test("insufficient cash keeps quick options, turns the field red and clears to zero", async ({
   page
