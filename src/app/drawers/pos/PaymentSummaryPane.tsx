@@ -53,7 +53,7 @@ export function PaymentSummaryPane({
       })}</div>
     <div className="totals" data-testid="payment-order-summary" data-amount-due={amountDue} data-order-total={orderTotal}>
       {orderClosed && <div className="closed-notice" data-testid="payment-closed-state"><strong>Đơn đã được cập nhật</strong><p>Tải lại để xem trạng thái mới nhất.</p><button type="button" onClick={onReloadOrder}>Tải lại đơn</button></div>}
-      {!fullOnly && <div className="row"><span>Tổng đơn</span><strong className="money" data-testid="payment-order-total-value">{formatVnd(orderTotal)}</strong></div>}
+      <div className="row"><span>Tổng đơn</span><strong className="money" data-testid="payment-order-total-value">{formatVnd(orderTotal)}</strong></div>
       <div className="grand"><span>Thanh toán lần này</span><strong className="money" data-testid="payment-amount-due-value" data-amount={amountDue}>{formatVnd(amountDue)}</strong></div>
       {!fullOnly && <button type="button" className="provisional quiet" data-testid="print-provisional-button" disabled={!order || isError} onClick={onPrintProvisional}><PaymentIcon name="print" /> In tạm tính</button>}
     </div>
