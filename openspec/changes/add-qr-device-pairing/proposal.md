@@ -1,6 +1,6 @@
 # Ghép điện thoại vào quán bằng mã QR
 
-Trạng thái ngày 16/12/2026: **đặc tả đã duyệt; vòng review code QRP-T14 đạt ngày 16/12/2026; code vào `main` qua PR #89 và PR #90; QRP-T15 trên staging và Preview xong ngày 16/12/2026, trừ TC-QRP-19 chuyển sang sau phát hành (DEC-QRP-22); phát hành lên domain chính ngày 16/12/2026 ở commit `b895844` (QRP-T16); TC-QRP-29 và TC-QRP-19 trên máy thật chưa chạy**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất, DEC-QRP-18 về UI audit, PostgreSQL cục bộ và các việc chờ, DEC-QRP-19 đổi cảnh báo trong panel QR thành lưu ý chung, DEC-QRP-20 về cách chạy spike QRP-T01, ngày 16/12/2026 DEC-QRP-21 đưa code QR vào `main` trước QRP-T15, cùng ngày DEC-QRP-22 chạy TC-QRP-19 trên domain chính sau khi phát hành, và DEC-QRP-23 để AI chạy workflow phát hành, Linh duyệt. Ngày 20/12/2026, sau hai lỗi Linh ghi nhận trên domain chính, DEC-QRP-24 đưa `jsqr` vào gói tải ban đầu và DEC-QRP-25 giữ panel mã QR khi app kiểm lại quyền (QRP-T17); cùng ngày DEC-QRP-26 thêm nút "Chụp mã QR" trên màn cảm ứng (QRP-T18). Spike QRP-T01 chạy ngày 15/12/2026 và đạt. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
+Trạng thái ngày 16/12/2026: **đặc tả đã duyệt; vòng review code QRP-T14 đạt ngày 16/12/2026; code vào `main` qua PR #89 và PR #90; QRP-T15 trên staging và Preview xong ngày 16/12/2026, trừ TC-QRP-19 chuyển sang sau phát hành (DEC-QRP-22); phát hành lên domain chính ngày 16/12/2026 ở commit `b895844` (QRP-T16); TC-QRP-29 và TC-QRP-19 trên máy thật chưa chạy**. Ngày 15/12/2026 Linh chốt thêm DEC-QRP-17 từ vòng review code thứ nhất, DEC-QRP-18 về UI audit, PostgreSQL cục bộ và các việc chờ, DEC-QRP-19 đổi cảnh báo trong panel QR thành lưu ý chung, DEC-QRP-20 về cách chạy spike QRP-T01, ngày 16/12/2026 DEC-QRP-21 đưa code QR vào `main` trước QRP-T15, cùng ngày DEC-QRP-22 chạy TC-QRP-19 trên domain chính sau khi phát hành, và DEC-QRP-23 để AI chạy workflow phát hành, Linh duyệt. Ngày 20/12/2026, sau hai lỗi Linh ghi nhận trên domain chính, DEC-QRP-24 đưa `jsqr` vào gói tải ban đầu và DEC-QRP-25 giữ panel mã QR khi app kiểm lại quyền (QRP-T17); cùng ngày DEC-QRP-26 thêm nút "Chụp mã QR" trên màn cảm ứng (QRP-T18); ngày 21/12/2026 DEC-QRP-27 gỡ nút này vì ảnh chụp không đọc được mã (QRP-T19). Spike QRP-T01 chạy ngày 15/12/2026 và đạt. Linh chốt hướng và các quyết định qua trao đổi với Claude Code ngày 06/12/2026. Ngày 07/12/2026 Linh trả lời Q-QRP-02, Q-QRP-03 và yêu cầu viết rõ hơn DEC-QRP-11. Ngày 12/12/2026 Linh trả lời mười hai câu chốt của QRP-T00 (DEC-QRP-14), và cùng ngày xác nhận năm điểm AI cụ thể hóa khi ghi các câu trả lời đó. Ngày 14/12/2026 Linh duyệt bộ spec ở QRP-T00 (DEC-QRP-15). Hiện trạng mã được đối chiếu ở `main@29852a5`. Bộ đủ bảy phần: [spec](specs/store-onboarding/spec.md), [use case](usecases.md), [thiết kế](design.md), [ca kiểm thử](testplan.md), [truy vết](traceability.md), [các bước](tasks.md). Bàn giao và kết quả review ở [hồ sơ task](../../../docs/workflow/tasks/qr-device-pairing-2026-12-06.md).
 
 ## Why
 
@@ -434,7 +434,7 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
 
 ### DEC-QRP-26 — Nút "Chụp mã QR" trên màn cảm ứng
 
-- Trạng thái: đã chấp nhận ngày 20/12/2026.
+- Trạng thái: đã chấp nhận ngày 20/12/2026; **bị thay bởi DEC-QRP-27 ngày 21/12/2026**, nút đã gỡ. Nội dung dưới đây giữ để đối chiếu.
 - Nguồn: Linh ghi nhận trên domain chính rằng web trên điện thoại không dùng được camera để nhập mã, và người dùng điện thoại thường muốn chụp hơn chọn ảnh. AI nêu hai hướng: (A) thêm nút "Chụp mã QR" mở camera của máy qua thuộc tính `capture` của ô chọn file, ảnh chụp đi qua bộ đọc của QRP-R6; (B) quét trực tiếp trong trang bằng `getUserMedia` và `jsqr`. AI khuyến nghị A; Linh chọn "Làm phương án A".
 - Nguyên nhân: nút "Nhập ảnh mã QR" chỉ có `accept`, không có `capture`. Giả thuyết chưa kiểm trên máy thật: Chrome Android bản mới mở trình chọn ảnh của hệ thống, trình này không có lối chụp ảnh.
 - Cách làm:
@@ -444,6 +444,17 @@ Năm điểm AI cụ thể hóa. Ngày 12/12/2026, Linh hỏi năm điểm này 
   - Không làm trình quét trong trang (phương án B); mục Ngoài phạm vi giữ nguyên. Trang không xin quyền camera, vì camera do hệ điều hành mở.
 - Giới hạn: trình duyệt có thể bỏ qua `capture` và mở hộp chọn như cũ. Ảnh chụp ở chế độ độ phân giải cao (khoảng 50 MP trở lên) vượt giới hạn 40 triệu điểm ảnh hoặc 10 MB và bị báo lỗi như ảnh chọn. Hai điểm này cần kiểm trên điện thoại thật (TC-QRP-30 (d)).
 - Hệ quả: spec QRP-R6 (thêm scenario); design mục Đối chiếu với main và Nhập ảnh; usecases UC-QRP-04; testplan TC-QRP-30; truy vết QRP-R6; tasks QRP-T18.
+
+### DEC-QRP-27 — Gỡ nút "Chụp mã QR"
+
+- Trạng thái: đã chấp nhận ngày 21/12/2026. Thay DEC-QRP-26.
+- Nguồn: bản có nút "Chụp mã QR" lên domain chính ngày 21/12/2026 (`af4c40e`). Linh test trên điện thoại: nút mở được camera, nhưng ảnh chụp không đọc được mã QR; quét mã tạo trên web bằng app camera của điện thoại rồi mở link thì ghép được (UC-QRP-03). AI nêu hai mức sửa: đổi bộ đọc ảnh (`zxing-wasm` hoặc `BarcodeDetector`), hoặc làm trình quét trong trang bằng `getUserMedia`, và đề xuất thử đổi bộ đọc trên ảnh chụp thật trước, gỡ nút nếu không đọc được. Linh chọn: "bỏ nút quét mã QR, lý do là thời gian không đủ cho xử lý phần này".
+- Nguyên nhân ảnh chụp không đọc được: chưa xác định. Mô phỏng của AI bằng ảnh 12 MP tự tạo (nhiễu, vân sọc màn hình) cho thấy `jsqr` ở cỡ 1600 px dễ hỏng, nhưng chưa đối chiếu với ảnh chụp thật.
+- Cách làm:
+  - Hoàn tác PR #131: bỏ `src/app/useCoarsePointer.ts`, nút `pairing-capture-button`, ô `capture="environment"` và test TC-QRP-30. `src/` và `tests/` trở về như `main@f166067`.
+  - Giữ nút "Nhập ảnh mã QR" trên mọi máy và bộ đọc `jsqr` như DEC-QRP-24.
+  - Điện thoại ghép bằng app camera của máy (UC-QRP-03), Store Key, hoặc nhập ảnh có sẵn.
+- Hệ quả: spec QRP-R6 (bỏ yêu cầu và scenario chụp mã); design mục Đối chiếu với main và Nhập ảnh; usecases UC-QRP-04; testplan TC-QRP-30 ghi đã bỏ; truy vết QRP-R6; mục Ngoài phạm vi; tasks QRP-T18, QRP-T19.
 
 ## Câu hỏi phải chốt
 
@@ -460,7 +471,8 @@ Việc duyệt spec ngày 14/12/2026 không tự cho phép phát hành hay đổ
 - Danh sách máy đã ghép và thu hồi từng máy. Mọi máy dùng chung tài khoản quán, và bỏ ghép chỉ đăng xuất trên máy đó ([authRepo.ts dòng 53–57](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/src/adapters/supabase/authRepo.ts#L53-L57)).
 - Giới hạn thử sai PIN nhân viên. Làm ở change riêng [`add-employee-pin-attempt-limit`](../add-employee-pin-attempt-limit/proposal.md), sau change này (DEC-QRP-13).
 - Nút hủy mã đang hiện.
-- Trình quét QR bằng camera trong app (`getUserMedia`, `BarcodeDetector`). Nút "Chụp mã QR" của DEC-QRP-26 mở camera của hệ điều hành, không thuộc mục này.
+- Trình quét QR bằng camera trong app (`getUserMedia`, `BarcodeDetector`).
+- Nút chụp ảnh mã trong web (`capture`) và đổi bộ đọc ảnh sang `zxing-wasm` hoặc `BarcodeDetector`. Đã thử nút chụp ở DEC-QRP-26 rồi gỡ ở DEC-QRP-27.
 - Hiện hoặc trả Store Key qua QR; nút sao chép link; dán ảnh Ctrl+V; QR trong email.
 - Dùng mã QR để đổi quán khi máy đang ghép quán khác.
 - Đổi định dạng Store Key, luồng đổi key hoặc quên key.
