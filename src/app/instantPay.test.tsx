@@ -135,6 +135,50 @@ describe("Instant pay selection UI", () => {
     expect((payItemsSpy.mock.calls[0][1] as import("@/domain").SplitWritePayload).newOrderId).toBeTruthy();
   });
 
+  it("suggests cash amounts for each partial quantity, then for the remaining order after the split", async () => {
+    const user = userEvent.setup();
+    await renderPaymentDrawer();
+    const quickLabels = () => screen.getAllByTestId(/^b03-quick-/).map(button => button.textContent);
+    const due = () => screen.getByTestId("payment-amount-due-value");
+
+    await screen.findByTestId("b03-meta");
+    const selectAll = await screen.findByTestId("pay-select-all");
+    await waitFor(() => expect(selectAll).toBeChecked());
+    expect(quickLabels()).toEqual(["Đúng tiền", "130k", "150k", "200k", "500k"]);
+
+    // Nothing selected: only the exact amount is offered and payment stays blocked.
+    await user.click(selectAll);
+    expect(due()).toHaveTextContent(vnd(0));
+    expect(quickLabels()).toEqual(["Đúng tiền"]);
+    expect(screen.getByTestId("pay-button")).toBeDisabled();
+
+    // 1 of 2 Cà phê sữa (29k), then 2 of 2 (58k) with the plus button, then back to 1 of 2.
+    await user.click(screen.getAllByTestId("pay-item-checkbox")[0]);
+    expect(due()).toHaveTextContent(vnd(29000));
+    expect(quickLabels()).toEqual(["Đúng tiền", "30k", "50k", "100k", "500k"]);
+    await user.click(screen.getAllByTestId("pay-item-plus")[0]);
+    expect(due()).toHaveTextContent(vnd(58000));
+    expect(quickLabels()).toEqual(["Đúng tiền", "60k", "100k", "200k", "500k"]);
+    await user.click(screen.getAllByTestId("pay-item-plus")[0]);
+    expect(due()).toHaveTextContent(vnd(29000));
+    expect(quickLabels()).toEqual(["Đúng tiền", "30k", "50k", "100k", "500k"]);
+
+    await user.click(screen.getByRole("button", { name: "50k" }));
+    expect(screen.getByTestId("payment-received-amount")).toHaveValue("50.000");
+    expect(screen.getByRole("button", { name: "50k" })).toHaveClass("chosen");
+    await user.click(screen.getByTestId("pay-button-footer"));
+
+    // After the split the selection is empty, so only the exact amount is offered again.
+    await waitFor(() => expect(screen.getByTestId("payment-order-total-value")).toHaveTextContent(vnd(96000)));
+    await waitFor(() => expect(due()).toHaveTextContent(vnd(0)));
+    expect(quickLabels()).toEqual(["Đúng tiền"]);
+
+    // Choosing the rest suggests amounts for the remaining 96k, not for the original 125k.
+    await user.click(screen.getByTestId("pay-select-all"));
+    await waitFor(() => expect(due()).toHaveTextContent(vnd(96000)));
+    expect(quickLabels()).toEqual(["Đúng tiền", "100k", "200k", "500k", "1.000k"]);
+  });
+
   it("does not mount the payment drawer when the employee lacks payment.take", async () => {
     await renderPaymentDrawer({
       id: "22828322-623b-42e7-8a28-a2bdf367c364",

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import type { OrderDetail } from "@/domain";
+import { formatCashSuggestion, suggestCashAmounts } from "@/core/cashSuggestions";
 import { formatVnd } from "@/core/money";
 import { PaymentIcon } from "./PaymentIcon";
 export const keypadKeys = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "00", "0"] as const;
@@ -58,19 +59,10 @@ export function QuickAmountButtons({
   const options = [{
     label: "Đúng tiền",
     value: total
-  }, {
-    label: "+20k",
-    value: total + 20000
-  }, {
-    label: "+50k",
-    value: total + 50000
-  }, {
-    label: "200k",
-    value: 200000
-  }, {
-    label: "500k",
-    value: 500000
-  }];
+  }, ...suggestCashAmounts(total).map(value => ({
+    label: formatCashSuggestion(value),
+    value
+  }))];
   return <div className="quick">{options.map((option, index) => <button type="button" key={option.label} data-testid={`b03-quick-${index}`} className={receivedAmount === option.value ? "chosen" : undefined} onClick={() => onSelect(option.value)}>{option.label}</button>)}</div>;
 }
 export function PaymentFooter({
