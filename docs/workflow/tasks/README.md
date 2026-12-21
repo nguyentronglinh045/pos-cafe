@@ -1,6 +1,6 @@
 # Chỉ mục công việc
 
-- [Đánh dấu đơn mở từ ngày trước trên panel Đơn đang mở ở sơ đồ bàn — Linh chọn 21/12/2026; PR #145 chưa merge](don-ton-so-do-ban-2026-12-21.md)
+- [Đánh dấu đơn mở từ ngày trước trên panel Đơn đang mở ở sơ đồ bàn — Linh chọn 21/12/2026; PR #145 merge thành `main@073a88a`, chưa phát hành lên demo](don-ton-so-do-ban-2026-12-21.md)
 - [Gợi ý tiền khách đưa theo số phải trả, thay nút +20k/+50k — Linh chọn 21/12/2026; PR #142 merge thành `main@5e12521`, lên demo cùng bản `58f22e6`](goi-y-tien-khach-dua-2026-12-21.md)
 
 - [Đo lỗi Blocker/Critical bằng SonarQube cho M08, sửa 192 lỗi (PR #120, #122), dừng ở 7 Blocker, 29 Critical — Linh chốt 18/12/2026](sonarqube-m08-2026-12-18.md)
