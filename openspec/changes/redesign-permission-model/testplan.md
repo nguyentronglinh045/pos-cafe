@@ -90,7 +90,7 @@ Kitchen có 0 quyền và không mở phiên. floor.view là quyền nền khôn
 
 ### M0 — catalog thông báo và oracle exact-text
 
-Bảng này sao đầy đủ 50 dòng đã phân loại của [design mục 9](design.md), giữ cùng ID/context/câu chữ. Trạng thái mã và câu chữ là hai thuộc tính riêng; “Có” không có nghĩa mọi consumer mới đã được kiểm. Mỗi TC sở hữu kiểm đúng code, ngữ cảnh và nguyên câu; không chỉ kiểm có toast. Các nguồn code là baseline đọc được, các dòng mới/thay đổi vẫn là công việc tương lai.
+Bảng này sao đầy đủ 51 dòng đã phân loại của [design mục 9](design.md), giữ cùng ID/context/câu chữ. Trạng thái mã và câu chữ là hai thuộc tính riêng; “Có” không có nghĩa mọi consumer mới đã được kiểm. Mỗi TC sở hữu kiểm đúng code, ngữ cảnh và nguyên câu; không chỉ kiểm có toast. Các nguồn code là baseline đọc được, các dòng mới/thay đổi vẫn là công việc tương lai.
 
 | ID | Loại / ngữ cảnh | Mã | Trạng thái mã / câu chữ | Thông báo chính xác | Nguồn khai báo / chỗ thay hiện hành | TC sở hữu oracle |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ Bảng này sao đầy đủ 50 dòng đã phân loại của [design mục 9](d
 | PMSG-S03 | Trạng thái: Nút in lại disabled: đơn void, actor đủ quyền | — | Không áp dụng / Mới | Đơn đã hủy không thể in lại hóa đơn. | [PERM-04](specs/access-control/spec.md); [UC-PERM-11](usecases.md) | TC38 |
 | PMSG-S04 | Trạng thái: Thu hồi quyền làm đóng phần đang thao tác | — | Không áp dụng / Mới | Quyền của bạn đã thay đổi. Phần đang thao tác không còn được phép đã đóng; dữ liệu chưa lưu của phần đó đã được bỏ. | [PERM-25](specs/multi-device-sync/spec.md); [UC-PERM-12](usecases.md) | TC34/TC59 |
 | PMSG-S05 | Trạng thái: Mất quyền in, preview vẫn có quyền đọc | — | Không áp dụng / Mới | Quyền in hóa đơn đã thay đổi. Bạn vẫn có thể xem hóa đơn. | [UC-PERM-11](usecases.md) / [UC-PERM-12](usecases.md); Q15 | TC36/TC60 |
-| PMSG-S06 | Trạng thái: Đang kiểm lại quyền sau focus/reconnect/resume | — | Không áp dụng / Mới | Đang kiểm tra quyền… | [PERM-24](specs/multi-device-sync/spec.md); [UC-PERM-12](usecases.md) | TC32 |
+| PMSG-S06 | Trạng thái: Đang kiểm lại quyền sau focus/reconnect/resume hoặc bấm Thử lại | — | Không áp dụng / Mới | Đang kiểm tra quyền… | [PERM-24](specs/multi-device-sync/spec.md); [UC-PERM-12](usecases.md) | TC32 |
 | PMSG-OK01 | Thành công: Create employee applied | — | Không áp dụng / Thay chuỗi hiện có | Đã tạo nhân viên. | [EmployeesDrawer:189](D:/Workspace/pos-cafe/src/app/drawers/admin/EmployeesDrawer.tsx:189) hiện thiếu dấu chấm; [UC-PERM-02](usecases.md) | TC05/TC56/TC59 |
 | PMSG-OK02 | Thành công: Lưu tên/role employee applied | — | Không áp dụng / Thay chuỗi hiện có | Đã lưu nhân viên. | [EmployeesDrawer:212](D:/Workspace/pos-cafe/src/app/drawers/admin/EmployeesDrawer.tsx:212) hiện thiếu dấu chấm; [UC-PERM-03](usecases.md) | TC06/TC59 |
 | PMSG-OK03 | Thành công: Lưu overrides applied | — | Không áp dụng / Mới | Đã cập nhật quyền nhân viên. | [UC-PERM-04](usecases.md) | TC07/TC56 |
@@ -1006,7 +1006,7 @@ Input filter sai hoặc field dư trả `INVALID_WRITE_REQUEST`: “Dữ liệu 
 
 - Không có authority polling khi hidden; không khẳng định các polling nghiệp vụ khác đều dừng.
 - Trước xác minh, không render protected cache hoặc chạy protected query. Hoàn tất trong ngân sách mới mở lại; vượt ngân sách nhận PERMISSION_REFRESH_UNAVAILABLE.
-- Khi lượt kiểm chưa xong, màn che hiện PMSG-S06 và không có nút. Khi thất bại hoặc máy mất mạng, màn che hiện PMSG-E25 và nút Thử lại.
+- Khi lượt kiểm do focus/reconnect/resume hoặc bấm Thử lại chưa xong, màn che hiện PMSG-S06 và không có nút. Khi thất bại hoặc máy mất mạng, màn che hiện PMSG-E25 và nút Thử lại; lượt kiểm nền sau đó giữ PMSG-E25 cho tới khi xác minh được.
 - Giữ token khi lỗi mạng, không auto login lại hoặc replay K. Retry chỉ đọc; không dùng snapshot cũ làm authority đã verified.
 
 **Nơi hiện thực:** Phần câu báo của màn che: `src/app/permissionUi.test.tsx` ([PR #157](https://github.com/nguyentronglinh045/pos-cafe/pull/157)). Phần còn lại chưa viết kiểm thử cho change này; đường dẫn dự kiến: `src/app/permissionResumeGate.test.tsx`.
@@ -1642,7 +1642,7 @@ Input filter sai hoặc field dư trả `INVALID_WRITE_REQUEST`: “Dữ liệu 
 **Kết quả mong đợi**
 
 - Domain/core/ports không có import cấm; DTO không lộ kiểu Supabase. Consumer candidate không dùng requireAdminActor/module map/defaults cũ song song catalog sau cleanup T13; không xóa migration lịch sử hoặc fixture bridge chỉ để scan không còn chữ legacy.
-- Mọi code/message được phân loại đều tồn tại hoặc khai báo mới/thay đổi đúng design; catalog có 50 ID PMSG unique, design/M0 không thiếu hoặc lệch câu/context, mọi dòng có nguồn và TC sở hữu variant exact-text. Thêm thông báo mới phải đăng ký ID/source/TC; bộ kiểm không tự coi mọi chuỗi ngoặc kép là thông báo. Kiểm cấu trúc tài liệu không được báo consumer đã hiện thực hoặc runtime PASS.
+- Mọi code/message được phân loại đều tồn tại hoặc khai báo mới/thay đổi đúng design; catalog có 51 ID PMSG unique, design/M0 không thiếu hoặc lệch câu/context, mọi dòng có nguồn và TC sở hữu variant exact-text. Thêm thông báo mới phải đăng ký ID/source/TC; bộ kiểm không tự coi mọi chuỗi ngoặc kép là thông báo. Kiểm cấu trúc tài liệu không được báo consumer đã hiện thực hoặc runtime PASS.
 - Requirement chưa có TC=0, UC chưa có TC=0; trường hợp không có UC có giải trình. Không lấy ba số viết tay làm bằng chứng; TC này không chứng minh runtime security.
 - SQL enum/bridge teardown là postflight T16 được kiểm ở TC51, không giả TC57 unit đã kiểm DB hoặc đòi xóa bridge trước khi TC50 chạy. Manifest chỉ nhận full TC57 PASS khi mọi consumer candidate đã được đối chiếu, không lấy kết quả component T03 thay gate tổng.
 
