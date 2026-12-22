@@ -89,6 +89,28 @@ describe("passcode error contexts", () => {
     expect(screen.getByTestId("pin-error")).toHaveTextContent(message);
     expect(screen.queryByText("backend detail must not be shown")).not.toBeInTheDocument();
   });
+
+  it("shakes for 500 ms after the last wrong PIN and leaves no timer behind on unmount", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const shaking = () => document.querySelector(".animate-\\[pin-shake_0\\.45s_ease\\]");
+    const clear = vi.spyOn(globalThis, "clearTimeout");
+    const set = vi.spyOn(globalThis, "setTimeout");
+    const shakeTimers = () => set.mock.calls.flatMap(([, delay], index) => (delay === 500 ? [set.mock.results[index].value] : []));
+    const view = renderScreen();
+    submit("cashier-a");
+    advance(300);
+    submit("cashier-a");
+    advance(300);
+    expect(shaking()).not.toBeNull();
+    advance(200);
+    expect(shaking()).toBeNull();
+    submit("cashier-a");
+    view.unmount();
+    expect(shakeTimers()).toHaveLength(3);
+    expect(clear).toHaveBeenCalledWith(shakeTimers()[2]);
+    set.mockRestore();
+    clear.mockRestore();
+  });
 });
 
 describe("TC-PINL-03 P1 and P2", () => {
