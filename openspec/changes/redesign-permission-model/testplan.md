@@ -134,6 +134,7 @@ Bảng này sao đầy đủ 50 dòng đã phân loại của [design mục 9](d
 | PMSG-S03 | Trạng thái: Nút in lại disabled: đơn void, actor đủ quyền | — | Không áp dụng / Mới | Đơn đã hủy không thể in lại hóa đơn. | [PERM-04](specs/access-control/spec.md); [UC-PERM-11](usecases.md) | TC38 |
 | PMSG-S04 | Trạng thái: Thu hồi quyền làm đóng phần đang thao tác | — | Không áp dụng / Mới | Quyền của bạn đã thay đổi. Phần đang thao tác không còn được phép đã đóng; dữ liệu chưa lưu của phần đó đã được bỏ. | [PERM-25](specs/multi-device-sync/spec.md); [UC-PERM-12](usecases.md) | TC34/TC59 |
 | PMSG-S05 | Trạng thái: Mất quyền in, preview vẫn có quyền đọc | — | Không áp dụng / Mới | Quyền in hóa đơn đã thay đổi. Bạn vẫn có thể xem hóa đơn. | [UC-PERM-11](usecases.md) / [UC-PERM-12](usecases.md); Q15 | TC36/TC60 |
+| PMSG-S06 | Trạng thái: Đang kiểm lại quyền sau focus/reconnect/resume | — | Không áp dụng / Mới | Đang kiểm tra quyền… | [PERM-24](specs/multi-device-sync/spec.md); [UC-PERM-12](usecases.md) | TC32 |
 | PMSG-OK01 | Thành công: Create employee applied | — | Không áp dụng / Thay chuỗi hiện có | Đã tạo nhân viên. | [EmployeesDrawer:189](D:/Workspace/pos-cafe/src/app/drawers/admin/EmployeesDrawer.tsx:189) hiện thiếu dấu chấm; [UC-PERM-02](usecases.md) | TC05/TC56/TC59 |
 | PMSG-OK02 | Thành công: Lưu tên/role employee applied | — | Không áp dụng / Thay chuỗi hiện có | Đã lưu nhân viên. | [EmployeesDrawer:212](D:/Workspace/pos-cafe/src/app/drawers/admin/EmployeesDrawer.tsx:212) hiện thiếu dấu chấm; [UC-PERM-03](usecases.md) | TC06/TC59 |
 | PMSG-OK03 | Thành công: Lưu overrides applied | — | Không áp dụng / Mới | Đã cập nhật quyền nhân viên. | [UC-PERM-04](usecases.md) | TC07/TC56 |
@@ -1005,9 +1006,10 @@ Input filter sai hoặc field dư trả `INVALID_WRITE_REQUEST`: “Dữ liệu 
 
 - Không có authority polling khi hidden; không khẳng định các polling nghiệp vụ khác đều dừng.
 - Trước xác minh, không render protected cache hoặc chạy protected query. Hoàn tất trong ngân sách mới mở lại; vượt ngân sách nhận PERMISSION_REFRESH_UNAVAILABLE.
+- Khi lượt kiểm chưa xong, màn che hiện PMSG-S06 và không có nút. Khi thất bại hoặc máy mất mạng, màn che hiện PMSG-E25 và nút Thử lại.
 - Giữ token khi lỗi mạng, không auto login lại hoặc replay K. Retry chỉ đọc; không dùng snapshot cũ làm authority đã verified.
 
-**Nơi hiện thực:** Chưa viết kiểm thử cho change này. Đường dẫn dự kiến: `src/app/permissionResumeGate.test.tsx`.
+**Nơi hiện thực:** Phần câu báo của màn che: `src/app/permissionUi.test.tsx` ([PR #157](https://github.com/nguyentronglinh045/pos-cafe/pull/157)). Phần còn lại chưa viết kiểm thử cho change này; đường dẫn dự kiến: `src/app/permissionResumeGate.test.tsx`.
 
 ### TC-PERM-33 — Bỏ response cũ khi revision hoặc phiên đã đổi
 
