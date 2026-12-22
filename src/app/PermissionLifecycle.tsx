@@ -61,9 +61,15 @@ export function PermissionLifecycle() {
     });
     controller.current = lifecycle;
     lifecycle.start(session, document.visibilityState !== "hidden" && navigator.onLine);
+    // Nothing is being checked while offline, so the gate must not claim that it is.
+    const reportOffline = () => { if (!navigator.onLine) usePermissionSession.getState().setStatus("unavailable"); };
+    reportOffline();
     const resume = () => { if (document.visibilityState !== "hidden" && navigator.onLine) void lifecycle.resume(); };
-    const visibility = () => document.visibilityState === "hidden" ? lifecycle.hide() : resume();
-    const offline = () => lifecycle.hide();
+    const visibility = () => {
+      if (document.visibilityState === "hidden") lifecycle.hide(); else resume();
+      reportOffline();
+    };
+    const offline = () => { lifecycle.hide(); reportOffline(); };
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("focus", resume); window.addEventListener("online", resume); window.addEventListener("offline", offline);
     let permissionSignalRevision = -1, catalogSignalRevision = -1;
@@ -98,8 +104,9 @@ export function PermissionLifecycle() {
   }, [ports, appPorts.write, queryClient, session]);
   const status = usePermissionSession(state => state.status);
   if (!session || status === "verified") return null;
+  const checking = status === "unverified";
   return <div className="fixed inset-0 z-[2000] grid place-content-center gap-4 bg-pos-bg p-6 text-center" role="status" data-testid="permission-verification-gate">
-    <p>Chưa xác minh được quyền. Kiểm tra kết nối và thử lại.</p>
-    <button className="rounded-pos bg-pos-primary px-5 py-3 font-bold text-white" onClick={() => void controller.current?.resume()}>Thử lại</button>
+    <p>{checking ? "Đang kiểm tra quyền…" : "Chưa xác minh được quyền. Kiểm tra kết nối và thử lại."}</p>
+    {!checking && <button className="rounded-pos bg-pos-primary px-5 py-3 font-bold text-white" onClick={() => void controller.current?.resume()}>Thử lại</button>}
   </div>;
 }

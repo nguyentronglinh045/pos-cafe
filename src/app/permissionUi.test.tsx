@@ -79,10 +79,42 @@ describe("permission UI lifecycle", () => {
     vi.spyOn(f.runtime.authority, "getRevision").mockImplementationOnce(() => new Promise(r => { resolve = r; }));
     act(() => window.dispatchEvent(new Event("focus")));
     expect(screen.getByTestId("permission-verification-gate")).toBeVisible();
+    expect(screen.getByTestId("permission-verification-gate").textContent).toBe("Đang kiểm tra quyền…");
     expect(input).not.toBeVisible();
     await act(async () => { resolve(await realRevision()); });
     await waitFor(() => expect(input).toBeVisible());
     expect(input).toHaveValue("Nháp còn quyền");
+  });
+  it("asks to retry only after the permission check fails", async () => {
+    const f = await setup();
+    const getRevision = vi.spyOn(f.runtime.authority, "getRevision").mockRejectedValueOnce(new Error("network"));
+    act(() => window.dispatchEvent(new Event("focus")));
+    const gate = screen.getByTestId("permission-verification-gate");
+    expect(gate.textContent).toBe("Đang kiểm tra quyền…");
+    expect(await screen.findByText("Chưa xác minh được quyền. Kiểm tra kết nối và thử lại.")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    expect(gate.textContent).toBe("Đang kiểm tra quyền…");
+    await waitFor(() => expect(gate).not.toBeInTheDocument());
+    expect(getRevision).toHaveBeenCalledTimes(2);
+  });
+  it("reports the connection, not a running check, for as long as the device is offline", async () => {
+    const f = await setup();
+    const failed = "Chưa xác minh được quyền. Kiểm tra kết nối và thử lại.";
+    const getRevision = vi.spyOn(f.runtime.authority, "getRevision");
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const visibility = vi.spyOn(document, "visibilityState", "get");
+    act(() => window.dispatchEvent(new Event("offline")));
+    expect(screen.getByText(failed)).toBeVisible();
+    for (const state of ["hidden", "visible"] as const) {
+      visibility.mockReturnValue(state);
+      act(() => document.dispatchEvent(new Event("visibilitychange")));
+    }
+    expect(screen.getByText(failed)).toBeVisible();
+    expect(getRevision).not.toHaveBeenCalled();
+    online.mockReturnValue(true);
+    act(() => window.dispatchEvent(new Event("online")));
+    expect(screen.getByTestId("permission-verification-gate").textContent).toBe("Đang kiểm tra quyền…");
+    await waitFor(() => expect(screen.queryByTestId("permission-verification-gate")).not.toBeInTheDocument());
   });
   it("revocation closes the dirty affected editor, purges its cache, retains unrelated draft and session", async () => {
     const f = await setup();
