@@ -12,13 +12,18 @@ Role/overrides SHALL hội tụ mà không đổi token hoặc employeeSessionVe
 
 Khi nhận signal, client SHALL áp authority mới/đóng phần mất quyền trong ≤5 giây trong gate online mà cả chuỗi tải và áp hoàn tất trong ngân sách đó. Nếu signal mất, target ≤35 giây từ commit có điều kiện: tab foreground, thời gian giữa các lần bắt đầu poll ≤30 giây, toàn chuỗi revision/snapshot/apply ≤5 giây. Không hứa trần khi mạng/server không đáp ứng. Test timer xác định và gate Realtime thật SHALL tách riêng, không coi mock chứng minh SLA thật.
 
-Focus/reconnect/resume SHALL chuyển authority sang chưa xác minh trước render/query phần bảo vệ; đọc revision/snapshot hiện hành xong mới mở lại. Timeout/lỗi không biến snapshot cũ thành đã xác minh. Request quyền có ngân sách client 5 giây, thất bại hiện “Chưa xác minh được quyền. Kiểm tra kết nối và thử lại.”, chặn phần bảo vệ tới khi xác minh; không tự logout vì lỗi mạng.
+Focus/reconnect/resume SHALL chuyển authority sang chưa xác minh trước render/query phần bảo vệ; đọc revision/snapshot hiện hành xong mới mở lại. Timeout/lỗi không biến snapshot cũ thành đã xác minh. Trong lúc kiểm lại, màn che hiện “Đang kiểm tra quyền…” và không có nút. Request quyền có ngân sách client 5 giây; thất bại, hoặc máy mất mạng nên không kiểm được, hiện “Chưa xác minh được quyền. Kiểm tra kết nối và thử lại.” kèm nút Thử lại. Cả hai trạng thái đều chặn phần bảo vệ tới khi xác minh; không tự logout vì lỗi mạng.
 
 #### Scenario: Signal bị mất
 
 - **GIVEN** poll bắt đầu tại t=0,30s; owner commit thay đổi ngay sau t=0; backend và apply dùng tổng 5s
 - **WHEN** không có signal tới client foreground
 - **THEN** UI hội tụ muộn nhất t=35s; chỉ poll revision theo nhịp chung, không thêm poll mỗi drawer.
+
+#### Scenario: Quay lại ứng dụng khi còn mạng
+
+- **WHEN** người dùng quay lại tab và lượt kiểm quyền chưa xong
+- **THEN** màn che hiện “Đang kiểm tra quyền…”, chưa hiện câu lỗi và nút Thử lại; kiểm xong thì mở lại màn đang làm.
 
 #### Scenario: Tab ngủ và reconnect
 

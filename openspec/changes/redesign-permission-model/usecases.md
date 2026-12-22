@@ -432,7 +432,7 @@ Chỉ mất quyền in thì ẩn nút In và hủy request/timer chưa dispatch.
 3. Áp quyền, đóng dữ liệu/nháp mất quyền theo Q10; chỉ mất quyền in thì ẩn nút/hủy timer và giữ preview còn quyền đọc theo Q15; giữ phần khác.
 4. Client tiếp tục phiên, không tự gửi mutation.
 
-**Luồng thay thế:** lost signal được poll bù; focus/reconnect gate trước render/query; duplicate không có side effect.
+**Luồng thay thế:** lost signal được poll bù; focus/reconnect gate trước render/query, trong lúc kiểm hiện “Đang kiểm tra quyền…”; duplicate không có side effect.
 **Luồng ngoại lệ:** PERMISSION_REFRESH_UNAVAILABLE với thông báo UC-01; EMPLOYEE_SESSION_REQUIRED xác nhận phiên mất hiệu lực thì về PIN cho đúng phiên; timeout không được giả đã kiểm quyền.
 
 **Đầu ra**
