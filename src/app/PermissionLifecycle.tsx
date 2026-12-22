@@ -62,12 +62,12 @@ export function PermissionLifecycle() {
     controller.current = lifecycle;
     lifecycle.start(session, document.visibilityState !== "hidden" && navigator.onLine);
     // Nothing is being checked while offline, so the gate must not claim that it is.
-    const reportOffline = () => { if (!navigator.onLine) usePermissionSession.getState().setStatus("unavailable"); };
-    reportOffline();
+    const reportOffline = () => usePermissionSession.getState().setStatus("unavailable");
+    if (!navigator.onLine) reportOffline();
     const resume = () => { if (document.visibilityState !== "hidden" && navigator.onLine) void lifecycle.resume(); };
     const visibility = () => {
       if (document.visibilityState === "hidden") lifecycle.hide(); else resume();
-      reportOffline();
+      if (!navigator.onLine) reportOffline();
     };
     const offline = () => { lifecycle.hide(); reportOffline(); };
     document.addEventListener("visibilitychange", visibility);

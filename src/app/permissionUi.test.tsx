@@ -116,6 +116,13 @@ describe("permission UI lifecycle", () => {
     expect(screen.getByTestId("permission-verification-gate").textContent).toBe("Đang kiểm tra quyền…");
     await waitFor(() => expect(screen.queryByTestId("permission-verification-gate")).not.toBeInTheDocument());
   });
+  it("offers a retry when the session starts offline", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    await setup();
+    expect(screen.getByText("Chưa xác minh được quyền. Kiểm tra kết nối và thử lại.")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    await waitFor(() => expect(screen.queryByTestId("permission-verification-gate")).not.toBeInTheDocument());
+  });
   it("revocation closes the dirty affected editor, purges its cache, retains unrelated draft and session", async () => {
     const f = await setup();
     fireEvent.click(screen.getByTestId("nav-menu-editor"));
