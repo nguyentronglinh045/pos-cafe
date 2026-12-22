@@ -2,7 +2,7 @@ Báo cáo kiểm thử: giới hạn số lần nhập sai PIN nhân viên
 
 Báo cáo lập từ bốn video quay màn hình buổi kiểm thử ngày 21/12/2026. Giờ, câu trên màn và kết quả từng bước được đọc từ video. Báo cáo không ghi PIN hay Store Key.
 
-**Trạng thái ngày 22/12/2026: kiểm thử đã xong, cả 7 case đạt. Mọi câu hỏi gửi Linh trong bản đầu đã được trả lời ở mục 2, không còn câu nào chờ.** Kết luận dựa trên đối chiếu dữ liệu máy chủ (database staging và log API, chỉ đọc) và lượt chạy lại Case 4. Bản đầu xem ở [commit `154499c`](https://github.com/nguyentronglinh045/pos-cafe/blob/154499c4f63de06cf4bd033fca821924c7465fc3/lamtuan12/gioi%20han%20PIN/gioi%20han%20ma%20PIN.md).
+**Trạng thái ngày 22/12/2026: cả 7 case đạt. Mọi câu hỏi về kết quả kiểm thử trong bản đầu đã được trả lời ở mục 2. Chỉ còn việc Linh đổi Store Key (mục 4), không ảnh hưởng kết quả.** Kết luận dựa trên đối chiếu dữ liệu máy chủ (database staging và log API, chỉ đọc) và lượt chạy lại Case 4. Bản đầu xem ở [commit `154499c`](https://github.com/nguyentronglinh045/pos-cafe/blob/154499c4f63de06cf4bd033fca821924c7465fc3/lamtuan12/gioi%20han%20PIN/gioi%20han%20ma%20PIN.md).
 
 | **Mục**            | **Giá trị**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,7 +21,7 @@ Báo cáo lập từ bốn video quay màn hình buổi kiểm thử ngày 21/12
 | Case 1: Cảnh báo, chặn và hết chặn | **Đạt** | 7 trên 8 bước đạt. Bước 1.7 làm bổ sung lúc 22:37: hết chặn thì đăng nhập bằng PIN đúng được. Bước 1.6 nhập một dãy không phải PIN đang dùng; phần "PIN đúng vẫn bị chặn" được chứng minh ở bước 4.4 và lượt chạy lại Case 4. |
 | Case 2: Nhập đúng PIN thì bộ đếm về 0  | **Đạt**              | Làm lúc 22:15 (video thứ hai). Sai 7 lần, nhập PIN đúng vào POS, lần sai kế tiếp không còn cảnh báo.                                                                  |
 | Case 3: Chặn tính riêng từng nhân viên | **Đạt**              | Thu ngân demo đăng nhập bình thường khi Thu ngân thử PINL đang bị chặn.                                                                                               |
-| Case 4: Đặt PIN mới khi đang bị chặn | **Đạt (chạy lại 22/12)** | Lượt 21/12 không tính: PIN đặt lúc 21:31 trùng PIN đang dùng nên máy chủ không đổi gì. Chạy lại ngày 22/12 với PIN khác: vẫn bị chặn tới đúng giờ cũ, sau đó PIN mới vào được. Chưa kiểm việc PIN cũ bị từ chối sau khi đổi. |
+| Case 4: Đặt PIN mới khi đang bị chặn | **Đạt (chạy lại 22/12)** | Lượt 21/12 không tính: PIN đặt lúc 21:31 trùng PIN đang dùng nên máy chủ không đổi gì. Chạy lại ngày 22/12 với PIN khác: vẫn bị chặn tới đúng giờ cũ, sau đó PIN mới vào được. Không kiểm việc PIN cũ bị từ chối sau khi đổi; TC-PINL-33 không yêu cầu bước này. |
 | Case 5: Đặt PIN mới khi chưa bị chặn   | **Đạt**              | Sau khi đổi PIN, lần sai kế tiếp không còn cảnh báo.                                                                                                                  |
 | Case 6: Bộ đếm dùng chung giữa các máy | **Đạt**              | Làm lại lúc 22:18 (lần đầu chọn nhầm thẻ Chủ quán). Các lần sai ở máy A được tính tiếp ở máy B; nhập PIN đúng thì vào POS.                                            |
 | Case 7: Phiên đang mở không bị đóng    | **Đạt**              | Máy A vẫn bán hàng được khi máy B làm chặn; Khoá rồi đăng nhập lại thì bị chặn tới cùng 21:57.                                                                        |
@@ -133,6 +133,8 @@ Lần làm đầu (21:44 đến 21:45) nhập sai trên thẻ Chủ quán nên k
 
 # 4. Việc còn lại
 
-Chỉ còn một việc, không thuộc phần kiểm thử:
+Trong phạm vi báo cáo này chỉ còn một việc, không ảnh hưởng kết quả kiểm thử. Giới hạn đã biết: chưa kiểm PIN cũ bị từ chối sau khi đổi (Case 4).
 
 - Linh đổi Store Key của cửa hàng #0032, vì key đã nằm trong tin nhắn nhóm. Tính đến 22/12/2026 chưa có xác nhận đã đổi.
+
+Việc còn lại của cả phần giới hạn PIN nằm trong [biên bản nghiệm thu](../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md).
