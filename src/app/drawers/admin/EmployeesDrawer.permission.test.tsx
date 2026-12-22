@@ -65,6 +65,26 @@ describe("T12 employees drawer candidate runtime",()=>{
   await waitFor(()=>expect(success).toHaveBeenCalledWith("Đã đặt lại PIN. Nhân viên cần đăng nhập lại."));
   expect(reset).toHaveBeenCalledTimes(1);
  });
+ it("reports an employee PIN reset to the current PIN as unchanged, not as a reset",async()=>{
+  const {state,runtime}=await setup();const reset=vi.spyOn(runtime.employeeAdmin,"resetPin");
+  await waitFor(()=>expect(screen.getByTestId("employee-name-input")).toHaveValue("Chủ quán"));
+  const cashier=state.employees.find(e=>e.role==="cashier")!;fireEvent.click(screen.getByTestId(`employee-row-${cashier.id}`));
+  await waitFor(()=>expect(screen.getByTestId("employee-name-input")).toHaveValue(cashier.name));
+  const fillPin=(pin:string)=>{fireEvent.change(screen.getByTestId("employee-pin-input"),{target:{value:pin}});fireEvent.change(screen.getByTestId("employee-confirm-pin-input"),{target:{value:pin}});};
+  const resetMessage="Đã đặt lại PIN. Nhân viên cần đăng nhập lại.",unchanged="PIN mới trùng PIN hiện tại; không có thay đổi.";
+  fillPin("654321");fireEvent.click(screen.getByTestId("save-employee-button"));
+  await waitFor(()=>expect(toast.success).toHaveBeenCalledWith(resetMessage));
+  await waitFor(()=>expect(screen.getByTestId("employee-pin-input")).toHaveValue(""));
+  vi.mocked(toast).mockClear();vi.mocked(toast.success).mockClear();
+  fillPin("654321");fireEvent.click(screen.getByTestId("save-employee-button"));
+  await waitFor(()=>expect(toast).toHaveBeenCalledWith(unchanged));
+  expect(reset).toHaveBeenCalledTimes(2);expect(toast.success).not.toHaveBeenCalled();
+  await waitFor(()=>expect(screen.getByTestId("employee-pin-input")).toHaveValue(""));
+  vi.mocked(toast).mockClear();
+  fireEvent.change(screen.getByTestId("employee-name-input"),{target:{value:"Thu ngân mới"}});fillPin("654321");fireEvent.click(screen.getByTestId("save-employee-button"));
+  await waitFor(()=>expect(toast).toHaveBeenCalledWith(unchanged));
+  expect(toast.success).toHaveBeenCalledWith("Đã lưu nhân viên.");expect(toast.success).not.toHaveBeenCalledWith(resetMessage);
+ });
  it("TC-PERM-59 distinguishes owner self-PIN no-op from applied and logs out only after applied",async()=>{
   const {runtime}=await setup();await waitFor(()=>expect(screen.getByTestId("employee-current-pin-input")).toBeVisible());
   const change=vi.spyOn(runtime.session,"changeOwnPin")

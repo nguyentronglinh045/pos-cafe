@@ -59,7 +59,10 @@ export function usePermissionEmployeeMutations() {
   });
   const resetPin = useMutation({
     mutationFn: async (request: EmployeePinResetRequest) => {
-      assertCompatibilityCurrent(); return unwrap(await ports.employeeAdmin.resetPin(request));
+      assertCompatibilityCurrent();
+      const result = await ports.employeeAdmin.resetPin(request);
+      // "noop": the new PIN equals the current one, so the server changed nothing.
+      return { employee: unwrap(result), unchanged: result.ok && result.outcome === "noop" };
     },
     onSuccess: refresh,
   });
