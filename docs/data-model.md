@@ -253,7 +253,7 @@ SQL của change [giới hạn nhập sai PIN](../openspec/changes/archive/2026-
 - Dòng đã hết hạn chặn được xóa ở lần đăng nhập kế tiếp, không có job dọn.
 - Bảng bật RLS, không có policy, và thu mọi quyền của `anon`, `authenticated`, `service_role`. Bảng không chứa PIN hay giá trị băm, không phát tín hiệu realtime.
 
-[Thiết kế](../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/design.md) · [SQL bảng và hàm](https://github.com/nguyentronglinh045/pos-cafe/blob/073a88a42bedf2b48c5751f9fb429ca55b0d1ba4/supabase/candidate/employee-pin-attempt-limit.sql#L30-L106) · [SQL giữ chặn](https://github.com/nguyentronglinh045/pos-cafe/blob/073a88a42bedf2b48c5751f9fb429ca55b0d1ba4/supabase/candidate/employee-pin-lock-holds.sql#L26-L31).
+[Thiết kế](../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/design.md) · [SQL bảng, hàm phụ và trigger](https://github.com/nguyentronglinh045/pos-cafe/blob/073a88a42bedf2b48c5751f9fb429ca55b0d1ba4/supabase/candidate/employee-pin-attempt-limit.sql#L30-L106) · [SQL giữ chặn](https://github.com/nguyentronglinh045/pos-cafe/blob/073a88a42bedf2b48c5751f9fb429ca55b0d1ba4/supabase/candidate/employee-pin-lock-holds.sql#L26-L31).
 
 ## Nhóm Menu
 

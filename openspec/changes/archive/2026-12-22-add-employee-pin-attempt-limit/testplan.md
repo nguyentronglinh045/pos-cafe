@@ -160,7 +160,7 @@ E2E (Playwright, mock, `page.clock`) · requirement sửa, PINL-R2, PINL-R3, PIN
   - Bước 2: Thu ngân B vào được POS.
   - Bước 3: `forgot-owner-pin` hiện và bấm được khi Chủ A đang bị chặn; đặt PIN mới xong thì câu P3 biến mất và bàn phím bật.
   - Bước 4: vào được POS, toast "Xin chào {tên chủ quán trong dữ liệu mẫu}".
-- **Nơi hiện thực.** `tests/smoke/employee-pin-attempt-limit.spec.ts`, chạy trên mock.
+- **Nơi hiện thực.** `tests/smoke/employee-pin-attempt-limit.spec.ts`, chạy trên mock. Dữ liệu mock chỉ có một thu ngân, nên bước 2 dùng nhân viên phục vụ thay cho Thu ngân B.
 
 ## Luồng ngoại lệ
 

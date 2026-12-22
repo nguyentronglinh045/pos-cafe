@@ -93,6 +93,8 @@ DEC-QRP-01 đến DEC-QRP-10 do Linh chốt ngày 06/12/2026 trong phiên trao �
     - Máy đã ghép đọc được danh sách nhân viên ([dòng 109–116](https://github.com/nguyentronglinh045/pos-cafe/blob/29852a5/supabase/candidate/owner-provisioning-suspension.sql#L109-L116)).
 
     Người có ảnh mã có thể ghép máy rồi thử PIN không giới hạn, kể cả PIN chủ quán. Mã QR làm bước ghép máy dễ hơn gõ key, nên khoảng trống này nặng hơn trước. Linh yêu cầu làm giới hạn thử sai PIN thành phase riêng (DEC-QRP-13). Ngày 12/12/2026 Linh chọn làm change QR trước, phase giới hạn PIN làm sau, nên khoảng trống này còn trên bản Preview và domain chính tới khi phase đó có hiệu lực.
+
+    Cập nhật 22/12/2026: từ ngày 20/12/2026 server chặn đăng nhập bằng PIN của một nhân viên 10 phút sau 10 lần nhập sai liên tiếp ([biên bản](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md)), nên không còn thử PIN được không giới hạn. Người thử chậm vẫn có thêm 10 lượt sau mỗi lần chặn.
 - Lợi ích: máy tính không cần hỏi trạng thái mã. Server chỉ tạo mã khi mở phần ghép, khi mã đang hiện hết hạn mà đủ điều kiện làm mới, hoặc khi bấm "Hiện mã mới" hay "Thử lại".
 
 ### DEC-QRP-04 — Không có nút sao chép link
@@ -272,6 +274,7 @@ Mã lỗi mới khai trong [design.md](design.md#mã-lỗi-mới).
 - Hệ quả: QRP-T01 đến QRP-T16 không phụ thuộc change giới hạn PIN. AI sửa mọi chỗ ghi thứ tự cũ theo danh sách đã lập ngày 08/12/2026: proposal của change này (DEC-QRP-03, What Changes, Impact, DEC-QRP-12 điều kiện 2, mục Phụ thuộc), spec R11, design mục Rủi ro, tasks QRP-T15 và QRP-T16, dòng phạm vi quyền ở đầu testplan, TC-QRP-29 (c), ghi chú QRP-R11 ở traceability, và proposal của change giới hạn PIN (Why, mục Phụ thuộc, DEC-PIN-02). Sau đó AI chạy lại review.
 - Để không quên: change [`add-employee-pin-attempt-limit`](../archive/2026-12-22-add-employee-pin-attempt-limit/proposal.md) giữ trong `openspec/changes/` ở trạng thái chưa làm, có mục trong `docs/roadmap.md`, và được ghi ở mục Việc chờ Linh của hồ sơ task.
 - Bản ngày 07/12/2026 có định nghĩa "giới hạn thử sai PIN có hiệu lực" làm điều kiện cho QRP-T15 và QRP-T16. Từ ngày 12/12/2026 change này không dùng định nghĩa đó.
+- Cập nhật 22/12/2026: change giới hạn nhập sai PIN đã triển khai, nghiệm thu trên domain demo và archive. Các câu "mới có proposal", "chưa làm" và phần rủi ro được chấp nhận ở trên là trạng thái ngày 12/12/2026.
 
 ### DEC-QRP-14 — Mười hai câu chốt ngày 12/12/2026
 - Trạng thái: đã chấp nhận. Năm điểm AI cụ thể hóa khi ghi câu trả lời, ghi ở cuối mục, được Linh xác nhận cùng ngày ở lượt 9.

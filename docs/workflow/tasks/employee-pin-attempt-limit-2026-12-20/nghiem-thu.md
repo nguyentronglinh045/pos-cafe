@@ -139,7 +139,11 @@ Hai bản demo dùng cho TC-PINL-33 đều chứa PR #134, #136 và #137. Từ `
 
 ## Việc còn lại
 
-Change không còn việc bắt buộc. Hai điểm để Linh cân nhắc, chưa duyệt và nằm ngoài change này:
+Code đã phát hành và nghiệm thu, không còn việc kỹ thuật bắt buộc.
+
+Walkthrough code (đầu ra của PINL-T08b): không đề nghị trước khi merge PR #134; AI đề nghị khi bàn giao ngày 22/12/2026, đang chờ Linh trả lời.
+
+Hai điểm để Linh cân nhắc, chưa duyệt và nằm ngoài change này:
 
 - Khi quản trị đặt PIN trùng PIN đang dùng, màn hình báo không có thay đổi thay vì "Đã đặt lại PIN". Spec hiện giữ câu cũ; chính câu này làm Case 4 lượt 1 bị hiểu nhầm là đạt.
 - Khi chủ quán gỡ chặn bằng Quên PIN trên máy khác, máy đã hiện chặn vẫn đếm ngược tới hết giờ hoặc tới khi tải lại trang.
