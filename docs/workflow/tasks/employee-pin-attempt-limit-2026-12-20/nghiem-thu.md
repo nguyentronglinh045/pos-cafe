@@ -83,11 +83,11 @@ Các lần không tính và ghi chú:
 
 Hai lượt chạy trên `pos-cafe-azure.vercel.app`, quán thử #0032, nhân viên "Thu ngân thử PINL".
 
-**Lượt 1, 21/12/2026, bản `58f22e6`.** Lâm chạy bảy case theo kịch bản AI soạn, ghi trong [báo cáo TC-PINL-33](../../../../lamtuan12/gioi%20han%20PIN/gioi%20han%20ma%20PIN.md) ([PR #149](https://github.com/nguyentronglinh045/pos-cafe/pull/149)). AI đối chiếu với database và log API, chỉ đọc:
+**Lượt 1, 21/12/2026, bản `58f22e6`.** Lâm chạy bảy case theo kịch bản AI soạn (kịch bản giữ trên máy Linh, không lưu trong repo), ghi trong [báo cáo TC-PINL-33](../../../../lamtuan12/gioi%20han%20PIN/gioi%20han%20ma%20PIN.md) ([PR #149](https://github.com/nguyentronglinh045/pos-cafe/pull/149)). AI đối chiếu với database và log API, chỉ đọc:
 
 - Giờ các lần đăng nhập thành công trong báo cáo khớp `private.employee_sessions`, lệch tối đa 1 giây. Case 1, 2, 3, 5, 6, 7 đạt.
 - Case 4 không tính: lần đặt PIN lúc 21:31:55 có `outcome = noop`, `credential_changed = false`, tức PIN mới trùng PIN đang dùng. Màn hình vẫn báo "Đã đặt lại PIN. Nhân viên cần đăng nhập lại." nên người chạy không biết.
-- Lần sai thứ 10 lúc 21:29:29 và bước 1.6 dùng một PIN không còn hiệu lực, không phải PIN đúng. PIN không đổi từ 09:38 đến 21:43; theo vị trí con trỏ trong video, cùng dãy đó bị từ chối lúc 21:41:13, khi đã hết chặn.
+- Lần sai thứ 10 lúc 21:29:29 và bước 1.6 dùng một dãy không phải PIN đang dùng. PIN không đổi từ 09:38 đến 21:43; theo vị trí con trỏ trong video, cùng dãy đó bị từ chối lúc 21:41:13, khi đã hết chặn.
 - Hai lần nhập lúc 21:40:01 và 21:40:25, khi mất mạng, không có trong log API nên không bị đếm.
 
 **Lượt 2, 22/12/2026, bản `073a88a`.** Linh và AI chạy lại Case 4, đồng thời làm các bước 1 đến 4 của TC-PINL-33. Linh yêu cầu AI nhập các lần PIN sai trên domain demo. Đây là ngoại lệ cho riêng lượt này so với DEC-PIN-08 câu 15 (AI không nhập PIN trên demo). Linh nhập PIN chủ quán, đặt và nhập PIN mới.
@@ -97,12 +97,12 @@ Hai lượt chạy trên `pos-cafe-azure.vercel.app`, quán thử #0032, nhân v
 | 1 | Lần 6: "PIN không đúng. Bạn đã nhập sai 6 lần. Sai thêm 4 lần, đăng nhập bằng PIN sẽ bị chặn 10 phút."; lần 5 chưa cảnh báo | Đạt |
 | 2 | Lần 7, 8, 9 cảnh báo đúng số; lần 10: "PIN của Thu ngân thử PINL đang bị chặn tới 09:40.", "Còn 9:59" | Đạt |
 | 3 | DB: `failed_count = 10`, `updated_at` 09:30:00, `locked_until` 09:40:00 (600 giây), khớp câu trên màn | Đạt |
-| Đặt PIN mới khi đang bị chặn (DEC-PIN-14) | Đặt lúc 09:31:33, `applied`, revision 8 lên 9; dòng đếm và `locked_until` không đổi. Tải lại trang, Linh nhập PIN mới lúc 09:34:38: vẫn bị chặn, không có phiên mới | Đạt |
+| Đặt PIN mới khi đang bị chặn (DEC-PIN-14) | Đặt lúc 09:31:33, `applied`, revision 8 lên 9; dòng đếm và `locked_until` không đổi. Tải lại trang, Linh nhập PIN mới lúc 09:34:38: Linh xác nhận vẫn bị chặn (không có ảnh), DB không có phiên mới | Đạt |
 | 4 | Linh nhập PIN mới lúc 09:49:52: vào POS, có phiên mới, cả bảng 0 dòng | Đạt |
 
 Hai điểm lượt 2 không kiểm: PIN cũ bị từ chối sau khi đổi (không ai trong lượt chạy biết PIN đó), và đăng nhập ngay khi vừa hết chặn (Linh đăng nhập sau đó gần 10 phút).
 
-Ảnh của lượt 2 nằm cạnh báo cáo, trong thư mục `chay-lai-case-4-2026-12-22`.
+Ảnh của lượt 2 nằm cạnh báo cáo, trong thư mục [chay-lai-case-4-2026-12-22](../../../../lamtuan12/gioi%20han%20PIN/chay-lai-case-4-2026-12-22/).
 
 ## CI của mã nguồn
 

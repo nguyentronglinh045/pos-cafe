@@ -76,7 +76,7 @@ Mỗi mã lỗi trong luồng ngoại lệ của usecases.md có ít nhất mộ
 
 ## Phần chưa phủ bằng kiểm tự động
 
-- TC-PINL-33 trên domain demo cần Linh nhập PIN (DEC-PIN-08 câu 15); AI chỉ đọc database.
+- TC-PINL-33 trên domain demo cần Linh nhập PIN (DEC-PIN-08 câu 15); AI chỉ đọc database. Riêng lượt ngày 22/12/2026, AI nhập các lần PIN sai theo yêu cầu của Linh (xem biên bản nghiệm thu).
 - TC-PINL-32 cần Linh nhập PIN đúng và đặt PIN mới cho nhân viên thử trên staging; AI chỉ nhập PIN sai `000000`.
 - TC-PINL-23 chỉ chạy trong CI PostgreSQL 16; chạy cục bộ không thay được kết quả CI.
 - TC-PINL-35 là rà soát biên bản, không phải test chạy được.
