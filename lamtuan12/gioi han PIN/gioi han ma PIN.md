@@ -2,7 +2,7 @@ Báo cáo kiểm thử: giới hạn số lần nhập sai PIN nhân viên
 
 Báo cáo lập từ bốn video quay màn hình buổi kiểm thử ngày 21/12/2026. Giờ, câu trên màn và kết quả từng bước được đọc từ video. Báo cáo không ghi PIN hay Store Key.
 
-Cập nhật ngày 22/12/2026: đối chiếu với dữ liệu máy chủ (database staging và log API, chỉ đọc), bổ sung lượt chạy lại Case 4 và thay mục "Vấn đề cần Linh xem" bằng kết luận. Bản gốc trước khi cập nhật ở [commit `154499c`](https://github.com/nguyentronglinh045/pos-cafe/blob/154499c4f63de06cf4bd033fca821924c7465fc3/lamtuan12/gioi%20han%20PIN/gioi%20han%20ma%20PIN.md).
+**Trạng thái ngày 22/12/2026: kiểm thử đã xong, cả 7 case đạt. Mọi câu hỏi gửi Linh trong bản đầu đã được trả lời ở mục 2, không còn câu nào chờ.** Kết luận dựa trên đối chiếu dữ liệu máy chủ (database staging và log API, chỉ đọc) và lượt chạy lại Case 4. Bản đầu xem ở [commit `154499c`](https://github.com/nguyentronglinh045/pos-cafe/blob/154499c4f63de06cf4bd033fca821924c7465fc3/lamtuan12/gioi%20han%20PIN/gioi%20han%20ma%20PIN.md).
 
 | **Mục**            | **Giá trị**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,21 +26,21 @@ Cập nhật ngày 22/12/2026: đối chiếu với dữ liệu máy chủ (data
 | Case 6: Bộ đếm dùng chung giữa các máy | **Đạt**              | Làm lại lúc 22:18 (lần đầu chọn nhầm thẻ Chủ quán). Các lần sai ở máy A được tính tiếp ở máy B; nhập PIN đúng thì vào POS.                                            |
 | Case 7: Phiên đang mở không bị đóng    | **Đạt**              | Máy A vẫn bán hàng được khi máy B làm chặn; Khoá rồi đăng nhập lại thì bị chặn tới cùng 21:57.                                                                        |
 
-# 2. Kết quả đối chiếu các vấn đề đã nêu
+# 2. Các vấn đề đã nêu và kết luận
 
-Bản gốc nêu các điểm dưới đây để Linh xem. Các điểm về kết quả kiểm thử đã có kết luận.
+Tất cả đã xử lý xong ngày 22/12/2026, trừ việc đổi Store Key ở dòng cuối. Việc đó không ảnh hưởng kết quả kiểm thử.
 
-| **Điểm quan sát** | **Kết luận** |
-| --- | --- |
-| Phiên bản trên màn là 58f22e6, kịch bản ghi 54df680 hoặc f166067 | Hợp lệ. 58f22e6 đã chứa cả hai commit đó; phần `src` và `supabase` thay đổi thêm chỉ thuộc màn thanh toán. |
-| Bước 4.1, lần sai thứ 10 (21:29:29) dùng dãy phím được cho là PIN đúng nhưng vẫn bị chặn | Không phải lỗi. PIN của Thu ngân thử PINL không đổi từ 09:38 đến 21:43 ngày 21/12. Theo vị trí con trỏ, dãy này trùng dãy nhập lúc 21:41:13; lần đó hết chặn rồi mà vẫn bị từ chối, trong khi PIN đang dùng vào được lúc 21:41:22. Vậy dãy này không phải PIN đang dùng và lần thứ 10 bị tính sai là đúng quy tắc. |
-| Lần đặt PIN lúc 21:31:56 ở Case 4 | PIN "mới" trùng PIN đang dùng. Máy chủ ghi `noop` (không thay đổi), nhưng màn hình vẫn báo "Đã đặt lại PIN". Vì vậy đã chạy lại Case 4. |
-| Chủ quán bị tính 7 lần sai ở lượt đầu của Case 6 | Đã về 0. Chủ quán đăng nhập đúng lúc 21:59:42; lúc 09:25 ngày 22/12, trước lượt chạy lại, không nhân viên nào còn dòng đếm. |
-| Hai lần nhập PIN lúc 21:40:01 và 21:40:25 báo "Chưa thể xác nhận thay đổi…" | Nhiều khả năng do mất kết nối (sau đó trang báo ERR_NAME_NOT_RESOLVED). Log API không có lời gọi đăng nhập nào ở hai thời điểm này, nên không bị tính là lần sai. Câu "Phiên bản ứng dụng chưa tương thích…" lúc tải lại cũng khớp với mất kết nối: ứng dụng hiện câu này khi không đọc được phiên bản giao tiếp từ máy chủ, dù lý do là lỗi mạng. |
-| Một lần bấm Mở khoá chờ khoảng 5 giây mới có phản hồi (21:27:54 đến 21:27:59) | Chưa rõ nguyên nhân. Không ảnh hưởng kết quả: lần nhập vẫn được xử lý và tính đúng. |
-| Màn "Chưa xác minh được quyền…" chớp khoảng 1 giây (21:31:02, 21:46:38, 21:47:22) | Không thuộc phần giới hạn PIN. Ứng dụng che màn trong lúc xác minh lại quyền, ví dụ khi cửa sổ được chọn lại hoặc có mạng lại, rồi tự mở. |
-| Thông báo chặn cũ hiện lại dưới 1 giây khi mở lại máy B (22:19:12) | Tự mất, không ảnh hưởng kết quả: các lần nhập sau đó đều được xử lý bình thường. |
-| Store Key hiện trong tin nhắn nhóm Zalo và trong hai video | Không gửi các video gốc. Việc đổi Store Key ghi ở mục 4. |
+| **Điểm quan sát** | **Kết luận** | **Trạng thái** |
+| --- | --- | --- |
+| Phiên bản trên màn là 58f22e6, kịch bản ghi 54df680 hoặc f166067 | Hợp lệ. 58f22e6 đã chứa cả hai commit đó; phần `src` và `supabase` thay đổi thêm chỉ thuộc màn thanh toán. | **Đã xong** |
+| Bước 4.1, lần sai thứ 10 (21:29:29) dùng dãy phím được cho là PIN đúng nhưng vẫn bị chặn | Không phải lỗi. PIN của Thu ngân thử PINL không đổi từ 09:38 đến 21:43 ngày 21/12. Theo vị trí con trỏ, dãy này trùng dãy nhập lúc 21:41:13; lần đó hết chặn rồi mà vẫn bị từ chối, trong khi PIN đang dùng vào được lúc 21:41:22. Vậy dãy này không phải PIN đang dùng và lần thứ 10 bị tính sai là đúng quy tắc. | **Đã xong** |
+| Lần đặt PIN lúc 21:31:56 ở Case 4 | PIN "mới" trùng PIN đang dùng. Máy chủ ghi `noop` (không thay đổi), nhưng màn hình vẫn báo "Đã đặt lại PIN". Vì vậy đã chạy lại Case 4. | **Đã xong** |
+| Chủ quán bị tính 7 lần sai ở lượt đầu của Case 6 | Đã về 0. Chủ quán đăng nhập đúng lúc 21:59:42; lúc 09:25 ngày 22/12, trước lượt chạy lại, không nhân viên nào còn dòng đếm. | **Đã xong** |
+| Hai lần nhập PIN lúc 21:40:01 và 21:40:25 báo "Chưa thể xác nhận thay đổi…" | Nhiều khả năng do mất kết nối (sau đó trang báo ERR_NAME_NOT_RESOLVED). Log API không có lời gọi đăng nhập nào ở hai thời điểm này, nên không bị tính là lần sai. Câu "Phiên bản ứng dụng chưa tương thích…" lúc tải lại cũng khớp với mất kết nối: ứng dụng hiện câu này khi không đọc được phiên bản giao tiếp từ máy chủ, dù lý do là lỗi mạng. | **Đã xong** |
+| Một lần bấm Mở khoá chờ khoảng 5 giây mới có phản hồi (21:27:54 đến 21:27:59) | Chỉ gặp một lần, không tìm nguyên nhân thêm. Không ảnh hưởng kết quả: lần nhập vẫn được xử lý và tính đúng. | **Đã xong** |
+| Màn "Chưa xác minh được quyền…" chớp khoảng 1 giây (21:31:02, 21:46:38, 21:47:22) | Không thuộc phần giới hạn PIN. Ứng dụng che màn trong lúc xác minh lại quyền, ví dụ khi cửa sổ được chọn lại hoặc có mạng lại, rồi tự mở. | **Đã xong** |
+| Thông báo chặn cũ hiện lại dưới 1 giây khi mở lại máy B (22:19:12) | Tự mất, không ảnh hưởng kết quả: các lần nhập sau đó đều được xử lý bình thường. | **Đã xong** |
+| Store Key hiện trong tin nhắn nhóm Zalo và trong hai video | Không gửi các video gốc. | **Chờ đổi key**, theo dõi ở mục 4 |
 
 # 3. Kết quả chi tiết
 
@@ -133,4 +133,6 @@ Lần làm đầu (21:44 đến 21:45) nhập sai trên thẻ Chủ quán nên k
 
 # 4. Việc còn lại
 
-- Đổi Store Key của cửa hàng #0032, vì key đã nằm trong tin nhắn nhóm.
+Chỉ còn một việc, không thuộc phần kiểm thử:
+
+- Linh đổi Store Key của cửa hàng #0032, vì key đã nằm trong tin nhắn nhóm. Tính đến 22/12/2026 chưa có xác nhận đã đổi.
