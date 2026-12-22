@@ -121,5 +121,4 @@ Hai bản demo dùng cho TC-PINL-33 đều chứa PR #134, #136 và #137. Từ `
 
 - TC-PINL-35: rà thứ tự nghiệm thu Quên PIN, phát hành giao diện và áp SQL theo biên bản này.
 - Phần còn lại của PINL-T12: tài liệu gốc trong `docs/`, archive change.
-- Đổi Store Key của quán thử #0032, vì key đã nằm trong tin nhắn nhóm (báo cáo của Lâm). Linh làm.
 - Đề xuất, chưa duyệt: khi quản trị đặt PIN trùng PIN đang dùng, màn hình báo không có thay đổi thay vì "Đã đặt lại PIN". Spec hiện giữ câu cũ; chính câu này làm Case 4 lượt 1 bị hiểu nhầm là đạt.

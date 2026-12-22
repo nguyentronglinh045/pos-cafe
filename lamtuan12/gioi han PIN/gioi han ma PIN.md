@@ -2,7 +2,7 @@ Báo cáo kiểm thử: giới hạn số lần nhập sai PIN nhân viên
 
 Báo cáo lập từ bốn video quay màn hình buổi kiểm thử ngày 21/12/2026. Giờ, câu trên màn và kết quả từng bước được đọc từ video. Báo cáo không ghi PIN hay Store Key.
 
-**Trạng thái ngày 22/12/2026: cả 7 case đạt. Mọi câu hỏi về kết quả kiểm thử trong bản đầu đã được trả lời ở mục 2. Chỉ còn việc Linh đổi Store Key (mục 4), không ảnh hưởng kết quả.** Kết luận dựa trên đối chiếu dữ liệu máy chủ (database staging và log API, chỉ đọc) và lượt chạy lại Case 4. Bản đầu xem ở [commit `154499c`](https://github.com/nguyentronglinh045/pos-cafe/blob/154499c4f63de06cf4bd033fca821924c7465fc3/lamtuan12/gioi%20han%20PIN/gioi%20han%20ma%20PIN.md).
+**Trạng thái ngày 22/12/2026: cả 7 case đạt. Mọi câu hỏi về kết quả kiểm thử trong bản đầu đã được trả lời ở mục 2.** Kết luận dựa trên đối chiếu dữ liệu máy chủ (database staging và log API, chỉ đọc) và lượt chạy lại Case 4. Bản đầu xem ở [commit `154499c`](https://github.com/nguyentronglinh045/pos-cafe/blob/154499c4f63de06cf4bd033fca821924c7465fc3/lamtuan12/gioi%20han%20PIN/gioi%20han%20ma%20PIN.md).
 
 | **Mục**            | **Giá trị**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ Báo cáo lập từ bốn video quay màn hình buổi kiểm thử ngày 21/12
 
 # 2. Các vấn đề đã nêu và kết luận
 
-Tất cả đã xử lý xong ngày 22/12/2026, trừ việc đổi Store Key ở dòng cuối. Việc đó không ảnh hưởng kết quả kiểm thử.
+Tất cả đã xử lý xong ngày 22/12/2026.
 
 | **Điểm quan sát** | **Kết luận** | **Trạng thái** |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Tất cả đã xử lý xong ngày 22/12/2026, trừ việc đổi Store Key �
 | Một lần bấm Mở khoá chờ khoảng 5 giây mới có phản hồi (21:27:54 đến 21:27:59) | Chỉ gặp một lần, không tìm nguyên nhân thêm. Không ảnh hưởng kết quả: lần nhập vẫn được xử lý và tính đúng. | **Đã xong** |
 | Màn "Chưa xác minh được quyền…" chớp khoảng 1 giây (21:31:02, 21:46:38, 21:47:22) | Không thuộc phần giới hạn PIN. Ứng dụng che màn trong lúc xác minh lại quyền, ví dụ khi cửa sổ được chọn lại hoặc có mạng lại, rồi tự mở. | **Đã xong** |
 | Thông báo chặn cũ hiện lại dưới 1 giây khi mở lại máy B (22:19:12) | Tự mất, không ảnh hưởng kết quả: các lần nhập sau đó đều được xử lý bình thường. | **Đã xong** |
-| Store Key hiện trong tin nhắn nhóm Zalo và trong hai video | Không gửi các video gốc. | **Chờ đổi key**, theo dõi ở mục 4 |
+| Store Key hiện trong tin nhắn nhóm Zalo và trong hai video | Không gửi các video gốc. Linh quyết định không cần đổi Store Key. | **Đã xong** |
 
 # 3. Kết quả chi tiết
 
@@ -133,8 +133,6 @@ Lần làm đầu (21:44 đến 21:45) nhập sai trên thẻ Chủ quán nên k
 
 # 4. Việc còn lại
 
-Trong phạm vi báo cáo này chỉ còn một việc, không ảnh hưởng kết quả kiểm thử. Giới hạn đã biết: chưa kiểm PIN cũ bị từ chối sau khi đổi (Case 4).
-
-- Linh đổi Store Key của cửa hàng #0032, vì key đã nằm trong tin nhắn nhóm. Tính đến 22/12/2026 chưa có xác nhận đã đổi.
+Báo cáo này không còn việc nào phải làm. Giới hạn đã biết: chưa kiểm PIN cũ bị từ chối sau khi đổi (Case 4).
 
 Việc còn lại của cả phần giới hạn PIN nằm trong [biên bản nghiệm thu](../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md).
