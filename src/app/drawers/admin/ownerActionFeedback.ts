@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { secondsUntil } from "@/core/countdown";
 import type { TransferOtpReceipt } from "@/ports/ownershipTransfer";
 export type Receipt = { challengeRef: string; resendAt: number };
 
@@ -45,5 +46,5 @@ export function useResendSeconds(resendAt: number) {
     update();
     return () => window.clearTimeout(timer);
   }, [resendAt]);
-  return Math.max(0, Math.ceil((resendAt - now) / 1000));
+  return secondsUntil(resendAt, now);
 }

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { UUID_V7 } from "@/core/ownerCreateInput";
 import { ForgotOwnerPinDialog } from "./ForgotOwnerPinDialog";
@@ -14,7 +14,7 @@ const receipt = {
 const button = (name: string) => screen.getByRole("button", { name });
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label, { exact: true }), { target: { value } });
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("forgot owner PIN dialogue", () => {
   it("does not collect an email and requires both entries of the new PIN to agree", async () => {
@@ -42,6 +42,26 @@ describe("forgot owner PIN dialogue", () => {
     expect(onReset).not.toHaveBeenCalled();
     fireEvent.click(button("Về màn nhập PIN"));
     expect(onReset).toHaveBeenCalledOnce();
+  });
+
+  it("shows exactly the server wait despite clock rounding and stays closed until the deadline", async () => {
+    // performance.now() is fractional: for this reading, (now + 30000) - now is slightly more than 30000.
+    const receivedAt = 8376.489684079319;
+    const deadline = receivedAt + 30_000;
+    expect(deadline - receivedAt).toBeGreaterThan(30_000);
+    let now = receivedAt;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const tickAt = (time: number) => { now = time; act(() => { window.dispatchEvent(new Event("focus")); }); };
+    render(<ForgotOwnerPinDialog requestOtp={async () => receipt} resetPin={vi.fn()} onReset={vi.fn()} onClose={vi.fn()} />);
+
+    fireEvent.click(button("Gửi mã xác minh"));
+    await screen.findByLabelText("Mã xác minh");
+    expect(button("Gửi lại sau 30 giây")).toBeDisabled();
+
+    tickAt(deadline - 0.2);
+    expect(button("Gửi lại sau 1 giây")).toBeDisabled();
+    tickAt(deadline);
+    expect(button("Gửi lại mã")).toBeEnabled();
   });
 
   it("retries unconfirmed send and reset requests with their original IDs", async () => {
