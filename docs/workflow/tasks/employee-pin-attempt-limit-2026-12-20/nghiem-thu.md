@@ -139,7 +139,7 @@ Hai bản demo dùng cho TC-PINL-33 đều chứa PR #134, #136 và #137. Từ `
 
 ## Việc còn lại
 
-Code đã phát hành và nghiệm thu, không còn việc kỹ thuật bắt buộc.
+Code của change đã phát hành và nghiệm thu. Việc phát sinh sau khi đóng change: bản sửa câu báo ở [DEC-PIN-15](#dec-pin-15) chưa merge, chưa phát hành; sau khi phát hành cần kiểm một lượt trên demo.
 
 Walkthrough code (đầu ra của PINL-T08b): không đề nghị trước khi merge PR #134; AI đề nghị khi bàn giao ngày 22/12/2026, đang chờ Linh trả lời.
 
@@ -153,5 +153,5 @@ Một điểm để Linh cân nhắc, chưa duyệt và nằm ngoài change này
 - **Lý do:** server trả `noop`, không đổi PIN và không đóng phiên của nhân viên, nên câu cũ sai. Câu này làm Case 4 lượt 1 của TC-PINL-33 bị hiểu nhầm là đạt.
 - **AI cụ thể hóa:** dùng lại câu có sẵn của lối chủ quán tự đổi PIN (PMSG-S02). Nếu cùng lượt lưu có đổi tên, vai trò, quyền hoặc trạng thái thì hiện thêm "Đã lưu nhân viên.".
 - **Phương án không chọn:** giữ câu cũ, vì tiếp tục gây hiểu nhầm; server báo lỗi khi PIN trùng, vì phải đổi SQL đã nghiệm thu.
-- **Code:** commit [`1a4f034`](https://github.com/nguyentronglinh045/pos-cafe/commit/1a4f034202d896731204d28b101ee8a836cf9158) trên nhánh `fix/reset-pin-noop-message-20261222`, chỉ đổi giao diện, không đổi SQL.
-- **Kiểm chứng trên máy, dữ liệu mock:** test mới trong `src/app/drawers/admin/EmployeesDrawer.permission.test.tsx` đạt, và không đạt khi bỏ phần sửa. Toàn bộ 1660 test đơn vị, kiểm kiểu và build đạt. Chưa kiểm trên bản chạy thật.
+- **Code:** commit [`1a4f034`](https://github.com/nguyentronglinh045/pos-cafe/commit/1a4f034202d896731204d28b101ee8a836cf9158) trên nhánh `fix/reset-pin-noop-message-20261222`, chỉ đổi giao diện, không đổi SQL. Trạng thái ngày 22/12/2026: chưa merge, chưa phát hành.
+- **Kiểm chứng trên máy, dữ liệu mock:** test mới trong `src/app/drawers/admin/EmployeesDrawer.permission.test.tsx` đạt, và không đạt khi bỏ phần sửa. Toàn bộ 1660 test đơn vị, kiểm kiểu và build đạt. Chưa kiểm trên Preview hoặc demo.
