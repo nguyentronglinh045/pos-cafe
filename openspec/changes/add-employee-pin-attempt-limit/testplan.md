@@ -442,7 +442,7 @@ Thủ công có AI đọc database · PINL-R2, PINL-R3, PINL-R4, PINL-R9 · UC-P
   3. AI đọc chỉ đọc dòng đếm và so giờ hết chặn với câu P3 trong ảnh.
   4. Linh chờ hết đếm ngược, rồi đăng nhập bằng PIN đúng.
 - **Kết quả mong đợi.** Như bước 1, 2 của TC-PINL-32; giờ trong P3 bằng `locked_until` theo giờ quán; bước 4 vào được POS và không còn dòng đếm.
-- **Nơi hiện thực.** Biên bản nghiệm thu PINL-T11.
+- **Nơi hiện thực.** [Biên bản nghiệm thu](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md), mục TC-PINL-33. Đạt ngày 22/12/2026 trên bản `073a88a`; ở lượt này AI nhập các lần PIN sai theo yêu cầu của Linh.
 
 ### TC-PINL-34 — ui-audit màn PIN khi bị chặn
 Giao diện (`ui-audit`) · PINL-R4 · UC-PINL-02

@@ -6,6 +6,8 @@ Cập nhật tối ngày 20/12/2026: PINL-T03 đến PINL-T08b xong qua [PR #134
 
 Cập nhật sáng ngày 21/12/2026: PINL-T13 xong qua [PR #136](https://github.com/nguyentronglinh045/pos-cafe/pull/136), merge vào `main` ở `10aa5c8`; PR được merge chỉ dựa trên test hợp đồng SQL và CI; review độc lập (AI review) chạy bổ sung sau khi merge, kết luận `APPROVE` với 2 minor và 3 nit; 2 minor và nit về dòng LF sửa ở [PR #137](https://github.com/nguyentronglinh045/pos-cafe/pull/137) (merge `f166067`), ghi trong biên bản. PINL-T14 xong: Linh đồng ý áp, MD5 thân hàm trigger trên staging đổi từ `7f68bcc77b7c8dc471f294a1bf3aca15` sang `fbd7c851cd72063175085dcc965035fb`, kiểm sau khi áp đạt. PINL-T15: TC-PINL-32 bước 5 đến 7 đạt; TC-PINL-33 trên domain demo chưa chạy. Biên bản PINL-T09 đến PINL-T15 ở [biên bản nghiệm thu](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md); phần còn lại của PINL-T12 (tài liệu gốc, archive) chưa làm.
 
+Cập nhật ngày 22/12/2026: TC-PINL-33 trên domain demo đạt, PINL-T15 xong. Lâm chạy bảy case ngày 21/12 trên bản `58f22e6`; Case 4 không tính vì PIN đặt trùng PIN đang dùng, Linh và AI chạy lại đạt ngày 22/12 trên bản `073a88a` ([biên bản](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md)). Còn lại của PINL-T11: TC-PINL-35. Còn lại của PINL-T12: tài liệu gốc và archive.
+
 Phần bật Quên PIN chủ quán trên bản demo (DEC-PIN-07, DEC-PIN-08) không nằm trong file này; một phiên làm việc khác đã làm phần đó và nghiệm thu ngày 20/12/2026. File này chỉ dùng kết quả nghiệm thu của phần đó làm cổng ở PINL-T01.
 
 Thứ tự bắt buộc:

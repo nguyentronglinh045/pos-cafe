@@ -1,10 +1,10 @@
 # Biên bản phát hành, áp SQL và nghiệm thu giới hạn số lần nhập sai PIN
 
-Change: [`add-employee-pin-attempt-limit`](../../../../openspec/changes/add-employee-pin-attempt-limit/proposal.md). Biên bản này ghi PINL-T09, PINL-T10, PINL-T11, PINL-T13, PINL-T14 và PINL-T15 trong [tasks.md](../../../../openspec/changes/add-employee-pin-attempt-limit/tasks.md). Giờ ghi theo giờ Việt Nam (UTC+7).
+Change: [`add-employee-pin-attempt-limit`](../../../../openspec/changes/add-employee-pin-attempt-limit/proposal.md). Biên bản này ghi PINL-T09, PINL-T10, PINL-T11, PINL-T13, PINL-T14 và PINL-T15 (gồm TC-PINL-33 trên domain demo) trong [tasks.md](../../../../openspec/changes/add-employee-pin-attempt-limit/tasks.md). Giờ ghi theo giờ Việt Nam (UTC+7).
 
-Môi trường: database staging của dự án (không dùng database gốc), bản Preview dùng staging và domain demo `pos-cafe-azure.vercel.app`, cũng dùng staging. Dữ liệu thử nằm trên quán thử #0032; nhân viên thử "Thu ngân thử PINL" do Linh tạo ngày 20/12/2026. AI không biết PIN đúng của nhân viên nào. AI chỉ nhập PIN sai `000000` trên bản Preview và đọc database ở chế độ chỉ đọc qua SQL Editor; Linh nhập PIN đúng, Store Key và đặt PIN mới. Biên bản không ghi PIN, token, khóa hay URL staging.
+Môi trường: database staging của dự án (không dùng database gốc), bản Preview dùng staging và domain demo `pos-cafe-azure.vercel.app`, cũng dùng staging. Dữ liệu thử nằm trên quán thử #0032; nhân viên thử "Thu ngân thử PINL" do Linh tạo ngày 20/12/2026. AI không biết PIN đúng của nhân viên nào. AI chỉ nhập PIN sai `000000` trên bản Preview (riêng ngày 22/12/2026 cả trên domain demo, theo yêu cầu của Linh) và đọc database ở chế độ chỉ đọc qua SQL Editor; Linh nhập PIN đúng, Store Key và đặt PIN mới. Biên bản không ghi PIN, token, khóa hay URL staging.
 
-Trạng thái lúc ghi (sáng 21/12/2026): TC-PINL-32 đạt đủ bảy bước; **TC-PINL-33 trên domain demo chưa chạy**; TC-PINL-35 chưa rà. Change chưa archive.
+Trạng thái (22/12/2026): TC-PINL-32 và TC-PINL-33 đạt; TC-PINL-35 chưa rà. Change chưa archive.
 
 ## PINL-T09 — Phát hành giao diện (20/12/2026)
 
@@ -79,6 +79,31 @@ Các lần không tính và ghi chú:
 - Lần đăng nhập lúc 09:26:06 tạo phiên cho Chủ quán, không phải nhân viên thử (log API chỉ có một lời gọi `permission_start_session` sau 09:24 trước khi Linh làm lại). Sau khi tải lại trang, màn chọn nhân viên tô sẵn thẻ "Chủ quán"; dễ nhập PIN cho nhầm người. Điểm này ngoài phạm vi DEC-PIN-14, ghi lại để xem xét UX.
 - Bước 7, lần gọi đầu thiếu header `x-pos-permission-contract: 2` mà ứng dụng luôn gửi; server trả HTTP 426 `WRITE_PROTOCOL_UNSUPPORTED` ở bước kiểm trước request, RPC chưa chạy, không có dòng đếm. Lần gọi thứ hai có header này. Script không in JWT, token hay khóa ra log hay chat. Trình duyệt không cho đọc header `Preference-Applied`; kết luận dựa trên dòng đếm.
 
+## TC-PINL-33 — Nghiệm thu trên domain demo (21 và 22/12/2026)
+
+Hai lượt chạy trên `pos-cafe-azure.vercel.app`, quán thử #0032, nhân viên "Thu ngân thử PINL".
+
+**Lượt 1, 21/12/2026, bản `58f22e6`.** Lâm chạy bảy case theo kịch bản AI soạn, ghi trong [báo cáo TC-PINL-33](../../../../lamtuan12/gioi%20han%20PIN/gioi%20han%20ma%20PIN.md) ([PR #149](https://github.com/nguyentronglinh045/pos-cafe/pull/149)). AI đối chiếu với database và log API, chỉ đọc:
+
+- Giờ các lần đăng nhập thành công trong báo cáo khớp `private.employee_sessions`, lệch tối đa 1 giây. Case 1, 2, 3, 5, 6, 7 đạt.
+- Case 4 không tính: lần đặt PIN lúc 21:31:55 có `outcome = noop`, `credential_changed = false`, tức PIN mới trùng PIN đang dùng. Màn hình vẫn báo "Đã đặt lại PIN. Nhân viên cần đăng nhập lại." nên người chạy không biết.
+- Lần sai thứ 10 lúc 21:29:29 và bước 1.6 dùng một PIN không còn hiệu lực, không phải PIN đúng. PIN không đổi từ 09:38 đến 21:43; theo vị trí con trỏ trong video, cùng dãy đó bị từ chối lúc 21:41:13, khi đã hết chặn.
+- Hai lần nhập lúc 21:40:01 và 21:40:25, khi mất mạng, không có trong log API nên không bị đếm.
+
+**Lượt 2, 22/12/2026, bản `073a88a`.** Linh và AI chạy lại Case 4, đồng thời làm các bước 1 đến 4 của TC-PINL-33. Linh yêu cầu AI nhập các lần PIN sai trên domain demo. Đây là ngoại lệ cho riêng lượt này so với DEC-PIN-08 câu 15 (AI không nhập PIN trên demo). Linh nhập PIN chủ quán, đặt và nhập PIN mới.
+
+| Bước TC-PINL-33 | Diễn biến | Đánh giá |
+| --- | --- | --- |
+| 1 | Lần 6: "PIN không đúng. Bạn đã nhập sai 6 lần. Sai thêm 4 lần, đăng nhập bằng PIN sẽ bị chặn 10 phút."; lần 5 chưa cảnh báo | Đạt |
+| 2 | Lần 7, 8, 9 cảnh báo đúng số; lần 10: "PIN của Thu ngân thử PINL đang bị chặn tới 09:40.", "Còn 9:59" | Đạt |
+| 3 | DB: `failed_count = 10`, `updated_at` 09:30:00, `locked_until` 09:40:00 (600 giây), khớp câu trên màn | Đạt |
+| Đặt PIN mới khi đang bị chặn (DEC-PIN-14) | Đặt lúc 09:31:33, `applied`, revision 8 lên 9; dòng đếm và `locked_until` không đổi. Tải lại trang, Linh nhập PIN mới lúc 09:34:38: vẫn bị chặn, không có phiên mới | Đạt |
+| 4 | Linh nhập PIN mới lúc 09:49:52: vào POS, có phiên mới, cả bảng 0 dòng | Đạt |
+
+Hai điểm lượt 2 không kiểm: PIN cũ bị từ chối sau khi đổi (không ai trong lượt chạy biết PIN đó), và đăng nhập ngay khi vừa hết chặn (Linh đăng nhập sau đó gần 10 phút).
+
+Ảnh của lượt 2 nằm cạnh báo cáo, trong thư mục `chay-lai-case-4-2026-12-22`.
+
 ## CI của mã nguồn
 
 Các lần chạy CI trên commit đầu nhánh của từng PR, tất cả đều đạt:
@@ -87,10 +112,14 @@ Các lần chạy CI trên commit đầu nhánh của từng PR, tất cả đ�
 - [PR #136](https://github.com/nguyentronglinh045/pos-cafe/pull/136), commit `720e349`: [POS light CI](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50643323554), [PIN attempt limit SQL contracts](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50643323405).
 - [PR #137](https://github.com/nguyentronglinh045/pos-cafe/pull/137), commit `82e9f94`: [POS light CI](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50720303526), [PIN attempt limit SQL contracts](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50720303610).
 
-Bản demo đang chạy giao diện `54df680`. PR #136 và PR #137 không đổi giao diện; lần phát hành `f166067` ([run 50722790549](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50722790549)) đang chờ duyệt môi trường `production` lúc ghi.
+Hai bản demo dùng cho TC-PINL-33 đều chứa PR #134, #136 và #137. Từ `f166067` đến `58f22e6`, phần `src` và `supabase` chỉ đổi màn thanh toán; từ `58f22e6` đến `073a88a` chỉ đổi sơ đồ bàn và ngày của đơn đang mở.
+
+- `58f22e6`: [POS light CI](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50803880778), [phát hành demo](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50805527584), đều đạt.
+- `073a88a`: [POS light CI](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50838491865), [phát hành demo](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50840550197), đều đạt.
 
 ## Việc còn lại
 
-- TC-PINL-33 trên domain demo: Linh giao cho thành viên khác chạy theo kịch bản AI soạn ngày 21/12/2026; kết quả chưa có.
 - TC-PINL-35: rà thứ tự nghiệm thu Quên PIN, phát hành giao diện và áp SQL theo biên bản này.
-- Phần còn lại của PINL-T12: tài liệu gốc trong `docs/`, archive change sau khi nghiệm thu xong.
+- Phần còn lại của PINL-T12: tài liệu gốc trong `docs/`, archive change.
+- Đổi Store Key của quán thử #0032, vì key đã nằm trong tin nhắn nhóm (báo cáo của Lâm). Linh làm.
+- Đề xuất, chưa duyệt: khi quản trị đặt PIN trùng PIN đang dùng, màn hình báo không có thay đổi thay vì "Đã đặt lại PIN". Spec hiện giữ câu cũ; chính câu này làm Case 4 lượt 1 bị hiểu nhầm là đạt.
