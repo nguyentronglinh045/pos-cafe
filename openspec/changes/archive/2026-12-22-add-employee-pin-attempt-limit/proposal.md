@@ -243,7 +243,7 @@ Commit `ee93da5` ngày 16/12/2026 mở Quên Store Key trên bản demo và ghi 
   - (c) Chặn cả lối của chủ quán. Chủ quán đã xác minh bằng OTP vẫn phải chờ tới 10 phút; phải sửa thêm `private.permission_pin_change`.
 - Điểm AI cụ thể hóa, Linh xác nhận khi duyệt:
   1. Vai trò lấy từ dòng nhân viên lúc ghi PIN (`new.role` trong trigger).
-  2. Màn quản trị không đổi: không thêm câu báo nhân viên đang bị chặn, vì dữ liệu quản trị không chứa trạng thái đếm (PINL-R7). Toast sau khi đặt lại giữ "Đã đặt lại PIN. Nhân viên cần đăng nhập lại.". Vì vậy không cần phát hành lại giao diện.
+  2. Màn quản trị không đổi: không thêm câu báo nhân viên đang bị chặn, vì dữ liệu quản trị không chứa trạng thái đếm (PINL-R7). Toast sau khi đặt lại giữ "Đã đặt lại PIN. Nhân viên cần đăng nhập lại.". Vì vậy không cần phát hành lại giao diện. Cập nhật 22/12/2026: câu báo khi PIN mới trùng PIN đang dùng đổi theo [DEC-PIN-15](../../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md#dec-pin-15).
   3. Phần SQL là một cặp file ứng viên mới (áp và gỡ), có khối kiểm riêng; áp lên staging cần Linh đồng ý riêng (PINL-T14).
 - Chỗ áp dụng: requirement PINL-R1 (đoạn số lần sai về 0), PINL-R6, UC-PINL-02, UC-PINL-04, design mục "Giữ chặn khi đặt lại PIN trong quản trị", TC-PINL-08, TC-PINL-32, TC-PINL-33, TC-PINL-36, PINL-T13 đến PINL-T15.
 

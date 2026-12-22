@@ -143,7 +143,15 @@ Code đã phát hành và nghiệm thu, không còn việc kỹ thuật bắt bu
 
 Walkthrough code (đầu ra của PINL-T08b): không đề nghị trước khi merge PR #134; AI đề nghị khi bàn giao ngày 22/12/2026, đang chờ Linh trả lời.
 
-Hai điểm để Linh cân nhắc, chưa duyệt và nằm ngoài change này:
+Một điểm để Linh cân nhắc, chưa duyệt và nằm ngoài change này: khi chủ quán gỡ chặn bằng Quên PIN trên máy khác, máy đã hiện chặn vẫn đếm ngược tới hết giờ hoặc tới khi tải lại trang.
 
-- Khi quản trị đặt PIN trùng PIN đang dùng, màn hình báo không có thay đổi thay vì "Đã đặt lại PIN". Spec hiện giữ câu cũ; chính câu này làm Case 4 lượt 1 bị hiểu nhầm là đạt.
-- Khi chủ quán gỡ chặn bằng Quên PIN trên máy khác, máy đã hiện chặn vẫn đếm ngược tới hết giờ hoặc tới khi tải lại trang.
+<a id="dec-pin-15"></a>
+
+## DEC-PIN-15 — Câu báo khi đặt lại trùng PIN cũ (22/12/2026)
+
+- **Quyết định:** khi quản trị đặt lại PIN trùng PIN đang dùng, màn quản lý nhân viên báo "PIN mới trùng PIN hiện tại; không có thay đổi." thay cho "Đã đặt lại PIN. Nhân viên cần đăng nhập lại.". Thay điểm 2 của DEC-PIN-14 ở riêng trường hợp này. Linh chọn "Sửa câu báo" ngày 22/12/2026, trả lời câu AI hỏi "Sửa câu báo khi đặt trùng PIN cũ?".
+- **Lý do:** server trả `noop`, không đổi PIN và không đóng phiên của nhân viên, nên câu cũ sai. Câu này làm Case 4 lượt 1 của TC-PINL-33 bị hiểu nhầm là đạt.
+- **AI cụ thể hóa:** dùng lại câu có sẵn của lối chủ quán tự đổi PIN (PMSG-S02). Nếu cùng lượt lưu có đổi tên, vai trò, quyền hoặc trạng thái thì hiện thêm "Đã lưu nhân viên.".
+- **Phương án không chọn:** giữ câu cũ, vì tiếp tục gây hiểu nhầm; server báo lỗi khi PIN trùng, vì phải đổi SQL đã nghiệm thu.
+- **Code:** commit [`1a4f034`](https://github.com/nguyentronglinh045/pos-cafe/commit/1a4f034202d896731204d28b101ee8a836cf9158) trên nhánh `fix/reset-pin-noop-message-20261222`, chỉ đổi giao diện, không đổi SQL.
+- **Kiểm chứng trên máy, dữ liệu mock:** test mới trong `src/app/drawers/admin/EmployeesDrawer.permission.test.tsx` đạt, và không đạt khi bỏ phần sửa. Toàn bộ 1660 test đơn vị, kiểm kiểu và build đạt. Chưa kiểm trên bản chạy thật.

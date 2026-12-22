@@ -24,7 +24,6 @@ Nhập sai 10 lần thì đăng nhập bằng PIN của nhân viên đó bị ch
 - **Cố ý chặn người khác.** Ai dùng được máy đã ghép quán đều có thể nhập sai 10 lần để chặn một nhân viên. Phiên đang mở của người đó không bị đóng. Nhân viên phải chờ hết giờ, kể cả khi quản lý đặt PIN mới; chỉ chủ quán gỡ được chặn của chính mình.
 - **Máy khác chưa biết đang bị chặn.** Trạng thái chặn trên màn hình nằm trong bộ nhớ của trang. Máy khác, hoặc máy vừa tải lại trang, vẫn cho nhập 6 số và chỉ hiện câu chặn sau khi gửi. Ngược lại, khi chủ quán gỡ chặn ở máy khác, máy đã hiện chặn vẫn đếm ngược tới hết giờ hoặc tới khi tải lại trang.
 - **Dò chậm vẫn được.** Hết 10 phút, nhân viên có thêm 10 lượt. Không có mức chặn tăng dần, không giới hạn theo máy hay theo quán, không báo cho chủ quán khi có người bị chặn.
-- **Đặt trùng PIN cũ.** Màn quản lý vẫn báo “Đã đặt lại PIN” dù server không đổi gì.
 - **Phần chưa kiểm trên bản chạy thật.** Chủ quán bị chặn rồi dùng Quên PIN, và chủ quán nhập sai PIN hiện tại khi tự đổi PIN, mới kiểm bằng test tự động. Lượt demo ngày 22/12/2026 không kiểm việc PIN cũ bị từ chối sau khi đổi.
 
 ## Tạo quán, Store Key và thư T06

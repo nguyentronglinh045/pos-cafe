@@ -210,7 +210,7 @@ Máy offline không gửi PIN ([PasscodeScreen.tsx dòng 60](https://github.com/
 
 | Mã lỗi | Khi nào | Thông báo | Trạng thái đếm |
 |---|---|---|---|
-| Kết quả `noop` (không phải lỗi) | Quản trị đặt lại bằng đúng PIN hiện tại | "Đã đặt lại PIN. Nhân viên cần đăng nhập lại." như hiện nay ([EmployeesDrawer.tsx dòng 246](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/app/drawers/admin/EmployeesDrawer.tsx#L246)) | Không đổi, vẫn bị chặn nếu đang bị chặn |
+| Kết quả `noop` (không phải lỗi) | Quản trị đặt lại bằng đúng PIN hiện tại | "Đã đặt lại PIN. Nhân viên cần đăng nhập lại." như hiện nay ([EmployeesDrawer.tsx dòng 246](https://github.com/nguyentronglinh045/pos-cafe/blob/62a8937/src/app/drawers/admin/EmployeesDrawer.tsx#L246)) | Không đổi, vẫn bị chặn nếu đang bị chặn. Cập nhật 22/12/2026: câu báo đổi theo [DEC-PIN-15](../../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md#dec-pin-15) |
 | `PIN_REUSE_NOT_ALLOWED` | Quên PIN hoặc đổi PIN bắt buộc với PIN trùng PIN hiện tại | Câu hiện có của từng lối, không đổi | Không đổi |
 | `A_OTP_INVALID`, `A_OTP_EXPIRED`, `A_OTP_ATTEMPTS_EXCEEDED` | Mã OTP sai, hết hạn hoặc đã khóa | Câu hiện có của hộp Quên PIN, không đổi | Không đổi |
 | `FORBIDDEN`, `PERMISSION_CEILING_EXCEEDED`, `EMPLOYEE_VERSION_CONFLICT`, `OWNER_PROTECTED` | Lối quản trị bị từ chối | Câu hiện có, không đổi | Không đổi |
