@@ -129,3 +129,33 @@ Linh giao sửa ảnh trên card món đang hiển thị sai, yêu cầu xem ngu
 **AI đã làm**
 
 Claude Code xác định khung ảnh không giới hạn chiều cao ảnh nên ảnh hiện theo tỉ lệ gốc và đè lên tên, giá, nút "+ Thêm"; dựng mockup 5 kiểu card; sửa CSS để ảnh lấp đầy và cắt vừa khung, card không ảnh giữ nguyên; thêm test Playwright kiểm ảnh nằm gọn trong khung ở 8 kích thước màn. Test báo lỗi trên CSS cũ và đạt trên CSS mới; bộ test màn Gọi món đạt 43/43, CI của PR đạt 16/16 check và Linh đã merge. Test trên máy chạy bằng Vite 8.2.1 vì Windows chặn bản Vite trong lockfile; chưa kiểm với ảnh thật trên staging. [PR #124](https://github.com/nguyentronglinh045/pos-cafe/pull/124)
+
+### AI-T11-LINH-14 — Chốt phạm vi giới hạn nhập sai PIN nhân viên và bật Quên PIN chủ quán trên bản demo
+
+**Yêu cầu đã giao**
+
+Linh giao Claude Code lên kế hoạch chặn việc nhập sai PIN nhân viên nhiều lần và ghi vào đặc tả trước khi code. Linh đặt mốc 10 lần sai, cảnh báo số lượt còn lại khi sai quá 5 lần và chặn 10 phút, yêu cầu kiểm đặc tả đã có rồi đưa các trường hợp cùng phương án để duyệt. Linh duyệt các khuyến nghị: đếm theo từng nhân viên, số lần sai về 0 khi nhập đúng hoặc hết chặn, không mở chặn sớm, phát hành giao diện trước rồi mới áp SQL. Linh chọn gộp việc bật Quên PIN chủ quán trên bản demo vào cùng thay đổi này: chỉ chủ quán có lối quên PIN, tách riêng với Quên Store Key, làm trước phần giới hạn PIN. Linh yêu cầu thêm giới hạn 6 chữ số cho ô PIN ở màn quản lý nhân viên.
+
+**AI đã làm**
+
+Claude Code rà đặc tả đã có, nêu các câu hỏi kèm khuyến nghị, rồi viết bộ đặc tả OpenSpec cho giới hạn nhập sai PIN và ghi các quyết định DEC-PIN-03 đến DEC-PIN-13. Hai reviewer AI độc lập đồng ý, sau đó Linh duyệt toàn bộ đặc tả ngày 20/12/2026. Claude Code cập nhật thêm danh sách tính năng và kế hoạch cho khớp trạng thái bản demo. [PR #133](https://github.com/nguyentronglinh045/pos-cafe/pull/133)
+
+### AI-T11-LINH-15 — Bật Quên PIN chủ quán trên bản demo công khai
+
+**Yêu cầu đã giao**
+
+Linh giao bật Quên PIN chủ quán trên bản demo và kiểm từ code tới bản chạy thật trước khi làm giới hạn nhập PIN. Phạm vi chỉ gồm chủ quán, nhân viên khác không thấy nút. Nghiệm thu chủ yếu bằng kiểm thử tự động, Linh nhập mã ở các bước AI không làm được.
+
+**AI đã làm**
+
+Claude Code sửa cấu hình build bản demo và hàm nhận yêu cầu OTP, giữ chuyển quyền và đổi email ở trạng thái chặn. Lần chạy kiểm thử đầu, Claude Code quên cập nhật một kỳ vọng build và một mã băm trong chính sách phát hành; lỗi được phát hiện và sửa trước khi commit. Sau khi Linh duyệt phát hành, Claude Code kiểm trên bản demo với quán thử: nút hiện khi chọn chủ quán và ẩn với vai trò khác; Linh nhập OTP, đặt PIN mới và đăng nhập lại được. Chưa thử OTP sai, hết hạn hoặc gửi lại mã trên bản demo. [PR #128](https://github.com/nguyentronglinh045/pos-cafe/pull/128)
+
+### AI-T11-LINH-16 — Triển khai và nghiệm thu giới hạn nhập sai PIN nhân viên
+
+**Yêu cầu đã giao**
+
+Linh giao Claude Code thực hiện phần code và phát hành theo đặc tả đã duyệt, đồng ý riêng từng lần áp SQL lên staging. Khi nghiệm thu, Linh thấy màn PIN vẫn chặn sau khi đã đặt PIN mới, nêu trường hợp đổi PIN trên máy khác và chọn giữ chặn nhân viên kể cả khi đã đổi PIN, chỉ chủ quán là ngoại lệ (DEC-PIN-14), thay cho hướng Claude Code đề xuất. Linh yêu cầu review độc lập cho PR #136 sau khi merge, giao kịch bản cho Lâm chạy trên bản demo, rồi yêu cầu chạy lại Case 4 và sửa câu báo khi đặt PIN trùng PIN đang dùng.
+
+**AI đã làm**
+
+Claude Code viết SQL, giao diện, dữ liệu giả lập, kiểm thử, kịch bản nghiệm thu và biên bản. TC-PINL-32 đạt đủ bảy bước trên bản Preview dùng staging. Trên bản demo, Lâm chạy bảy trường hợp ngày 21/12/2026; Claude Code đối chiếu với dữ liệu máy chủ và thấy Case 4 chưa có giá trị vì PIN mới trùng PIN cũ. Ngày 22/12/2026 Case 4 được chạy lại và đạt: theo yêu cầu của Linh, Claude Code nhập các lần PIN sai, Linh đặt và nhập PIN mới. Các lỗi của AI được ghi lại: kịch bản đầu có bước không làm được, hướng dẫn sai về việc gỡ chặn, và PR #136 merge trước khi có review độc lập phần SQL. [PR #134](https://github.com/nguyentronglinh045/pos-cafe/pull/134), [PR #135](https://github.com/nguyentronglinh045/pos-cafe/pull/135), [PR #136](https://github.com/nguyentronglinh045/pos-cafe/pull/136), [PR #137](https://github.com/nguyentronglinh045/pos-cafe/pull/137), [PR #150](https://github.com/nguyentronglinh045/pos-cafe/pull/150), [PR #151](https://github.com/nguyentronglinh045/pos-cafe/pull/151), [PR #152](https://github.com/nguyentronglinh045/pos-cafe/pull/152), [PR #153](https://github.com/nguyentronglinh045/pos-cafe/pull/153)
