@@ -34,8 +34,12 @@ export function PasscodeScreen() {
   const [recoveryTarget, setRecoveryTarget] = useState<{ storeId: string; employeeId: string } | null>(null);
   const [pinError, setPinError] = useState("");
   const [shaking, setShaking] = useState(false);
+  const shakeTimer = useRef<ReturnType<typeof setTimeout>>();
   const loginGeneration = useRef(0);
-  useEffect(() => () => { loginGeneration.current += 1; }, []);
+  useEffect(() => () => {
+    loginGeneration.current += 1;
+    clearTimeout(shakeTimer.current);
+  }, []);
   const selectedEmployeeIsVisible = visibleEmployees.some(employee => employee.id === selectedEmployeeId);
   const lockStoreId = storeSession?.storeId ?? "";
   const selectedLockKey = selectedEmployeeId ? pinLockoutKey(lockStoreId, selectedEmployeeId) : "";
@@ -121,7 +125,8 @@ export function PasscodeScreen() {
               : toToastError(error);
           setPinError(msg);
           setShaking(true);
-          setTimeout(() => setShaking(false), 500);
+          clearTimeout(shakeTimer.current);
+          shakeTimer.current = setTimeout(() => setShaking(false), 500);
         },
       },
     );
