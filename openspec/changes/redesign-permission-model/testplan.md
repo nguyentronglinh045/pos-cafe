@@ -130,7 +130,7 @@ Bảng này sao đầy đủ 50 dòng đã phân loại của [design mục 9](d
 | PMSG-E34 | Lỗi: Field PIN không đúng sáu số ASCII | INVALID_EMPLOYEE_REQUEST; field pin | Mới / Thay chuỗi hiện có | PIN phải gồm đúng 6 chữ số. | [employeeDrawerFlow:108](D:/Workspace/pos-cafe/src/features/admin/employeeDrawerFlow.ts:108) hiện là 4–6 chữ số | TC09/TC19/TC59 |
 | PMSG-E35 | Lỗi: Confirm PIN không khớp | Validation UI; field confirmPin | Không áp dụng / Có | Xác nhận PIN không khớp. | [employeeDrawerFlow:110](D:/Workspace/pos-cafe/src/features/admin/employeeDrawerFlow.ts:110) | TC19/TC59 |
 | PMSG-S01 | Trạng thái: No-op thường | — | Không áp dụng / Thay chuỗi hiện có | Không có thay đổi để lưu. | [MenuEditorDrawer:248](D:/Workspace/pos-cafe/src/app/drawers/admin/MenuEditorDrawer.tsx:248); [FloorEditorDrawer:239](D:/Workspace/pos-cafe/src/app/drawers/admin/FloorEditorDrawer.tsx:239) hiện là Không có thay đổi cần lưu. | TC20/TC59 |
-| PMSG-S02 | Trạng thái: PIN mới trùng PIN hiện tại | — | Không áp dụng / Mới | PIN mới trùng PIN hiện tại; không có thay đổi. | [UC-PERM-07](usecases.md) | TC10/TC59 |
+| PMSG-S02 | Trạng thái: PIN mới trùng PIN hiện tại | — | Không áp dụng / Mới | PIN mới trùng PIN hiện tại; không có thay đổi. | [UC-PERM-06](usecases.md) / [UC-PERM-07](usecases.md) | TC09/TC10/TC59 |
 | PMSG-S03 | Trạng thái: Nút in lại disabled: đơn void, actor đủ quyền | — | Không áp dụng / Mới | Đơn đã hủy không thể in lại hóa đơn. | [PERM-04](specs/access-control/spec.md); [UC-PERM-11](usecases.md) | TC38 |
 | PMSG-S04 | Trạng thái: Thu hồi quyền làm đóng phần đang thao tác | — | Không áp dụng / Mới | Quyền của bạn đã thay đổi. Phần đang thao tác không còn được phép đã đóng; dữ liệu chưa lưu của phần đó đã được bỏ. | [PERM-25](specs/multi-device-sync/spec.md); [UC-PERM-12](usecases.md) | TC34/TC59 |
 | PMSG-S05 | Trạng thái: Mất quyền in, preview vẫn có quyền đọc | — | Không áp dụng / Mới | Quyền in hóa đơn đã thay đổi. Bạn vẫn có thể xem hóa đơn. | [UC-PERM-11](usecases.md) / [UC-PERM-12](usecases.md); Q15 | TC36/TC60 |
@@ -421,7 +421,7 @@ Output T01 dự kiến ở `artifacts/permissions/t01/<runId>/{inventory,preflig
 1. M reset PIN C, rồi kiểm PIN cũ/PIN mới và hai token đã cấp trước reset.
 2. Đọc audit/revision bằng O.
 3. Replay nguyên R(09) sau mất ACK giả lập.
-4. Trên fixture sạch, lần lượt gửi PIN sai định dạng và request có revision stale.
+4. Trên fixture sạch, lần lượt gửi PIN sai định dạng, request có revision stale và PIN mới trùng PIN đang dùng (384729).
 
 **Kết quả mong đợi**
 
@@ -429,8 +429,9 @@ Output T01 dự kiến ở `artifacts/permissions/t01/<runId>/{inventory,preflig
 - Một reset, một audit applied, một lần tăng revision. Replay không băm PIN lại, không đổi hash và không thu hồi thêm phiên mới.
 - PIN/hash/token/MAC không xuất hiện trong output, audit hoặc log thu thập của harness.
 - PIN năm số nhận INVALID_EMPLOYEE_REQUEST với câu field 'PIN phải gồm đúng 6 chữ số.'; revision stale nhận EMPLOYEE_VERSION_CONFLICT. Cả hai giữ PIN, phiên và revision, không echo PIN.
+- PIN mới trùng PIN hiện tại trả noop, không đổi hash, revision hay phiên; UI hiện 'PIN mới trùng PIN hiện tại; không có thay đổi.' (bổ sung 22/12/2026).
 
-**Nơi hiện thực:** T05 kiểm reset non-owner, ceiling, PIN no-op, replay không đổi hash/revoke lần hai, OCC và audit. [Suite T05](D:/Workspace/pos-cafe/tests/contracts/permissionAdministration.contract.test.ts:1), [biên bản](../../../docs/implementation-log/permission-t05-employee-administration-audit-2026-09-16.md).
+**Nơi hiện thực:** T05 kiểm reset non-owner, ceiling, PIN no-op, replay không đổi hash/revoke lần hai, OCC và audit; câu báo UI khi PIN trùng nằm ở `src/app/drawers/admin/EmployeesDrawer.permission.test.tsx`. [Suite T05](D:/Workspace/pos-cafe/tests/contracts/permissionAdministration.contract.test.ts:1), [biên bản](../../../docs/implementation-log/permission-t05-employee-administration-audit-2026-09-16.md).
 
 ### TC-PERM-10 — Owner tự đổi PIN sau khi xác minh PIN hiện tại
 

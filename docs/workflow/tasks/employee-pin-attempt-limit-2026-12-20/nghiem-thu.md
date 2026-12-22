@@ -139,11 +139,21 @@ Hai bản demo dùng cho TC-PINL-33 đều chứa PR #134, #136 và #137. Từ `
 
 ## Việc còn lại
 
-Code đã phát hành và nghiệm thu, không còn việc kỹ thuật bắt buộc.
+Code của change đã phát hành và nghiệm thu. Việc phát sinh sau khi đóng change, bản sửa câu báo ở [DEC-PIN-15](#dec-pin-15), cũng đã phát hành và kiểm trên demo ngày 22/12/2026.
 
 Walkthrough code (đầu ra của PINL-T08b): không đề nghị trước khi merge PR #134; AI đề nghị khi bàn giao ngày 22/12/2026, đang chờ Linh trả lời.
 
-Hai điểm để Linh cân nhắc, chưa duyệt và nằm ngoài change này:
+Một điểm để Linh cân nhắc, chưa duyệt và nằm ngoài change này: khi chủ quán gỡ chặn bằng Quên PIN trên máy khác, máy đã hiện chặn vẫn đếm ngược tới hết giờ hoặc tới khi tải lại trang.
 
-- Khi quản trị đặt PIN trùng PIN đang dùng, màn hình báo không có thay đổi thay vì "Đã đặt lại PIN". Spec hiện giữ câu cũ; chính câu này làm Case 4 lượt 1 bị hiểu nhầm là đạt.
-- Khi chủ quán gỡ chặn bằng Quên PIN trên máy khác, máy đã hiện chặn vẫn đếm ngược tới hết giờ hoặc tới khi tải lại trang.
+<a id="dec-pin-15"></a>
+
+## DEC-PIN-15 — Câu báo khi đặt lại trùng PIN cũ (22/12/2026)
+
+- **Quyết định:** khi quản trị đặt lại PIN trùng PIN đang dùng, màn quản lý nhân viên báo "PIN mới trùng PIN hiện tại; không có thay đổi." thay cho "Đã đặt lại PIN. Nhân viên cần đăng nhập lại.". Thay điểm 2 của DEC-PIN-14 ở riêng trường hợp này. Linh chọn "Sửa câu báo" ngày 22/12/2026, trả lời câu AI hỏi "Sửa câu báo khi đặt trùng PIN cũ?".
+- **Lý do:** server trả `noop`, không đổi PIN và không đóng phiên của nhân viên, nên câu cũ sai. Câu này làm Case 4 lượt 1 của TC-PINL-33 bị hiểu nhầm là đạt.
+- **AI cụ thể hóa:** dùng lại câu có sẵn của lối chủ quán tự đổi PIN (PMSG-S02). Nếu cùng lượt lưu có đổi tên, vai trò, quyền hoặc trạng thái thì hiện thêm "Đã lưu nhân viên.".
+- **Phương án không chọn:** giữ câu cũ, vì tiếp tục gây hiểu nhầm; server báo lỗi khi PIN trùng, vì phải đổi SQL đã nghiệm thu.
+- **Code:** commit [`1a4f034`](https://github.com/nguyentronglinh045/pos-cafe/commit/1a4f034202d896731204d28b101ee8a836cf9158), chỉ đổi giao diện, không đổi SQL; vào `main` qua [PR #152](https://github.com/nguyentronglinh045/pos-cafe/pull/152), merge `8b2d216`.
+- **Kiểm chứng trên máy, dữ liệu mock:** test mới trong `src/app/drawers/admin/EmployeesDrawer.permission.test.tsx` đạt, và không đạt khi bỏ phần sửa. Toàn bộ 1660 test đơn vị, kiểm kiểu và build đạt.
+- **Phát hành:** Linh duyệt phát hành bản `fecdf96` lên demo ngày 22/12/2026 ([POS light CI](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/51011905537), [phát hành demo](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/51013704792), đều đạt). Bản này còn chứa [PR #154](https://github.com/nguyentronglinh045/pos-cafe/pull/154) (nâng `parse5`, gói chỉ dùng khi chạy test) và [PR #156](https://github.com/nguyentronglinh045/pos-cafe/pull/156) (hủy hẹn giờ hiệu ứng rung khi rời màn nhập PIN).
+- **Kiểm trên demo, bản `fecdf96`, 22/12/2026: đạt.** Ở quán thử #0032, Linh đăng nhập chủ quán, nhập lại đúng PIN đang dùng của "Thu ngân thử PINL" rồi lưu và báo lại; ngay sau đó AI thấy màn quản lý đang mở đúng nhân viên này. AI đọc thông báo và danh sách yêu cầu của trang: lúc 15:51:19 hiện "PIN mới trùng PIN hiện tại; không có thay đổi.", không có câu "Đã đặt lại PIN. Nhân viên cần đăng nhập lại."; trang gọi `permission_admin_reset_pin` một lần, HTTP 200, không gọi lệnh sửa thông tin nhân viên. Từ 15:51:22 bộ ghi còn thấy lớp phủ "Chưa xác minh được quyền. Kiểm tra kết nối và thử lại.", đã hết khi xem lại lúc 15:51:26; đây là cơ chế xác minh lại quyền có từ trước, không thuộc bản sửa này, và chưa xác định nguyên nhân cụ thể của lần hiện đó. Trường hợp vừa đổi thông tin vừa nhập trùng PIN chưa thử trên demo.

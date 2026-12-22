@@ -199,7 +199,7 @@ Thông báo chung áp cho các ngoại lệ được dẫn ở từng UC: AUTH_R
 3. Đổi hash, revoke toàn bộ phiên target và ghi audit nguyên tử.
 4. UI không giữ PIN sau hoàn tất.
 
-**Luồng thay thế:** gửi lại cùng requestId không reset thêm; PIN không đổi xử lý no-op theo design.
+**Luồng thay thế:** gửi lại cùng requestId không reset thêm; PIN không đổi là no-op, hiện “PIN mới trùng PIN hiện tại; không có thay đổi.” thay cho câu đặt lại thành công, không revoke phiên (chốt ngày 22/12/2026, [quyết định](../../../docs/workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md#dec-pin-15)). Nếu cùng lượt lưu có đổi thông tin khác thì hiện thêm “Đã lưu nhân viên.”.
 **Luồng ngoại lệ:** OWNER_PROTECTED; INVALID_EMPLOYEE_REQUEST với lỗi trường “PIN phải gồm đúng 6 chữ số.”; confirm sai UI “Xác nhận PIN không khớp.”; PERMISSION_CEILING_EXCEEDED/EMPLOYEE_VERSION_CONFLICT/FORBIDDEN/PERMISSION_UPDATE_UNAVAILABLE.
 
 **Đầu ra**
