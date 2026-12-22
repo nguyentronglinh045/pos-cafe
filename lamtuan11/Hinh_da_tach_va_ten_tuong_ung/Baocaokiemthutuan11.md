@@ -43,3 +43,16 @@ Cầm máy **ngang**. Chạy một lượt trên mỗi thiết bị.
 **Quan sát 3:** lúc ẩn bàn phím sau khi nhập ghi chú, hộp chọn size của Bạc xỉu mở ra (có thể do chạm trúng thẻ món). Hộp được đóng lại, giỏ không thay đổi.
 
 **Ngoài bài test:** trong Lịch sử đơn (2:08–2:20) đã hủy các đơn #3, #4 và #6 với lý do "Nhập sai đơn / sai món". Ứng dụng có cảnh báo đơn sẽ bị loại khỏi doanh thu và không hoàn tác được. Đơn #7 của bài test vẫn ở trạng thái Đã thanh toán.
+
+**Trả lời các điểm đã nêu (22/12/2026)**
+
+Lượt thử của Lâm chạy trên bản demo `db7fcc3` (bản đang phát hành lúc 16:14 ngày 19/12/2026). Claude Code đối chiếu báo cáo với 17 ảnh, đặc tả và code ngày 22/12/2026; không xem video gốc. Kết quả từng bước ở trên giữ nguyên như Lâm ghi.
+
+| **Điểm đã nêu** | **Trả lời** | **Trạng thái** |
+| --- | --- | --- |
+| Lỗi 1 (B9): quay lại ứng dụng thì hiện "Chưa xác minh được quyền. Kiểm tra kết nối và thử lại." khoảng 1,3 giây | Che màn để kiểm lại quyền là đúng thiết kế, nhưng câu báo sai: lúc đó ứng dụng đang kiểm, chưa thất bại. Linh chọn đổi câu trong lúc kiểm thành "Đang kiểm tra quyền…"; câu cũ và nút Thử lại chỉ còn khi kiểm thất bại hoặc mất mạng ([PR #157](https://github.com/nguyentronglinh045/pos-cafe/pull/157)). | **Đã trả lời.** Thử lại trên iPad sau khi PR #157 lên demo |
+| Quan sát 1 (B3): bàn phím mở thì hàng nút tiền nhanh bị thanh Hoàn tất che một phần | Màn thu tiền đã đổi sau lượt thử này ([PR #139](https://github.com/nguyentronglinh045/pos-cafe/pull/139), [PR #142](https://github.com/nguyentronglinh045/pos-cafe/pull/142)), nên chưa kết luận được cho bản hiện tại. | **Cần thử lại trên iPad** |
+| Quan sát 2 (B5): +20k và +50k tính từ tổng hóa đơn, không cộng dồn | Đúng theo thiết kế lúc đó, không phải lỗi. Hai nút này nay đã được thay bằng các mức gợi ý theo số phải trả ([PR #142](https://github.com/nguyentronglinh045/pos-cafe/pull/142)). | **Đã xong** |
+| Quan sát 3: hộp chọn size mở ra lúc ẩn bàn phím | Chưa rõ nguyên nhân; Lâm đoán do chạm trúng thẻ món. Giỏ không đổi. | **Để ý khi thử lại** |
+| B2: chưa quay lại giỏ sau khi món có ghi chú | Chưa có kết quả trên thiết bị thật. | **Cần thử thêm** |
+| Chỉ có một thiết bị (iPad) | TC-F04-18 yêu cầu cả điện thoại thật cầm ngang, nên ca này chưa đủ để ghi đạt. | **Cần thử thêm** |
