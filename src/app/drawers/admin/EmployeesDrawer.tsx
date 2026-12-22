@@ -36,6 +36,8 @@ import {
   type PermissionEmployeeFilter,
 } from "./PermissionEmployeeListPane";
 
+const PIN_UNCHANGED_MESSAGE = "PIN mới trùng PIN hiện tại; không có thay đổi.";
+
 function EmployeesDrawer() {
   const closeDrawer = useAppStore((s) => s.closeDrawer),
     setCurrentEmployee = useAppStore((s) => s.setCurrentEmployee);
@@ -229,7 +231,7 @@ function EmployeesDrawer() {
           });
           if (!isCurrent()) return;
           if (changed.outcome === "noop") {
-            toast("PIN mới trùng PIN hiện tại; không có thay đổi.");
+            toast(PIN_UNCHANGED_MESSAGE);
             setClean({ ...form, currentPin: "", newPin: "", confirmPin: "" });
             return;
           }
@@ -239,14 +241,18 @@ function EmployeesDrawer() {
           closeDrawer();
           return;
         }
-        latest = await mutations.resetPin.mutateAsync({
+        const reset = await mutations.resetPin.mutateAsync({
           requestId: createRequestId(),
           targetId: selected.id,
           expectedRevision: revision,
           newPin: form.newPin,
         });
         if (!isCurrent()) return;
-        toast.success("Đã đặt lại PIN. Nhân viên cần đăng nhập lại.");
+        latest = reset.employee;
+        if (reset.unchanged) {
+          if (keys.length) toast.success("Đã lưu nhân viên.");
+          toast(PIN_UNCHANGED_MESSAGE);
+        } else toast.success("Đã đặt lại PIN. Nhân viên cần đăng nhập lại.");
       } else if (!keys.length) {
         toast("Không có thay đổi để lưu.");
         return;
