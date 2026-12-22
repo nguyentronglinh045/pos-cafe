@@ -1,5 +1,6 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { secondsUntil } from "@/core/countdown";
 import { newOwnerRequestId } from "@/core/ownerCreateInput";
 
 import type { PinResetInput, PinResetOtpResult, PinResetResult } from "@/ports/ownerRecovery";
@@ -48,7 +49,7 @@ export function ForgotOwnerPinDialog({ requestOtp, resetPin, onClose, onReset }:
   const attempt = useRef<PinResetInput | null>(null);
   const inFlight = useRef(false);
   const mounted = useRef(false);
-  const remainingSeconds = Math.max(0, Math.ceil(((challenge?.resendAt ?? clock) - clock) / 1000));
+  const remainingSeconds = secondsUntil(challenge?.resendAt ?? clock, clock);
 
   useEffect(() => {
     mounted.current = true;
