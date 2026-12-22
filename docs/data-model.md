@@ -234,6 +234,27 @@ Ngày 16/12/2026 SQL của change ghép điện thoại bằng mã QR được �
 
 Hai bảng bật RLS và thu hồi mọi quyền của các role API; chỉ hàm server truy cập. Mã bị từ chối khi hết hạn, khi thế hệ Store Key của quán đã đổi, hoặc khi quán tạm ngưng. [Thiết kế](../openspec/changes/add-qr-device-pairing/design.md) · [SQL](https://github.com/nguyentronglinh045/pos-cafe/blob/b895844e65f201d27b24c097e3d983edcf414da8/supabase/candidate/store-pairing-code.sql#L9).
 
+## Giới hạn nhập sai PIN
+
+SQL của change [giới hạn nhập sai PIN](../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/proposal.md) được áp lên staging ngày 20 và 21/12/2026 ([biên bản](workflow/tasks/employee-pin-attempt-limit-2026-12-20/nghiem-thu.md)). Bảng mới nằm ngoài phép đếm 35 bảng của kiểm kê 26/10 và chưa vẽ trong ERD ở trên.
+
+| Bảng trong schema `private` | Vai trò |
+| --- | --- |
+| `employee_pin_attempts` | Số lần nhập sai PIN liên tiếp của một nhân viên. Khóa chính `(store_id, employee_id)`, khóa ngoại tới `public.employees(store_id, id)`, xóa theo nhân viên. Quan hệ một nhân viên có 0 hoặc 1 dòng; không có dòng nghĩa là 0 lần sai. |
+
+| Cột | Kiểu | Ràng buộc |
+| --- | --- | --- |
+| `failed_count` | `smallint` | 1 đến 10. Bằng 10 khi và chỉ khi có `locked_until`. |
+| `locked_until` | `timestamptz` | Giờ hết chặn theo giờ server, 600 giây sau lần sai thứ 10. Rỗng khi `failed_count` từ 1 đến 9. |
+| `updated_at` | `timestamptz` | Lần sai gần nhất. |
+
+- `public.permission_start_session` và lối tự đổi PIN của chủ quán (`private.permission_pin_change`) kiểm chặn, đếm và xóa dòng trong cùng transaction với bước so PIN.
+- Trigger `employees_pin_attempts_reset` chạy khi `public.employees.passcode_hash` đổi. Trigger xóa dòng khi nhân viên chưa bị chặn hoặc là chủ quán; nhân viên khác đang bị chặn thì giữ dòng (DEC-PIN-14).
+- Dòng đã hết hạn chặn được xóa ở lần đăng nhập kế tiếp, không có job dọn.
+- Bảng bật RLS, không có policy, và thu mọi quyền của `anon`, `authenticated`, `service_role`. Bảng không chứa PIN hay giá trị băm, không phát tín hiệu realtime.
+
+[Thiết kế](../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/design.md) · [SQL bảng, hàm phụ và trigger](https://github.com/nguyentronglinh045/pos-cafe/blob/073a88a42bedf2b48c5751f9fb429ca55b0d1ba4/supabase/candidate/employee-pin-attempt-limit.sql#L30-L106) · [SQL giữ chặn](https://github.com/nguyentronglinh045/pos-cafe/blob/073a88a42bedf2b48c5751f9fb429ca55b0d1ba4/supabase/candidate/employee-pin-lock-holds.sql#L26-L31).
+
 ## Nhóm Menu
 
 - `categories`: danh mục món.

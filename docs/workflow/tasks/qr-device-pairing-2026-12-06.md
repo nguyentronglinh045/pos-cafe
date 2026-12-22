@@ -50,7 +50,7 @@ Change [`add-qr-device-pairing`](../../../openspec/changes/add-qr-device-pairing
 - [Kế hoạch kiểm thử](../../../openspec/changes/add-qr-device-pairing/testplan.md): TC-QRP-01 đến TC-QRP-29.
 - [Truy vết](../../../openspec/changes/add-qr-device-pairing/traceability.md).
 - [Các bước thực hiện](../../../openspec/changes/add-qr-device-pairing/tasks.md): QRP-T00 đến QRP-T16.
-- Change mới [`add-employee-pin-attempt-limit`](../../../openspec/changes/add-employee-pin-attempt-limit/proposal.md): mới có proposal, ghi DEC-PIN-01, DEC-PIN-02, ràng buộc cho bước viết đặc tả và chín câu hỏi chờ Linh (câu 8 và 9 thêm ngày 08/12/2026). Linh chọn làm change này sau change QR ngày 12/12/2026.
+- Change mới [`add-employee-pin-attempt-limit`](../../../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/proposal.md): mới có proposal, ghi DEC-PIN-01, DEC-PIN-02, ràng buộc cho bước viết đặc tả và chín câu hỏi chờ Linh (câu 8 và 9 thêm ngày 08/12/2026). Linh chọn làm change này sau change QR ngày 12/12/2026. (Cập nhật 22/12/2026: đã triển khai, nghiệm thu và archive.)
 
 Tài liệu nền đã đọc: [chuẩn spec](../../../openspec/SPEC-STANDARD.md), [quy trình](../README.md), `docs/requirements.md` (FR-02, NFR-02), baseline `openspec/specs/store-onboarding/spec.md`.
 
@@ -136,7 +136,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 - **Push nhánh `docs-qr-device-pairing-20261206` và mở PR vào `docs`:** Linh đồng ý ngày 15/12/2026 (DEC-QRP-18); AI push và mở PR, Linh merge sau khi đọc.
 - **PostgreSQL thật cho ba ca cần nhiều kết nối:** xong ngày 15/12/2026. Smart App Control chặn PostgreSQL cục bộ, Linh chọn chạy trên CI; workflow `qr-pairing-sql.yml` chạy 18/18 đạt trên PostgreSQL 16.15, gồm TC-QRP-07 (b), TC-QRP-09 (f1), (f2) (DEC-QRP-18, lần chạy 49541847696). Thư mục `D:/Workspace/postgresql-16` không còn cần cho task; Linh gỡ khi muốn.
 - **Spike QRP-T01 và phần làm trước:** xong ngày 15/12/2026, đạt, trên quán thử 53. Cách chia việc theo DEC-QRP-20: Linh nhập khóa, AI chạy lệnh, câu SQL chỉ đọc và đọc Dashboard qua Claude in Chrome. Xem [biên bản spike](qr-device-pairing-2026-12-06/spike-qrp-t01.md). Câu hỏi ngày 14/12/2026 về việc làm phần Supabase trước khi spike chạy không còn cần trả lời.
-- **Change `add-employee-pin-attempt-limit`:** làm sau change QR, có mục trong `docs/roadmap.md`. Chín câu hỏi trong proposal của change đó trả lời khi giao làm. Rủi ro trong khoảng chờ đã ghi ở DEC-QRP-13.
+- **Change `add-employee-pin-attempt-limit`:** làm sau change QR, có mục trong `docs/roadmap.md`. Chín câu hỏi trong proposal của change đó trả lời khi giao làm. Rủi ro trong khoảng chờ đã ghi ở DEC-QRP-13. (Cập nhật 22/12/2026: đã triển khai, nghiệm thu và archive.)
 - **Q-QRP-01** chỉ hỏi nếu QRP-T01 thất bại.
 
 **Bước tiếp theo.**
@@ -148,7 +148,7 @@ Cách cấp phiên cho điện thoại dùng magic link do server tạo (DEC-QRP
 4a. QRP-T15 bước 1: Linh đồng ý ngày 16/12/2026; AI rà file, kiểm tiền đề trên staging, cho một subagent review độc lập (`SAFE TO APPLY`, [báo cáo](qr-device-pairing-2026-12-06/review-sql-qrp-t15.md)), áp `store-pairing-code.sql` và hậu kiểm đạt. Xem [biên bản QRP-T15](qr-device-pairing-2026-12-06/qrp-t15-staging.md). 4b. QRP-T15 bước 2: Linh đồng ý và tự chạy lệnh deploy ngày 16/12/2026; subagent review `SAFE TO DEPLOY` ([báo cáo](qr-device-pairing-2026-12-06/review-edge-qrp-t15.md)); 18 probe trước và sau chỉ khác P8 như mong đợi; file trên Dashboard khớp `a7844fe`.
 Ghi chú B-07: comment trong file SQL và `scripts/project-preview.README.md` ghi "ba hàm", thực tế năm hàm; đã sửa trong PR #90 (QRP-T16).
 5. QRP-T16: Linh giao ngày 16/12/2026. PR #90 gỡ cờ `VITE_QR_PAIRING` và mở cổng demo; Linh merge (`b895844`); AI chạy workflow phát hành, Linh duyệt `production` (DEC-QRP-23). Còn TC-QRP-29 và TC-QRP-19 trên máy thật theo [phiếu test](qr-device-pairing-2026-12-06/qrp-t16-production.md).
-6. Sau change QR: change giới hạn thử sai PIN.
+6. Sau change QR: change giới hạn thử sai PIN. (Cập nhật 22/12/2026: đã triển khai, nghiệm thu và archive.)
 
 ## Xử lý review
 

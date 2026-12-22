@@ -4,6 +4,7 @@
 
 > Phạm vi nguồn: baseline đặc tả lịch sử, chưa đồng bộ đầy đủ main711a22e. Đọc [trạng thái OpenSpec](../../README.md#trạng-thái-đọc-ngày-25102026) và change liên quan trước khi dùng làm hợp đồng runtime hiện hành. Requirement dưới đây được giữ nguyên để truy vết.
 
+> **Cập nhật 22/12/2026:** gộp change [`add-employee-pin-attempt-limit`](../../changes/archive/2026-12-22-add-employee-pin-attempt-limit/proposal.md) đã nghiệm thu. Thêm PINL-R10; các requirement còn lại vẫn là baseline lịch sử. Đặt lại PIN khi nhân viên đang bị chặn theo PINL-R6 của [employee-session](../employee-session/spec.md).
 
 ## Purpose
 
@@ -56,3 +57,29 @@ Khi quản lý sửa vai trò hoặc quyền của chính tài khoản đang đ�
 
 - **WHEN** quản lý lưu thay đổi quyền cho chính mình
 - **THEN** hệ thống hiển thị cảnh báo cần đăng nhập lại để nhận ảnh chụp quyền mới
+
+### Requirement: PINL-R10 — Ô PIN chỉ nhận chữ số và tối đa 6 ký tự
+
+Ba ô "PIN hiện tại" (`employee-current-pin-input`), "PIN mới" (`employee-pin-input`) và "Xác nhận PIN" (`employee-confirm-pin-input`) ở màn quản lý nhân viên SHALL chỉ giữ chữ số ASCII `0-9` và tối đa 6 ký tự, với mọi cách nhập: gõ phím, dán, tự điền của trình duyệt. Mỗi lần giá trị đổi, ô SHALL bỏ mọi ký tự không phải `0-9` rồi giữ 6 ký tự đầu của phần còn lại. Ô MUST NOT đặt thuộc tính `maxLength`, vì trình duyệt cắt chuỗi dán theo `maxLength` trước khi lọc, làm `12-34-56-78` thành `1234` thay vì `123456`. Ô giữ `inputMode = "numeric"` và kiểu `password`.
+
+Kiểm khi lưu (`validateEmployeeForm`) và kiểm ở server MUST giữ nguyên: PIN ít hơn 6 chữ số vẫn bị báo "PIN phải gồm đúng 6 chữ số." hoặc "PIN hiện tại phải gồm đúng 6 chữ số." khi bấm lưu.
+
+#### Scenario: Gõ chữ vào ô PIN mới
+
+- **WHEN** quản lý gõ lần lượt `1`, `a`, `2`, ` `, `3` vào ô "PIN mới"
+- **THEN** ô chứa `123`
+
+#### Scenario: Dán chuỗi dài vào ô xác nhận
+
+- **WHEN** quản lý dán `12-34-56-78` vào ô "Xác nhận PIN" đang trống
+- **THEN** ô chứa `123456`
+
+#### Scenario: Gõ ký tự thứ 7
+
+- **WHEN** ô "PIN hiện tại" đang chứa `123456` và chủ quán gõ thêm `7`
+- **THEN** ô vẫn chứa `123456`
+
+#### Scenario: Lưu khi PIN chưa đủ 6 số
+
+- **WHEN** ô "PIN mới" chứa `12345` và quản lý bấm lưu
+- **THEN** ô "PIN mới" báo "PIN phải gồm đúng 6 chữ số." và không có lời gọi đặt lại PIN nào được gửi

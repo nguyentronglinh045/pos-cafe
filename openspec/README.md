@@ -11,6 +11,7 @@
 | Nhóm | Cách dùng |
 | --- | --- |
 | `specs/` | 16 capability baseline; đọc nguồn/thời điểm, không tự nhận khớp runtime permission mới |
+| `archive/2026-12-22-add-employee-pin-attempt-limit` | Bộ bảy phần, đã triển khai, nghiệm thu trên domain demo và archive ngày 22/12/2026; delta gộp vào `specs/employee-session` và `specs/employee-management`. [Đọc change](changes/archive/2026-12-22-add-employee-pin-attempt-limit/proposal.md) |
 | `add-idempotent-write-operations` | Bộ đầy đủ, quyết định/acceptance lịch sử phase27; kết quả mới đọc [testing](../docs/testing.md) |
 | `redesign-permission-model` | Bộ15 quyền/Q1–Q15, 7 capability delta, usecases/testplan/traceability được khôi phục từ WIP; có banner phân biệt yêu cầu và checkpoint lịch sử. Backend acceptance vẫn HOLD |
 | `force-default-pin-change` | Đủ7 loại; code forced-PIN đã có trên main, full acceptance phải theo đúng source |

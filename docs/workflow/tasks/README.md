@@ -1,5 +1,6 @@
 # Chỉ mục công việc
 
+- [Giới hạn số lần nhập sai PIN nhân viên, chặn 10 phút ở lần sai thứ 10 — Linh giao 20/12/2026; PR #134, #136, #137; nghiệm thu trên domain demo ở `073a88a` ngày 22/12/2026, change đã archive](employee-pin-attempt-limit-2026-12-20/nghiem-thu.md)
 - [Đánh dấu đơn mở từ ngày trước trên panel Đơn đang mở ở sơ đồ bàn — Linh chọn 21/12/2026; PR #145 merge thành `main@073a88a`, lên demo cùng bản `073a88a`](don-ton-so-do-ban-2026-12-21.md)
 - [Gợi ý tiền khách đưa theo số phải trả, thay nút +20k/+50k — Linh chọn 21/12/2026; PR #142 merge thành `main@5e12521`, lên demo cùng bản `58f22e6`](goi-y-tien-khach-dua-2026-12-21.md)
 
