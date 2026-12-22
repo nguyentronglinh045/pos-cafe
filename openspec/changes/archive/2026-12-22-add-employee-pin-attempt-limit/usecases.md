@@ -298,7 +298,9 @@ Ba lỗi kiểm biểu mẫu là hành vi hiện có, không qua `AppError` ([pe
 | `PINL_LEGACY_PIN_PATH_OPEN` | Hàm đăng nhập hoặc ghi PIN cũ (`start_employee_session`, `verify_employee_pin`, `reset_employee_pin`, `seed_employee`) còn quyền `EXECUTE` cho `anon`, `authenticated` hoặc `public` | Chính mã lỗi; người vận hành dừng và báo Linh |
 | `PINL_BASE_FUNCTION_DRIFT` | Thân `permission_start_session` hoặc `private.permission_pin_change` trên đích khác dấu vân tay | Chính mã lỗi kèm tên hàm |
 | `PINL_ALREADY_APPLIED` | Áp lần hai khi bảng đã có | Chính mã lỗi |
-| `PINL_NOT_APPLIED` | Chạy file gỡ khi bảng chưa có | Chính mã lỗi |
+| `PINL_NOT_APPLIED` | Chạy file gỡ, hoặc file bổ sung giữ chặn, khi bảng chưa có | Chính mã lỗi |
+| `PINL_LOCK_HOLDS_DRIFT` | Chạy file bổ sung giữ chặn (DEC-PIN-14) khi thân `private.employee_pin_attempts_reset()` khác dấu vân tay, gồm cả áp lần hai | Chính mã lỗi kèm tên hàm |
+| `PINL_LOCK_HOLDS_NOT_APPLIED` | Chạy file gỡ của file bổ sung khi file đó chưa áp | Chính mã lỗi |
 
 | Đầu ra | Nội dung |
 |---|---|

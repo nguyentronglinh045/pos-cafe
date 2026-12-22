@@ -50,7 +50,7 @@ Change [`add-qr-device-pairing`](../../../openspec/changes/add-qr-device-pairing
 - [Kế hoạch kiểm thử](../../../openspec/changes/add-qr-device-pairing/testplan.md): TC-QRP-01 đến TC-QRP-29.
 - [Truy vết](../../../openspec/changes/add-qr-device-pairing/traceability.md).
 - [Các bước thực hiện](../../../openspec/changes/add-qr-device-pairing/tasks.md): QRP-T00 đến QRP-T16.
-- Change mới [`add-employee-pin-attempt-limit`](../../../openspec/changes/add-employee-pin-attempt-limit/proposal.md): mới có proposal, ghi DEC-PIN-01, DEC-PIN-02, ràng buộc cho bước viết đặc tả và chín câu hỏi chờ Linh (câu 8 và 9 thêm ngày 08/12/2026). Linh chọn làm change này sau change QR ngày 12/12/2026.
+- Change mới [`add-employee-pin-attempt-limit`](../../../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/proposal.md): mới có proposal, ghi DEC-PIN-01, DEC-PIN-02, ràng buộc cho bước viết đặc tả và chín câu hỏi chờ Linh (câu 8 và 9 thêm ngày 08/12/2026). Linh chọn làm change này sau change QR ngày 12/12/2026.
 
 Tài liệu nền đã đọc: [chuẩn spec](../../../openspec/SPEC-STANDARD.md), [quy trình](../README.md), `docs/requirements.md` (FR-02, NFR-02), baseline `openspec/specs/store-onboarding/spec.md`.
 

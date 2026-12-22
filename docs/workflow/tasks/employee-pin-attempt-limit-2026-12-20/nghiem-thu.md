@@ -1,10 +1,10 @@
 # Biên bản phát hành, áp SQL và nghiệm thu giới hạn số lần nhập sai PIN
 
-Change: [`add-employee-pin-attempt-limit`](../../../../openspec/changes/add-employee-pin-attempt-limit/proposal.md). Biên bản này ghi PINL-T09, PINL-T10, PINL-T11, PINL-T13, PINL-T14 và PINL-T15 (gồm TC-PINL-33 trên domain demo) trong [tasks.md](../../../../openspec/changes/add-employee-pin-attempt-limit/tasks.md). Giờ ghi theo giờ Việt Nam (UTC+7).
+Change: [`add-employee-pin-attempt-limit`](../../../../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/proposal.md). Biên bản này ghi PINL-T09, PINL-T10, PINL-T11, PINL-T13, PINL-T14, PINL-T15 (gồm TC-PINL-33 trên domain demo) và TC-PINL-35 của PINL-T11 trong [tasks.md](../../../../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/tasks.md). Giờ ghi theo giờ Việt Nam (UTC+7).
 
 Môi trường: database staging của dự án (không dùng database gốc), bản Preview dùng staging và domain demo `pos-cafe-azure.vercel.app`, cũng dùng staging. Dữ liệu thử nằm trên quán thử #0032; nhân viên thử "Thu ngân thử PINL" do Linh tạo ngày 20/12/2026. AI không biết PIN đúng của nhân viên nào. AI chỉ nhập PIN sai `000000` trên bản Preview (riêng ngày 22/12/2026 cả trên domain demo, theo yêu cầu của Linh) và đọc database ở chế độ chỉ đọc qua SQL Editor; Linh nhập PIN đúng, Store Key và đặt PIN mới. Biên bản không ghi PIN, token, khóa hay URL staging.
 
-Trạng thái (22/12/2026): TC-PINL-32 và TC-PINL-33 đạt; TC-PINL-35 chưa rà. Change chưa archive.
+Trạng thái (22/12/2026): TC-PINL-32, TC-PINL-33 và TC-PINL-35 đạt. Tài liệu gốc trong `docs/` đã cập nhật, change đã archive.
 
 ## PINL-T09 — Phát hành giao diện (20/12/2026)
 
@@ -104,6 +104,26 @@ Hai điểm lượt 2 không kiểm: PIN cũ bị từ chối sau khi đổi (kh
 
 Ảnh của lượt 2 nằm cạnh báo cáo, trong thư mục [chay-lai-case-4-2026-12-22](../../../../lamtuan12/gioi%20han%20PIN/chay-lai-case-4-2026-12-22/).
 
+## TC-PINL-35 — Rà thứ tự phát hành (22/12/2026)
+
+AI rà theo biên bản này, PINL-T01 trong tasks.md, lịch sử Git và các lượt chạy GitHub Actions.
+
+| Mốc | Giờ | Nguồn |
+| --- | --- | --- |
+| Quên PIN chủ quán lên domain demo, build `8cd7595` | 20/12/2026, 11:41–11:43 | [Lượt phát hành](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50582075837) |
+| Quên PIN nghiệm thu trên domain demo: gửi mã, đặt PIN mới, đăng nhập lại | 20/12/2026, 16:19:42, 16:20:18 và 16:20:51 | PINL-T01 |
+| Giao diện giới hạn PIN lên domain demo, build `54df680` | 20/12/2026, 18:37–18:39 | [Lượt phát hành](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/50620082235) |
+| Áp `employee-pin-attempt-limit.sql`, file ở `main@54df680` | 20/12/2026, khoảng 21:15 | PINL-T10 |
+| Áp `employee-pin-lock-holds.sql`, file ở `main@10aa5c8` (merge 20/12, 22:34) | 21/12/2026, sau khi PR #136 merge và trước 09:14 | PINL-T14, PINL-T15 |
+
+| Điều kiện | Kết quả |
+| --- | --- |
+| Nghiệm thu Quên PIN trước khi phát hành giao diện | Đạt: 16:20 trước 18:37 |
+| Phát hành giao diện trước khi áp SQL | Đạt: 18:39 trước khoảng 21:15 |
+| File áp lấy từ commit trên `main` đã qua TC-PINL-28 | Đạt: file áp và file gỡ ở `54df680` trùng blob Git với commit `5d52eeb`, commit mà workflow hợp đồng SQL chạy đạt trước khi merge. File bổ sung ở `10aa5c8` trùng blob với `720e349`, commit đạt TC-PINL-36 |
+
+Hai ghi chú: nội dung chạy ở PINL-T10 thêm một dòng `set local lock_timeout = '5s';` so với file trong Git (đã ghi ở mục đó). Giờ áp SQL ở PINL-T10 là giờ ước lượng, nhưng 12 lần sai của TC-PINL-31 (c) lúc 21:05–21:07 không bị cảnh báo hay chặn, tức SQL được áp sau 21:07. **Đạt.**
+
 ## CI của mã nguồn
 
 Các lần chạy CI trên commit đầu nhánh của từng PR, tất cả đều đạt:
@@ -119,6 +139,7 @@ Hai bản demo dùng cho TC-PINL-33 đều chứa PR #134, #136 và #137. Từ `
 
 ## Việc còn lại
 
-- TC-PINL-35: rà thứ tự nghiệm thu Quên PIN, phát hành giao diện và áp SQL theo biên bản này.
-- Phần còn lại của PINL-T12: tài liệu gốc trong `docs/`, archive change.
-- Đề xuất, chưa duyệt: khi quản trị đặt PIN trùng PIN đang dùng, màn hình báo không có thay đổi thay vì "Đã đặt lại PIN". Spec hiện giữ câu cũ; chính câu này làm Case 4 lượt 1 bị hiểu nhầm là đạt.
+Change không còn việc bắt buộc. Hai điểm để Linh cân nhắc, chưa duyệt và nằm ngoài change này:
+
+- Khi quản trị đặt PIN trùng PIN đang dùng, màn hình báo không có thay đổi thay vì "Đã đặt lại PIN". Spec hiện giữ câu cũ; chính câu này làm Case 4 lượt 1 bị hiểu nhầm là đạt.
+- Khi chủ quán gỡ chặn bằng Quên PIN trên máy khác, máy đã hiện chặn vẫn đếm ngược tới hết giờ hoặc tới khi tải lại trang.

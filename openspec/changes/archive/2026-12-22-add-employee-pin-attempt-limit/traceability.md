@@ -1,6 +1,6 @@
 # Ma trận truy vết giới hạn số lần nhập sai PIN
 
-Viết ngày 20/12/2026. Cột trái là requirement trong `specs/`. "Requirement sửa" là requirement "Chọn nhân viên và xác minh PIN" của capability `employee-session`, được thay ở mục MODIFIED của [spec delta](specs/employee-session/spec.md). Q-PINL-16 và Q-PINL-17 đã chốt ngày 20/12/2026 (DEC-PIN-10, DEC-PIN-11), nên các ca phụ thuộc không còn dấu chờ. Bảy điểm của PINL-T00 cũng đã chốt (DEC-PIN-12, DEC-PIN-13); không còn ca nào chờ câu hỏi mở. Ngày 20/12/2026 thêm DEC-PIN-14: PINL-R6 đổi tên và nội dung, TC-PINL-08, 32, 33 sửa, thêm TC-PINL-36.
+Viết ngày 20/12/2026. Cột trái là requirement trong `specs/`. "Requirement sửa" là requirement "Chọn nhân viên và xác minh PIN" của capability `employee-session`, được thay ở mục MODIFIED của [spec delta](specs/employee-session/spec.md). Q-PINL-16 và Q-PINL-17 đã chốt ngày 20/12/2026 (DEC-PIN-10, DEC-PIN-11), nên các ca phụ thuộc không còn dấu chờ. Bảy điểm của PINL-T00 cũng đã chốt (DEC-PIN-12, DEC-PIN-13); không còn ca nào chờ câu hỏi mở. Ngày 20/12/2026 thêm DEC-PIN-14: PINL-R6 đổi tên và nội dung, TC-PINL-08, 32, 33 sửa, thêm TC-PINL-36. Ngày 21/12/2026 thêm TC-PINL-08 (g) và TC-PINL-23 (e) theo review độc lập phần SQL ([PR #137](https://github.com/nguyentronglinh045/pos-cafe/pull/137)).
 
 ## Requirement, use case và test case
 
@@ -55,7 +55,9 @@ Mỗi mã lỗi trong luồng ngoại lệ của usecases.md có ít nhất mộ
 | `PINL_LEGACY_PIN_PATH_OPEN` | UC-PINL-06 | Mới, mã lỗi SQL của người vận hành | TC-PINL-27 |
 | `PINL_BASE_FUNCTION_DRIFT` | UC-PINL-06 | Mới, mã lỗi SQL của người vận hành | TC-PINL-28 |
 | `PINL_ALREADY_APPLIED` | UC-PINL-06 | Mới, mã lỗi SQL của người vận hành | TC-PINL-28 |
-| `PINL_NOT_APPLIED` | UC-PINL-06 | Mới, mã lỗi SQL của người vận hành | TC-PINL-28 |
+| `PINL_NOT_APPLIED` | UC-PINL-06 | Mới, mã lỗi SQL của người vận hành | TC-PINL-28, 36 |
+| `PINL_LOCK_HOLDS_DRIFT` | UC-PINL-06 | Mới, mã lỗi SQL của người vận hành | TC-PINL-36 |
+| `PINL_LOCK_HOLDS_NOT_APPLIED` | UC-PINL-06 | Mới, mã lỗi SQL của người vận hành | TC-PINL-36 |
 
 ## Bốn nhóm kiểm thử
 
@@ -64,7 +66,7 @@ Mỗi mã lỗi trong luồng ngoại lệ của usecases.md có ít nhất mộ
 | Luồng chính | TC-PINL-01 đến 10 |
 | Luồng ngoại lệ | TC-PINL-11 đến 18 |
 | Giá trị biên | TC-PINL-19 đến 23 |
-| Quyền và bảo mật, kể cả gọi thẳng RPC và kiểm trên bản chạy | TC-PINL-24 đến 35; các ca gọi thẳng RPC khác: TC-PINL-12, 13, 14, 15 |
+| Quyền và bảo mật, kể cả gọi thẳng RPC và kiểm trên bản chạy | TC-PINL-24 đến 36; các ca gọi thẳng RPC khác: TC-PINL-12, 13, 14, 15 |
 
 ## Ba dòng tổng kết bắt buộc
 
@@ -79,4 +81,4 @@ Mỗi mã lỗi trong luồng ngoại lệ của usecases.md có ít nhất mộ
 - TC-PINL-33 trên domain demo cần Linh nhập PIN (DEC-PIN-08 câu 15); AI chỉ đọc database. Riêng lượt ngày 22/12/2026, AI nhập các lần PIN sai theo yêu cầu của Linh (xem biên bản nghiệm thu).
 - TC-PINL-32 cần Linh nhập PIN đúng và đặt PIN mới cho nhân viên thử trên staging; AI chỉ nhập PIN sai `000000`.
 - TC-PINL-23 chỉ chạy trong CI PostgreSQL 16; chạy cục bộ không thay được kết quả CI.
-- TC-PINL-35 là rà soát biên bản, không phải test chạy được.
+- TC-PINL-35 là rà soát biên bản, không phải test chạy được; đã rà ngày 22/12/2026, đạt.

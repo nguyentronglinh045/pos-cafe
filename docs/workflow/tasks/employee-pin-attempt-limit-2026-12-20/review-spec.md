@@ -1,6 +1,6 @@
 # Review độc lập bộ đặc tả giới hạn số lần nhập sai PIN
 
-Ngày 20/12/2026. Change: [`add-employee-pin-attempt-limit`](../../../../openspec/changes/add-employee-pin-attempt-limit/proposal.md). Đây là **AI review**: hai subagent Claude Code do phiên viết đặc tả giao, không phải tác giả của artifact, chỉ đọc, không sửa file hay commit. Lúc các lượt review này diễn ra, Linh chưa review bộ spec. Sau đó Linh trả lời các câu hỏi (DEC-PIN-10 đến DEC-PIN-13) và duyệt bộ spec ngày 20/12/2026, nguyên văn "Duyệt spec", bản ở commit `6f3b468` (PINL-T00 trong [tasks.md](../../../../openspec/changes/add-employee-pin-attempt-limit/tasks.md)).
+Ngày 20/12/2026. Change: [`add-employee-pin-attempt-limit`](../../../../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/proposal.md). Đây là **AI review**: hai subagent Claude Code do phiên viết đặc tả giao, không phải tác giả của artifact, chỉ đọc, không sửa file hay commit. Lúc các lượt review này diễn ra, Linh chưa review bộ spec. Sau đó Linh trả lời các câu hỏi (DEC-PIN-10 đến DEC-PIN-13) và duyệt bộ spec ngày 20/12/2026, nguyên văn "Duyệt spec", bản ở commit `6f3b468` (PINL-T00 trong [tasks.md](../../../../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/tasks.md)).
 
 ## Reviewer và phạm vi
 

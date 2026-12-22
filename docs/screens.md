@@ -31,6 +31,8 @@ Khi tạo thành công và đủ điều kiện giao key, màn kết quả hiể
 
 Đọc roster tối thiểu, chọn nhân viên và nhập PIN. Phiên `normal` qua cổng sẵn sàng để vào POS. Phiên `required_pin_change` vào bước đổi PIN. Luồng tạo quán OTP dùng PIN chủ tự chọn và cấp phiên `normal` sau ghép. Bước đổi PIN vẫn áp dụng cho phiên hạn chế do luồng cấp PIN tạm tương ứng. Kitchen không được bật trong catalog.
 
+Nhập sai từ lần 1 đến 5 hiện “PIN không đúng. Vui lòng thử lại.”; từ lần 6 đến 9 thêm số lần đã sai và số lượt còn lại. Lần sai thứ 10 hiện “PIN của <tên> đang bị chặn tới HH:MM.” theo giờ quán, đếm ngược “Còn m:ss”, và tắt mười phím số, phím xóa cùng nút Mở khoá. Chọn nhân viên khác thì bàn phím bật lại; nút “Quên mã PIN” của chủ quán vẫn dùng được. Máy chỉ biết nhân viên bị chặn sau khi gửi PIN lần đầu, nên vừa tải lại trang thì chưa hiện câu chặn. [Câu báo từng trường hợp](../openspec/changes/archive/2026-12-22-add-employee-pin-attempt-limit/usecases.md) · [PasscodeScreen.tsx:249](https://github.com/nguyentronglinh045/pos-cafe/blob/073a88a42bedf2b48c5751f9fb429ca55b0d1ba4/src/app/screens/PasscodeScreen.tsx#L249-L273).
+
 ## 5. Rotate Guidance
 
 Màn hướng dẫn xoay thiết bị khi portrait; landscape là luồng POS vận hành.
@@ -61,7 +63,7 @@ Trên `main@17c6adf`, màn này liệt kê đơn mở và có nút tạo đơn. 
 
 ## 12. Employees Drawer
 
-employee.manage và employee.permission.edit có trách nhiệm khác nhau. Catalog cung cấp manager/cashier/waiter cho editor; owner được bảo vệ. Có form hồ sơ/PIN/overrides và lỗi revision/ceiling. Không nhận toàn bộ dirty-exit đã đồng nhất với các editor khác.
+employee.manage và employee.permission.edit có trách nhiệm khác nhau. Catalog cung cấp manager/cashier/waiter cho editor; owner được bảo vệ. Có form hồ sơ/PIN/overrides và lỗi revision/ceiling. Không nhận toàn bộ dirty-exit đã đồng nhất với các editor khác. Ba ô PIN chỉ nhận chữ số, tối đa 6 ký tự. Khi chủ quán tự đổi PIN mà nhập sai PIN hiện tại, màn này hiện cùng cảnh báo và câu chặn như màn nhập PIN. [Mô tả tính năng](features.md#employees).
 
 ## 13. Menu Editor Drawer
 
