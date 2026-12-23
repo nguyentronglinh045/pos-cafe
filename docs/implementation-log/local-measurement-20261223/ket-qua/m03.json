@@ -1,0 +1,1242 @@
+{
+ "at": "2026-12-23T08:21:06.428Z",
+ "seconds": 2.794,
+ "total": {
+  "n": 670,
+  "ok": 670
+ },
+ "groups": {
+  "Vai trò có quyền thực hiện được": {
+   "n": 74,
+   "ok": 74
+  },
+  "Vai trò thiếu quyền bị từ chối": {
+   "n": 46,
+   "ok": 46
+  },
+  "Bỏ quyền riêng có hiệu lực": {
+   "n": 6,
+   "ok": 6
+  },
+  "Cấp quyền riêng có hiệu lực": {
+   "n": 6,
+   "ok": 6
+  },
+  "Đọc dữ liệu quán khác bị chặn": {
+   "n": 56,
+   "ok": 56
+  },
+  "Danh sách không lẫn dữ liệu quán khác": {
+   "n": 48,
+   "ok": 48
+  },
+  "Ghi vào dữ liệu quán khác bị chặn": {
+   "n": 104,
+   "ok": 104
+  },
+  "Phiên sai hoặc thiếu bị từ chối": {
+   "n": 64,
+   "ok": 64
+  },
+  "Đọc thẳng bảng của quán khác không ra dòng nào": {
+   "n": 80,
+   "ok": 80
+  },
+  "Ghi thẳng vào bảng của quán khác bị chặn": {
+   "n": 80,
+   "ok": 80
+  },
+  "Dữ liệu quán kia nguyên vẹn sau loạt thử": {
+   "n": 2,
+   "ok": 2
+  },
+  "Nhập sai PIN bị từ chối": {
+   "n": 18,
+   "ok": 18
+  },
+  "Lần sai thứ 10 bị chặn": {
+   "n": 2,
+   "ok": 2
+  },
+  "PIN đúng vẫn bị chặn trong thời gian khóa": {
+   "n": 2,
+   "ok": 2
+  },
+  "Phiên cũ dùng được trước khi đặt lại PIN": {
+   "n": 2,
+   "ok": 2
+  },
+  "Chủ đặt lại PIN nhân viên": {
+   "n": 2,
+   "ok": 2
+  },
+  "Phiên cũ hết hiệu lực sau khi đặt lại PIN": {
+   "n": 2,
+   "ok": 2
+  },
+  "PIN cũ không dùng được nữa": {
+   "n": 2,
+   "ok": 2
+  },
+  "PIN mới dùng được": {
+   "n": 2,
+   "ok": 2
+  },
+  "Phiên đã thoát không dùng lại được": {
+   "n": 2,
+   "ok": 2
+  },
+  "Chủ quán phải đổi PIN nhận phiên giới hạn": {
+   "n": 2,
+   "ok": 2
+  },
+  "Nghiệp vụ bị chặn trước khi chủ đổi PIN bắt buộc": {
+   "n": 60,
+   "ok": 60
+  },
+  "Đổi PIN bắt buộc thành công": {
+   "n": 2,
+   "ok": 2
+  },
+  "Sau khi đổi PIN, nghiệp vụ mở lại": {
+   "n": 2,
+   "ok": 2
+  },
+  "Quán bị tạm dừng không dùng được nghiệp vụ": {
+   "n": 4,
+   "ok": 4
+  }
+ },
+ "reasons": {
+  "Đọc dữ liệu quán khác bị chặn": {
+   "chi tiết đơn mở": {
+    "NOT_FOUND": 8
+   },
+   "chi tiết lịch sử": {
+    "NOT_FOUND": 6,
+    "FORBIDDEN": 2
+   },
+   "đơn để hủy": {
+    "NOT_FOUND": 4,
+    "FORBIDDEN": 4
+   },
+   "hóa đơn": {
+    "RECEIPT_UNAVAILABLE": 6,
+    "FORBIDDEN": 2
+   },
+   "in lại": {
+    "RECEIPT_UNAVAILABLE": 6,
+    "FORBIDDEN": 2
+   },
+   "lệnh ghi": {
+    "OPERATION_NOT_FOUND": 8
+   },
+   "hồ sơ nhân viên": {
+    "NOT_FOUND": 4,
+    "FORBIDDEN": 4
+   }
+  },
+  "Danh sách không lẫn dữ liệu quán khác": {
+   "sơ đồ": {
+    "ok": 8
+   },
+   "thực đơn": {
+    "ok": 8
+   },
+   "danh sách nhân viên": {
+    "ok": 8
+   },
+   "lịch sử": {
+    "ok": 6,
+    "FORBIDDEN": 2
+   },
+   "thông tin quán": {
+    "ok": 8
+   }
+  },
+  "Ghi vào dữ liệu quán khác bị chặn": {
+   "thêm món": {
+    "NOT_FOUND": 8
+   },
+   "hủy đơn mở": {
+    "NOT_FOUND": 6,
+    "FORBIDDEN": 2
+   },
+   "thu tiền": {
+    "NOT_FOUND": 6,
+    "FORBIDDEN": 2
+   },
+   "tách đơn": {
+    "NOT_FOUND": 6,
+    "FORBIDDEN": 2
+   },
+   "hủy đơn đã trả": {
+    "NOT_FOUND": 4,
+    "FORBIDDEN": 4
+   },
+   "tạo đơn ở bàn quán khác": {
+    "TABLE_NOT_FOUND": 8
+   },
+   "bán món quán khác": {
+    "MENU_ITEM_UNAVAILABLE": 8
+   },
+   "thực hiện lệnh quán khác": {
+    "OPERATION_NOT_FOUND": 8
+   },
+   "hủy lệnh quán khác": {
+    "OPERATION_NOT_FOUND": 8
+   },
+   "sửa thực đơn": {
+    "NOT_FOUND": 4,
+    "FORBIDDEN": 4
+   },
+   "sửa sơ đồ": {
+    "NOT_FOUND": 4,
+    "FORBIDDEN": 4
+   },
+   "sửa nhân viên": {
+    "NOT_FOUND": 4,
+    "FORBIDDEN": 4
+   },
+   "đặt PIN nhân viên": {
+    "NOT_FOUND": 4,
+    "FORBIDDEN": 4
+   }
+  },
+  "Phiên sai hoặc thiếu bị từ chối": {
+   "phiên quán này, tài khoản quán kia": {
+    "EMPLOYEE_SESSION_REQUIRED": 16
+   },
+   "tài khoản quán này, phiên quán kia": {
+    "EMPLOYEE_SESSION_REQUIRED": 16
+   },
+   "không có phiên nhân viên": {
+    "EMPLOYEE_SESSION_REQUIRED": 16
+   },
+   "mã phiên bịa": {
+    "EMPLOYEE_SESSION_REQUIRED": 16
+   }
+  },
+  "Đọc thẳng bảng của quán khác không ra dòng nào": {
+   "orders": {
+    "SQL_42501": 8
+   },
+   "order_items": {
+    "SQL_42501": 8
+   },
+   "order_item_options": {
+    "SQL_42501": 8
+   },
+   "payments": {
+    "SQL_42501": 8
+   },
+   "employees": {
+    "SQL_42501": 8
+   },
+   "menu_items": {
+    "SQL_42501": 8
+   },
+   "tables": {
+    "SQL_42501": 8
+   },
+   "write_operations": {
+    "SQL_42501": 8
+   },
+   "order_events": {
+    "SQL_42501": 8
+   },
+   "store_settings": {
+    "SQL_42501": 8
+   }
+  },
+  "Ghi thẳng vào bảng của quán khác bị chặn": {
+   "orders": {
+    "SQL_42501": 8
+   },
+   "order_items": {
+    "SQL_42501": 8
+   },
+   "order_item_options": {
+    "SQL_42501": 8
+   },
+   "payments": {
+    "SQL_42501": 8
+   },
+   "employees": {
+    "SQL_42501": 8
+   },
+   "menu_items": {
+    "SQL_42501": 8
+   },
+   "tables": {
+    "SQL_42501": 8
+   },
+   "write_operations": {
+    "SQL_42501": 8
+   },
+   "order_events": {
+    "SQL_42501": 8
+   },
+   "store_settings": {
+    "SQL_42501": 8
+   }
+  },
+  "Khóa PIN": {
+   "lần sai thứ 10": {
+    "EMPLOYEE_PIN_LOCKED": 2
+   },
+   "PIN đúng khi đang khóa": {
+    "EMPLOYEE_PIN_LOCKED": 2
+   }
+  },
+  "Nghiệp vụ bị chặn trước khi chủ đổi PIN bắt buộc": {
+   "phiên giới hạn, floor.view": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, order.create": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, orderHistory.view": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, menu.manage": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, floor.manage": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, employee.manage": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, employee.permission.edit": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, report.view": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, settings.manage": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, data.clearDemo": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, payment.take": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, order.voidOpen": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, order.voidPaid": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, receipt.reprint": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên giới hạn, order.update": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, floor.view": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, order.create": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, orderHistory.view": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, menu.manage": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, floor.manage": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, employee.manage": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, employee.permission.edit": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, report.view": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, settings.manage": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, data.clearDemo": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, payment.take": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, order.voidOpen": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, order.voidPaid": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, receipt.reprint": {
+    "PIN_CHANGE_REQUIRED": 2
+   },
+   "phiên cũ, order.update": {
+    "PIN_CHANGE_REQUIRED": 2
+   }
+  },
+  "Quán bị tạm dừng không dùng được nghiệp vụ": {
+   "floor.view": {
+    "STORE_SUSPENDED": 1
+   },
+   "orderHistory.view": {
+    "STORE_SUSPENDED": 1
+   },
+   "report.view": {
+    "STORE_SUSPENDED": 1
+   },
+   "settings.manage": {
+    "STORE_SUSPENDED": 1
+   }
+  }
+ },
+ "matrix": [
+  [
+   "A",
+   "owner",
+   "floor.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "floor.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "floor.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "waiter",
+   "floor.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "owner",
+   "order.create",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "order.create",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "order.create",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "waiter",
+   "order.create",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "owner",
+   "order.update",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "order.update",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "order.update",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "waiter",
+   "order.update",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "owner",
+   "order.voidOpen",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "order.voidOpen",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "order.voidOpen",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "waiter",
+   "order.voidOpen",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "payment.take",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "payment.take",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "payment.take",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "waiter",
+   "payment.take",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "orderHistory.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "orderHistory.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "orderHistory.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "waiter",
+   "orderHistory.view",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "order.voidPaid",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "order.voidPaid",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "order.voidPaid",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "waiter",
+   "order.voidPaid",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "menu.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "menu.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "menu.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "waiter",
+   "menu.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "floor.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "floor.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "floor.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "waiter",
+   "floor.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "employee.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "employee.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "employee.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "waiter",
+   "employee.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "employee.permission.edit",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "employee.permission.edit",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "cashier",
+   "employee.permission.edit",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "waiter",
+   "employee.permission.edit",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "report.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "report.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "report.view",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "waiter",
+   "report.view",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "settings.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "settings.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "cashier",
+   "settings.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "waiter",
+   "settings.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "receipt.reprint",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "receipt.reprint",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "cashier",
+   "receipt.reprint",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "waiter",
+   "receipt.reprint",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "owner",
+   "data.clearDemo",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "A",
+   "manager",
+   "data.clearDemo",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "cashier",
+   "data.clearDemo",
+   "denied",
+   "denied"
+  ],
+  [
+   "A",
+   "waiter",
+   "data.clearDemo",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "floor.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "floor.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "floor.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "waiter",
+   "floor.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "owner",
+   "order.create",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "order.create",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "order.create",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "waiter",
+   "order.create",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "owner",
+   "order.update",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "order.update",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "order.update",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "waiter",
+   "order.update",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "owner",
+   "order.voidOpen",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "order.voidOpen",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "order.voidOpen",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "waiter",
+   "order.voidOpen",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "payment.take",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "payment.take",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "payment.take",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "waiter",
+   "payment.take",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "orderHistory.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "orderHistory.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "orderHistory.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "waiter",
+   "orderHistory.view",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "order.voidPaid",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "order.voidPaid",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "order.voidPaid",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "waiter",
+   "order.voidPaid",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "menu.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "menu.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "menu.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "waiter",
+   "menu.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "floor.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "floor.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "floor.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "waiter",
+   "floor.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "employee.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "employee.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "employee.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "waiter",
+   "employee.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "employee.permission.edit",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "employee.permission.edit",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "cashier",
+   "employee.permission.edit",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "waiter",
+   "employee.permission.edit",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "report.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "report.view",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "report.view",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "waiter",
+   "report.view",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "settings.manage",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "settings.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "cashier",
+   "settings.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "waiter",
+   "settings.manage",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "receipt.reprint",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "receipt.reprint",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "cashier",
+   "receipt.reprint",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "waiter",
+   "receipt.reprint",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "owner",
+   "data.clearDemo",
+   "allowed",
+   "allowed"
+  ],
+  [
+   "B",
+   "manager",
+   "data.clearDemo",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "cashier",
+   "data.clearDemo",
+   "denied",
+   "denied"
+  ],
+  [
+   "B",
+   "waiter",
+   "data.clearDemo",
+   "denied",
+   "denied"
+  ]
+ ],
+ "fails": []
+}
