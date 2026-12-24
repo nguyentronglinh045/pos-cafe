@@ -153,23 +153,23 @@ test("TC-QRP-27 (e1): the public demo forwards with its own ingress key, and ref
   }
 });
 
-test("TC-QRP-27 (e2), (e3): demo blocks stay unchanged and allowed demo actions still forward", async () => {
+test("TC-QRP-27 (e2), (e3): demo actions forward and owner actions still need an employee session", async () => {
   const bearer = { authorization: "Bearer test.claim.signature" };
   const employee = { ...bearer, "x-pos-employee-token": "e".repeat(43) };
-  const blocked = [
+  // Ownership transfer and owner email change were released to the public demo on 24/12/2026.
+  const ownerActions = [
     [{ action: "requestOwnershipTransferOtp" }, employee],
     [{ action: "requestCurrentOwnerEmailOtp" }, employee],
     [{ action: "requestNewOwnerEmailOtp", email: "fixture@invalid.test" }, employee],
   ];
   const refused = () => Response.json({ ok: false, code: "A_REQUEST_INVALID" }, { status: 400 });
-  for (const [body, extra] of blocked) {
-    const headers = { "x-vercel-forwarded-for": ip, ...extra };
-    const demo = await run({ environment: demoEnv, body, headers, answer: refused });
-    assert.equal(demo.res.statusCode, 503);
-    assert.equal(demo.res.data.code, "A_SEND_UNAVAILABLE");
-    assert.equal(demo.calls.length, 0);
-    const preview = await run({ body, headers, answer: refused });
-    assert.equal(preview.calls.length, 1, body.action);
+  for (const [body] of ownerActions) {
+    for (const [extra, code] of [[{}, "AUTH_REQUIRED"], [bearer, "EMPLOYEE_SESSION_REQUIRED"]]) {
+      const demo = await run({ environment: demoEnv, body, headers: { "x-vercel-forwarded-for": ip, ...extra }, answer: refused });
+      assert.equal(demo.res.statusCode, 401);
+      assert.equal(demo.res.data.code, code);
+      assert.equal(demo.calls.length, 0, body.action);
+    }
   }
   // The forgotten-Store-Key pair was released to the public demo on 16/12/2026.
   for (const [body, extra] of [[{ action: "requestCreateStoreOtp", requestId: "example" }, {}],
@@ -177,7 +177,7 @@ test("TC-QRP-27 (e2), (e3): demo blocks stay unchanged and allowed demo actions 
     [{ action: "forgotStoreKey", email: "fixture@invalid.test", receiptProtocol: 1 }, {}],
     [{ action: "confirmForgotStoreKeyReceipt", receipt: "6f1c2d3e-4b5a-4c6d-8e7f-0123456789ab" }, {}],
     // Owner PIN recovery was released to the public demo on 20/12/2026 (DEC-PIN-08).
-    [{ action: "requestOwnerPinResetOtp" }, bearer]]) {
+    [{ action: "requestOwnerPinResetOtp" }, bearer], ...ownerActions]) {
     const demo = await run({ environment: demoEnv, body, headers: { "x-vercel-forwarded-for": ip, ...extra }, answer: refused });
     assert.equal(demo.calls.length, 1, body.action);
     assert.equal(demo.calls[0].init.headers.apikey, demoKey);
