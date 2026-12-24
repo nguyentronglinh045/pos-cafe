@@ -245,6 +245,39 @@ test("ownership transfer OTP requires employee authority and forwards a signed, 
   assert.equal(calls, 1);
 });
 
+test("public demo signs ownership transfer and email change OTP requests with its own credentials", async () => {
+  const sha = "a".repeat(40);
+  const demoIngress = Buffer.alloc(32, 91);
+  const demoClientKey = "sb_publishable_synthetic_demo_key";
+  // The Preview pair stays in the environment as a decoy; the demo must not use it.
+  const demoEnv = { ...env, VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production", VERCEL_GIT_COMMIT_REF: "main",
+    VERCEL_GIT_COMMIT_SHA: sha, POS_PUBLIC_DEMO_SHA: sha, POS_PUBLIC_DEMO_CLIENT_KEY: demoClientKey,
+    POS_PUBLIC_DEMO_OTP_INGRESS_KEY: demoIngress.toString("base64") };
+  const headers = { "x-vercel-forwarded-for": "192.0.2.20", authorization: "Bearer test.claim.signature",
+    "x-pos-employee-token": "e".repeat(43) };
+  for (const action of ["requestOwnershipTransferOtp", "requestCurrentOwnerEmailOtp", "requestNewOwnerEmailOtp"]) {
+    const input = { action, email: "synthetic@invalid.test", requestId: "fixture" };
+    let calls = 0;
+    const handler = ownerOtpGateway({ env: demoEnv, clock, async fetchImpl(_url, init) {
+      calls++;
+      assert.equal(init.headers.apikey, demoClientKey);
+      assert.equal(init.headers.authorization, headers.authorization);
+      assert.equal(init.headers["x-pos-employee-token"], headers["x-pos-employee-token"]);
+      assert.deepEqual(JSON.parse(init.body), input);
+      const digest = createHash("sha256").update(init.body).digest("hex");
+      assert.equal(init.headers["x-pos-cafe-signature"], createHmac("sha256", demoIngress)
+        .update(`pos-cafe-otp-v1\n${clock()}\n192.0.2.20\n${digest}`).digest("hex"));
+      return Response.json({ ok: true, receipt: { challengeRef: "fixture", serverNow: 1, resendNotBefore: 2,
+        emailDisplay: "synthetic@invalid.test" } }, { status: 202 });
+    } });
+    const accepted = response();
+    await handler({ method: "POST", body: input, headers }, accepted);
+    assert.equal(accepted.statusCode, 202, action);
+    assert.deepEqual(accepted.data, { ok: true, receipt: { challengeRef: "fixture", serverNow: 1, resendNotBefore: 2 } });
+    assert.equal(calls, 1, action);
+  }
+});
+
 test("new email conflicts stay actionable and expose only the public error code", async () => {
   const handler = ownerOtpGateway({ env, clock, fetchImpl: async () => Response.json({ ok:false, code:"NEW_EMAIL_UNAVAILABLE", email:"private@example.invalid" },{status:409}) });
   const reply = response();

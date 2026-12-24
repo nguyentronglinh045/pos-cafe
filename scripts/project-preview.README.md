@@ -104,15 +104,16 @@ and both `next` and `prev` null. Hidden or partial lists are refused.
 The build child receives only the validated public Vite values and a small OS
 environment allowlist; GitHub and Vercel credentials are excluded.
 The build sets `VITE_OWNER_PROVISIONING=1` for the validated `supabase` mode.
-The Supabase-backed Protected Preview build also sets `VITE_FORGOT_STORE_KEY=1`
-and `VITE_FORGOT_OWNER_PIN=1`. The PIN recovery button still depends on a positive
-eligibility response from the Edge function.
-The public demo build sets `VITE_FORGOT_STORE_KEY=1` and `VITE_FORGOT_OWNER_PIN=1`
-as well, and its gateway forwards `forgotStoreKey`, `confirmForgotStoreKeyReceipt`
-and `requestOwnerPinResetOtp` with the demo ingress key. It still refuses ownership
-transfer and email change. Both builds share the staging
-`POS_CAFE_FORGOT_STORE_KEY_ENABLED` and `POS_CAFE_FORGOT_OWNER_PIN_ENABLED` Edge
-flags, so turning either flag off also pauses that recovery from the public demo.
+The Supabase-backed Protected Preview build and the public demo build also set
+`VITE_FORGOT_STORE_KEY=1`, `VITE_FORGOT_OWNER_PIN=1`, `VITE_OWNER_TRANSFER=1` and
+`VITE_OWNER_EMAIL_CHANGE=1`. The PIN recovery button still depends on a positive
+eligibility response from the Edge function. Ownership transfer and email change
+require a verified owner session in the settings drawer.
+The public demo gateway forwards the OTP requests of these four flows, signed with
+the demo ingress key. Both builds share the staging Edge flags
+`POS_CAFE_FORGOT_STORE_KEY_ENABLED`, `POS_CAFE_FORGOT_OWNER_PIN_ENABLED`,
+`POS_CAFE_OWNER_TRANSFER_ENABLED` and `POS_CAFE_OWNER_EMAIL_CHANGE_ENABLED`, so
+turning a flag off also pauses that flow on the public demo.
 Only its opt-in rotation build sets `VITE_OWNER_RECOVERY=1`.
 For the forgotten-key rollout, use this sequence on the pinned staging project:
 
@@ -172,7 +173,7 @@ fences above. Verify that the new read, issue, verify and worker RPCs can only
 be called by `service_role`. Deploy the reviewed Edge bundle with
 `POS_CAFE_OWNER_TRANSFER_ENABLED` unset and probe the existing endpoints and
 signed worker. Set the flag to `1` before opening the corresponding Supabase
-Protected Preview for acceptance. The public demo does not enable this flow.
+Protected Preview for acceptance. The public demo uses the same flag.
 
 Use a dedicated test shop, two owner inboxes and two independently paired
 devices for TC-OWNER-98(b). Confirm both transfer OTPs and the new account

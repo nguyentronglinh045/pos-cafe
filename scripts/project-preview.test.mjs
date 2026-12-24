@@ -161,7 +161,8 @@ test('public demo build uses the approved staging project and excludes legacy Pr
   assert.equal(ignorePreview(demo),1);
   assert.deepEqual(previewBuildEnvironment(demo),{VITE_DATA_MODE:'supabase',VITE_OWNER_PROVISIONING:'1',
     VITE_SUPABASE_URL:'https://ineckiashpwloncxnbqx.supabase.co',VITE_SUPABASE_ANON_KEY:key,VITE_BUILD_SHA:'aaaaaaa',
-    VITE_PUBLIC_APP_ORIGIN:'https://pos-cafe-azure.vercel.app',VITE_FORGOT_STORE_KEY:'1',VITE_FORGOT_OWNER_PIN:'1'});
+    VITE_PUBLIC_APP_ORIGIN:'https://pos-cafe-azure.vercel.app',VITE_FORGOT_STORE_KEY:'1',VITE_FORGOT_OWNER_PIN:'1',
+    VITE_OWNER_TRANSFER:'1',VITE_OWNER_EMAIL_CHANGE:'1'});
   const stale={...demo,VERCEL_GIT_COMMIT_SHA:'b'.repeat(40)};
   assert.equal(ignorePreview(stale),0);
   assert.throws(()=>previewBuildEnvironment(stale),/BUILD/);
@@ -516,8 +517,8 @@ test('Store Key rotation requires the exact Preview opt-in and leaves normal and
   assert.equal(productionBuild.VITE_OWNER_RECOVERY,undefined);
   assert.equal(productionBuild.VITE_FORGOT_STORE_KEY,'1');
   assert.equal(productionBuild.VITE_FORGOT_OWNER_PIN,'1');
-  assert.equal(productionBuild.VITE_OWNER_TRANSFER,undefined);
-  assert.equal(productionBuild.VITE_OWNER_EMAIL_CHANGE,undefined);
+  assert.equal(productionBuild.VITE_OWNER_TRANSFER,'1');
+  assert.equal(productionBuild.VITE_OWNER_EMAIL_CHANGE,'1');
 
   const validRows=[...functionalRows(),rotationFlag];
   for(const options of [{dataMode:'supabase',envRows:validRows},
