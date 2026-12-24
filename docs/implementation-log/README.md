@@ -37,6 +37,8 @@ Các snapshot gồm báo cáo và script tái hiện lượt chạy lịch sử.
 
 [Hồ sơ đo trên máy cục bộ](local-measurement-20261223/README.md) giữ kết quả gốc và script của các phép đo M02, M03, phần trình duyệt của M05, thời gian phiên bản của M09 và dàn trang phiếu, trên `main@d3eef2f`. Giới hạn của từng phép đo nằm trong hồ sơ.
 
+[Hồ sơ đo lại ngày 24/12/2026](local-measurement-20261224/README.md) chạy lại các phép đo trên và thống kê CI/CD ở `main@6f5893e`, có bảng so với `d3eef2f`.
+
 ## Khi Nào Nên Đọc
 
 - Khi cần biết phase nào đã xong, phase nào còn gap.

@@ -200,6 +200,7 @@ Commit `ee93da5` ngày 16/12/2026 mở Quên Store Key trên bản demo và ghi 
 - Câu 13: bật cờ Quên PIN thường trực, dùng cho cả bản demo trên domain production. Quên PIN tách riêng với Quên Store Key: Quên Store Key nằm ở màn ghép quán; máy phải ghép được quán rồi mới dùng được Quên PIN. Trước khi bật, bước triển khai kiểm giá trị cờ hiện tại, hàng thư Quên PIN đang chờ và hạn mức gửi thư của SMTP staging.
 - Câu 14: bật Quên PIN trên demo trước và kiểm tính năng này từ code tới bản chạy thật. Xong phần này mới làm phần giới hạn nhập PIN.
 - Câu 15: nghiệm thu dựa vào test tự động. AI tự làm phần lớn việc kiểm, kể cả kiểm trên bản chạy thật; Linh kiểm các phần AI không làm được và tham gia ở các bước nhập mã. AI không nhập email, OTP hay PIN trên domain demo.
+- Làm rõ ngày 24/12/2026: phương án (a) của câu 12 do AI khuyến nghị có nêu giữ chặn chuyển quyền và đổi email. Linh trả lời về Quên PIN, không nhắc riêng hai luồng này. Câu "Chuyển quyền và đổi email không mở thêm trên bản demo" ở trên là cách AI diễn giải câu trả lời đó. Mục tương ứng trong phần Ngoài phạm vi cũng do AI đề xuất, nằm trong danh sách Linh duyệt chung (DEC-PIN-06). Ngày 24/12/2026 Linh quyết định bật cả hai trên bản demo, thực hiện ở [PR #160](https://github.com/nguyentronglinh045/pos-cafe/pull/160). Phạm vi loại trừ của change này không đổi.
 
 ### DEC-PIN-09 — Giới hạn ô nhập PIN ở màn quản lý nhân viên
 - Trạng thái: đã chấp nhận. Linh yêu cầu ngày 20/12/2026, cùng lúc trả lời câu 14: ô passcode ở màn quản lý nhân viên đang nhập thoải mái, chưa giới hạn 6 ký tự như passcode.
