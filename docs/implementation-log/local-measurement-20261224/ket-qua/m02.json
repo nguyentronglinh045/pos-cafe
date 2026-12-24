@@ -1,0 +1,148 @@
+{
+ "at": "2026-12-24T13:47:13.909Z",
+ "engine": "PostgreSQL 19.0 (PGlite 0.6.3) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit",
+ "seconds": 35.622,
+ "cases": {
+  "Lệnh hợp lệ được ghi": {
+   "n": 2544,
+   "ok": 2544
+  },
+  "Tiền thu, tiền thối đúng": {
+   "n": 200,
+   "ok": 200
+  },
+  "Gửi lại lệnh đã ghi": {
+   "n": 1456,
+   "ok": 1456
+  },
+  "Mất phản hồi, tra lại đúng kết quả đã ghi": {
+   "n": 364,
+   "ok": 364
+  },
+  "Gửi lại lệnh đăng ký": {
+   "n": 363,
+   "ok": 363
+  },
+  "Mất kết nối trước khi thực hiện, tra lại thấy lệnh đang chờ": {
+   "n": 363,
+   "ok": 363
+  },
+  "Dùng lại khóa với nội dung khác bị từ chối": {
+   "n": 363,
+   "ok": 363
+  },
+  "Máy khác cùng quán tra lại đúng kết quả": {
+   "n": 363,
+   "ok": 363
+  },
+  "Tách đơn: phần thu cộng phần còn lại bằng tổng cũ": {
+   "n": 419,
+   "ok": 419
+  },
+  "Thu thiếu tiền bị từ chối": {
+   "n": 400,
+   "ok": 400
+  },
+  "Hai máy thu cùng một đơn, chỉ một lần được ghi": {
+   "n": 200,
+   "ok": 200
+  }
+ },
+ "recon": [
+  {
+   "quan": "Quán A",
+   "donDuKien": 716,
+   "donThucTe": 716,
+   "donSai": 0,
+   "khoanThuDuKien": 616,
+   "khoanThuThucTe": 616,
+   "khoanThuSai": 0,
+   "tongThuDuKien": 108195000,
+   "tongThuThucTe": 108195000,
+   "doanhThuDuKien": 90939000,
+   "doanhThuBaoCao": 90939000,
+   "donDaTraDuKien": 545,
+   "donDaTraBaoCao": 545,
+   "donHuyDuKien": 71,
+   "donHuyBaoCao": 71,
+   "tienHuyDuKien": 17256000,
+   "tienHuyBaoCao": 17256000,
+   "donThuHaiLan": 0,
+   "suKienThuTrung": 0,
+   "tienKhachDuaTruTienThoi": 108195000
+  },
+  {
+   "quan": "Quán B",
+   "donDuKien": 703,
+   "donThucTe": 703,
+   "donSai": 0,
+   "khoanThuDuKien": 603,
+   "khoanThuThucTe": 603,
+   "khoanThuSai": 0,
+   "tongThuDuKien": 111306000,
+   "tongThuThucTe": 111306000,
+   "doanhThuDuKien": 97876000,
+   "doanhThuBaoCao": 97876000,
+   "donDaTraDuKien": 551,
+   "donDaTraBaoCao": 551,
+   "donHuyDuKien": 52,
+   "donHuyBaoCao": 52,
+   "tienHuyDuKien": 13430000,
+   "tienHuyBaoCao": 13430000,
+   "donThuHaiLan": 0,
+   "suKienThuTrung": 0,
+   "tienKhachDuaTruTienThoi": 111306000
+  }
+ ],
+ "ops": [
+  {
+   "k": "checkout_takeaway",
+   "s": "applied",
+   "n": 200,
+   "r": 135
+  },
+  {
+   "k": "pay_order",
+   "s": "applied",
+   "n": 600,
+   "r": 193
+  },
+  {
+   "k": "pay_order",
+   "s": "rejected",
+   "n": 600,
+   "r": 0
+  },
+  {
+   "k": "pay_order_items",
+   "s": "applied",
+   "n": 419,
+   "r": 238
+  },
+  {
+   "k": "submit_order_changes/create",
+   "s": "applied",
+   "n": 800,
+   "r": 502
+  },
+  {
+   "k": "submit_order_changes/update",
+   "s": "applied",
+   "n": 402,
+   "r": 239
+  },
+  {
+   "k": "submit_order_changes/void_open",
+   "s": "applied",
+   "n": 200,
+   "r": 87
+  },
+  {
+   "k": "void_order",
+   "s": "applied",
+   "n": 123,
+   "r": 62
+  }
+ ],
+ "fails": []
+}
