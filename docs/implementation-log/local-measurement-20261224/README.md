@@ -30,7 +30,15 @@ Số ca kiểm thử, gitleaks và npm audit lấy từ nhật ký CI của hai 
 | CodeQL | 0 cảnh báo mở | 0 cảnh báo mở |
 | npm audit | 0 lỗ hổng ở gói chạy thật, 3 mức trung bình ở gói phát triển | không đổi |
 
-SonarQube chưa quét lại trên `6f5893e`. Số liệu SonarQube đang dùng trong báo cáo thuộc `d3eef2f`.
+SonarQube Community Build 26.12 quét lại trên máy lúc 21:12 ngày 24/12/2026, cùng server, bộ quy tắc mặc định và phần loại trừ như lần quét `d3eef2f`:
+
+| Mục | `d3eef2f` | `6f5893e` |
+| --- | --- | --- |
+| Toàn kho | 8 Blocker, 29 Critical, 49 Major, 97 Minor | không đổi |
+| Riêng `src/` | 0 Blocker, 0 Critical | không đổi |
+| Quy mô | 592 tệp, 58.710 dòng mã | 592 tệp, 58.709 dòng mã |
+
+So theo quy tắc, tệp và nội dung, 183 lỗi ở hai bản trùng nhau. M08 vẫn chưa đạt phần "0 lỗi mức Blocker/Critical còn mở" vì toàn kho còn 37 lỗi ở hai mức này. Tệp kết quả SonarQube lưu trên máy, không đưa vào hồ sơ này.
 
 ## Số liệu đo cục bộ
 
