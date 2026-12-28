@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import pg from 'pg';
-import { test } from 'vitest';
+import { expect, test } from 'vitest';
 import { assertNoCanaryLeaks } from './permissionCanaryOracle.ts';
 // @ts-expect-error The existing activation runner is JavaScript without declarations.
 import { activateDatabase } from '../../scripts/permission-activate.mjs';
@@ -399,11 +399,11 @@ test('TC-PIN-19 isolated empty target: orphan, schema drift, post-DDL rollback, 
     const observed = { audit: { captured: true as const, data: audit }, registry: { captured: true as const, data: registry },
       signal: { captured: true as const, data: signal } };
     const scan = assertNoCanaryLeaks({ canaries: secrets, requiredSinks: ['audit', 'registry', 'signal'], observations: observed });
-    if (scan.checkedSinkCount !== 3) fail('CANARY_RUNTIME_SCAN_INCOMPLETE');
+    expect(scan.checkedSinkCount, 'CANARY_RUNTIME_SCAN_INCOMPLETE').toBe(3);
     let detected = false;
     try { assertNoCanaryLeaks({ canaries: secrets, requiredSinks: ['registry'],
       observations: { registry: { captured: true, data: { ...registry, injected: ownerPassword } } } }); }
     catch (error) { detected = (error as Error).message === 'CANARY_LEAK_registry'; }
-    if (!detected) fail('CANARY_RUNTIME_NEGATIVE_CONTROL_FAILED');
+    expect(detected, 'CANARY_RUNTIME_NEGATIVE_CONTROL_FAILED').toBe(true);
   } finally { await Promise.allSettled([db.end(), observer.end(), writer.end()]); }
 }, 240_000);

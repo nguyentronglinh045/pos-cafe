@@ -79,7 +79,11 @@
   <div class="card">
     <img src="/assets/logo-missing.png" width="60" height="60">
     <div class="undefined">Khoi co class undefined</div>
-    <div style="width:NaNpx;height:20px;background:#eee">Inline style NaN</div>
+    <!-- Set at runtime, as a real layout bug would do; the audit must still report width:NaNpx. -->
+    <div id="nan-style">Inline style NaN</div>
+    <script>
+      document.getElementById('nan-style').setAttribute('style', 'width:' + Number('x') + 'px;height:20px;background:#eee');
+    </script>
     <a href="#" style="display:inline-block;width:0;height:0"></a>
   </div>
 </div>
