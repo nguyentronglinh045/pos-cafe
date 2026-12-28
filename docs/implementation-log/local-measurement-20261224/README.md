@@ -38,7 +38,7 @@ SonarQube Community Build 26.12 quét lại trên máy lúc 21:12 ngày 24/12/20
 | Riêng `src/` | 0 Blocker, 0 Critical | không đổi |
 | Quy mô | 592 tệp, 58.710 dòng mã | 592 tệp, 58.709 dòng mã |
 
-So theo quy tắc, tệp và nội dung, 183 lỗi ở hai bản trùng nhau. M08 vẫn chưa đạt phần "0 lỗi mức Blocker/Critical còn mở" vì toàn kho còn 37 lỗi ở hai mức này. Tệp kết quả SonarQube lưu trên máy, không đưa vào hồ sơ này.
+So theo quy tắc, tệp và nội dung, 183 lỗi ở hai bản trùng nhau. M08 vẫn chưa đạt phần "0 lỗi mức Blocker/Critical còn mở" vì toàn kho còn 37 lỗi ở hai mức này. Ngày 28/12/2026, [PR #165](../../workflow/tasks/sonarqube-m08-2026-12-18.md#pr165) sửa cả 8 Blocker; số trong bảng là của `6f5893e`. Tệp kết quả SonarQube lưu trên máy, không đưa vào hồ sơ này.
 
 ## Số liệu đo cục bộ
 
