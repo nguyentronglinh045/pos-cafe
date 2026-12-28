@@ -391,13 +391,15 @@ export async function ci1CloseDaemons(pair, stop) {
 }
 
 export async function ci1TerminateDaemon(adapter) {
-  if (adapter.exited()) return true;
-  adapter.prove(); adapter.signal('SIGTERM');
-  if (await adapter.wait(10000)) return true;
-  // A stale PID file or a quota failure must never authorize killing a process.
-  // Re-read live ownership immediately before escalation.
-  adapter.prove(); adapter.signal('SIGKILL');
-  if (!await adapter.wait(5000)) refused();
+  if (!adapter.exited()) {
+    adapter.prove(); adapter.signal('SIGTERM');
+    if (!await adapter.wait(10000)) {
+      // A stale PID file or a quota failure must never authorize killing a process.
+      // Re-read live ownership immediately before escalation.
+      adapter.prove(); adapter.signal('SIGKILL');
+      if (!await adapter.wait(5000)) refused();
+    }
+  }
   return true;
 }
 

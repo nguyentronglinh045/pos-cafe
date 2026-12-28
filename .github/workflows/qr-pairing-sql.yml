@@ -35,13 +35,14 @@ jobs:
         image: postgres:16.15-bookworm
         env:
           POSTGRES_DB: pos_cafe_t06_contract_qrp
-          POSTGRES_PASSWORD: qrp-ci-fixture-only
+          # Disposable database on the runner's loopback only, so no password is kept in the repo.
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports: [127.0.0.1:55483:5432]
         options: >-
           --health-cmd "pg_isready -U postgres -d pos_cafe_t06_contract_qrp"
           --health-interval 2s --health-timeout 3s --health-retries 15
     env:
-      DSN: postgresql://postgres:qrp-ci-fixture-only@127.0.0.1:55483/pos_cafe_t06_contract_qrp
+      DSN: postgresql://postgres@127.0.0.1:55483/pos_cafe_t06_contract_qrp
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

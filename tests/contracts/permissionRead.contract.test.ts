@@ -463,7 +463,11 @@ test("TC-PERM-26 T07 authenticated cannot execute private projection helpers by 
 test("TC-PERM-25/26 T07 positive REST controls distinguish closed raw access from an unavailable backend", async () => {
   const fixture = await seed();
   const owner = await start(E[0]);
-  for (const endpoint of endpoints) endpoint.assertProjection(await call(endpoint, owner.token, fixture));
+  for (const endpoint of endpoints) {
+    const result = await call(endpoint, owner.token, fixture);
+    expect(result.ok, endpoint.label).toBe(true);
+    endpoint.assertProjection(result);
+  }
   controls.positiveProjectionCount = endpoints.length;
 });
 
