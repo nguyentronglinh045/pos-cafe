@@ -51,7 +51,7 @@
     "tests/permissions/runtime/edge-resolution/deno.json": "eca3984001a907fb17773aa60e4ce77efb2033c255e3f5462963f3b87b894113",
     "tests/permissions/runtime/edge-resolution/deno.lock": "6f9fc5dd3b6e81d9468c712bfbf3fc423e6ea28d49e8fe44915abca50740ab41",
     "scripts/permission-full-target-policy.test.mjs": "7959851246f240ef792704f68cac6339860ab90d667808437f221d389621ca58",
-    "scripts/project-preview.README.md": "bfa3bd3c52919bbb37c94851e6c8b9520e0ecbc9f4e19add243dba544d269f8a",
+    "scripts/project-preview.README.md": "a91035adfdafb9fcb584bf3e1a6f43da071029cbe3fa9aba095af29ea1bb23f6",
     "scripts/permission-runtime-candidate-diagnostic.mjs": "ca4d5877d58f1d40fd52345ea2062dae24cd0d6c25f5573a61545648a86c0cc4",
     "scripts/permission-runtime-service-worker.mjs": "9efd9ef95be38c3d40c84cc570d580d4ace9f073d7426ba6b903dfa0687c0b1c",
     "scripts/permission-runtime-diagnostic-selftest.mjs": "4f7c5900efb5710b03f5902a67e97fa6bde12b9b57884858232660535b4e6937",
