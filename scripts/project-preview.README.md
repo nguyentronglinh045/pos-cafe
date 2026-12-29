@@ -85,10 +85,11 @@ resolve the deployment status first. A failed or canceled build still requires
 restoring the flag.
 The flag affects new Preview builds. Existing deployment URLs keep their
 compiled UI. The shared Supabase Edge flag separately controls whether the
-operation and worker run. Leave it off until the intended UI is visible on the
+operation and worker run. For a first rollout, leave it off until the intended UI is visible on the
 recorded deployment and the acceptance fixture, two independent sessions and
 baseline queue have been verified. Allow the rotation
-and mail to drain before restoring the Edge flag to absent.
+and mail to drain before restoring the Edge flag to absent. Restoring it also stops
+rotation on the public demo.
 
 These values become public browser configuration. Never use a secret/service key.
 The deploy helper accepts `plain` rows and dashboard Config rows stored as
@@ -109,13 +110,25 @@ The Supabase-backed Protected Preview build and the public demo build also set
 `VITE_OWNER_EMAIL_CHANGE=1`. The PIN recovery button still depends on a positive
 eligibility response from the Edge function. Ownership transfer and email change
 require a verified owner session in the settings drawer.
-The public demo gateway forwards the OTP requests of these four flows, signed with
-the demo ingress key. Both builds share the staging Edge flags
+The public demo gateway forwards the OTP requests of these four flows and of Store
+Key rotation, signed with the demo ingress key. Both builds share the staging Edge flags
 `POS_CAFE_FORGOT_STORE_KEY_ENABLED`, `POS_CAFE_FORGOT_OWNER_PIN_ENABLED`,
 `POS_CAFE_OWNER_TRANSFER_ENABLED` and `POS_CAFE_OWNER_EMAIL_CHANGE_ENABLED`, so
 turning a flag off also pauses that flow on the public demo.
-Only its opt-in rotation build sets `VITE_OWNER_RECOVERY=1`.
-For the forgotten-key rollout, use this sequence on the pinned staging project:
+The public demo build also sets `VITE_OWNER_RECOVERY=1`, so a verified owner sees
+Store Key rotation in the settings drawer. A Protected Preview sets it only in the
+opt-in rotation build. Rotation runs only while the shared staging Edge secret
+`POS_CAFE_STORE_ROTATION_ACCESS_TOKEN_TTL_SECONDS` is set to the Auth access token
+lifetime in seconds. Use a plain positive integer: an empty or malformed value
+stops the whole Edge function, including every other owner flow. If the function
+fails to start after a change, unset the secret at once.
+Keep it set while the public demo offers rotation. To pause
+rotation, let open rotations and their mail drain, then unset the secret; the
+demo then answers the code request with `A_SEND_UNAVAILABLE`.
+For the first forgotten-key rollout on a project, use this sequence on the pinned
+staging project. It assumes rotation is not live yet. If the public demo already
+offers rotation, pause it as described above before step 1 and set its secret again
+after step 5:
 
 1. Verify the T06 schema, the existing Edge function and the signed worker.
    Check that `POS_CAFE_FORGOT_STORE_KEY_ENABLED` and

@@ -162,7 +162,7 @@ test('public demo build uses the approved staging project and excludes legacy Pr
   assert.deepEqual(previewBuildEnvironment(demo),{VITE_DATA_MODE:'supabase',VITE_OWNER_PROVISIONING:'1',
     VITE_SUPABASE_URL:'https://ineckiashpwloncxnbqx.supabase.co',VITE_SUPABASE_ANON_KEY:key,VITE_BUILD_SHA:'aaaaaaa',
     VITE_PUBLIC_APP_ORIGIN:'https://pos-cafe-azure.vercel.app',VITE_FORGOT_STORE_KEY:'1',VITE_FORGOT_OWNER_PIN:'1',
-    VITE_OWNER_TRANSFER:'1',VITE_OWNER_EMAIL_CHANGE:'1'});
+    VITE_OWNER_TRANSFER:'1',VITE_OWNER_EMAIL_CHANGE:'1',VITE_OWNER_RECOVERY:'1'});
   const stale={...demo,VERCEL_GIT_COMMIT_SHA:'b'.repeat(40)};
   assert.equal(ignorePreview(stale),0);
   assert.throws(()=>previewBuildEnvironment(stale),/BUILD/);
@@ -506,15 +506,15 @@ test('data_mode is an exact expectation and cannot switch provider config or rel
   }
 });
 
-test('Store Key rotation requires the exact Preview opt-in and leaves normal and Production builds off',async()=>{
+test('Store Key rotation requires the exact Preview opt-in, stays off in a normal Preview and is on in the public demo',async()=>{
   assert.equal(previewBuildEnvironment({VERCEL_ENV:'preview',...publicConfig}).VITE_OWNER_RECOVERY,'1');
   assert.equal(previewBuildEnvironment({VERCEL_ENV:'preview',...functionalGroup,VITE_OWNER_RECOVERY:'1'}).VITE_OWNER_RECOVERY,undefined);
   assert.throws(()=>previewBuildEnvironment({VERCEL_ENV:'preview',...publicConfig,[rotationFlag.key]:'0'}),
     {code:'FRONTEND_PREVIEW_CONFIG'});
   const productionBuild=previewBuildEnvironment({VERCEL:'1',VERCEL_ENV:'production',VERCEL_TARGET_ENV:'production',
     VERCEL_GIT_COMMIT_REF:'main',VERCEL_GIT_COMMIT_SHA:sha,POS_PUBLIC_DEMO_SHA:sha,POS_PUBLIC_DEMO_CLIENT_KEY:publishableKey,
-    ...publicConfig,VITE_OWNER_RECOVERY:'1'});
-  assert.equal(productionBuild.VITE_OWNER_RECOVERY,undefined);
+    ...functionalGroup});
+  assert.equal(productionBuild.VITE_OWNER_RECOVERY,'1');
   assert.equal(productionBuild.VITE_FORGOT_STORE_KEY,'1');
   assert.equal(productionBuild.VITE_FORGOT_OWNER_PIN,'1');
   assert.equal(productionBuild.VITE_OWNER_TRANSFER,'1');
