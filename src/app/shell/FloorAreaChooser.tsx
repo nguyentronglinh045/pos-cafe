@@ -1,15 +1,19 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { FloorArea, FloorTable } from "@/domain";
 
 type Props = {
-  areas: FloorArea[];
-  tables: FloorTable[];
+  areas: { id: string; name: string; deleted?: boolean }[];
+  tables: { areaId: string; deleted?: boolean }[];
   activeAreaId: string | null;
   onSelect: (id: string) => void;
+  /** The editor opens on top of the POS floor, so each one needs its own test ids. */
+  testIdPrefix?: string;
 };
 
 /** Presentation only: arrows scroll; the existing callback selects the area. */
-export function FloorAreaChooser({ areas, tables, activeAreaId, onSelect }: Props) {
+export function FloorAreaChooser({ areas, tables, activeAreaId, onSelect, testIdPrefix = "floor-area" }: Props) {
+  const tabs = areas.map(area => ({ ...area, count: tables.filter(table => table.areaId === area.id && !table.deleted).length }));
+  // The editor rebuilds its draft arrays on every pointer move; only a visible change may re-measure and re-scroll.
+  const tabsKey = JSON.stringify(tabs.map(({ id, name, count }) => [id, name, count]));
   const chooser = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ overflow: false, atStart: true, atEnd: true });
@@ -49,7 +53,7 @@ export function FloorAreaChooser({ areas, tables, activeAreaId, onSelect }: Prop
     observer?.observe(list);
     window.addEventListener("resize", resize);
     return () => { cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener("resize", resize); };
-  }, [activeAreaId, areas, tables]);
+  }, [activeAreaId, tabsKey]);
 
   const scroll = (direction: number) => {
     const list = scroller.current;
@@ -58,11 +62,11 @@ export function FloorAreaChooser({ areas, tables, activeAreaId, onSelect }: Prop
     measure();
   };
 
-  return <div className="area-chooser" data-testid="floor-area-chooser" ref={chooser}>
-    <button type="button" className="icon-button area-step" data-testid="floor-area-prev" aria-label="Cuộn khu vực về trước" hidden={!position.overflow} disabled={position.atStart} onClick={() => scroll(-1)}><span aria-hidden="true">‹</span></button>
-    <div className="area-tabs b01-zones" aria-label="Khu vực" data-testid="floor-area-scroller" ref={scroller} onScroll={measure}>
-      {areas.map(area => <button type="button" key={area.id} data-testid={`floor-area-${area.id}`} aria-pressed={area.id === activeAreaId} title={area.name} aria-label={area.name} onClick={() => onSelect(area.id)}><span className="b01-zone-name">{area.name}</span><span className="tab-count">{tables.filter(table => table.areaId === area.id).length}</span></button>)}
+  return <div className="area-chooser" data-testid={`${testIdPrefix}-chooser`} ref={chooser}>
+    <button type="button" className="icon-button area-step" data-testid={`${testIdPrefix}-prev`} aria-label="Cuộn khu vực về trước" hidden={!position.overflow} disabled={position.atStart} onClick={() => scroll(-1)}><span aria-hidden="true">‹</span></button>
+    <div className="area-tabs b01-zones" aria-label="Khu vực" data-testid={`${testIdPrefix}-scroller`} ref={scroller} onScroll={measure}>
+      {tabs.map(area => <button type="button" key={area.id} data-testid={`${testIdPrefix}-${area.id}`} data-deleted={area.deleted || undefined} aria-pressed={area.id === activeAreaId} title={area.name} aria-label={area.deleted ? `${area.name} (đánh dấu xoá)` : area.name} onClick={() => onSelect(area.id)}><span className="b01-zone-name">{area.name}</span><span className="tab-count">{area.count}</span></button>)}
     </div>
-    <button type="button" className="icon-button area-step" data-testid="floor-area-next" aria-label="Cuộn khu vực về sau" hidden={!position.overflow} disabled={position.atEnd} onClick={() => scroll(1)}><span aria-hidden="true">›</span></button>
+    <button type="button" className="icon-button area-step" data-testid={`${testIdPrefix}-next`} aria-label="Cuộn khu vực về sau" hidden={!position.overflow} disabled={position.atEnd} onClick={() => scroll(1)}><span aria-hidden="true">›</span></button>
   </div>;
 }
