@@ -489,11 +489,19 @@ test("floor editor keeps many areas in one scrollable row", async ({ page }, tes
   });
   await page.goto("/");
   await loginAsAdmin(page);
+  // Phones keep one line with the table count; larger screens add the free tables.
+  const phone = page.viewportSize()!.height <= 480;
+  const expectAreaLines = async (tab: Locator, detail: string) => {
+    await expect(tab.getByText(detail, { exact: true })).toBeVisible({ visible: !phone });
+    await expect(tab.locator(".tab-count")).toBeVisible({ visible: phone });
+  };
+  await expectAreaLines(page.getByTestId("floor-area-scroller").locator("button").first(), "4/8 bàn trống");
   await page.getByTestId("nav-floor-editor").click();
 
   const editor = page.getByTestId("floor-editor");
   const tabs = page.getByTestId("fe-area-scroller").locator("button");
   await expect(tabs).toHaveCount(11);
+  await expectAreaLines(tabs.first(), "8 bàn");
   const boxes = await tabs.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON() as DOMRect));
   expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
   for (const box of boxes) expect(box.height).toBeGreaterThanOrEqual(44);
