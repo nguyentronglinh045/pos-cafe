@@ -282,7 +282,7 @@ SQL của change [giới hạn nhập sai PIN](../openspec/changes/archive/2026-
 - Floor editor chỉ chỉnh layout, không ghi đè `table.status`.
 - `table.status` do order/payment flow cập nhật.
 - `tables.background_asset_key` lưu public path của một trong 11 ảnh nền bàn built-in. `null` là contract nền trắng mặc định cho bàn cũ và bàn mới.
-- Catalog/resolver chỉ render key thuộc bộ asset đóng gói; key lạ hoặc thiếu fallback về nền trắng. Trạng thái bàn vẫn thể hiện bằng border, không được mã hóa vào ảnh nền.
+- Catalog/resolver chỉ render key thuộc bộ asset đóng gói; key lạ hoặc thiếu fallback về nền trắng. Trạng thái bàn không được mã hóa vào ảnh nền. Từ [PR #170](https://github.com/nguyentronglinh045/pos-cafe/pull/170), sơ đồ bán hàng tô nền đỏ nhạt thay cho ảnh nền khi bàn đang phục vụ; màn quản lý sơ đồ vẫn hiện ảnh nền.
 - Decor không nhận order và không xuất hiện trong nghiệp vụ bàn.
 - `floor_decor_items.asset_key` lưu đường dẫn asset built-in của ứng dụng. Catalog hiện có 9 texture tường và 131 PNG trang trí; thay catalog không cần đổi schema.
 - Asset key legacy/không còn trong catalog vẫn được client render bằng placeholder nhãn/màu, tránh làm hỏng floor plan cũ.
