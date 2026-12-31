@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AlertTriangle, Database, KeyRound, Mail, QrCode, ReceiptText, Save, ShieldAlert, Store, Trash2, UsersRound } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Database, KeyRound, Mail, QrCode, ReceiptText, Save, ShieldAlert, Store, Trash2, UsersRound } from "lucide-react";
 import { Button, TextField } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -232,7 +232,7 @@ export function GeneralSettingsDrawer() {
           <p><span className="mr-1 inline-block h-[7px] w-[7px] align-middle rounded-full bg-[#22c55e]" />Cấu hình quán · online</p>
         </div>
         <div className="flex min-w-0 flex-[0_1_auto] flex-wrap items-center justify-end gap-2.5 [&>*]:shrink-0 [&_.MuiButton-root]:min-h-9 [&_.MuiButton-root]:whitespace-nowrap max-sm:w-full max-sm:justify-start max-sm:[&_.MuiButton-root]:flex-[1_1_128px] max-[980px]:gap-2 max-[980px]:[&_.MuiButton-root]:min-h-[34px]">
-          <Button variant="text" onClick={handleCancel}>Huỷ</Button>
+          <Button variant="text" startIcon={<ArrowLeft size={15} />} onClick={handleCancel}>Thoát</Button>
           <Button
             variant="contained"
             startIcon={<Save size={15} />}
@@ -395,7 +395,7 @@ export function GeneralSettingsDrawer() {
       {confirmCancel && (
         <DiscardChangesDialog
           title="Bỏ thay đổi?"
-          message="Các chỉnh sửa cài đặt chưa lưu sẽ bị huỷ."
+          message="Thoát bây giờ sẽ mất các chỉnh sửa cài đặt chưa lưu."
           onStay={() => setConfirmCancel(false)}
           onDiscard={() => { setConfirmCancel(false); closeDrawer(); }}
         />

@@ -12,7 +12,7 @@ test('visible floor cannot finish close before the selected drawer is hidden',as
  let release;const hidden=new Promise(resolve=>{release=resolve;});const calls=[];let completed=false;
  const closing=closeCandidateDrawer({visible:async id=>id==='settings-drawer',clickClose:async(id,name)=>calls.push([id,name]),
   hidden:async()=>hidden,floorVisible:async()=>calls.push('floor')}).then(()=>{completed=true;});
- await nextTurn();assert.equal(completed,false);assert.deepEqual(calls,[['settings-drawer','Huỷ']]);
+ await nextTurn();assert.equal(completed,false);assert.deepEqual(calls,[['settings-drawer','Thoát']]);
  release();await closing;assert.equal(completed,true);assert.deepEqual(calls.at(-1),'floor');
 });
 

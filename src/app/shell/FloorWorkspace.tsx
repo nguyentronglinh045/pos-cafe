@@ -11,7 +11,7 @@ import { useFloorPlanQuery, useOpenOrdersQuery } from "@/features/pos";
 import { useStoreDisplayQuery } from "@/features/pos/usePosData";
 import { useAppStore } from "../useAppStore";
 import { toToastError } from "../appErrors";
-import { getLabelBoost, getObjectBoost, stageStyle } from "../floorStage";
+import { getLabelBoost, getObjectBoost, stageStyle, tableRingStyle } from "../floorStage";
 import { ScaledFloorStage } from "../components/ScaledFloorStage";
 import { FloorDecorVisual } from "../components/FloorDecorVisual";
 import { getFloorTableBackgroundAsset } from "../floorTableBackgroundAssets";
@@ -129,7 +129,7 @@ export function FloorWorkspace() {
               {filteredTables.map((t) => {
                 const order = orders.find((o) => o.tableId === t.id), occupied = isOccupied(t.id), bg = getFloorTableBackgroundAsset(t.backgroundAssetKey);
                 const hitBoost = Math.max(boost, 44.1 / (Math.min(t.width, t.height) * scale));
-                return <button key={t.id} className={`b01-table${t.shape === "round" ? " round" : ""}`} aria-label={`${t.name}${order ? " " + formatCompactVnd(order.total) : ""}`} title={t.name} data-testid={`table-${t.id}`} data-table-status={occupied ? "occupied" : "empty"} data-status={occupied ? "occupied" : "empty"} data-order-total={order?.total ?? 0} style={{ ...stageStyle(t.posX, t.posY, t.width, t.height), ...nodeTransform(t.rotation, hitBoost), backgroundImage: bg ? `url("${bg.assetKey}")` : undefined }} onClick={() => void openTableOrder(t, order)}>
+                return <button key={t.id} className={`b01-table${t.shape === "round" ? " round" : ""}`} aria-label={`${t.name}${order ? " " + formatCompactVnd(order.total) : ""}`} title={t.name} data-testid={`table-${t.id}`} data-table-status={occupied ? "occupied" : "empty"} data-status={occupied ? "occupied" : "empty"} data-order-total={order?.total ?? 0} style={{ ...stageStyle(t.posX, t.posY, t.width, t.height), ...nodeTransform(t.rotation, hitBoost), ...tableRingStyle(scale * hitBoost), backgroundImage: bg && !occupied ? `url("${bg.assetKey}")` : undefined }} onClick={() => void openTableOrder(t, order)}>
                   <span className="table-label" style={{ transform: `scale(${labelBoost})`, maxWidth: `${100 / labelBoost}%` }}><strong data-floor-label="name">{t.name}</strong>{order && <small data-floor-label="price">{formatCompactVnd(order.total)}</small>}</span>
                 </button>;
               })}

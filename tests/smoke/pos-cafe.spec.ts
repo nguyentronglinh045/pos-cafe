@@ -351,7 +351,7 @@ test("round tables stay visually circular in the editor and POS floor", async ({
 
   await page.getByTestId("save-floor-button").click();
   await expect(page.getByTestId("floor-dirty-badge")).toBeHidden();
-  await page.getByTestId("floor-editor").locator("header").getByRole("button", { name: "Huỷ" }).click();
+  await page.getByTestId("floor-editor").locator("header").getByRole("button", { name: "Thoát" }).click();
   await expect(page.getByTestId("floor-editor")).toBeHidden();
 
   const posTable = page.getByTestId("floor-stage").getByRole("button", { name: /B09/ });
@@ -396,7 +396,7 @@ test("wall, decor and table backgrounds persist from editor to POS floor", async
 
   await page.getByTestId("save-floor-button").click();
   await expect(page.getByTestId("floor-dirty-badge")).toBeHidden();
-  await page.getByTestId("floor-editor").locator("header").getByRole("button", { name: "Huỷ" }).click();
+  await page.getByTestId("floor-editor").locator("header").getByRole("button", { name: "Thoát" }).click();
   await expect(page.getByTestId("floor-editor")).toBeHidden();
 
   const posStage = page.getByTestId("floor-stage");
@@ -475,4 +475,39 @@ test("payment drawer keeps readable controls across approved landscape breakpoin
   }
   const amountInput=page.getByTestId("payment-received-amount");
   await expect(amountInput).toHaveValue("125.000");await amountInput.fill("1234567");await expect(amountInput).toHaveValue("1.234.567");await page.getByTestId("payment-key-delete").click();await expect(amountInput).toHaveValue("123.456");
+});
+
+test("floor editor keeps many areas in one scrollable row", async ({ page }, testInfo) => {
+  // Portrait only shows the rotate notice, so that project covers the smallest supported landscape instead.
+  if (testInfo.project.name === "portrait") await page.setViewportSize({ width: 568, height: 320 });
+  await page.route(/\/src\/adapters\/mock\/mockData\.ts(?:\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const patch = `
+      for (let i = 0; i < 9; i++) mockFloorPlan.areas.push({ ...mockFloorPlan.areas[0], id: "smoke-area-" + i, name: "Tầng " + (i + 2) + " - Phòng lạnh", sortOrder: 10 + i });
+    `;
+    await route.fulfill({ response, body: `${await response.text()}\n${patch}` });
+  });
+  await page.goto("/");
+  await loginAsAdmin(page);
+  await page.getByTestId("nav-floor-editor").click();
+
+  const editor = page.getByTestId("floor-editor");
+  const tabs = page.getByTestId("fe-area-scroller").locator("button");
+  await expect(tabs).toHaveCount(11);
+  const boxes = await tabs.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON() as DOMRect));
+  expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
+  for (const box of boxes) expect(box.height).toBeGreaterThanOrEqual(44);
+
+  for (const action of [page.getByTestId("add-area-button"), page.getByTestId("save-floor-button"), page.getByTestId("fe-area-next")]) {
+    await expect(action).toBeInViewport({ ratio: 1 });
+  }
+
+  // The last floor starts off-screen and must be reachable with the arrow alone.
+  await expect(tabs.last()).not.toBeInViewport();
+  const next = page.getByTestId("fe-area-next");
+  for (let step = 0; step < 20 && await next.isEnabled(); step++) await next.click();
+  await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
+  await tabs.last().click();
+  await expect(tabs.last()).toHaveAttribute("aria-pressed", "true");
+  expect(await editor.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
 });

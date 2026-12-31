@@ -329,11 +329,15 @@ export const remakeStyles = plugin(({ addBase, addComponents }) => {
     "color": "var(--primary)",
     "font-weight": "600"
   },
-  ".ui-remake .status-filters .empty-dot": {
-    "background": "var(--success)"
+  ".ui-remake .status-filters .status-dot, .ui-remake .order-status .status-dot": {
+    "width": "10px",
+    "height": "10px",
+    "border": "1px solid var(--line-control)",
+    "background": "var(--surface)"
   },
-  ".ui-remake .status-filters .occupied-dot": {
-    "background": "var(--warning)"
+  ".ui-remake .status-filters .occupied-dot, .ui-remake .order-status .status-dot": {
+    "border-color": "var(--table-occupied-line)",
+    "background": "var(--table-occupied)"
   },
   ".ui-remake .icon-button, .ui-remake .secondary-button": {
     "min-width": "44px",
@@ -432,17 +436,28 @@ export const remakeStyles = plugin(({ addBase, addComponents }) => {
     "position": "absolute",
     "display": "grid",
     "place-items": "center",
-    "border": "2px solid var(--success)",
+    "border": "calc(1.5 * var(--table-ring-unit,1px)) solid var(--line-control)",
     "border-radius": "8px",
     "background-color": "var(--surface)",
     "background-size": "cover",
     "background-position": "center",
     "box-shadow": "0 8px 18px color-mix(in srgb,var(--ink) 10%,transparent)",
+    "transition": "border-color .12s ease-out,box-shadow .12s ease-out",
     "padding": "0",
     "color": "var(--ink)"
   },
   ".ui-remake .b01-table[data-status=occupied]": {
-    "border-color": "var(--warning)"
+    "background-color": "var(--table-occupied)",
+    "border-color": "var(--table-occupied-line)"
+  },
+  ".ui-remake .b01-table[data-status=occupied] .table-label": {
+    "background": "var(--surface)"
+  },
+  "@media (hover:hover)": {
+    ".ui-remake .b01-table:hover": {
+      "border-color": "var(--ink)",
+      "box-shadow": "0 0 0 var(--table-ring-unit,1px) var(--ink),0 8px 18px color-mix(in srgb,var(--ink) 16%,transparent)"
+    }
   },
   ".ui-remake .b01-table.round": {
     "border-radius": "50%"
@@ -466,7 +481,7 @@ export const remakeStyles = plugin(({ addBase, addComponents }) => {
     "font-size": "11px",
     "font-weight": "600",
     "line-height": "11px",
-    "color": "var(--warning)"
+    "color": "var(--table-occupied-line)"
   },
   ".ui-remake .floor-footer": {
     "display": "flex",

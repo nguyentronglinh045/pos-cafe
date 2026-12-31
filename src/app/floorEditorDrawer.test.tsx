@@ -197,6 +197,48 @@ describe("FloorEditorDrawer", () => {
     expect(changes.tables.created[0]).not.toHaveProperty("status");
   });
 
+  it("switches, adds and marks areas from the area strip with live table counts", async () => {
+    const user = userEvent.setup();
+    const { state } = await renderFloorEditor();
+    const [ground, upstairs] = state.floorPlan.areas;
+    const tabs = await screen.findByTestId("fe-area-scroller");
+    const tab = (id: string) => within(tabs).getByTestId(`fe-area-${id}`);
+
+    expect(tab(ground.id)).toHaveAttribute("aria-pressed", "true");
+    expect(tab(ground.id)).toHaveTextContent(`${ground.name}8`);
+    await user.click(screen.getByTestId("add-table-round"));
+    expect(tab(ground.id)).toHaveTextContent(`${ground.name}9`);
+
+    await user.click(tab(upstairs.id));
+    expect(tab(upstairs.id)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("fe-area-name-input")).toHaveValue(upstairs.name);
+
+    await user.click(screen.getByTestId("add-area-button"));
+    const added = within(tabs).getByRole("button", { name: "Khu 3" });
+    expect(added).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Xoá khu" }));
+    expect(added).toHaveAccessibleName("Khu 3 (đánh dấu xoá)");
+  });
+
+  it("exits directly when saved and asks first only when there are unsaved changes", async () => {
+    const user = userEvent.setup();
+    const { saveSpy } = await renderFloorEditor();
+    await screen.findByTestId("fe-area-scroller");
+    const exit = () => within(screen.getByTestId("floor-editor")).getByRole("button", { name: "Thoát" });
+
+    await user.click(screen.getByTestId("add-table-round"));
+    await user.click(exit());
+    expect(screen.getByRole("heading", { name: "Bỏ thay đổi sơ đồ?" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Ở lại" }));
+    expect(screen.getByTestId("floor-dirty-badge")).toBeVisible();
+
+    await user.click(screen.getByTestId("save-floor-button"));
+    await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByTestId("floor-dirty-badge")).not.toBeInTheDocument());
+    await user.click(exit());
+    expect(screen.queryByTestId("floor-editor")).not.toBeInTheDocument();
+  });
+
   it("saves logical table updates without overwriting status", async () => {
     const user = userEvent.setup();
     const { saveSpy } = await renderFloorEditor();

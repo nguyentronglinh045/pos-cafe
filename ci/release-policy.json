@@ -60,7 +60,7 @@
     "scripts/permission-runtime-isolated-receipt.test.mjs": "24445f4e948cc3118e6c3ba455e0c2f1b18037573f0b883d72c5550e4cfd4cb9",
     "scripts/permission-runtime-reporter-selftest.mjs": "e721020b1df595c1388998234868ffde85f3e8809bdac9f39649b12064459f59",
     "scripts/permission-candidate-browser-control.mjs": "1e7c31100839603b9eb6839f8d0c27d40c8a2c8adade12556e5bab124f0b8b3d",
-    "tests/supabase/permissionCandidateUi.ts": "304ba8f365be5b5f78e1c6ea11adc5cef3f08024e801c28f1c375003e91f0b23",
+    "tests/supabase/permissionCandidateUi.ts": "c8e76c10cbde161e69ade8712e3886c75960a0d4a265b6ebaeec794f9b7907b6",
     "tests/supabase/permissionCandidateDiagnostics.ts": "3847aaebbb409953c6c893fd9d3c012ace19954890f15ccf547b6bba6ce5ef55",
     "scripts/permission-runtime-t04.mjs": "f4d13276f459307ad330b05d7fd12a774053a2550c943adc7816bd4cdc3a6002",
     "scripts/permission-t04-image-measurement.mjs": "fc61cdab8f02447967112a7341ec824fe37e0a2184a236eb2d77a83d566bc0d6",

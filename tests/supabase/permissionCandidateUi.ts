@@ -32,7 +32,7 @@ export interface CandidateDrawerDriver {
 
 // A visible floor is not evidence that its overlaid drawer has unmounted.
 export async function closeCandidateDrawer(driver: CandidateDrawerDriver) {
-  for (const [id, name] of [["menu-editor", "Thoát"], ["floor-editor", "Huỷ"], ["settings-drawer", "Huỷ"]]) {
+  for (const [id, name] of [["menu-editor", "Thoát"], ["floor-editor", "Thoát"], ["settings-drawer", "Thoát"]]) {
     if (!await driver.visible(id)) continue;
     await driver.clickClose(id, name);
     await driver.hidden(id);

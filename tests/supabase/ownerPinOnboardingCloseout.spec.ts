@@ -997,7 +997,7 @@ async function editCommittedStageThroughUi(page: Page, stage: Stage, mark: (phas
     if (floorBody?.ok !== true) throw new Error(`OWNER_PIN_FLOOR_RPC_${errorCode}`);
     expect(floorBody.data).toBeNull();
     mark("floor_close_editor");
-    await page.getByRole("button", { name: "Huỷ", exact: true }).click();
+    await page.getByRole("button", { name: "Thoát", exact: true }).click();
     const edited = (await state.db.query(`select
       (select name from public.tables where store_id=$1 and seed_key='demo.table.tbl-b01') name,
       (select deleted_at is not null from public.tables where store_id=$1 and seed_key='demo.table.tbl-b02') tombstoned,

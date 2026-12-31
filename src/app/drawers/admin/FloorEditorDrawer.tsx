@@ -1,5 +1,4 @@
-import clsx from "clsx";
-import { AlertTriangle, LayoutGrid, Plus, Save } from "lucide-react";
+import { AlertTriangle, ArrowLeft, LayoutGrid, Plus, Save } from "lucide-react";
 import { Button } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -22,8 +21,10 @@ import {
 } from "@/features/admin/floorEditorDraft";
 import { PortalDrawer } from "../../components/PortalDrawer";
 import { DiscardChangesDialog } from "../../components/DiscardChangesDialog";
-import { getLabelBoost, getObjectBoost, logicalStage, stageStyle } from "../../floorStage";
+import { getLabelBoost, getObjectBoost, logicalStage, stageStyle, tableRingStyle } from "../../floorStage";
 import { ScaledFloorStage } from "../../components/ScaledFloorStage";
+import { FloorAreaChooser } from "../../shell/FloorAreaChooser";
+import "../../shell/floorAreaSelector.css";
 import { FloorEditorInspectorPane } from "./FloorEditorInspectorPane";
 import { FloorEditorToolbar } from "./FloorEditorToolbar";
 import { useFloorObjectTransforms } from "./floorObjectTransforms";
@@ -270,25 +271,8 @@ export function FloorEditorDrawer() {
             {areaTables.filter((t) => !t.deleted).length} bàn · {activeAreaCount} khu · online
           </p>
         </div>
-        <div className="flex min-w-0 flex-[0_1_auto] flex-wrap items-center justify-end gap-2.5 [&>*]:shrink-0 [&_.MuiButton-root]:min-h-9 [&_.MuiButton-root]:whitespace-nowrap max-sm:w-full max-sm:justify-start max-sm:[&_.MuiButton-root]:flex-[1_1_128px] max-[980px]:gap-2 max-[980px]:[&_.MuiButton-root]:min-h-[34px]">
-          <div className="flex min-w-0 flex-wrap gap-2">
-            {sortedAreas.map((a) => (
-              <button
-                key={a.id}
-                className={clsx(
-                  "cursor-pointer whitespace-nowrap rounded-full border px-3 py-[3px] text-xs font-bold",
-                  a.id === areaId
-                    ? "border-pos-primary bg-pos-primary text-white"
-                    : "border-pos-line bg-pos-surface text-pos-muted",
-                )}
-                onClick={() => { setAreaId(a.id); setSelected(null); }}
-              >
-                {a.name}
-              </button>
-            ))}
-            <button className="cursor-pointer whitespace-nowrap rounded-full border border-pos-line bg-pos-surface px-3 py-[3px] text-xs font-bold text-pos-muted" data-testid="add-area-button" onClick={addArea}>+ Khu</button>
-          </div>
-          <Button variant="text" onClick={handleCancel}>Huỷ</Button>
+        <div className="flex min-w-0 flex-[0_1_auto] flex-wrap items-center justify-end gap-2.5 [&>*]:shrink-0 [&_.MuiButton-root]:min-h-9 [&_.MuiButton-root]:whitespace-nowrap max-[980px]:gap-2 max-[980px]:[&_.MuiButton-root]:min-h-[34px]">
+          <Button variant="text" startIcon={<ArrowLeft size={15} />} onClick={handleCancel}>Thoát</Button>
           <Button
             variant="contained"
             startIcon={<Save size={15} />}
@@ -324,11 +308,19 @@ export function FloorEditorDrawer() {
               onAddDecoration={() => setAssetPicker({ mode: "decor" })}
             />
 
-            <div className="grid h-full min-h-0 min-w-0 grid-cols-[minmax(340px,1fr)_minmax(290px,350px)] gap-2.5 max-[980px]:grid-cols-1 max-[980px]:grid-rows-[minmax(220px,1fr)_auto] max-[980px]:overflow-auto">
-              <section className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-pos border border-pos-line bg-pos-surface">
-                <div className="flex min-h-11 items-center justify-between gap-2.5 border-b border-pos-line bg-[#fbfcfd] px-3 py-2.5 font-black max-[980px]:min-h-9 max-[980px]:px-2 max-[980px]:py-[7px] max-[980px]:text-xs">
-                  <span>Khu vực thiết kế</span>
-                  <span className="text-pos-muted">Chọn / kéo</span>
+            <div className="grid h-full min-h-0 min-w-0 grid-cols-[minmax(340px,1fr)_minmax(290px,350px)] gap-2.5 max-[980px]:grid-cols-1 max-[980px]:grid-rows-[minmax(240px,1fr)_auto] max-[980px]:overflow-auto">
+              <section className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-pos border border-pos-line bg-pos-surface" aria-label="Khu vực thiết kế">
+                <div className="floor-editor-areas flex min-w-0 items-center gap-2 border-b border-pos-line bg-pos-primarySoft px-2 py-1">
+                  <FloorAreaChooser
+                    areas={sortedAreas}
+                    tables={tables}
+                    activeAreaId={areaId}
+                    onSelect={(id) => { setAreaId(id); setSelected(null); }}
+                    testIdPrefix="fe-area"
+                  />
+                  <button type="button" className="inline-flex h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-dashed border-pos-primary bg-pos-surface px-3 text-xs font-bold text-pos-primary hover:bg-pos-primarySoft" data-testid="add-area-button" onClick={addArea}>
+                    <Plus size={15} /> Thêm khu
+                  </button>
                 </div>
                 <div className="min-h-0 p-2.5 max-[980px]:p-2 grid place-items-center !p-3">
                   <ScaledFloorStage
@@ -361,7 +353,7 @@ export function FloorEditorDrawer() {
                         item={t}
                         isSelected={selected?.type === "table" && selected.id === t.id}
                         labelBoost={tableLabelBoost}
-                        style={nodeStyle(t, tableBoost)}
+                        style={{ ...nodeStyle(t, tableBoost), ...tableRingStyle(scale * tableBoost) }}
                         onPointerDown={(e) => onNodePointerDown(e, "table", t)}
                         onPointerMove={onNodePointerMove}
                         onPointerUp={onNodePointerUp}
@@ -427,7 +419,7 @@ export function FloorEditorDrawer() {
       {confirmCancel && (
         <DiscardChangesDialog
           title="Bỏ thay đổi sơ đồ?"
-          message="Các thay đổi chưa lưu sẽ bị huỷ."
+          message="Thoát bây giờ sẽ mất các thay đổi chưa lưu."
           onStay={() => setConfirmCancel(false)}
           onDiscard={() => { setConfirmCancel(false); closeDrawer(); }}
         />

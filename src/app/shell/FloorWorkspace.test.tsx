@@ -56,6 +56,19 @@ afterEach(() => {
 });
 
 describe("FloorWorkspace", () => {
+  it("shows a table's own background only while the table is empty", async () => {
+    const { fixture } = await renderWorkspace((state) => {
+      for (const table of state.floorPlan.tables) table.backgroundAssetKey = "/floor-assets/tables/table-bg-02.png";
+    });
+    const id = (name: string) => fixture.business.floorPlan.tables.find((table) => table.name === name)!.id;
+    const empty = await screen.findByTestId(`table-${id("B01")}`);
+    const occupied = screen.getByTestId(`table-${id("B02")}`);
+    expect(empty).toHaveAttribute("data-status", "empty");
+    expect(empty.style.backgroundImage).toContain("table-bg-02.png");
+    expect(occupied).toHaveAttribute("data-status", "occupied");
+    expect(occupied.style.backgroundImage).toBe("");
+  });
+
   it("routes payment-only table and order-card clicks to payment and reads public store display", async () => {
     const { fixture, settingsAdmin } = await renderWorkspace(undefined, { role: "cashier", overrides: { grants: [], denies: ["order.update"] } });
     const orderId = "7e2f462b-e6ff-491a-85f8-9f4eb53d9c4c";
