@@ -220,6 +220,25 @@ describe("FloorEditorDrawer", () => {
     expect(added).toHaveAccessibleName("Khu 3 (đánh dấu xoá)");
   });
 
+  it("exits directly when saved and asks first only when there are unsaved changes", async () => {
+    const user = userEvent.setup();
+    const { saveSpy } = await renderFloorEditor();
+    await screen.findByTestId("fe-area-scroller");
+    const exit = () => within(screen.getByTestId("floor-editor")).getByRole("button", { name: "Thoát" });
+
+    await user.click(screen.getByTestId("add-table-round"));
+    await user.click(exit());
+    expect(screen.getByRole("heading", { name: "Bỏ thay đổi sơ đồ?" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Ở lại" }));
+    expect(screen.getByTestId("floor-dirty-badge")).toBeVisible();
+
+    await user.click(screen.getByTestId("save-floor-button"));
+    await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByTestId("floor-dirty-badge")).not.toBeInTheDocument());
+    await user.click(exit());
+    expect(screen.queryByTestId("floor-editor")).not.toBeInTheDocument();
+  });
+
   it("saves logical table updates without overwriting status", async () => {
     const user = userEvent.setup();
     const { saveSpy } = await renderFloorEditor();

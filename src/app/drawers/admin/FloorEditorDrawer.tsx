@@ -1,4 +1,4 @@
-import { AlertTriangle, LayoutGrid, Plus, Save } from "lucide-react";
+import { AlertTriangle, ArrowLeft, LayoutGrid, Plus, Save } from "lucide-react";
 import { Button } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -272,7 +272,7 @@ export function FloorEditorDrawer() {
           </p>
         </div>
         <div className="flex min-w-0 flex-[0_1_auto] flex-wrap items-center justify-end gap-2.5 [&>*]:shrink-0 [&_.MuiButton-root]:min-h-9 [&_.MuiButton-root]:whitespace-nowrap max-[980px]:gap-2 max-[980px]:[&_.MuiButton-root]:min-h-[34px]">
-          <Button variant="text" onClick={handleCancel}>Huỷ</Button>
+          <Button variant="text" startIcon={<ArrowLeft size={15} />} onClick={handleCancel}>Thoát</Button>
           <Button
             variant="contained"
             startIcon={<Save size={15} />}
@@ -419,7 +419,7 @@ export function FloorEditorDrawer() {
       {confirmCancel && (
         <DiscardChangesDialog
           title="Bỏ thay đổi sơ đồ?"
-          message="Các thay đổi chưa lưu sẽ bị huỷ."
+          message="Thoát bây giờ sẽ mất các thay đổi chưa lưu."
           onStay={() => setConfirmCancel(false)}
           onDiscard={() => { setConfirmCancel(false); closeDrawer(); }}
         />

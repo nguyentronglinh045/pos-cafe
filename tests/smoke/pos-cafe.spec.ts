@@ -351,7 +351,7 @@ test("round tables stay visually circular in the editor and POS floor", async ({
 
   await page.getByTestId("save-floor-button").click();
   await expect(page.getByTestId("floor-dirty-badge")).toBeHidden();
-  await page.getByTestId("floor-editor").locator("header").getByRole("button", { name: "Huỷ" }).click();
+  await page.getByTestId("floor-editor").locator("header").getByRole("button", { name: "Thoát" }).click();
   await expect(page.getByTestId("floor-editor")).toBeHidden();
 
   const posTable = page.getByTestId("floor-stage").getByRole("button", { name: /B09/ });
@@ -396,7 +396,7 @@ test("wall, decor and table backgrounds persist from editor to POS floor", async
 
   await page.getByTestId("save-floor-button").click();
   await expect(page.getByTestId("floor-dirty-badge")).toBeHidden();
-  await page.getByTestId("floor-editor").locator("header").getByRole("button", { name: "Huỷ" }).click();
+  await page.getByTestId("floor-editor").locator("header").getByRole("button", { name: "Thoát" }).click();
   await expect(page.getByTestId("floor-editor")).toBeHidden();
 
   const posStage = page.getByTestId("floor-stage");
