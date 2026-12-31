@@ -318,7 +318,7 @@ export function FloorEditorDrawer() {
                     onSelect={(id) => { setAreaId(id); setSelected(null); }}
                     testIdPrefix="fe-area"
                   />
-                  <button type="button" className="inline-flex h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-dashed border-pos-primary bg-pos-surface px-3 text-xs font-bold text-pos-primary hover:bg-pos-primarySoft" data-testid="add-area-button" onClick={addArea}>
+                  <button type="button" className="inline-flex min-h-11 flex-none self-stretch items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-dashed border-pos-primary bg-pos-surface px-3 text-xs font-bold text-pos-primary hover:bg-pos-primarySoft" data-testid="add-area-button" onClick={addArea}>
                     <Plus size={15} /> Thêm khu
                   </button>
                 </div>

@@ -61,7 +61,8 @@ export function FloorWorkspace() {
   const areaId = activeAreaId ?? floorPlan?.areas[0]?.id ?? null;
   const allTables = floorPlan?.tables.filter((t) => t.areaId === areaId) ?? [];
   const decorItems = floorPlan?.decorItems.filter((d) => d.areaId === areaId) ?? [];
-  const isOccupied = (tableId: string) => allTables.find((t) => t.id === tableId)?.status === "occupied" || orders.some((o) => o.tableId === tableId);
+  const occupiedIds = new Set([...(floorPlan?.tables ?? []).filter((t) => t.status === "occupied").map((t) => t.id), ...orders.map((o) => o.tableId)]);
+  const isOccupied = (tableId: string) => occupiedIds.has(tableId);
   const openExistingOrder = (order: OperationalOrderSummary) => {
     if (!sessionHasPermission("order.update") && sessionHasPermission("payment.take")) { openPayment(order.id); return; }
     if (!sessionHasPermission("order.update") && !sessionHasPermission("order.voidOpen")) return;
@@ -118,7 +119,7 @@ export function FloorWorkspace() {
           <div className="status-filters" aria-label="Trạng thái bàn">{(["all", "empty", "occupied"] as TableFilter[]).map((f) => <button key={f} data-testid={`floor-filter-${f}`} aria-pressed={tableFilter === f} onClick={() => setTableFilter(f)}>{f !== "all" && <span className={`status-dot ${f}-dot`} aria-hidden="true"/>}{f === "all" ? "Tất cả" : f === "empty" ? "Trống" : "Đang phục vụ"}</button>)}</div>
           <button className="icon-button refresh-button" data-testid="floor-refresh-button" aria-label="Làm mới" title="Làm mới dữ liệu" onClick={() => { void floorPlanQuery.refetch(); void openOrdersQuery.refetch(); toast.success("Đã làm mới dữ liệu"); }}><RemakeIcon name="refresh"/></button>
         </div>
-        <div className="area-navigation" data-testid="floor-area-summary"><FloorAreaChooser areas={floorPlan?.areas ?? []} tables={floorPlan?.tables ?? []} activeAreaId={areaId} onSelect={setActiveAreaId}/><div className="area-metrics"><strong className="b01-area-only" title={area?.name}>{area?.name ?? ""}</strong><span>{`${allTables.reduce((sum, t) => sum + t.seats, 0)} chỗ ngồi`}</span><strong className="occupancy">{`${allTables.length ? Math.round(allTables.filter((t) => isOccupied(t.id)).length / allTables.length * 100) : 0}% sử dụng`}</strong></div></div>
+        <div className="area-navigation" data-testid="floor-area-summary"><FloorAreaChooser areas={floorPlan?.areas ?? []} tables={floorPlan?.tables ?? []} activeAreaId={areaId} onSelect={setActiveAreaId} isOccupied={isOccupied}/><div className="area-metrics"><strong className="b01-area-only" title={area?.name}>{area?.name ?? ""}</strong><span>{`${allTables.reduce((sum, t) => sum + t.seats, 0)} chỗ ngồi`}</span><strong className="occupancy">{`${allTables.length ? Math.round(allTables.filter((t) => isOccupied(t.id)).length / allTables.length * 100) : 0}% sử dụng`}</strong></div></div>
         {messageState ? <div className="state-message" data-testid={floorPlanQuery.isError ? "floor-error-state" : "floor-message"}>
           {floorPlanQuery.isLoading ? <p>Đang tải sơ đồ...</p> : floorPlanQuery.isError ? <><span className="error-icon" aria-hidden="true">!</span><p>Không tải được sơ đồ bàn.</p><p>{toToastError(floorPlanQuery.error)}</p><button className="secondary-button" onClick={() => void floorPlanQuery.refetch()}>Thử tải lại</button></> : <p>{allTables.length === 0 ? "Chưa có bàn. Vào Sơ đồ để tạo bàn." : "Không có bàn phù hợp với bộ lọc."}</p>}
         </div> : <ScaledFloorStage testId="floor-stage" viewportTestId="floor-canvas-viewport" minScale={0.6}>

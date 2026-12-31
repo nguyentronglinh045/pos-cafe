@@ -205,9 +205,9 @@ describe("FloorEditorDrawer", () => {
     const tab = (id: string) => within(tabs).getByTestId(`fe-area-${id}`);
 
     expect(tab(ground.id)).toHaveAttribute("aria-pressed", "true");
-    expect(tab(ground.id)).toHaveTextContent(`${ground.name}8`);
+    expect(tab(ground.id)).toHaveTextContent(`${ground.name}8 bàn`);
     await user.click(screen.getByTestId("add-table-round"));
-    expect(tab(ground.id)).toHaveTextContent(`${ground.name}9`);
+    expect(tab(ground.id)).toHaveTextContent(`${ground.name}9 bàn`);
 
     await user.click(tab(upstairs.id));
     expect(tab(upstairs.id)).toHaveAttribute("aria-pressed", "true");
@@ -216,6 +216,7 @@ describe("FloorEditorDrawer", () => {
     await user.click(screen.getByTestId("add-area-button"));
     const added = within(tabs).getByRole("button", { name: "Khu 3" });
     expect(added).toHaveAttribute("aria-pressed", "true");
+    expect(added).toHaveTextContent("Chưa có bàn");
     await user.click(screen.getByRole("button", { name: "Xoá khu" }));
     expect(added).toHaveAccessibleName("Khu 3 (đánh dấu xoá)");
   });

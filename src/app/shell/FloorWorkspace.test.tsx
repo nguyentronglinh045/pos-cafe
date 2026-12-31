@@ -69,6 +69,23 @@ describe("FloorWorkspace", () => {
     expect(occupied.style.backgroundImage).toBe("");
   });
 
+  it("counts the free tables of every area, not only the open one", async () => {
+    const { fixture } = await renderWorkspace((state) => {
+      const { areas, tables } = state.floorPlan;
+      for (const table of tables) table.status = "empty";
+      tables.find((table) => table.areaId === areas[1].id)!.status = "occupied";
+    });
+    const { areas, tables } = fixture.business.floorPlan;
+    const upstairs = tables.filter((table) => table.areaId === areas[1].id).length;
+    const withOrder = new Set(fixture.business.orders.filter((order) => order.status === "open").map((order) => order.tableId));
+    const ground = tables.filter((table) => table.areaId === areas[0].id);
+    const groundFree = ground.filter((table) => !withOrder.has(table.id)).length;
+    expect(groundFree).toBeLessThan(ground.length);
+
+    expect(await screen.findByTestId(`floor-area-${areas[1].id}`)).toHaveTextContent(`${upstairs - 1}/${upstairs} bàn trống`);
+    await waitFor(() => expect(screen.getByTestId(`floor-area-${areas[0].id}`)).toHaveTextContent(`${groundFree}/${ground.length} bàn trống`));
+  });
+
   it("routes payment-only table and order-card clicks to payment and reads public store display", async () => {
     const { fixture, settingsAdmin } = await renderWorkspace(undefined, { role: "cashier", overrides: { grants: [], denies: ["order.update"] } });
     const orderId = "7e2f462b-e6ff-491a-85f8-9f4eb53d9c4c";
