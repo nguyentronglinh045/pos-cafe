@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logicalStage, pointerClientToLogical, stageStyle } from "./floorStage";
+import { logicalStage, pointerClientToLogical, stageStyle, tableRingStyle } from "./floorStage";
 
 describe("floorStage", () => {
   it("keeps the existing 1600x900 logical coordinate space", () => {
@@ -13,6 +13,12 @@ describe("floorStage", () => {
       width: "120px",
       height: "76px",
     });
+  });
+
+  it("keeps the table edge at screen pixels when the stage shrinks", () => {
+    expect(tableRingStyle(0.5)).toEqual({ "--table-ring-unit": "2px" });
+    expect(tableRingStyle(1)).toEqual({ "--table-ring-unit": "1px" });
+    expect(tableRingStyle(0)).toEqual({ "--table-ring-unit": "1px" });
   });
 
   it("maps viewport pointer coordinates back to logical stage coordinates", () => {

@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 export const logicalStage = { width: 1600, height: 900 };
 
 export function stageStyle(posX: number, posY: number, width: number, height: number) {
@@ -22,6 +24,15 @@ export function getObjectBoost(stageScale: number) {
 
 export function getLabelBoost(effectiveScale: number) {
   return boostForEffectiveScale(effectiveScale, 0.95, 3);
+}
+
+/**
+ * One on-screen pixel expressed in the table's own (scaled) pixels, so the table edge
+ * and its hover ring keep their thickness when the stage shrinks.
+ */
+export function tableRingStyle(effectiveScale: number): CSSProperties {
+  const unit = effectiveScale > 0 ? 1 / effectiveScale : 1;
+  return { "--table-ring-unit": `${unit}px` } as CSSProperties;
 }
 
 export type FloorStageRect = Pick<DOMRectReadOnly, "left" | "top" | "width" | "height">;

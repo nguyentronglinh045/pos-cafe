@@ -28,6 +28,23 @@ describe("shared remake theme", () => {
     expect(theme.palette.text.primary).toBe(variables["--ink"]);
   });
 
+  it("keeps table edges visible on the floor and the occupied price readable", () => {
+    const { variables } = createRemakeTheme();
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string) => {
+      const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (light + 0.05) / (dark + 0.05);
+    };
+    for (const line of [variables["--line-control"], variables["--table-occupied-line"]]) {
+      expect(contrast(line, variables["--surface-2"])).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrast(variables["--table-occupied-line"], variables["--table-occupied"])).toBeGreaterThanOrEqual(3);
+    expect(contrast(variables["--table-occupied-line"], variables["--surface"])).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("keeps literal colors out of the remade payment presentation", () => {
     for (const name of ["PaymentDrawer.tsx", "PaymentCashierPane.tsx", "PaymentSummaryPane.tsx", "paymentShared.tsx", "paymentRemake.css", "OrderDrawer.tsx", "OrderMenuPane.tsx", "OrderCartPane.tsx", "orderRemake.css"]) {
       expect(readFileSync(`src/app/drawers/pos/${name}`, "utf8"), name).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(\s*\d/i);

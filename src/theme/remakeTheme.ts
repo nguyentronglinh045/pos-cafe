@@ -8,6 +8,10 @@ export function createRemakeTheme(colors: RemakeColors = palette.colors) {
   const variables = {
     ...colors,
     "--rail": colors["--surface"],
+    // Occupied tables on the POS floor, its legend, the order cards and the floor editor.
+    // The fill alone is only 1.3:1 on wood backgrounds, so it always comes with its darker line.
+    "--table-occupied": "#E5A2A0",
+    "--table-occupied-line": "#A63A36",
     "--drawer-overlay": "color-mix(in srgb, var(--ink) 20%, transparent)"
   };
   const theme = createTheme({

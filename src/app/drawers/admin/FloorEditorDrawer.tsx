@@ -22,7 +22,7 @@ import {
 } from "@/features/admin/floorEditorDraft";
 import { PortalDrawer } from "../../components/PortalDrawer";
 import { DiscardChangesDialog } from "../../components/DiscardChangesDialog";
-import { getLabelBoost, getObjectBoost, logicalStage, stageStyle } from "../../floorStage";
+import { getLabelBoost, getObjectBoost, logicalStage, stageStyle, tableRingStyle } from "../../floorStage";
 import { ScaledFloorStage } from "../../components/ScaledFloorStage";
 import { FloorEditorInspectorPane } from "./FloorEditorInspectorPane";
 import { FloorEditorToolbar } from "./FloorEditorToolbar";
@@ -361,7 +361,7 @@ export function FloorEditorDrawer() {
                         item={t}
                         isSelected={selected?.type === "table" && selected.id === t.id}
                         labelBoost={tableLabelBoost}
-                        style={nodeStyle(t, tableBoost)}
+                        style={{ ...nodeStyle(t, tableBoost), ...tableRingStyle(scale * tableBoost) }}
                         onPointerDown={(e) => onNodePointerDown(e, "table", t)}
                         onPointerMove={onNodePointerMove}
                         onPointerUp={onNodePointerUp}
