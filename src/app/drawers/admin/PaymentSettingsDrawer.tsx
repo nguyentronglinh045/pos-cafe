@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { CreditCard, QrCode, Save, ShieldAlert } from "lucide-react";
+import { ArrowLeft, CreditCard, QrCode, Save, ShieldAlert } from "lucide-react";
 import { Button, TextField } from "@mui/material";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -89,7 +89,7 @@ export function PaymentSettingsDrawer() {
           <p><span className="mr-1 inline-block h-[7px] w-[7px] align-middle rounded-full bg-[#22c55e]" />Phương thức thanh toán · online</p>
         </div>
         <div className="flex min-w-0 flex-[0_1_auto] flex-wrap items-center justify-end gap-2.5 [&>*]:shrink-0 [&_.MuiButton-root]:min-h-9 [&_.MuiButton-root]:whitespace-nowrap max-sm:w-full max-sm:justify-start max-sm:[&_.MuiButton-root]:flex-[1_1_128px] max-[980px]:gap-2 max-[980px]:[&_.MuiButton-root]:min-h-[34px]">
-          <Button variant="text" onClick={handleCancel}>Huỷ</Button>
+          <Button variant="text" startIcon={<ArrowLeft size={15} />} onClick={handleCancel}>Thoát</Button>
           <Button variant="contained" startIcon={<Save size={15} />} data-testid="save-payment-button" onClick={handleSave}>
             Lưu cài đặt
           </Button>
@@ -226,7 +226,7 @@ export function PaymentSettingsDrawer() {
       {confirmCancel && (
         <DiscardChangesDialog
           title="Bỏ thay đổi?"
-          message="Các chỉnh sửa thanh toán chưa lưu sẽ bị huỷ."
+          message="Thoát bây giờ sẽ mất các chỉnh sửa thanh toán chưa lưu."
           onStay={() => setConfirmCancel(false)}
           onDiscard={() => { setConfirmCancel(false); closeDrawer(); }}
         />
