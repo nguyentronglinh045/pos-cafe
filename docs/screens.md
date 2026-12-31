@@ -43,7 +43,7 @@ Màn hướng dẫn xoay thiết bị khi portrait; landscape là luồng POS v�
 
 ## 7. POS Floor View
 
-B01: sơ đồ theo khu/tầng, dải khu cuộn ngang, bàn/decor và đơn đang mở. floor.view cho dữ liệu vận hành; mở đơn/thanh toán kiểm quyền thích hợp, kể cả nhánh chỉ có quyền thu tiền.
+B01: sơ đồ theo khu/tầng, dải khu cuộn ngang (mỗi nút ghi tên khu và số bàn trống, trên điện thoại chỉ còn tên khu và tổng số bàn), bàn/decor và đơn đang mở. floor.view cho dữ liệu vận hành; mở đơn/thanh toán kiểm quyền thích hợp, kể cả nhánh chỉ có quyền thu tiền.
 
 ## 8. Order Drawer
 
