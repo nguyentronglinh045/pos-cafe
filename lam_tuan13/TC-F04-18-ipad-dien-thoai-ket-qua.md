@@ -2,7 +2,7 @@
 
 ## 1. Thông tin lượt thử
 
-Ngày **01/01/2027** · Safari · Wi-Fi · Bản demo POS Cafe · Người thử **Chưa xác định**
+Ngày **01/01/2027** · Safari · Wi-Fi · Bản demo POS Cafe · Người kiểm thử **Trần Thị Lâm**
 
 | Thiết bị | Giờ bắt đầu | Phạm vi | Đời máy và phiên bản hệ điều hành | Kích thước ngang (CSS px) |
 | --- | --- | --- | --- | --- |
