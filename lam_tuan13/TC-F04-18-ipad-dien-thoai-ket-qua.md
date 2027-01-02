@@ -1,367 +1,162 @@
-## iPad / Kiểm lại bước 9
+# TC-F04-18 · Kiểm thử bán mang đi trên iPad và iPhone
 
-Kiểm câu báo quyền, dữ liệu còn giữ và lần chạm đầu khi trở lại màn thu tiền.
+## 1. Thông tin lượt thử
 
-Ngày, giờ
+Ngày **01/01/2027** · Safari · Wi-Fi · Bản demo POS Cafe · Người thử **Chưa xác định**
 
-01/01/2027, 20:28
+| Thiết bị | Giờ bắt đầu | Phạm vi | Đời máy và phiên bản hệ điều hành | Kích thước ngang (CSS px) |
+| --- | --- | --- | --- | --- |
+| iPad | 19:10 và 20:28 | Chỉ kiểm lại bước 9. Dùng lượt 20:28 để kết luận. | Chưa xác định đời máy và phiên bản iPadOS | Chưa đo |
+| iPhone | 19:18 (video 1), 19:56 (video 2), 20:06 (video 3) | B1–B9, tổng hợp từ ba lượt | Chưa xác định đời máy và phiên bản iOS | Chưa đo |
 
-Trình duyệt
+**Bản ứng dụng.** Nhánh `main`, commit [`59168f2`](https://github.com/nguyentronglinh045/pos-cafe/commit/59168f247d45af7e95e4697575e1c5facec35371) đã gồm [PR #157](https://github.com/nguyentronglinh045/pos-cafe/pull/157). [POS light CI đạt](https://github.com/nguyentronglinh045/pos-cafe/actions/runs/52939596688). Bản demo [triển khai thành công](https://api.github.com/repos/nguyentronglinh045/pos-cafe/deployments/8981629847/statuses/26278057062) lúc 17:08 ngày 31/12/2026 (UTC+7, làm tròn đến phút).
 
-Đăng nhập với vai trò Chủ quán trên pos-cafe-azure.vercel.app. Kiểm bản có PR #157 (d3eef2f), giữ ngang, mạng ổn định. Chụp Lịch sử đơn trước khi thử. Chỉ quay sau đăng nhập, che PIN, QR và thông báo riêng. Ghi “chưa đo” nếu thiếu kích thước CSS.
+Theo ghi nhận ban đầu, video 3 trên iPhone và lượt iPad 19:10 có hiện mã bản. **Video iPad 20:28 không hiện mã bản.** Mã `59168f2` của lượt này được suy ra từ lịch sử phát hành.
 
-Người thử
+## 2. Kết luận
 
-Máy và hệ điều hành iPad, chưa rõ đời máy và iPadOS
+- **iPhone — Không đạt.** Ở B8, khi cầm ngang, người dùng không đọc được giờ thanh toán và danh sách món trong Lịch sử đơn. Ở B1, người dùng phải kéo ngang sau khi trang bị phóng to. Cả hai đều vi phạm [tiêu chí TC-F04-18](../openspec/changes/streamline-takeaway-checkout/testplan.md#tc-f04-18--hoàn-tất-trên-máy-tính-và-điện-thoại-ngang).
+- **iPad — Đạt phần chuyển ứng dụng của bước 9.** Giỏ và số tiền được giữ nguyên. Lần chạm đầu bắt đầu xử lý thanh toán. Lịch sử có một đơn #10 khớp dữ liệu. Chưa có ảnh hóa đơn vì người thử đã bỏ chọn in.
 
-Safari
+Trên cả hai máy, thông báo “Đang kiểm tra quyền…” đúng nội dung và không có nút **Thử lại**. Màn che vẫn xuất hiện hai lần trong cùng một lượt quay lại POS.
 
-CSS px ngang
+## 3. Kết quả từng bước
 
-Chưa đo
+Mốc thời gian tính từ đầu từng video. Các mốc và thao tác dưới đây dựa trên ghi nhận của lượt thử. Ảnh minh họa chỉ thể hiện các thời điểm được chú thích.
 
-Mã bản POS
+### iPad · Bước 9 lúc 20:28
 
-59168f2 (19:10)
-
-Mạng
-
-Wi-Fi
-
-## TRƯỚC KHI QUAY • DÙNG QUÁN THỬ ĐƯỢC PHÉP GHI
-
-| BƯỚC | THAO TÁC | CẦN THẤY VÀ GHI LẠI |
-| --- | --- | --- |
-| A9.1 | Bán mang đi → 1 Cà phê sữa Size M → Thanh | Chụp món, size, số lượng và số tiền khi bàn phím mở. |
-|   | toán. Chỉ tích In hóa đơn sau khi thanh toán | iPad nhận đúng tổng, ví dụ 29.000đ, thừa 0đ. Điện |
-|   | nếu ô trống. Trên iPad, chọn Đúng tiền rồi | thoại dùng số tiền ở B9 trang 2. Chưa hoàn tất. |
-|   | chạm ô Tiền khách đưa. |   |
-| A9.2 | Quay liên tục. Mở Đồng hồ trong 5 đến 10 giây | Ghi mốc lúc quay về, câu chữ, nút, thời gian màn che |
-|   | rồi về đúng thẻ POS. Không tải lại hoặc đóng | hiện và bàn phím có chớp không. Chưa chạm khi có |
-|   | thẻ. | màn che. |
-| A9.3 | Xem kỹ khoảng từ lúc quay về đến khi màn thu | Đang xác minh thì chỉ hiện “Đang kiểm tra |
-|   | tiền dùng được. | quyền…”, không có Thử lại. Xác minh xong thì tự về |
-|   |   | màn thu tiền. |
-| A9.4 | So với ảnh A9.1. Khi nút dùng được và dữ liệu | Món, size, số lượng, tiền và lựa chọn in còn nguyên. |
-|   | đúng, chạm Hoàn tất thanh toán đúng một | Ghi nếu phải ẩn bàn phím. Lần chạm đầu bắt đầu xử |
-|   | lần. | lý hoặc mở hóa đơn ngay. |
-| A9.5 | Chụp hóa đơn, chọn Đóng. Mở Lịch sử đơn → | Chỉ thêm một đơn khớp ngày, giờ, số đơn, món, loại |
-|   | Mang đi → Đã thanh toán, chọn dòng vừa | Mang đi, tổng, tiền khách đưa và tiền thừa. Chụp chi |
-|   | bán. | tiết. |
-
-## NẾU CÂU BÁO LỖI CŨ XUẤT HIỆN
-
-“Chưa xác minh được quyền. Kiểm tra kết nối và thử lại.” kèm Thử lại là đúng khi mất mạng hoặc xác minh thất bại. Nếu câu này lóe lên rồi tự mất như lần trước (khoảng 1,3 giây), lưu video và kiểm tra mạng. Chỉ kết luận sai khi xác định lúc đó vẫn đang kiểm. Nếu không thấy rõ chữ hoặc chưa rõ nguyên nhân, ghi Chưa đủ bằng chứng cho phần thông báo.
-
-Đạt / Không đạt / Chưa đủ bằng chứng / Chưa chạy
-
-Câu báo, nút và số giây
-
-Giỏ trước và sau Như nhau: 1 Cà phê sữa M, 29.000đ
-
-Thông báo quyền Đạt
-
-Ảnh hóa đơn và Lịch sử Lịch sử rõ ở 1:46. Không có hóa đơn vì đã bỏ tích In.
-
-Nếu chưa rõ kết quả thu tiền, dừng chạm và kiểm Lịch sử. Nếu chưa xác định được bản triển khai, để mở kết luận về bản sửa. Giữ video và ảnh theo từng bước.
-
-## KẾT QUẢ THỰC TẾ
-
-“Đang kiểm tra quyền…”, không Thử lại. 0,8 và 0,3 giây
-
-Mốc video
-
-1:23 đến 1:25
-
-Số lần chạm Thấy 1
-
-Đơn # 10, lúc 20:30
-
-Giữ giỏ
-
-Đạt, bàn phím đã đóng
-
-Lần chạm đầu
-
-Đạt
-
-Số dòng khớp
-
-1
-
-
-## Điện thoại / Chạy đủ 9 bước
-
-Giữ máy thật nằm ngang. Các thao tác chính phải dùng được mà không kéo ngang hoặc xoay dọc.
-
-Ngày, giờ 01/01/2027, từ 19:18 Người thử
-
-Trình duyệt
-
-Chụp Lịch sử trước lượt. Mốc hỗ trợ từ 568 × 320 CSS px. Ghi nút bị che. Có thể cuộn dọc danh sách dài. Nếu giá khác, dùng hai món tương đương, giữ ít nhất một tùy chọn và tính lại tổng T, tiền thiếu và tiền thừa.
-
-Máy và hệ điều hành iPhone, chưa rõ đời máy và iOS
-
-Safari
-
-CSS px ngang
-
-Chưa đo
-
-Mã bản POS
-
-59168f2
-
-Mạng
-
-Wi-Fi
-
-## DÙNG QUÁN THỬ VÀ CÁCH GHI HÌNH Ở TRANG 1
-
-| BƯỚC THAO TÁC |   | CẦN THẤY VÀ GHI LẠI |
-| --- | --- | --- |
-| B1 | Bán mang đi → Cà phê sữa Size M (29.000đ) và | Thực đơn mở ngay, giỏ mới trống. Sau chọn có 2 dòng, |
-|   | Latte (45.000đ). Thêm Ghi chú “ít đá” cho cà phê. | đúng size, ghi chú và tổng 74.000đ. Chụp giỏ. |
-| B2 | Thanh toán → Quay lại. Mở ghi chú để so. Tăng | Giữ đủ món, size, “ít đá” và tổng trước sửa. Sau sửa có 2 |
-|   | Latte từ 1 lên 2. Chạm Thanh toán lần nữa. | dòng, 3 ly. T = 29.000 + 2 × 45.000 = 119.000đ. |
-| B3 | Chạm ô Tiền khách đưa. Chụp lúc bàn phím | Nhập được số. Ghi nếu ô tiền, hàng gợi ý hoặc nút |
-|   | hiện và khi ẩn. | hoàn tất bị che, khó chạm. |
-| B4 | Xóa hết rồi nhập T trừ 1.000đ, ví dụ 118000. Ẩn | Còn thiếu 1.000đ. Nút hoàn tất bị khóa. Chưa có hóa |
-|   | bàn phím. | đơn. |
-| B5 | Chạm Đúng tiền rồi lần lượt 120k, 150k, 200k, | Thừa 0đ và mở nút khi đủ. Bốn mức trả lại 1.000 / |
-|   | 500k. Chọn lại 150k. Nếu T khác, thử các mức | 31.000 / 81.000 / 381.000đ. Mỗi nút đặt đúng số sau |
-|   | đang hiện và chọn một mức lớn hơn T. | một chạm. Ghi số lần chạm nhầm. |
-| B6 | Kiểm Tiền mặt. Chỉ tích In hóa đơn sau khi | Chụp hóa đơn Mang đi, số đơn, giờ, món, size, ghi chú, |
-|   | thanh toán nếu ô trống. Chạm Hoàn tất thanh | số lượng. Tổng 119.000đ, nhận 150.000đ, thừa 31.000đ. |
-|   | toán một lần. |   |
-| B7 | Chạm In một lần. Xem trước, hủy hộp thoại in rồi | Một phiếu đúng đơn. Ghi số trang và khả năng quay về |
-|   | Đóng hóa đơn. | POS. Không in ra giấy. |
-| B8 | Lịch sử đơn → Mang đi → Đã thanh toán. Mở | Chụp một dòng mới khớp ngày, giờ, số đơn, món và |
-|   | đơn B6. | các khoản tiền ở B6. |
-| B9 | Tạo giỏ mới một ly. Làm A9.1 đến A9.5. Ở A9.1, | Khi trở lại phải còn tiền đã nhập, thừa 1.000đ. Dừng |
-|   | nhập 30.000đ cho đơn 29.000đ hoặc hơn tổng | nếu ô tiền tự về bằng tổng. Ghi câu báo quyền, lần |
-|   | 1.000đ. Giữ bàn phím mở khi đổi ứng dụng. | chạm đầu và đối chiếu đơn B9 riêng với B6. |
-
-## KẾT QUẢ THỰC TẾ
-
-B1
-
-B6
-
-Đơn B6 #
-
-B9 · Thông báo quyền
-
-Bước, kết quả, ảnh hoặc lỗi B3 che ô tiền, B4 nút khóa vẫn xanh, B7 đổi khổ ra trang trắng, B8 để ngang che giờ và món.
-
-Dừng nếu số tiền sai. Đừng bấm lại khi chưa rõ đã thu tiền. Kiểm Lịch sử trước. Ghi từng bước trong bảng Markdown kèm ảnh và mốc video. Lượt này chưa xác nhận in ra giấy.
-
-Đạt / Không đạt / Chưa đủ bằng chứng / Chưa chạy
-
-Đạt, có ghi chú
-
-B2
-
-Đạt
-
-B3
-
-Đạt, có ghi chú
-
-B4
-
-Đạt, có ghi chú
-
-B5
-
-Đạt
-
-Đạt
-
-B7
-
-Đạt, có ghi chú
-
-B8
-
-Không đạt
-
-B9
-
-Đạt phần đổi ứng dụng, chưa thử nhập dư
-
-3, lúc 19:21
-
-Đơn B9 #
-
-9, lúc 20:07
-
-Mốc video B9
-
-Video 3, 0:54 đến 1:28
-
-Chạm nhầm
-
-Không thấy
-
-Đạt
-
-Giữ giỏ
-
-Đạt với tiền đúng tổng
-
-Lần chạm đầu
-
-Đạt
-
-
-## iPad / Từng bước
-
-Lượt 20:28, video dài 2:08. Lượt 19:10 chưa đủ bằng chứng nên không dùng để kết luận.
-
-| BƯỚC KẾT QUẢ |   | MỐC VIDEO | THẤY TRONG VIDEO |
+| Bước | Kết quả | Mốc video | Quan sát |
 | --- | --- | --- | --- |
-| A9.1 | Đạt, có ghi chú | 0:03 đến 0:48 | 1 Cà phê sữa Size M, 29.000đ. Ô tiền 29.000đ, thừa 0đ. Bàn phím mở |
-|   |   |   | từ 0:40,6 đến 0:47,9, lúc đầu che ô Tiền khách đưa, cuộn lên thì thấy. |
-|   |   |   | Ô In đang tích sẵn nhưng bị bỏ tích ở 0:24,7, khác với phiếu. |
-| A9.2 | Đạt, chưa thử | 0:59 đến 1:23 | Rời POS 24 giây, trong đó mở Đồng hồ 17 giây. Về đúng thẻ POS, |
-|   | khi bàn phím mở |   | không tải lại. Bàn phím đã đóng trước khi đổi ứng dụng, khi về không |
-|   |   |   | tự bật. |
-| A9.3 | Đạt | 1:23 đến 1:25 | Chỉ hiện “Đang kiểm tra quyền…”, không có Thử lại, không thấy câu |
-|   |   |   | báo lỗi cũ. Màn che hiện hai lần: 0,8 giây (1:23,5) và 0,3 giây (1:24,9), |
-|   |   |   | rồi tự về màn thu tiền. |
-| A9.4 | Đạt | 1:25 đến 1:43 | Món, size, số lượng và tiền giống trước khi rời. Nút đổi màu ở 1:41,5, |
-|   |   |   | “Đang xử lý…” ở 1:41,6, xong ở 1:43,0. Ô In nằm ngoài khung nhìn nên |
-|   |   |   | không thấy trực tiếp. Không có hóa đơn bật lên, khớp với việc đã bỏ |
-|   |   |   | tích. |
-| A9.5 | Đạt phần Lịch | 1:43 đến 2:07 | Một dòng #10, 20:30 01/01/2027, Mang đi, 1 Cà phê sữa Size M, tổng |
-|   | sử, thiếu ảnh |   | 29.000đ, nhận 29.000đ, thừa 0đ. Tổng số đơn từ 34 (video 3 trên điện |
-|   | hóa đơn |   | thoại, 20:08) lên 35, chỉ thêm một đơn. Chưa chọn bộ lọc Đã thanh |
-|   |   |   | toán. |
+| A9.1 | Đúng số tiền, ô nhập bị che | 0:03–0:48 | Một Cà phê sữa size M, tổng và tiền khách đưa đều 29.000đ, thừa 0đ. Bỏ chọn in lúc 0:24,7. Khi bàn phím mở, phải cuộn mới thấy ô tiền. |
+| A9.2 | Đạt khi bàn phím đã đóng | 0:59–1:23 | Rời POS 24 giây, trong đó mở Đồng hồ 17 giây. Quay lại đúng thẻ, trang không tải lại và bàn phím không tự bật. |
+| A9.3 | Đúng thông báo, thừa một lần che | 1:23–1:25 | Không thấy câu báo lỗi cũ. Màn che hiện 0,8 giây từ 1:23,5, sau đó hiện thêm 0,3 giây từ 1:24,9. |
+| A9.4 | Đạt | 1:25–1:43 | Món, size, số lượng và tiền giữ nguyên. Nút đổi màu lúc 1:41,5 và hiện “Đang xử lý…” lúc 1:41,6. Hoàn tất lúc 1:43. Ô in nằm ngoài khung nhìn. |
+| A9.5 | Đạt phần Lịch sử, thiếu ảnh hóa đơn | 1:43–2:07 | Có một dòng đơn mang đi #10 lúc 20:30, trạng thái Đã thanh toán. Một Cà phê sữa size M, nhận đủ 29.000đ, thừa 0đ. Bộ lọc vẫn ở Tất cả. |
 
-*A9.1 · 0:46 Bàn phím mở, 29.000đ, thừa 0đ.*
+<details>
+<summary>Xem 6 ảnh iPad · Từ lúc nhập tiền đến khi kiểm tra đơn #10</summary>
 
-*A9.2 · 0:53*
+**A9.1 · 0:46** — Sau khi cuộn, ô tiền hiện 29.000đ phía trên bàn phím.
 
-*A9.3 · 1:24 Màn che, không có Thử lại.*
+![A9.1 Bàn phím mở và ô tiền đã hiện sau khi cuộn](images/trang-03_hinh-04.jpeg)
 
-*Trước khi rời POS.*
+**A9.2 · 0:53** — Trước khi rời POS, bàn phím đã đóng.
 
-*A9.4 · 1:26*
+![A9.2 Giỏ một ly và tiền khách đưa 29.000đ trước khi rời POS](images/trang-03_hinh-05.jpeg)
 
-*A9.4 · 1:42*
+**A9.3 · 1:24** — Màn che chỉ hiện “Đang kiểm tra quyền…”.
 
-*A9.5 · 1:47 Đơn #10 trong Lịch sử.*
+![A9.3 Màn kiểm tra quyền không có nút Thử lại](images/trang-03_hinh-03.jpeg)
 
-*Sau khi kiểm, giỏ và tiền còn nguyên. Đang xử lý sau khi chạm Hoàn tất.*
+**A9.4 · 1:26** — Giỏ và số tiền sau khi quay lại khớp với lúc 0:53.
 
+![A9.4 Cà phê sữa size M và số tiền 29.000đ được giữ nguyên](images/trang-03_hinh-06.jpeg)
 
-## Điện thoại / Từng bước
+**A9.4 · 1:42** — Nút thanh toán chuyển sang “Đang xử lý…”.
 
-Video 1 quay lúc 19:18, video 2 lúc 19:56, video 3 lúc 20:06. Mốc tính từ đầu mỗi video.
+![A9.4 Trạng thái đang xử lý khoản thanh toán 29.000đ](images/trang-03_hinh-02.jpeg)
 
-| BƯỚC KẾT QUẢ |   | MỐC VIDEO | THẤY TRONG VIDEO |
+**A9.5 · 1:47** — Lịch sử ghi nhận đơn #10 lúc 20:30.
+
+![A9.5 Chi tiết đơn mang đi số 10 đã thanh toán trên iPad](images/trang-03_hinh-01.jpeg)
+
+</details>
+
+### iPhone · Bước B1–B9
+
+Video 1 ghi đơn **#3** (79.000đ), video 2 ghi đơn **#7** (90.000đ) và video 3 ghi đơn **#9** (29.000đ). B5 dùng đơn của video 2, B6 quay lại đơn của video 1.
+
+| Bước | Kết quả | Mốc video | Quan sát |
 | --- | --- | --- | --- |
-| B1 | Đạt, có ghi chú | Video 1, 0:00 | Giỏ trống lúc đầu. Cà phê sữa Size M 29.000đ, Cà phê đen 25.000đ |
-|   |   | đến 0:44 | thay Latte, ghi chú “Ít đá” ở Cà phê đen. 2 dòng, tổng 54.000đ. Trang |
-|   |   |   | bị phóng to nên phải kéo ngang. Video 2 cho thấy trang phóng to |
-|   |   |   | ngay khi mở ô Ghi chú (0:23). |
-| B2 | Đạt | Video 1, 0:45 | Quay lại vẫn đủ món, Size M, “Ít đá” và 54.000đ. Tăng Cà phê đen lên |
-|   |   | đến 1:07 | 2: 2 dòng, 3 ly, T = 29.000 + 2 × 25.000 = 79.000đ. |
-| B3 | Đạt, có ghi chú | Video 1, 1:10 | Nhập được số. Bàn phím mở thì ô Tiền khách đưa bị che hẳn, cuộn |
-|   |   | đến 1:27 | lên mới thấy một phần. Hàng gợi ý vẫn bị che. Nút hoàn tất vẫn thấy. |
-|   |   |   | Video 2 cũng vậy. |
-| B4 | Đạt, có ghi chú | Video 1, 1:28 | Nhập 78.000đ, còn thiếu 1.000đ, không ra hóa đơn. Nút có khóa |
-|   |   | đến 1:49 | nhưng có lúc hiện xanh đậm như đang bật. Lặp lại ở video 2 khi nhập |
-|   |   |   | 89.000đ cho đơn 90.000đ (1:17 đến 1:21). |
-| B5 | Đạt | Video 2, 1:24 | Đơn 90.000đ. Đúng tiền: thừa 0đ, nút mở. 100k, 200k, 500k, 1.000k: |
-|   |   | đến 1:45 | thừa 10.000 / 110.000 / 410.000 / 910.000đ. Chọn lại 100k đúng. |
-|   |   |   | Không thấy số nào sai trong các lần chọn. |
-| B6 | Đạt | Video 1, 3:00 | Tiền mặt, ô In đã tích sẵn. Đơn #3, Mang đi, 19:21, đúng món, size, |
-|   |   | đến 3:22 | ghi chú, số lượng. Tổng 79.000đ, nhận 100.000đ, thừa 21.000đ. Video |
-|   |   |   | 2 có thêm đơn #7, 90.000đ, 19:59, chỉ thấy phần đầu hóa đơn. |
-| B7 | Đạt, có ghi chú | Video 1, 3:18 | Bản xem trước đúng đơn #3, 1 trang A4. Đổi sang Tabloid, B5 rồi về |
-|   |   | đến 3:55 | A4 thì trang trắng. Hủy in thì về lại hóa đơn, đóng được. |
-| B8 | Không đạt khi để | Video 1, 3:59 | Để ngang thì khung chi tiết chỉ còn một khe hẹp, không đọc được giờ |
-|   | ngang | đến 4:42. Video | và món ở cả đơn #3 và #9. Xoay dọc mới đọc được, trái với yêu cầu ở |
-|   |   | 3, 1:45 đến 2:48 | đầu phiếu. Đơn #3 có một dòng, khớp các khoản tiền, chưa đối chiếu |
-|   |   |   | được giờ và món. Đơn #9 xem dọc thì khớp hết. |
-| B9 | Đạt phần đổi | Video 3, 0:54 | Đơn #9, 1 Cà phê sữa Size M, 29.000đ. Rời POS 20 giây, trong đó mở |
-|   | ứng dụng, chưa | đến 1:28 | Đồng hồ khoảng 15 giây. Khi về chỉ hiện “Đang kiểm tra quyền…”, |
-|   | thử nhập dư |   | không có Thử lại, rồi tự về màn thu tiền. Màn che hiện hai lần: 0,5 |
-|   |   |   | giây (1:14,5) và 0,3 giây (1:15,9). Giỏ và 29.000đ còn nguyên. Chạm |
-|   |   |   | Hoàn tất ở 1:26,4 thì xử lý ngay, hóa đơn hiện ở 1:28,0. Lịch sử có một |
-|   |   |   | dòng #9, nhận 29.000đ, thừa 0đ. Bàn phím đã đóng trước khi đổi ứng |
-|   |   |   | dụng. Không thấy ô In hóa đơn. |
+| B1 | Chức năng đạt. Không đạt yêu cầu không kéo ngang. | Video 1, 0:00–0:44 | Giỏ từ trống thành hai dòng gồm Cà phê sữa size M 29.000đ và Cà phê đen 25.000đ có ghi chú “Ít đá”. Tổng đúng 54.000đ. Trang phóng to, phải kéo ngang. |
+| B2 | Đạt | Video 1, 0:45–1:07 | Quay lại giỏ vẫn đủ món, size, ghi chú và tổng tiền. Tăng Cà phê đen lên hai ly, giỏ có ba ly, tổng 79.000đ. |
+| B3 | Nhập được tiền, ô nhập bị che | Video 1, 1:10–1:27 | Bàn phím che ô Tiền khách đưa và hàng gợi ý. Cuộn lên chỉ thấy một phần ô tiền. Nút Hoàn tất vẫn hiện. |
+| B4 | Khóa đúng, sai màu nút | Video 1, 1:28–1:49 và video 2, 1:17–1:21 | Nhập 78.000đ cho đơn 79.000đ và 89.000đ cho đơn 90.000đ. Cả hai lần đều thiếu 1.000đ. Nút Hoàn tất bị khóa nhưng có lúc vẫn xanh đậm. Không phát sinh hóa đơn. |
+| B5 | Đạt | Video 2, 1:24–1:45 | Đơn 90.000đ. Chọn Đúng tiền thì thừa 0đ. Chọn 100k, 200k, 500k và 1.000k thì lần lượt thừa 10.000đ, 110.000đ, 410.000đ và 910.000đ. Chọn lại 100k vẫn đúng. |
+| B6 | Đạt với đơn #3 | Video 1, 3:00–3:22 | Hóa đơn mang đi #3 lúc 19:21 đúng món, size, số lượng và ghi chú. Tổng 79.000đ, nhận tiền mặt 100.000đ, thừa 21.000đ. Video 2 chỉ thấy phần đầu hóa đơn #7 lúc 19:59. |
+| B7 | Xem được lần đầu, trắng trang sau khi đổi khổ | Video 1, 3:18–3:55 | Ban đầu hiện đúng đơn #3 trên một trang A4. Đổi lần lượt sang Tabloid, B5 rồi về A4 thì bản xem trước trắng. Hủy in, quay về và đóng được hóa đơn. |
+| B8 | **Không đạt khi cầm ngang** | Video 1, 3:59–4:42 và video 3, 1:45–2:48 | Không đọc được giờ và món của đơn #3 và #9 khi cầm ngang. Đơn #3 có một dòng khớp số tiền. Xoay dọc mới đọc được đầy đủ đơn #9. |
+| B9 | **Đạt khi cầm dọc, chưa kiểm khi cầm ngang** | Video 3, 0:53–1:29 | Rời POS 20 giây khi bàn phím đã đóng. Quay lại vẫn có một Cà phê sữa size M và 29.000đ. Màn che hiện hai lần. Chạm Hoàn tất lúc 1:26,4, hóa đơn hiện lúc 1:28. Lịch sử có một đơn #9, nhận 29.000đ, thừa 0đ. |
 
+**B8 · Cùng một đơn #9 ở hai hướng cầm máy**
 
-## Điện thoại / Ảnh đối chiếu
+Video 3, **2:40** — Khi cầm ngang, phần tổng tiền che gần hết vùng chi tiết. Không đọc được giờ và món.
 
-Ảnh cắt từ video. Ảnh B9 đầu tiên và ảnh B7 ghép nhiều thời điểm.
+![B8 Cầm ngang, phần chi tiết đơn số 9 chỉ còn một khe hẹp](images/trang-05_hinh-01.jpeg)
 
-B9 · Video 3, 0:53, 1:14 và 1:16 Trước khi rời POS, màn che lúc quay về, sau khi kiểm xong.
+Video 3, **2:48** — Khi xoay dọc, có thể đọc được giờ thanh toán 20:07 và một Cà phê sữa size M.
 
-B8 · Video 3, 2:40 Để ngang: không đọc được giờ và món của đơn #9.
+![B8 Cầm dọc, thấy giờ thanh toán và danh sách món của đơn số 9](images/trang-05_hinh-03.jpeg)
 
-B4 · Video 2, 1:19 Nhập 89.000đ cho đơn 90.000đ, nút vẫn xanh đậm.
+<details>
+<summary>Xem 4 ảnh iPhone · Nhập tiền, kiểm tra tiền thừa và xem trước khi in (B3–B5, B7)</summary>
 
-*B7 · Video 1, 3:22 và 3:46*
+**B3 · Video 1, 1:12** — Bàn phím che ô Tiền khách đưa và hàng gợi ý.
 
-Trái: bản xem trước đúng. Phải: trang trắng sau khi đổi khổ.
+![B3 Chỉ còn nút Hoàn tất và Quay lại ngay trên bàn phím](images/trang-05_hinh-06.jpeg)
 
-B9 · Video 3, 1:29 Hóa đơn #9 sau khi chạm Hoàn tất.
+**B4 · Video 2, 1:19** — Khách đưa 89.000đ cho đơn 90.000đ. Nút vẫn xanh đậm.
 
-B8 · Video 3, 2:48 Xoay dọc: thấy 20:07 và 1 Cà phê sữa Size M.
+![B4 Ô tiền báo thiếu nhưng nút Hoàn tất vẫn có màu xanh](images/trang-05_hinh-04.jpeg)
 
-B3 · Video 1, 1:12 Bàn phím che ô Tiền khách đưa và hàng gợi ý.
+**B5 · Video 2, 1:30** — Chọn 500k cho đơn 90.000đ, thừa 410.000đ.
 
-B5 · Video 2, 1:30 Mức 500k cho đơn 90.000đ, thừa 410.000đ.
+![B5 Số tiền trả lại khớp với mức 500k đã chọn](images/trang-05_hinh-08.jpeg)
 
+**B7 · Video 1, 3:22 và 3:46** — Trái là đơn #3 trước khi đổi khổ. Phải là trang trắng sau khi đổi khổ.
 
-## Việc còn lại
+![B7 So sánh bản xem trước một trang có hóa đơn và bản trắng](images/trang-05_hinh-05.jpeg)
 
-Tổng hợp từ cả hai máy. Mốc tính từ đầu mỗi video.
+</details>
 
-## CẦN CHẠY THÊM
+<details>
+<summary>Xem 2 ảnh iPhone · Chuyển ứng dụng và hóa đơn #9 (B9)</summary>
 
-- 1 Nhập dư và giữ bàn phím mở (B9 trên điện thoại, nên thử cả iPad): nhập 30.000đ cho đơn 29.000đ, giữ bàn phím mở, sang Đồng hồ rồi quay lại. Chưa video nào thử phần này. Nếu ô tiền tự về 29.000đ thì dừng và ghi lỗi.
+**B9 · Video 3, 0:53, 1:14 và 1:16** — Cả ba khung hình đều cho thấy máy cầm dọc. Số tiền trước và sau khi kiểm tra quyền là 29.000đ.
 
-- 2 Ảnh hóa đơn trên iPad (A9.5): để nguyên ô In đang tích, hoàn tất, chụp hóa đơn rồi chọn Đóng.
+![B9 Ba khung hình dọc trước khi rời POS, khi kiểm tra quyền và sau khi quay lại](images/trang-05_hinh-07.jpeg)
 
-- 3 Giờ và món của đơn #3 (B8): mở đơn #3 trong Lịch sử trên iPad để đối chiếu.
+**B9 · Video 3, 1:29** — Hóa đơn #9 hiện khi máy đã cầm ngang. Ảnh này chỉ xác nhận hướng máy lúc xem hóa đơn.
 
-## CẦN XÁC NHẬN
+![B9 Hóa đơn mang đi số 9 lúc 20:07 trên màn hình ngang](images/trang-05_hinh-02.jpeg)
 
-- 4 Mã bản: video iPad lúc 19:10 và video 3 trên điện thoại đều hiện 0.1.0 · 59168f2 (chữ mờ trên iPad), khác d3eef2f. Video iPad lúc 20:28 không hiện mã bản. Cần kiểm bản này đã có PR #157 chưa. Trước đó để mở kết luận về bản sửa.
+</details>
 
-- 5 Đơn không có trong video: #2 (29.000đ), #6 và #8 (cùng 93.000đ). Cần xác nhận đây là các lượt thử khác.
+## 4. Lỗi và điểm cần xem thêm
 
-- 6 Lần chạm đầu trên điện thoại: video 2, nút Hoàn tất đổi màu ở 2:20,2 nhưng 2:22,2 mới xử lý. Video 1, nút Đóng sáng viền ở 3:54,3 nhưng 3:55,9 mới đóng. Người thử có phải chạm hai lần không?
+### Lỗi đã ghi nhận
 
-## ĐIỂM CẦN XEM THÊM
+| Vị trí | Hiện tượng và ảnh hưởng |
+| --- | --- |
+| **B8 · Lịch sử đơn** | **Ưu tiên cao nhất.** Khi cầm ngang, người dùng không thể đối chiếu giờ và món của đơn vừa bán. Phải xoay dọc để đọc. |
+| B4 · Hoàn tất | Nút vẫn xanh đậm dù thiếu tiền. [Điều kiện khóa thanh toán](https://github.com/nguyentronglinh045/pos-cafe/blob/59168f247d45af7e95e4697575e1c5facec35371/src/app/drawers/pos/PaymentDrawer.tsx#L95-L111) vẫn có hiệu lực. Lỗi nằm ở màu hiển thị. |
+| B1 · Ghi chú | Video 2, 0:23–0:42 ghi nhận trang phóng to khi mở ô Ghi chú, buộc người dùng kéo ngang. [Cỡ chữ 12 px của ô nhập](https://github.com/nguyentronglinh045/pos-cafe/blob/59168f247d45af7e95e4697575e1c5facec35371/src/app/drawers/pos/orderRemake.css#L19) có thể liên quan. Chưa xác nhận nguyên nhân. |
+| A9.1 và B3 · Tiền khách đưa | Trên cả hai máy, người dùng phải cuộn mới thấy số tiền đang nhập khi bàn phím mở. |
+| B7 · Xem trước khi in | Đổi khổ giấy khiến bản xem trước trắng. Chưa xác định nguyên nhân hoặc thành phần gây lỗi. |
+| A9.3 và B9 · Kiểm tra quyền | Một lần che là đúng thiết kế. Lần thứ hai là thừa. Màn thu tiền hiện lại khoảng 0,6–0,8 giây giữa hai lần che. Trên iPhone, hai lần bắt đầu ở 1:14,5 và 1:15,9 của video 3. |
+| B8 · Tải lại trang | Video 3, 1:52–1:54 ghi nhận màn “Tạo quán mới” lóe lên khoảng 0,5 giây khi tải lại Lịch sử đơn. |
+| B2 · Quay lại giỏ | Nút Quay lại và Thanh toán nằm cùng vị trí. Chạm đúp có thể mở lại màn thu tiền ngay sau khi về giỏ, như hiện tượng ở video 2 lúc 2:16. |
 
-- 7 Màn che hiện hai lần khi quay về: gặp trên cả iPad và điện thoại. Giữa hai lần, màn thu tiền hiện lại khoảng 0,6 đến 0,8 giây, người dùng có thể chạm hụt.
+### Không phải lỗi ứng dụng
 
-- 8 Cột thu tiền trên iPad tự cuộn về đầu sau khi kiểm quyền (so 0:59 với 1:24).
+- **Nhập lại PIN.** Kéo xuống ở Lịch sử đơn làm trang tải lại. Yêu cầu nhập PIN sau khi tải lại là đúng. Phần bất thường là màn “Tạo quán mới” lóe lên.
+- **Tiền khách đưa trở về tổng đơn.** Khi quay lại giỏ rồi mở lại màn thanh toán, [ô tiền được khởi tạo theo tổng cần thu](https://github.com/nguyentronglinh045/pos-cafe/blob/59168f247d45af7e95e4697575e1c5facec35371/src/app/drawers/pos/PaymentDrawer.tsx#L89-L93). Trường hợp đổi ứng dụng khi vẫn ở màn thu tiền cần kiểm riêng.
+- **Khung Safari co lại.** Nhiều khả năng iPhone nhận cử chỉ gần mép dưới màn hình (video 1 lúc 1:43, 1:45, 3:10 và video 2 lúc 1:18). Chưa có căn cứ quy cho POS.
 
-- 9 Bàn phím che ô Tiền khách đưa trên cả hai máy, phải cuộn mới thấy.
+### Chưa đủ bằng chứng
 
-- 10 Kéo xuống ở Lịch sử trên điện thoại: trang tải lại và bắt nhập lại PIN. Màn “Tạo quán mới” lóe khoảng 0,5 giây (video 3, 1:52 đến 1:54).
+| Nội dung | Điều còn thiếu |
+| --- | --- |
+| Thời điểm phóng to ở B1 | Chưa xác định video 1 phóng to trước hay sau khi mở Ghi chú. Mốc 0:23 thuộc video 2. |
+| Số lần chạm trên iPhone | Chưa xác định có phải chạm hai lần. Nút Hoàn tất đổi màu lúc 2:20,2 và bắt đầu xử lý lúc 2:22,2 (video 2). Nút Đóng sáng viền lúc 3:54,3 và đóng lúc 3:55,9 (video 1). |
+| Vị trí cuộn trên iPad | Cột thu tiền có vị trí khác nhau trước và sau khi kiểm tra quyền. Chưa xác định cột có tự cuộn về đầu hay không. |
+| Nguồn gốc đơn #2, #6 và #8 | Chưa xác định đơn #2 (29.000đ), #6 và #8 (mỗi đơn 93.000đ) có thuộc lượt thử khác hay không. |
+| Giữ tiền nhập dư khi đổi ứng dụng | Các lượt đã ghi nhận đều dùng số tiền đúng bằng tổng đơn và đã đóng bàn phím. Xem phép thử còn thiếu ở mục 5. |
 
-- 11 Mở ô Ghi chú trên điện thoại: trang tự phóng to, phải kéo ngang (video 2, 0:23 đến 0:42).
+## 5. Việc chưa thử
 
-- 12 Quay lại và Thanh toán nằm cùng chỗ: ở video 2, 2:16, vừa về giỏ thì màn thu tiền mở lại ngay, giống chạm đúp. Số tiền đang nhập dở không còn.
-
-- 13 Nút Hoàn tất sát mép dưới trên điện thoại: khung Safari co lại như lúc vuốt thanh Home (video 1, 1:43, 1:45, 3:10; video 2, 1:18).
-
-## TRƯỚC KHI CHIA SẺ VIDEO
-
-- 14 iPad 20:28: che thông báo công việc (0:55 đến 0:59) và màn hình chính (0:59 đến 1:05, 1:21 đến 1:23).
-
-- 15 iPad 19:10: che đoạn nhập PIN (0:00 đến 0:02).
-
-- 16 Điện thoại, video 1: che thông báo riêng (2:53 đến 3:00) và tên Wi-Fi (6:19 đến 6:20).
-
-- 17 Điện thoại, video 2: che tên Wi-Fi (0:00 đến 0:02).
-
-- 18 Điện thoại, video 3: che tên Wi-Fi (0:02 đến 0:04), màn hình chính và kết quả tìm kiếm có tin nhắn (0:54 đến 0:58, 1:13 đến 1:14), thông báo riêng (1:50 đến 1:57) và đoạn nhập PIN (1:54 đến 1:58).
+1. **B9 trên iPhone cầm ngang.** Giữ máy ngang từ trước khi rời POS đến khi quay lại. Ghi lại thông báo quyền, giỏ, số tiền và phản hồi sau lần chạm đầu.
+2. **Nhập dư khi bàn phím vẫn mở.** Trên iPhone, nhập 30.000đ cho đơn 29.000đ, mở Đồng hồ rồi quay lại POS. Kiểm tra ô tiền còn 30.000đ và tiền thừa là 1.000đ. Nếu ô tiền tự về 29.000đ, dừng trước khi thanh toán và ghi nhận lỗi. Thử thêm trên iPad.
+3. **A9.5 trên iPad.** Giữ lựa chọn In hóa đơn sau khi thanh toán, hoàn tất, chụp hóa đơn rồi chọn Đóng. Lọc đơn mang đi đã thanh toán và đối chiếu với Lịch sử.
+4. **B8 với đơn #3.** Mở lại đơn trên iPad, đối chiếu giờ 19:21 và các món với hóa đơn ở B7.
